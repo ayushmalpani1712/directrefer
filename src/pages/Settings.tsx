@@ -914,30 +914,13 @@ export default function Settings() {
       onConfirm={async () => {
         setDeleting(true)
         try {
-          const userId = (await supabase.auth.getUser()).data.user?.id
-          if (!userId) { toast.error('Not authenticated'); return }
-          const tables = ['notifications', 'bookmarks', 'messages', 'conversations', 'referrals', 'reports', 'admin_logs', 'profiles_job_seeker', 'profiles_professional', 'profiles_recruiter']
-          const errors: string[] = []
-          for (const table of tables) {
-            const { error } = table === 'conversations'
-              ? await supabase.from(table).delete().or(`user_a_id.eq.${userId},user_b_id.eq.${userId}`)
-              : table === 'referrals'
-              ? await supabase.from(table).delete().or(`requester_id.eq.${userId},professional_id.eq.${userId}`)
-              : table === 'reports'
-              ? await supabase.from(table).delete().eq('reporter_id', userId)
-              : table === 'admin_logs'
-              ? await supabase.from(table).delete().eq('admin_id', userId)
-              : await supabase.from(table).delete().eq('user_id', userId)
-            if (error) errors.push(table)
-          }
-          const { error: userDelError } = await supabase.from('users').delete().eq('id', userId)
-          if (userDelError) errors.push('users')
-          if (errors.length > 0) {
-            toast.error(`Failed to delete data from: ${errors.join(', ')}. Please contact support.`)
+          const { error } = await supabase.rpc('delete_my_account')
+          if (error) {
+            toast.error(error.message || 'Failed to delete account. Please contact support.')
             return
           }
           logout()
-          await signOut()
+          await signOut().catch(() => undefined)
           toast.success('Account deleted successfully')
           navigate('/')
         } catch {

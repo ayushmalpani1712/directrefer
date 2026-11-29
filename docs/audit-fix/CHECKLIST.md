@@ -1,0 +1,93 @@
+# Audit Fix — Checklist
+
+**Created:** 2026-11-29
+**Statuses:** NOT STARTED / PROBE PENDING / UNVERIFIED-NEEDS-SQL / BLOCKED / VERIFIED
+**Only VERIFIED counts as done.** Update this file every phase. Evidence = exact check run.
+
+## Navigation (N)
+
+| ID | Item | Status | Evidence | Files |
+|---|---|---|---|---|
+| N1 | `/job-seeker/job` links → `/jobs/:id` | VERIFIED | grep `job-seeker/job/` in src = 0 hits; `/jobs/${` present at Applications.tsx:239 + StudentDashboard.tsx:74/278/384/532; route App.tsx:289 | src/pages/Applications.tsx, src/pages/StudentDashboard.tsx, src/App.tsx |
+| N2 | talent-search → `/professional/talent` | VERIFIED | grep `talent-search` in src = 0 hits; links at ProfessionalDashboard.tsx:198/300 + CommandPaletteInner.tsx:33/41; route App.tsx:323 | src/pages/ProfessionalDashboard.tsx, src/components/CommandPaletteInner.tsx, src/App.tsx |
+| N3 | `/admin/dashboard` → `/admin/overview` | VERIFIED | grep `/admin/dashboard` in src = 0 hits; CommandPaletteInner.tsx:47 → `/admin/overview`; App.tsx:339-340 index→`overview` child route | src/components/CommandPaletteInner.tsx, src/App.tsx |
+| N4 | recruiter Applications link → `/recruiter/jobs` | VERIFIED | grep `recruiter/applications` in src = 0 hits; layout.tsx:109 `href: '/recruiter/jobs'` | src/components/layout.tsx |
+| N5 | MyReferrals routed at `/job-seeker/referrals` | VERIFIED | App.tsx:79 lazy import + App.tsx:316 route (RequireRole student/admin); live UI 2026-11-29 prod rendered "My Referrals" page | src/App.tsx, src/pages/MyReferrals.tsx |
+
+## Schema drift (S) — SQL 28/28b written; awaiting user run
+
+| ID | Item | Status | Evidence | Files |
+|---|---|---|---|---|
+| S1 | jobs status/expires_at | UNVERIFIED-NEEDS-SQL | — | database/28-fix-live-schema-drift.sql |
+| S2 | applications resume_url/notes | UNVERIFIED-NEEDS-SQL | — | database/28-fix-live-schema-drift.sql |
+| S3 | announcements | UNVERIFIED-NEEDS-SQL | — | database/28-fix-live-schema-drift.sql |
+| S4 | screening tables | UNVERIFIED-NEEDS-SQL | — | database/28-fix-live-schema-drift.sql |
+| S5 | capacities | UNVERIFIED-NEEDS-SQL | — | database/28-fix-live-schema-drift.sql |
+| S6 | notification_preferences | UNVERIFIED-NEEDS-SQL | — | database/28-fix-live-schema-drift.sql |
+| S7 | error_logs | UNVERIFIED-NEEDS-SQL | — | database/28-fix-live-schema-drift.sql |
+| S8 | matches | UNVERIFIED-NEEDS-SQL | — | database/28-fix-live-schema-drift.sql |
+| S9 | profile_history | UNVERIFIED-NEEDS-SQL | — | database/28-fix-live-schema-drift.sql |
+| S10 | trust_score_adjustments | UNVERIFIED-NEEDS-SQL | — | database/28-fix-live-schema-drift.sql |
+| S11 | stage/status sync trigger | UNVERIFIED-NEEDS-SQL | — | database/28b-jobs-stage-status-sync.sql, database/28d-jobs-status-transition.sql |
+| S12 | smoke-test script | UNVERIFIED-NEEDS-SQL | — | database/28-postcheck.sql |
+
+## Critical (C)
+
+| ID | Item | Status | Evidence | Files |
+|---|---|---|---|---|
+| C1 | onboarding 404 `/undefined/professionals` | NOT STARTED | — | src/components/OnboardingOverlay.tsx |
+| C2 | 8 missing tables (job_alerts, password_history, session_invalidations, suspicious_activity, company_members, screening_references, referral_incentives, connection_stats) + misleading "V2 Migration Status" banner | UNVERIFIED-NEEDS-SQL (tables) / NOT STARTED (banner) | User-pasted Q5 2026-11-29: all 8 rows table_exists=false → migration-36-features.sql never applied; fix = run that file (guarded SQL), postcheck pending | v2-schema/migration-36-features.sql, src/pages/Settings.tsx |
+| C3 | own sent messages invisible until reload | NOT STARTED | — | src/pages/Messages.tsx |
+| C4 | delete account fails and partially deletes | UNVERIFIED-NEEDS-SQL | **functional test attempt 2 = SAFE FAIL at the gate (correct behaviour)**: HTTP400 `P0001 Deletion blocked: matches.professional_id references users but is not in the delete_my_account lists` — raised in validation before any DELETE (probes: relogin OK, users row + profile intact, zero damage); root cause = live schema drift: that FK is NO ACTION live while v2-schema/schema.sql:564 declares ON DELETE SET NULL; all 38 (table,column) pairs REST-probed live → 0 column mismatches (7 tables absent = migration-36, skipped by to_regclass guard) so steps 5/6 are clear; fixes this round: +matches.professional_id nullify pair (31 delete + 7 nullify), validator now collects ALL uncovered FKs into ONE exception (no more one-at-a-time), preflight P2/P4 + postcheck PC3 pair lists synced (were stale — missing 5 nullify pairs), preflight gains P9 pg_rules probe (state_history DO INSTEAD NOTHING rule would silently no-op its nullify → predict 23503 at step 7) + P4 is_nullable column; **preflight gates PASSED**: P2 = zero UNCOVERED (36 FK rows: all auto/covered; matches.professional_id = covered-nullify, on_delete=a) + P9 = 0 rows (no DO INSTEAD NOTHING rules live → state_history nullify-swallow concern retired; state_history.changed_by has no FK constraint to users so the validator never sees it and step 6 UPDATE runs unguarded-by-FK but rule-free) + P8 = authenticated:true/anon:false/service_role:true; **functional test attempt 3 = PASS (RPC verified end-to-end)**: install attempt 3 (collect-all validator + matches pair) ran clean (Success through NOTIFY, PC5=function_visible=true); REST `POST /rest/v1/rpc/delete_my_account` as the audit account → HTTP 200 with counts `{auth.users:1, public.users:1, profiles_job_seeker:1, …30×0, matches.professional_id.nulled:0, state_history.changed_by.nulled:0}` → full account graph deleted atomically; post-probes: relogin=400 "Invalid login credentials", student-view users row=[], anon-only rpc call=401 42501 permission denied (grant matrix holds); gates that preceded it: P2=0 UNCOVERED (36 FK rows all auto/covered), P9=0 rows (no DO INSTEAD NOTHING rules live), P8=authenticated/anon=false; **remaining for VERIFIED: commit+deploy approval for src/pages/Settings.tsx → browser UI test of the Settings delete flow** | database/31-delete-account-rpc.sql, database/31-delete-account-preflight.sql, database/31-delete-account-postcheck.sql, docs/audit-fix/CHECKLIST.md |
+| C5 | false "Failed to submit application" (state_history) | NOT STARTED | — | src/lib/v2/state-history.ts, src/lib/v2/applications.ts |
+| C6 | job bookmarking not persisting | NOT STARTED | — | src/pages/RecruiterJobs.tsx, src/lib/db.ts |
+| C7 | "View Details" dead | NOT STARTED | — | src/pages/RecruiterJobs.tsx |
+| C8 | other party not notified on referral accept | NOT STARTED | — | src/components/ReferralInbox.tsx, src/lib/v2/api.ts |
+| C9 | "Failed to auto-award incentive" | NOT STARTED | — | src/components/ReferralInbox.tsx, src/lib/incentives.ts |
+| C10 | 400 on recruiter/professional login (company_name NOT NULL) | NOT STARTED | — | src/context/AppContext.tsx |
+
+## Notable (X)
+
+| ID | Item | Status | Evidence | Files |
+|---|---|---|---|---|
+| X1 | referral requests blocked (trust tier unverified, stale trust_scores) | NOT STARTED | — | src/pages/RequestReferral.tsx, src/lib/v2/trust-score.ts |
+| X2 | profile_drafts autosave 400 | NOT STARTED | — | src/hooks/useProfileDraft.ts |
+| X3 | .single() 406 noise | NOT STARTED | — | src/lib/v2/* |
+| X4 | no desktop Publish for Draft jobs | NOT STARTED | — | src/pages/RecruiterJobs.tsx |
+| X5 | My Referrals row vanishes | NOT STARTED | — | src/pages/MyReferrals.tsx |
+
+## Minor (M)
+
+| ID | Item | Status | Evidence | Files |
+|---|---|---|---|---|
+| M1 | "No requested requests" copy | NOT STARTED | — | src/components/ReferralInbox.tsx |
+| M2 | job-alerts raw slug heading | NOT STARTED | — | src/pages/JobAlerts.tsx |
+| M3 | login needs role click before Sign in enables | NOT STARTED — ASK user, do not change | — | src/pages/Login.tsx |
+| M4 | message copy "Failed to copy" toast | NOT STARTED | — | src/pages/Messages.tsx |
+| M5 | message delete blocked by RLS | NOT STARTED | — | src/pages/Messages.tsx |
+| M6 | unlabeled icon buttons | NOT STARTED | — | src/pages/RecruiterJobs.tsx |
+| M7 | "Request Referral" from a job doesn't preselect it | NOT STARTED | — | src/pages/JobDetail.tsx |
+| M8 | dead code (passwordHistory, sessionInvalidation, suspiciousActivity, CompanyTeam, IncentiveTracker) | NOT STARTED — ASK user per item: wire or leave | — | src/lib/passwordHistory.ts, src/lib/sessionInvalidation.ts, src/lib/suspiciousActivity.ts, src/components/CompanyTeam.tsx, src/components/IncentiveTracker.tsx |
+
+## Roles / security (R)
+
+| ID | Item | Status | Evidence | Files |
+|---|---|---|---|---|
+| R1 | one role per user in DB | NOT STARTED | — | — |
+| R2 | route guards redirect to own dashboard | NOT STARTED | — | src/App.tsx |
+| R3 | admin sees all three profiles | NOT STARTED | — | — |
+| R4 | role-change request flow replaces instant workspace switcher | NOT STARTED | — | — |
+| R5 | anon public profiles via safe view, no email/mobile | NOT STARTED | — | — |
+| R6 | users.role not self-editable | NOT STARTED | — | — |
+
+## UI (U)
+
+| ID | Item | Status | Evidence | Files |
+|---|---|---|---|---|
+| U1 | mobile responsive (360-430px) | NOT STARTED | — | — |
+
+## Cleanup (T)
+
+| ID | Item | Status | Evidence | Files |
+|---|---|---|---|---|
+| T1 | test data list | NOT STARTED | — | — |
