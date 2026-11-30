@@ -43,6 +43,18 @@ export function getRoleFromPath(pathname: string): Role {
   return 'student'
 }
 
+const ROUTE_ROLE_MAP: Record<string, Role> = {
+  job_seeker: 'student',
+  student: 'student',
+  professional: 'professional',
+  recruiter: 'recruiter',
+  admin: 'admin',
+}
+
+export function toRouteRole(rawRole?: string | null): Role {
+  return ROUTE_ROLE_MAP[rawRole ?? ''] ?? 'student'
+}
+
 export interface Professional {
   id: string
   slug?: string

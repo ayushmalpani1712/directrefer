@@ -576,29 +576,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
             is_read: false,
             kind: (msg.kind === 'file' ? 'file' : 'text') as 'text' | 'file',
           }
+          const isOwn = msg.sender_id === currentUser.id
 
           setConversations((prev) => {
             const existing = prev.find((c) => c.id === msg.conversation_id)
             if (existing) {
-              // Conversation exists — append message
-              return prev.map((c) =>
-                c.id === msg.conversation_id
-                  ? {
-                      ...c,
-                      lastMessage: msg.content ?? c.lastMessage,
-                      time: formatRelativeTime(msg.created_at),
-                      unread: c.unread + 1,
-                      messages: [...c.messages, newMessage],
-                    }
-                  : c
-              )
+              // Conversation exists — append message (dedupe by id: the realtime
+              // echo can race the optimistic send's mm- → UUID id swap)
+              return prev.map((c) => {
+                if (c.id !== msg.conversation_id) return c
+                if (c.messages.some((m) => m.id === msg.id)) return c
+                if (isOwn && c.messages.some((m) => m.id.startsWith('mm-') && m.text === (msg.content ?? ''))) return c
+                return {
+                  ...c,
+                  lastMessage: msg.content ?? c.lastMessage,
+                  time: formatRelativeTime(msg.created_at),
+                  unread: isOwn ? c.unread : c.unread + 1,
+                  messages: [...c.messages, { ...newMessage, from: isOwn ? ('me' as const) : ('them' as const) }],
+                }
+              })
             }
             // Conversation not in state yet — fetch it and prepend
             fetchConversations(currentUser.id, roleRef.current).then((convs) => setConversations(convs)).catch(() => {})
             return prev
           })
 
-          if (msg.content) {
+          if (msg.content && !isOwn) {
             // Resolve sender name from conversations state
             const convName = currentConvsRef.current.find((c) => c.id === msg.conversation_id)?.name
             notifyNewMessage(convName || 'Someone', msg.content)
@@ -1211,7 +1214,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         to_state: status,
         triggered_by: user?.id ?? null,
         metadata: passReason ? { reason: passReason } : null,
-      }).catch(() => {})
+      }).catch((e) => {
+        console.error('[state-history] referral transition failed:', e)
+        logClientError(`state_history referral ${req.status} → ${status} failed: ${e instanceof Error ? e.message : String(e)}`, 'state-history', 'error')
+        toast.warning('Referral updated — but the audit trail entry could not be recorded')
+      })
       const dbStatus = status === 'declined' ? 'rejected' : status === 'requested' ? 'pending' : status
       if (status === 'accepted' || status === 'declined' || status === 'under_review') {
         updateReferralStatus(id, dbStatus as 'accepted' | 'rejected' | 'under_review', passReason).catch(() => {
@@ -1240,14 +1247,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       if (status === 'accepted') {
         setNpsOpen(true)
-      }
-      // V2: Record state transition in state_history
-      try {
-        const { recordReferralTransition } = await import('@/lib/v2/api')
-        const fromState = req.pipelineStage || 'requested'
-        recordReferralTransition(id, fromState, status, user?.id ?? '', { reason: passReason })
-      } catch {
-        // Non-critical — don't block UI
       }
       if (req.studentEmail) {
         const professional = professionals.find((p) => p.id === req.professionalId)

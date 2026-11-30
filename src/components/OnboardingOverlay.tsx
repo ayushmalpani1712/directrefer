@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle, Search, Upload, X, Briefcase, Building2 } from
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useAuth } from '@/context/AuthContext'
-import { ROLE_ROUTE, RECRUITER_VISIBLE } from '@/data/constants'
+import { ROLE_ROUTE, RECRUITER_VISIBLE, toRouteRole } from '@/data/constants'
 import type { Role } from '@/data/constants'
 
 const ONBOARDING_DISMISSED_KEY = 'onboarding_dismissed'
@@ -106,7 +106,7 @@ export function OnboardingOverlay() {
   const [visible, setVisible] = useState(false)
   const [step, setStep] = useState(0)
 
-  const role: Role = (user?.user_metadata?.role as Role) || 'student'
+  const role: Role = toRouteRole(user?.user_metadata?.role as string | undefined)
   const steps = getSteps(role)
 
   useEffect(() => {

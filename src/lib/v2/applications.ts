@@ -6,6 +6,8 @@
 // ============================================================================
 
 import { supabase } from '@/lib/supabase'
+import { toast } from 'sonner'
+import { logClientError } from '@/lib/db'
 import { recordStateTransition } from './state-history'
 
 export type ApplicationStatus = 'submitted' | 'screening' | 'shortlisted' | 'interview' | 'offered' | 'accepted' | 'rejected' | 'withdrawn'
@@ -53,14 +55,20 @@ export async function createApplication(input: ApplicationCreate): Promise<Appli
 
   if (error) throw error
 
-  await recordStateTransition({
-    entity_type: 'application',
-    entity_id: data.id,
-    from_state: null,
-    to_state: 'submitted',
-    triggered_by: input.candidate_id,
-    metadata: { job_id: input.job_id },
-  })
+  try {
+    await recordStateTransition({
+      entity_type: 'application',
+      entity_id: data.id,
+      from_state: null,
+      to_state: 'submitted',
+      triggered_by: input.candidate_id,
+      metadata: { job_id: input.job_id },
+    })
+  } catch (e) {
+    console.error('[state-history] application submit transition failed:', e)
+    logClientError(`state_history application ${data.id} submit failed: ${e instanceof Error ? e.message : String(e)}`, 'state-history', 'error')
+    toast.warning('Application submitted — but the audit trail entry could not be recorded')
+  }
 
   return data as Application
 }
