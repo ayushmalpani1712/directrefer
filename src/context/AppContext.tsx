@@ -17,7 +17,7 @@ import {
 } from '@/data/constants'
 import { supabase, advanceReferralPipeline as dbAdvancePipeline } from '@/lib/supabase'
 import { sendReferralStatusEmail, sendReminderEmail } from '@/lib/email'
-import { notifyNewMessage, notifyReferralUpdate, requestNotificationPermission } from '@/lib/notifications'
+import { notifyNewMessage, notifyReferralUpdate, notifyUser, requestNotificationPermission } from '@/lib/notifications'
 import { setWorkspaceCookie, getWorkspaceCookie, clearWorkspaceCookie } from '@/lib/utils'
 import { logClientError } from '@/lib/db'
 import { recordStateTransition } from '@/lib/v2/state-history'
@@ -1156,24 +1156,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
             // Non-critical
           }
           // Notification for the professional — only after successful referral creation
-          supabase.from('notifications').insert({
-            user_id: r.professionalId,
+          const reqTitle = 'New Referral Request'
+          const reqDesc = `${student.name || 'A user'} has requested a referral from you`
+          notifyUser({
+            userId: r.professionalId,
             type: 'referral_request',
-            title: 'New Referral Request',
-            description: `${student.name || 'A user'} has requested a referral from you`,
-          }).select().single().then(({ data: notifData }) => {
-            if (notifData) {
+            title: reqTitle,
+            description: reqDesc,
+            entityType: 'referral',
+            entityId: newRequest.id,
+          }).then(({ id: notifId, error }) => {
+            if (error) {
+              console.error('[notifications] referral_request delivery failed:', error)
+              logClientError(`notify_user referral_request (referral ${newRequest.id}) failed: ${error}`, 'notifications', 'error')
+              toast.warning('Referral saved — but the notification to the professional could not be delivered')
+              return
+            }
+            if (notifId) {
               setNotifications((prev) => [{
-                id: notifData.id,
-                type: mapNotificationType(notifData.type),
-                title: notifData.title,
-                description: notifData.description ?? '',
-                time: formatRelativeTime(notifData.created_at),
-                read: notifData.read ?? false,
+                id: notifId,
+                type: mapNotificationType('referral_request'),
+                title: reqTitle,
+                description: reqDesc,
+                time: formatRelativeTime(new Date().toISOString()),
+                read: false,
               }, ...prev])
             }
-          }, () => {
-            toast.error('Failed to send notification')
           })
         }
       }).catch((err) => {
@@ -1226,23 +1234,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
         })
       }
       if (user && req.requesterId) {
-        supabase.from('notifications').insert({
-          user_id: req.requesterId,
+        const statusTitle = `Referral ${status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, ' ')}`
+        const statusDesc = `Your referral request for ${req.role} has been ${status.replace(/_/g, ' ')}`
+        notifyUser({
+          userId: req.requesterId,
           type: `referral_${status}`,
-          title: `Referral ${status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, ' ')}`,
-          description: `Your referral request for ${req.role} has been ${status.replace(/_/g, ' ')}`,
-        }).select().single().then(({ data: notifData }) => {
-          if (notifData) {
+          title: statusTitle,
+          description: statusDesc,
+          entityType: 'referral',
+          entityId: id,
+        }).then(({ id: notifId, error }) => {
+          if (error) {
+            console.error('[notifications] referral status delivery failed:', error)
+            logClientError(`notify_user referral_${status} (referral ${id}) failed: ${error}`, 'notifications', 'error')
+            toast.warning('Referral updated — but the notification to the requester could not be delivered')
+            return
+          }
+          if (notifId) {
             setNotifications((prev) => [{
-              id: notifData.id,
-              type: mapNotificationType(notifData.type),
-              title: notifData.title,
-              description: notifData.description ?? '',
-              time: formatRelativeTime(notifData.created_at),
-              read: notifData.read ?? false,
+              id: notifId,
+              type: mapNotificationType(`referral_${status}`),
+              title: statusTitle,
+              description: statusDesc,
+              time: formatRelativeTime(new Date().toISOString()),
+              read: false,
             }, ...prev])
           }
-        }, () => {
         })
       }
       if (status === 'accepted') {
@@ -1337,23 +1354,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // Non-critical
     }
     if (req?.requesterId) {
-      supabase.from('notifications').insert({
-        user_id: req.requesterId,
+      const submittedTitle = 'Referral Submitted'
+      const submittedDesc = `Your referral for ${req.role} has been submitted to the company`
+      notifyUser({
+        userId: req.requesterId,
         type: 'referral_submitted',
-        title: 'Referral Submitted',
-        description: `Your referral for ${req.role} has been submitted to the company`,
-      }).select().single().then(({ data: notifData }) => {
-        if (notifData) {
+        title: submittedTitle,
+        description: submittedDesc,
+        entityType: 'referral',
+        entityId: id,
+      }).then(({ id: notifId, error }) => {
+        if (error) {
+          console.error('[notifications] referral_submitted delivery failed:', error)
+          logClientError(`notify_user referral_submitted (referral ${id}) failed: ${error}`, 'notifications', 'error')
+          toast.warning('Referral submitted — but the notification to the requester could not be delivered')
+          return
+        }
+        if (notifId) {
           setNotifications((prev) => [{
-            id: notifData.id,
-            type: mapNotificationType(notifData.type),
-            title: notifData.title,
-            description: notifData.description ?? '',
-            time: formatRelativeTime(notifData.created_at),
-            read: notifData.read ?? false,
+            id: notifId,
+            type: mapNotificationType('referral_submitted'),
+            title: submittedTitle,
+            description: submittedDesc,
+            time: formatRelativeTime(new Date().toISOString()),
+            read: false,
           }, ...prev])
         }
-      }, () => {
       })
     }
   }, [requests])
@@ -1394,25 +1420,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
     })
     if (req?.professionalId) {
-      supabase.from('notifications').insert({
-        user_id: req.professionalId,
-        type: newStatus === 'application_submitted' ? 'application_submitted' : 'referral_closed',
-        title: newStatus === 'application_submitted' ? 'Application Submitted' : 'Referral Closed',
-        description: newStatus === 'application_submitted'
-          ? `${req.student} has applied for ${req.role}`
-          : `The referral process for ${req.role} has been closed`,
-      }).select().single().then(({ data: notifData }) => {
-        if (notifData) {
+      const appStatusType = newStatus === 'application_submitted' ? 'application_submitted' : 'referral_closed'
+      const appStatusTitle = newStatus === 'application_submitted' ? 'Application Submitted' : 'Referral Closed'
+      const appStatusDesc = newStatus === 'application_submitted'
+        ? `${req.student} has applied for ${req.role}`
+        : `The referral process for ${req.role} has been closed`
+      notifyUser({
+        userId: req.professionalId,
+        type: appStatusType,
+        title: appStatusTitle,
+        description: appStatusDesc,
+        entityType: 'referral',
+        entityId: id,
+      }).then(({ id: notifId, error }) => {
+        if (error) {
+          console.error('[notifications] application status delivery failed:', error)
+          logClientError(`notify_user ${appStatusType} (referral ${id}) failed: ${error}`, 'notifications', 'error')
+          toast.warning('Referral updated — but the notification to the professional could not be delivered')
+          return
+        }
+        if (notifId) {
           setNotifications((prev) => [{
-            id: notifData.id,
-            type: mapNotificationType(notifData.type),
-            title: notifData.title,
-            description: notifData.description ?? '',
-            time: formatRelativeTime(notifData.created_at),
-            read: notifData.read ?? false,
+            id: notifId,
+            type: mapNotificationType(appStatusType),
+            title: appStatusTitle,
+            description: appStatusDesc,
+            time: formatRelativeTime(new Date().toISOString()),
+            read: false,
           }, ...prev])
         }
-      }, () => {
       })
     }
   }, [requests])

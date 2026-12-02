@@ -85,30 +85,37 @@ export function BrowseJobsView() {
   useEffect(() => {
     if (!user) return
     const loadBookmarks = async () => {
-      const { data } = await supabase
-        .from('bookmarks')
-        .select('professional_id')
+      const { data, error } = await supabase
+        .from('job_bookmarks')
+        .select('job_id')
         .eq('user_id', user.id)
-      if (data) setBookmarkedIds(new Set(data.map((b: { professional_id: string }) => b.professional_id)))
+      if (error) {
+        console.error('Failed to load job bookmarks:', error)
+        return
+      }
+      if (data) setBookmarkedIds(new Set(data.map((b: { job_id: string }) => b.job_id)))
     }
     loadBookmarks()
   }, [user])
 
   const toggleBookmark = async (jobId: string) => {
     if (!user) return
-    try {
-      if (bookmarkedIds.has(jobId)) {
-        await supabase.from('bookmarks').delete().eq('user_id', user.id).eq('professional_id', jobId)
-        setBookmarkedIds(prev => { const n = new Set(prev); n.delete(jobId); return n })
-        toast.success('Bookmark removed')
-      } else {
-        await supabase.from('bookmarks').insert({ user_id: user.id, professional_id: jobId })
-        setBookmarkedIds(prev => new Set(prev).add(jobId))
-        toast.success('Job bookmarked')
-      }
-    } catch {
+    const wasBookmarked = bookmarkedIds.has(jobId)
+    const { error } = wasBookmarked
+      ? await supabase.from('job_bookmarks').delete().eq('user_id', user.id).eq('job_id', jobId)
+      : await supabase.from('job_bookmarks').insert({ user_id: user.id, job_id: jobId })
+    if (error) {
+      console.error('Failed to update job bookmark:', error)
       toast.error('Failed to update bookmark')
+      return
     }
+    setBookmarkedIds(prev => {
+      const next = new Set(prev)
+      if (wasBookmarked) next.delete(jobId)
+      else next.add(jobId)
+      return next
+    })
+    toast.success(wasBookmarked ? 'Bookmark removed' : 'Job bookmarked')
   }
 
   const shareJob = (e: React.MouseEvent, jobId: string) => {
@@ -216,7 +223,7 @@ export function BrowseJobsView() {
                     </div>
                     <div className="mt-auto flex gap-2 pt-4">
                       <div className="flex-1">
-                        <Button size="sm" className="w-full rounded-full bg-primary text-xs shadow-sm hover:shadow-md transition-all duration-200" onClick={(e) => e.preventDefault()}>
+                        <Button size="sm" className="w-full rounded-full bg-primary text-xs shadow-sm hover:shadow-md transition-all duration-200">
                           View Details
                         </Button>
                       </div>

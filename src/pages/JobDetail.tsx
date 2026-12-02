@@ -147,12 +147,16 @@ export default function JobDetailPage() {
   useEffect(() => {
     if (!user || !id) return
     const check = async () => {
-      const { data } = await supabase
-        .from('bookmarks')
-        .select('user_id')
+      const { data, error } = await supabase
+        .from('job_bookmarks')
+        .select('job_id')
         .eq('user_id', user.id)
-        .eq('professional_id', id)
+        .eq('job_id', id)
         .maybeSingle()
+      if (error) {
+        console.error('Failed to load job bookmark:', error)
+        return
+      }
       setBookmarked(!!data)
     }
     check()
@@ -162,16 +166,18 @@ export default function JobDetailPage() {
     if (!user || !id) return
     setBookmarkLoading(true)
     try {
-      if (bookmarked) {
-        await supabase.from('bookmarks').delete().eq('user_id', user.id).eq('professional_id', id)
-        setBookmarked(false)
-        toast.success('Bookmark removed')
-      } else {
-        await supabase.from('bookmarks').insert({ user_id: user.id, professional_id: id })
-        setBookmarked(true)
-        toast.success('Job bookmarked')
+      const { error } = bookmarked
+        ? await supabase.from('job_bookmarks').delete().eq('user_id', user.id).eq('job_id', id)
+        : await supabase.from('job_bookmarks').insert({ user_id: user.id, job_id: id })
+      if (error) {
+        console.error('Failed to update job bookmark:', error)
+        toast.error('Failed to update bookmark')
+        return
       }
-    } catch {
+      setBookmarked(!bookmarked)
+      toast.success(bookmarked ? 'Bookmark removed' : 'Job bookmarked')
+    } catch (err) {
+      console.error('Failed to update job bookmark:', err)
       toast.error('Failed to update bookmark')
     } finally {
       setBookmarkLoading(false)

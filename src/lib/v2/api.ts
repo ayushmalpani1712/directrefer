@@ -172,15 +172,10 @@ export async function notifyStateChange(
   description: string,
   type: string = 'system'
 ): Promise<void> {
-  try {
-    await supabase.from('notifications').insert({
-      user_id: userId,
-      type,
-      title,
-      description,
-    })
-  } catch (e) {
-    console.error('Failed to create notification:', e)
+  const { notifyUser } = await import('@/lib/notifications')
+  const { error } = await notifyUser({ userId, type, title, description })
+  if (error) {
+    console.error('Failed to create notification:', error)
   }
 }
 

@@ -230,6 +230,27 @@ export async function notifyJobDeadlineApproaching(jobTitle: string, daysLeft: n
   })
 }
 
+export async function notifyUser(opts: {
+  userId: string
+  type: string
+  title: string
+  description?: string
+  entityType?: string
+  entityId?: string
+}): Promise<{ id: string | null; error: string | null }> {
+  const { supabase } = await import('@/lib/supabase')
+  const { data, error } = await supabase.rpc('notify_user', {
+    p_user_id: opts.userId,
+    p_type: opts.type,
+    p_title: opts.title,
+    p_description: opts.description ?? null,
+    p_entity_type: opts.entityType ?? null,
+    p_entity_id: opts.entityId ?? null,
+  })
+  if (error) return { id: null, error: error.message }
+  return { id: (data as string | null) ?? null, error: null }
+}
+
 export async function subscribeToNotifications(
   userId: string,
   onNotification: (notification: {
