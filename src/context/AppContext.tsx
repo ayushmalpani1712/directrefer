@@ -21,6 +21,7 @@ import { notifyNewMessage, notifyReferralUpdate, notifyUser, requestNotification
 import { setWorkspaceCookie, getWorkspaceCookie, clearWorkspaceCookie } from '@/lib/utils'
 import { logClientError } from '@/lib/db'
 import { recordStateTransition } from '@/lib/v2/state-history'
+import { autoAwardOnAcceptance } from '@/lib/incentives'
 
 async function loadDb() {
   return await import('@/lib/db')
@@ -1264,6 +1265,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       if (status === 'accepted') {
         setNpsOpen(true)
+        if (req.professionalId) {
+          autoAwardOnAcceptance(id, req.professionalId).then((award) => {
+            if (!award) {
+              toast.warning('Referral accepted — but the incentive award could not be recorded')
+            }
+          })
+        }
       }
       if (req.studentEmail) {
         const professional = professionals.find((p) => p.id === req.professionalId)

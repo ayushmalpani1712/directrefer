@@ -17,13 +17,13 @@ import {
 
 interface IncentiveRecord {
   id: string
-  user_id: string
+  professional_id: string
   user_name?: string
   user_email?: string
-  type: string
-  points: number
+  incentive_type: string
+  amount: number
   status: string
-  reference_id: string | null
+  referral_id: string | null
   created_at: string
 }
 
@@ -69,7 +69,7 @@ export default function IncentiveAdmin() {
 
       const records = (data ?? []) as IncentiveRecord[]
 
-      const userIds = [...new Set(records.map((r) => r.user_id))]
+      const userIds = [...new Set(records.map((r) => r.professional_id))]
       let userMap: Record<string, { full_name?: string; email?: string }> = {}
 
       if (userIds.length > 0) {
@@ -85,15 +85,15 @@ export default function IncentiveAdmin() {
 
       const enriched = records.map((r) => ({
         ...r,
-        user_name: userMap[r.user_id]?.full_name || 'Unknown',
-        user_email: userMap[r.user_id]?.email || '',
+        user_name: userMap[r.professional_id]?.full_name || 'Unknown',
+        user_email: userMap[r.professional_id]?.email || '',
       }))
 
       setIncentives(enriched)
 
       const allRecords = enriched as IncentiveRecord[]
       setStats({
-        total_points: allRecords.reduce((sum, r) => sum + (r.points || 0), 0),
+        total_points: allRecords.reduce((sum, r) => sum + (r.amount || 0), 0),
         pending_count: allRecords.filter((r) => r.status === 'pending').length,
         approved_count: allRecords.filter((r) => r.status === 'approved').length,
         rejected_count: allRecords.filter((r) => r.status === 'rejected').length,
@@ -200,26 +200,26 @@ export default function IncentiveAdmin() {
       },
     },
     {
-      key: 'type',
+      key: 'incentive_type',
       label: 'Type',
       sortable: true,
       render: (row: Record<string, unknown>) => {
         const r = row as unknown as IncentiveRecord
         return (
           <div className="flex items-center gap-2">
-            {getTypeIcon(r.type)}
-            <span className="capitalize">{r.type}</span>
+            {getTypeIcon(r.incentive_type)}
+            <span className="capitalize">{r.incentive_type}</span>
           </div>
         )
       },
     },
     {
-      key: 'points',
-      label: 'Points',
+      key: 'amount',
+      label: 'Amount',
       sortable: true,
       render: (row: Record<string, unknown>) => {
         const r = row as unknown as IncentiveRecord
-        return <span className="font-semibold">{r.points}</span>
+        return <span className="font-semibold">{r.amount}</span>
       },
     },
     {

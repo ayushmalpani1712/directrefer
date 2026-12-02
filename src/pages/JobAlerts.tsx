@@ -111,6 +111,7 @@ export default function JobAlerts() {
       if (error) {
         toast.error('Failed to save alert')
         setAlerts((prev) => prev.filter((a) => a.id !== optimistic.id))
+        setLoading(false)
         return
       }
       const { data } = await supabase

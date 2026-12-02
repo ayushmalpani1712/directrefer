@@ -92,3 +92,56 @@ export async function getV2FeatureFlags(): Promise<{
   ])
   return { trustScores, stateHistory, screening, applications, matches }
 }
+
+// ── Settings "V2 Migration Status" panel ─────────────────────────────────────
+// Fresh probe on every mount (deliberately NOT cached in localStorage, so a
+// just-run migration shows up immediately). Presence is classified so that a
+// deny-by-default table (42501 permission denied) still counts as existing —
+// only "table not in schema cache" is Missing, and anything unclassifiable
+// stays Unknown so the panel can never claim All Ready on a failed check.
+
+export const REQUIRED_V2_TABLES = [
+  'trust_scores',
+  'state_history',
+  'screening_criteria',
+  'applications',
+  'matches',
+  'referrals',
+  'notifications',
+  'job_bookmarks',
+  'referral_incentives',
+  'job_alerts',
+  'password_history',
+  'session_invalidations',
+  'suspicious_activity',
+  'company_members',
+  'screening_references',
+  'connection_stats',
+  'trust_score_adjustments',
+] as const
+
+export type TablePresence = 'present' | 'missing' | 'unknown'
+
+async function probePresence(tableName: string): Promise<TablePresence> {
+  try {
+    const { error } = await supabase.from(tableName).select('*').limit(1)
+    if (!error) return 'present'
+    const code = (error as { code?: string }).code ?? ''
+    const message = (error.message ?? '').toLowerCase()
+    if (code === 'PGRST205' || message.includes('could not find the table')) return 'missing'
+    if (
+      code === '42501' || code === 'PGRST204' || code === '42703' ||
+      message.includes('permission denied')
+    ) return 'present'
+    return 'unknown'
+  } catch {
+    return 'unknown'
+  }
+}
+
+export async function checkRequiredTables(): Promise<Record<string, TablePresence>> {
+  const entries = await Promise.all(
+    REQUIRED_V2_TABLES.map(async (table) => [table, await probePresence(table)] as const),
+  )
+  return Object.fromEntries(entries)
+}

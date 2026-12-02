@@ -23,7 +23,6 @@ import { ListSkeleton } from '@/components/ui/skeleton'
 import ResumePreview from '@/components/ResumePreview'
 import { runCandidateScreening } from '@/lib/v2/api'
 import { onReferralAccepted, onReferralRejected } from '@/lib/v2/behaviorScore'
-import { autoAwardOnAcceptance } from '@/lib/incentives'
 
 const TABS: { key: ReferralStatus | 'all'; label: string }[] = [
   { key: 'requested', label: 'New' },
@@ -318,7 +317,6 @@ export default function ReferralInbox() {
     toast.success(`Accepted ${studentName} — they'll be notified`)
     if (ME.id) {
       onReferralAccepted(ME.id).catch(() => {})
-      autoAwardOnAcceptance(requestId, ME.id).catch(() => {})
     }
     if (requesterId) {
       setScreeningLoading(requestId)
