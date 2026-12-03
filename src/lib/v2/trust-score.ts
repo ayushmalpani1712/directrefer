@@ -24,6 +24,8 @@ export interface TrustScore {
 
 // ── Score Calculation ──────────────────────────────────────────────────────
 
+const NEUTRAL_SCORE = 13
+
 /**
  * Calculate trust score components for a professional.
  * Each component is 0-25 points. Total is 0-100.
@@ -51,26 +53,40 @@ export async function calculateTrustScore(userId: string): Promise<TrustScore> {
   ))
 
   // Component 2: Acceptance Rate (0-25)
-  // accepted / total referrals * 25
+  // accepted / total referrals * 25; neutral when there is no referral history to judge
   const totalReferrals = referrals?.length ?? 0
   const acceptedReferrals = referrals?.filter(r => r.status === 'accepted').length ?? 0
   const acceptanceRate = totalReferrals > 0
     ? Math.round((acceptedReferrals / totalReferrals) * 25)
-    : 0
+    : NEUTRAL_SCORE
 
   // Component 3: Referral Quality (0-25)
   // Based on success_rate: >80% = 25, 60-80% = 20, 40-60% = 15, 20-40% = 10, <20% = 5
   const successRate = profile?.success_rate ?? 0
-  const referralQuality = Math.max(0, Math.min(25,
-    successRate >= 80 ? 25 :
-    successRate >= 60 ? 20 :
-    successRate >= 40 ? 15 :
-    successRate >= 20 ? 10 : 5
-  ))
+  const referralQuality = totalReferrals > 0
+    ? Math.max(0, Math.min(25,
+        successRate >= 80 ? 25 :
+        successRate >= 60 ? 20 :
+        successRate >= 40 ? 15 :
+        successRate >= 20 ? 10 : 5
+      ))
+    : NEUTRAL_SCORE
 
   // Component 4: Profile Quality (0-25)
-  // Based on profile_completeness percentage
-  const profileQuality = Math.round((profile?.profile_completeness ?? 0) / 100 * 25)
+  // Derived from the profile row itself — profile_completeness is never written by
+  // the app. Below half-complete it sits at the neutral midpoint so an unfinished
+  // profile never scores below one that does not exist yet.
+  const profilePoints =
+    (profile?.job_title ? 15 : 0) +
+    (profile?.company_name ? 15 : 0) +
+    (profile?.bio && profile.bio.length > 50 ? 20 : 0) +
+    (profile?.skills && profile.skills.length > 0 ? 15 : 0) +
+    (profile?.years_experience && profile.years_experience > 0 ? 10 : 0) +
+    (profile?.referral_policy ? 10 : 0) +
+    (profile?.github_url ? 5 : 0)
+  const profileQuality = profilePoints >= 45
+    ? Math.round((profilePoints / 90) * 25)
+    : NEUTRAL_SCORE
 
   const totalScore = responseReliability + acceptanceRate + referralQuality + profileQuality
   const tier = getTier(totalScore)
@@ -109,7 +125,7 @@ export async function recalculateAndPersist(userId: string): Promise<TrustScore>
     .from('trust_scores')
     .select('version')
     .eq('user_id', userId)
-    .single()
+    .maybeSingle()
 
   const newVersion = (existing?.version ?? 0) + 1
 
@@ -168,7 +184,7 @@ export async function getTrustScore(userId: string): Promise<TrustScore | null> 
     .from('trust_scores')
     .select('*')
     .eq('user_id', userId)
-    .single()
+    .maybeSingle()
 
   return data as TrustScore | null
 }
@@ -232,7 +248,7 @@ export async function manualOverrideTrustScore(
       .from('trust_scores')
       .select('version')
       .eq('user_id', userId)
-      .single()
+      .maybeSingle()
 
     const newVersion = (existing?.version ?? 0) + 1
 

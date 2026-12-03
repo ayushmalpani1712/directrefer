@@ -667,7 +667,8 @@ function RecruiterJobsManager() {
     if (!job) return
     const newStage = job.stage === 'Active' ? 'Paused' : 'Active'
     updateJob(jobId, { stage: newStage })
-    toast.success(`Job ${newStage === 'Paused' ? 'paused' : 'resumed'}`)
+    if (job.stage === 'Draft') toast.success('Job published')
+    else toast.success(`Job ${newStage === 'Paused' ? 'paused' : 'resumed'}`)
   }
 
   const toggleSelectJob = (jobId: string) => {
@@ -1164,6 +1165,11 @@ function RecruiterJobsManager() {
                             <Button variant="ghost" size="icon" onClick={() => startEdit(j.id)}>
                               <Pencil className="h-4 w-4" />
                             </Button>
+                            {j.stage === 'Draft' && (
+                              <Button variant="ghost" size="icon" onClick={() => handlePauseResume(j.id)} title="Publish job" aria-label="Publish job">
+                                <Play className="h-4 w-4 text-emerald-500" />
+                              </Button>
+                            )}
                             {j.stage === 'Active' && (
                               <Button variant="ghost" size="icon" onClick={() => setPauseTargetId(j.id)}>
                                 <Pause className="h-4 w-4 text-amber-500" />

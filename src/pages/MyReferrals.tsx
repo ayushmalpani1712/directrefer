@@ -177,38 +177,46 @@ export default function MyReferrals() {
         <div className="space-y-4">
           {filtered.map((r, i) => {
             const p = professionals.find((x) => x.id === r.professionalId)
-            if (!p) return null
+            const proName = p?.name ?? 'Professional'
+            const proCompany = p?.company ?? ''
+            const identity = (
+              <>
+                <GAvatar name={proName} color={p?.gradient} className="h-12 w-12 text-sm" />
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold group-hover:text-primary transition-colors">{r.role}</div>
+                  <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+                    {p && <CompanyChip name={p.company} className="h-4.5 w-4.5 text-[8px]" />}
+                    {p ? `${p.company} · via ${p.name} · ${r.date}` : `Professional unavailable · ${r.date}`}
+                  </div>
+                  {r.relationshipType && (
+                    <div className="mt-1 flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                        <Users className="h-2.5 w-2.5" /> {REFERRAL_RELATIONSHIPS.find((rel) => rel.value === r.relationshipType)?.label}
+                      </span>
+                      {r.policyAcknowledged && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                          <ShieldCheck className="h-2.5 w-2.5" /> Acknowledged
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </>
+            )
             return (
               <motion.div key={r.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
                 <Card className="transition-colors hover:border-primary/20">
                   <CardContent className="p-5">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                      <Link to={profileUrl('professional', p.id, p.slug)} className="flex min-w-0 flex-1 items-center gap-3.5 group">
-                        <GAvatar name={p.name} color={p.gradient} className="h-12 w-12 text-sm" />
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-semibold group-hover:text-primary transition-colors">{r.role}</div>
-                          <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                            <CompanyChip name={p.company} className="h-4.5 w-4.5 text-[8px]" />
-                            {p.company} · via {p.name} · {r.date}
-                          </div>
-                          {r.relationshipType && (
-                            <div className="mt-1 flex items-center gap-1.5">
-                              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
-                                <Users className="h-2.5 w-2.5" /> {REFERRAL_RELATIONSHIPS.find((rel) => rel.value === r.relationshipType)?.label}
-                              </span>
-                              {r.policyAcknowledged && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                                  <ShieldCheck className="h-2.5 w-2.5" /> Acknowledged
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </Link>
+                      {p ? (
+                        <Link to={profileUrl('professional', p.id, p.slug)} className="flex min-w-0 flex-1 items-center gap-3.5 group">{identity}</Link>
+                      ) : (
+                        <div className="flex min-w-0 flex-1 items-center gap-3.5" aria-label="Professional profile unavailable">{identity}</div>
+                      )}
                       <div className="flex items-center gap-2">
                         <StatusBadge status={r.status} />
                         {r.status === 'accepted' && (
-                          <LinkedInShareButton role={r.role} company={p.company} professionalName={p.name} size="sm" showCopy={false} />
+                          <LinkedInShareButton role={r.role} company={proCompany} professionalName={proName} size="sm" showCopy={false} />
                         )}
                         {r.status === 'referral_submitted' && (
                           <Button size="sm" className="rounded-full bg-cyan-600 hover:bg-cyan-700" onClick={() => { updateApplicationStatus(r.id, 'application_submitted'); toast.success('Marked as applied') }}>
@@ -220,7 +228,7 @@ export default function MyReferrals() {
                             <Ban className="mr-1.5 h-3.5 w-3.5" /> Cancel
                           </Button>
                         )}
-                        <Button variant="outline" size="sm" className="rounded-full" onClick={async () => { const convId = await startConversation(p.id); if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`) }}><MessageSquare className="mr-1.5 h-3.5 w-3.5" /> Message</Button>
+                        <Button variant="outline" size="sm" className="rounded-full" onClick={async () => { const convId = await startConversation(r.professionalId); if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`) }}><MessageSquare className="mr-1.5 h-3.5 w-3.5" /> Message</Button>
                       </div>
                     </div>
 
