@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { checkRateLimit, checkServerRateLimit } from '@/lib/rateLimit'
+import { logAndCheckActivity } from '@/lib/suspiciousActivity'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -191,6 +192,10 @@ export default function RequestReferral() {
       })
       setStep(6)
       toast.success(`Referral request sent to ${pro?.name ?? 'professional'} for ${draft.role || pro?.openPositions[0] || 'Open role'}`)
+      void logAndCheckActivity('mass_referral', { professionalId: draft.professionalId })
+        .then(({ blocked }) => {
+          if (blocked) toast.warning('Unusual request volume detected on your account. Please slow down.')
+        })
     } catch {
       toast.error('Failed to send referral request. Please try again.')
     } finally {

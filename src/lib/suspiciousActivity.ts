@@ -1,5 +1,11 @@
 import { supabase } from '@/lib/supabase'
 
+// Suspicious-activity detection (database/50-wire-m8-features.sql).
+// The table grants no INSERT to clients — report/count run in SECURITY
+// DEFINER functions bound to auth.uid(); the admin keeps its existing
+// SELECT/UPDATE policies for the review UI. Timestamps are created_at (the
+// live table has no detected_at column).
+
 export type SuspiciousActivityType =
   | 'mass_referral'
   | 'rapid_screening'
@@ -12,7 +18,8 @@ export interface SuspiciousActivity {
   activity_type: SuspiciousActivityType
   details: Record<string, unknown>
   ip_address: string | null
-  detected_at: string
+  created_at: string
+  resolved: boolean
 }
 
 const THRESHOLDS: Record<SuspiciousActivityType, { count: number; windowMs: number }> = {
@@ -23,26 +30,15 @@ const THRESHOLDS: Record<SuspiciousActivityType, { count: number; windowMs: numb
 }
 
 export async function reportSuspiciousActivity(
-  userId: string,
   type: SuspiciousActivityType,
-  details: Record<string, unknown>,
-  ip?: string
+  details: Record<string, unknown>
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const { error } = await supabase
-      .from('suspicious_activity')
-      .insert({
-        user_id: userId,
-        activity_type: type,
-        details,
-        ip_address: ip ?? null,
-        detected_at: new Date().toISOString(),
-      })
-
-    if (error) {
-      return { success: false, error: error.message }
-    }
-
+    const { error } = await supabase.rpc('report_suspicious_activity', {
+      p_activity_type: type,
+      p_details: details,
+    })
+    if (error) return { success: false, error: error.message }
     return { success: true }
   } catch (err) {
     return {
@@ -53,44 +49,21 @@ export async function reportSuspiciousActivity(
 }
 
 export async function checkSuspiciousActivity(
-  userId: string,
-  type?: SuspiciousActivityType
+  type: SuspiciousActivityType
 ): Promise<{ isSuspicious: boolean; count: number; threshold?: number; error?: string }> {
   try {
-    const typesToCheck: SuspiciousActivityType[] = type ? [type] : (Object.keys(THRESHOLDS) as SuspiciousActivityType[])
-    let maxExceeded = false
-    let maxCount = 0
-    let maxThreshold = 0
-
-    for (const activityType of typesToCheck) {
-      const threshold = THRESHOLDS[activityType]
-      const windowStart = new Date(Date.now() - threshold.windowMs).toISOString()
-
-      const { count, error } = await supabase
-        .from('suspicious_activity')
-        .select('id', { count: 'exact', head: true })
-        .eq('user_id', userId)
-        .eq('activity_type', activityType)
-        .gte('detected_at', windowStart)
-
-      if (error) {
-        return { isSuspicious: false, count: 0, error: error.message }
-      }
-
-      const currentCount = count ?? 0
-      if (currentCount > threshold.count) {
-        maxExceeded = true
-        if (currentCount > maxCount) {
-          maxCount = currentCount
-          maxThreshold = threshold.count
-        }
-      }
-    }
-
+    const threshold = THRESHOLDS[type]
+    const windowStart = new Date(Date.now() - threshold.windowMs).toISOString()
+    const { data, error } = await supabase.rpc('count_suspicious_activity', {
+      p_activity_type: type,
+      p_window_start: windowStart,
+    })
+    if (error) return { isSuspicious: false, count: 0, error: error.message }
+    const count = typeof data === 'number' ? data : 0
     return {
-      isSuspicious: maxExceeded,
-      count: maxCount,
-      threshold: maxThreshold || undefined,
+      isSuspicious: count > threshold.count,
+      count,
+      threshold: threshold.count,
     }
   } catch (err) {
     return {
@@ -102,29 +75,26 @@ export async function checkSuspiciousActivity(
 }
 
 export async function getRecentSuspiciousActivity(
-  userId: string,
   limit = 20
 ): Promise<{ activities: SuspiciousActivity[]; error?: string }> {
   try {
     const { data, error } = await supabase
       .from('suspicious_activity')
-      .select('id, user_id, activity_type, details, ip_address, detected_at')
-      .eq('user_id', userId)
-      .order('detected_at', { ascending: false })
+      .select('id, user_id, activity_type, details, ip_address, created_at, resolved')
+      .order('created_at', { ascending: false })
       .limit(limit)
 
-    if (error) {
-      return { activities: [], error: error.message }
-    }
+    if (error) return { activities: [], error: error.message }
 
     return {
       activities: (data ?? []).map((row) => ({
         id: row.id,
-        user_id: row.user_id,
+        user_id: row.user_id ?? '',
         activity_type: row.activity_type as SuspiciousActivityType,
         details: (row.details as Record<string, unknown>) ?? {},
         ip_address: row.ip_address,
-        detected_at: row.detected_at,
+        created_at: row.created_at,
+        resolved: Boolean(row.resolved),
       })),
     }
   } catch (err) {
@@ -136,12 +106,10 @@ export async function getRecentSuspiciousActivity(
 }
 
 export async function logAndCheckActivity(
-  userId: string,
   type: SuspiciousActivityType,
-  details: Record<string, unknown>,
-  ip?: string
+  details: Record<string, unknown>
 ): Promise<{ blocked: boolean; error?: string }> {
-  await reportSuspiciousActivity(userId, type, details, ip)
-  const check = await checkSuspiciousActivity(userId, type)
+  await reportSuspiciousActivity(type, details)
+  const check = await checkSuspiciousActivity(type)
   return { blocked: check.isSuspicious, error: check.error }
 }

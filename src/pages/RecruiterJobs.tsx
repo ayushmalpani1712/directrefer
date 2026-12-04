@@ -23,6 +23,7 @@ import { ListSkeleton } from '@/components/ui/skeleton'
 import { supabase } from '@/lib/supabase'
 import { profileUrl } from '@/data/constants'
 import { jobTemplates, type JobTemplate } from '@/data/jobTemplates'
+import { logAndCheckActivity } from '@/lib/suspiciousActivity'
 
 const STAGE_COLORS: Record<string, string> = {
   Applied: 'border-t-slate-400',
@@ -96,6 +97,14 @@ export function BrowseJobsView() {
       if (data) setBookmarkedIds(new Set(data.map((b: { job_id: string }) => b.job_id)))
     }
     loadBookmarks()
+  }, [user])
+
+  useEffect(() => {
+    if (!user) return
+    void logAndCheckActivity('data_scraper', { source: 'browse_jobs' })
+      .then(({ blocked }) => {
+        if (blocked) toast.warning('Unusual browsing volume detected. Please slow down.')
+      })
   }, [user])
 
   const toggleBookmark = async (jobId: string) => {

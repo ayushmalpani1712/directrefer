@@ -1,34 +1,18 @@
 import { supabase } from '@/lib/supabase'
 
-const MAX_HISTORY = 5
+// Server-side password history (database/50-wire-m8-features.sql).
+// The table is deny-all for clients; both operations run in SECURITY DEFINER
+// functions that hash with bcrypt (pgcrypto) and read auth.uid() only.
 
-async function sha256(message: string): Promise<string> {
-  const msgBuffer = new TextEncoder().encode(message)
-  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer)
-  const hashArray = Array.from(new Uint8Array(hashBuffer))
-  return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('')
-}
-
-export async function checkPasswordHistory(
-  userId: string,
+export async function checkPasswordReuse(
   newPassword: string
 ): Promise<{ isReused: boolean; error?: string }> {
   try {
-    const { data, error } = await supabase
-      .from('password_history')
-      .select('password_hash')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(MAX_HISTORY)
-
-    if (error) {
-      return { isReused: false, error: error.message }
-    }
-
-    const newHash = await sha256(newPassword)
-    const isReused = (data ?? []).some((entry) => entry.password_hash === newHash)
-
-    return { isReused }
+    const { data, error } = await supabase.rpc('check_password_reuse', {
+      p_password: newPassword,
+    })
+    if (error) return { isReused: false, error: error.message }
+    return { isReused: Boolean(data) }
   } catch (err) {
     return {
       isReused: false,
@@ -37,32 +21,14 @@ export async function checkPasswordHistory(
   }
 }
 
-export async function recordPassword(
-  userId: string,
-  passwordHash: string
+export async function recordPasswordHistory(
+  newPassword: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const { error } = await supabase
-      .from('password_history')
-      .insert({
-        user_id: userId,
-        password_hash: passwordHash,
-        created_at: new Date().toISOString(),
-      })
-
-    if (error) {
-      return { success: false, error: error.message }
-    }
-
-    const { error: trimError } = await supabase.rpc('trim_password_history', {
-      p_user_id: userId,
-      p_max_count: MAX_HISTORY,
+    const { error } = await supabase.rpc('record_password_history', {
+      p_password: newPassword,
     })
-
-    if (trimError) {
-      console.warn('Failed to trim password history:', trimError.message)
-    }
-
+    if (error) return { success: false, error: error.message }
     return { success: true }
   } catch (err) {
     return {
@@ -70,12 +36,4 @@ export async function recordPassword(
       error: err instanceof Error ? err.message : 'Failed to record password',
     }
   }
-}
-
-export async function hashAndRecordPassword(
-  userId: string,
-  newPassword: string
-): Promise<{ success: boolean; error?: string }> {
-  const hash = await sha256(newPassword)
-  return recordPassword(userId, hash)
 }

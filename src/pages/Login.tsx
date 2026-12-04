@@ -89,7 +89,7 @@ export default function Login() {
   const { signIn, signUp, signInWithLinkedIn } = useAuth()
   const { role, roleLoaded, authed } = useApp()
   const navigate = useNavigate()
-  const [selected, setSelected] = useState<Role | null>(null)
+  const [selected, setSelected] = useState<Role | null>('student')
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')

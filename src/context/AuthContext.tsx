@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useState, useCallback, useMemo, u
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 import { isPwnedPassword } from '@/lib/hibp'
+import { checkSessionInvalidation } from '@/lib/sessionInvalidation'
+import { logAndCheckActivity } from '@/lib/suspiciousActivity'
 import type { User, Session } from '@supabase/supabase-js'
 
 interface AuthState {
@@ -79,7 +81,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(s)
       setUser(s?.user ?? null)
       if (s?.user) {
-        // Run ensureUserRow + workspace fetch in parallel instead of sequentially
+        // M8 session invalidation: must run BEFORE ensureUserRow, which rewrites
+        // users.last_login_at on every load and would mask an active admin kick.
+        const inv = await checkSessionInvalidation()
+        if (inv.error) console.warn('Session invalidation check failed:', inv.error)
+        if (inv.isInvalidated) {
+          toast.error('Your session was ended by an administrator. Please sign in again.')
+          await supabase.auth.signOut()
+          setLoading(false)
+          initializedRef.current = true
+          return
+        }
+        // Run ensureUserRow + workspace fetch in parallel instead of sequential
         await Promise.all([
           ensureUserRow(s.user).catch((err) => { console.error('Failed to ensure user row:', err); toast.error('Failed to initialize profile') }),
           syncAuthState(s.user),
@@ -129,6 +142,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (hasOAuthTokens || hasCodeInSearch) {
           window.history.replaceState({}, '', window.location.pathname + window.location.hash.split('?')[0])
         }
+        // Refresh last_login_at on every real sign-in (password signIn already
+        // does this; OAuth did not). Without it, an OAuth user re-logging in
+        // after an admin kick would stay "invalidated" on every app load until
+        // the invalidation expires.
+        if (s?.user) ensureUserRow(s.user).catch(() => {})
+        void logAndCheckActivity('bulk_login', { event: 'SIGNED_IN' })
+          .then(({ blocked }) => {
+            if (blocked) toast.warning('Unusual sign-in volume detected. Please wait a few minutes before trying again.')
+          })
       }
     })
 

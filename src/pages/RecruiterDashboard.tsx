@@ -13,6 +13,7 @@ import { DataCard } from '@/components/ui/card-primitives'
 import { EmptyState } from '@/components/ui/empty-state'
 import { GAvatar } from '@/components/ui-kit'
 import { TrustBadge } from '@/components/TrustBadge'
+import { CompanyTeam } from '@/components/CompanyTeam'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/AppContext'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -63,6 +64,16 @@ export default function RecruiterDashboard() {
     responseRate: 0, verified: false,
   })
   const profileLoadedRef = useRef(false)
+  const [teamCompanyId, setTeamCompanyId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!user) return
+    let cancelled = false
+    void supabase.rpc('claim_company').then(({ data, error }) => {
+      if (!cancelled && !error && typeof data === 'string') setTeamCompanyId(data)
+    })
+    return () => { cancelled = true }
+  }, [user])
 
   useEffect(() => {
     const loadCompany = async () => {
@@ -581,6 +592,11 @@ export default function RecruiterDashboard() {
           </Card>
         </div>
       </div>
+
+      {/* Team Management */}
+      {teamCompanyId && user && (
+        <CompanyTeam companyId={teamCompanyId} currentUserId={user.id} />
+      )}
     </div>
   )
 }

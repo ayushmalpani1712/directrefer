@@ -22,6 +22,7 @@ import { getMessagesPath, ROLE_ROUTE, getRoleFromPath } from '@/data/constants'
 import { generateInviteCode, fetchUserInviteStats, getInviteUrl } from '@/lib/invites'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
+import { IncentiveTracker } from '@/components/IncentiveTracker'
 import { LazyArea, LazyAreaChart, LazyCartesianGrid, LazyResponsiveContainer, LazyTooltip, LazyXAxis, LazyYAxis } from '@/components/Charts'
 
 function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ name: string; value: number; color?: string }>; label?: string }) {
@@ -193,6 +194,9 @@ export default function ProfessionalDashboard() {
 
       {/* Trust Score History */}
       {user?.id && <TrustScoreHistory userId={user.id} />}
+
+      {/* Referral Incentives */}
+      <IncentiveTracker />
 
       {/* Find Candidates CTA */}
       <Link to="/professional/talent" className="block">

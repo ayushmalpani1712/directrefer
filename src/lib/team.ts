@@ -30,7 +30,7 @@ export async function getCompanyMembers(companyId: string): Promise<CompanyMembe
       user:users!company_members_user_id_fkey(id, full_name, email, avatar_url)
     `)
     .eq('company_id', companyId)
-    .order('created_at', { ascending: true })
+    .order('invited_at', { ascending: true })
 
   if (error) throw error
   return (data ?? []) as CompanyMember[]

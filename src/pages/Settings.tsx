@@ -23,6 +23,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { supabase } from '@/lib/supabase'
 import { isPwnedPassword } from '@/lib/hibp'
+import { checkPasswordReuse, recordPasswordHistory } from '@/lib/passwordHistory'
 import { cn } from '@/lib/utils'
 
 interface Session {
@@ -545,10 +546,18 @@ export default function Settings() {
         toast.error('This password has appeared in a data breach. Please choose a different one.')
         return
       }
+      const reuse = await checkPasswordReuse(newPassword)
+      if (reuse.isReused) {
+        toast.error('You have used this password recently. Please choose a new one.')
+        return
+      }
       const { error } = await supabase.auth.updateUser({ password: newPassword })
       if (error) {
         toast.error(error.message)
       } else {
+        void recordPasswordHistory(newPassword).then(({ error: histErr }) => {
+          if (histErr) console.warn('Failed to record password history:', histErr)
+        })
         toast.success('Password updated')
         setCurrentPassword('')
         setNewPassword('')

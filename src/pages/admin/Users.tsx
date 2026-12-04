@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import {
-  Ban, CheckCircle2, Trash2, Search, Download, RefreshCw, Pencil,
+  Ban, CheckCircle2, Trash2, Search, Download, RefreshCw, Pencil, LogOut,
   Users, Eye, Loader2, BadgeCheck, UserSquare,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -19,6 +19,7 @@ import {
   type AdminUserFull, type AdminUserDetail,
 } from '@/lib/db'
 import { exportUsersCSV } from '@/lib/export'
+import { invalidateUserSession } from '@/lib/sessionInvalidation'
 
 type RoleTab = 'all' | 'job-seekers' | 'professionals' | 'recruiters'
 
@@ -133,6 +134,20 @@ export default function AdminUsers() {
       toast.error('Failed to update role')
     }
     setEditingUserId(null)
+  }
+
+  const handleSignOutSessions = async (userId: string) => {
+    try {
+      const res = await invalidateUserSession(userId, 'admin sign-out')
+      if (res.success) {
+        toast.success('User will be signed out on their next app load')
+        void logAdminAction('invalidated_user_session', userId, {})
+      } else {
+        toast.error(res.error ?? 'Failed to sign out user')
+      }
+    } catch {
+      toast.error('Failed to sign out user')
+    }
   }
 
   const openMasterEditor = async (userId: string) => {
@@ -488,7 +503,7 @@ export default function AdminUsers() {
                   <div className="hidden md:block w-28 shrink-0 text-xs text-muted-foreground">
                     {u.created_at ? new Date(u.created_at).toLocaleDateString() : '?'}
                   </div>
-                  <div className="flex shrink-0 items-center gap-1 w-20 sm:w-24 justify-end">
+                  <div className="flex shrink-0 items-center gap-1 w-32 sm:w-40 justify-end">
                     {editingUserId === u.id ? (
                       <>
                         <Button variant="ghost" size="sm" onClick={saveEditUser} className="text-emerald-600">Save</Button>
@@ -501,6 +516,9 @@ export default function AdminUsers() {
                         </Button>
                         <Button variant="ghost" size="icon" className={u.status === 'suspended' ? 'text-emerald-600' : 'text-rose-600'} onClick={() => handleSuspendAccount(u.id)}>
                           {u.status === 'suspended' ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Ban className="h-3.5 w-3.5" />}
+                        </Button>
+                        <Button variant="ghost" size="icon" title="Sign out user's sessions" onClick={() => handleSignOutSessions(u.id)}>
+                          <LogOut className="h-3.5 w-3.5" />
                         </Button>
                         <Button variant="ghost" size="icon" className="text-destructive" onClick={() => setDeleteUserId(u.id)}>
                           <Trash2 className="h-3.5 w-3.5" />

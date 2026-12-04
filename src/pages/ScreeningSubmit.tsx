@@ -11,6 +11,7 @@ import { ListSkeleton } from '@/components/ui/skeleton'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
+import { logAndCheckActivity } from '@/lib/suspiciousActivity'
 import { cn } from '@/lib/utils'
 import { onScreeningPassed } from '@/lib/v2/behaviorScore'
 import { ScreeningProgress } from '@/components/ScreeningProgress'
@@ -169,6 +170,10 @@ export default function ScreeningSubmit() {
         await updateApplicationStatus(app.id, 'screening', user.id)
       }
       toast.success('Screening submitted successfully!')
+      void logAndCheckActivity('rapid_screening', { jobId })
+        .then(({ blocked }) => {
+          if (blocked) toast.warning('Unusual screening volume detected on your account. Please slow down.')
+        })
       onScreeningPassed(user.id).catch(() => {})
       navigate('/job-seeker/browse-jobs')
     } catch (err) {
