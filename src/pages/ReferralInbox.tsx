@@ -33,6 +33,14 @@ const TABS: { key: ReferralStatus | 'all'; label: string }[] = [
   { key: 'all', label: 'All' },
 ]
 
+const EMPTY_PHRASE: Record<string, string> = {
+  requested: 'new',
+  under_review: 'under review',
+  accepted: 'accepted',
+  referral_submitted: 'submitted',
+  declined: 'declined',
+}
+
 function InlinePipeline({ stage, requestId }: { stage: PipelineStage; requestId: string }) {
   const { advancePipelineStage } = useApp()
   const currentIdx = PIPELINE_STAGES.findIndex((s) => s.key === stage)
@@ -478,10 +486,10 @@ export default function ReferralInbox() {
       {filtered.length === 0 ? (
         <EmptyState
           illustration={<InboxIllustration />}
-          title={tab === 'all' ? "No referral requests yet" : `No ${tab} requests`}
+          title={tab === 'all' ? "No referral requests yet" : `No ${EMPTY_PHRASE[tab] ?? tab} requests`}
           description={tab === 'all'
             ? "When students send referral requests, they'll appear here. Make sure your profile is complete so candidates can find you."
-            : `No ${tab} requests right now. Check back later.`}
+            : `No ${EMPTY_PHRASE[tab] ?? tab} requests right now. Check back later.`}
           primaryCtaLabel="Complete your profile"
           primaryCtaHref="/professional/profile"
         />

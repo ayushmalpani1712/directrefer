@@ -367,8 +367,19 @@ const CRUMB_LABELS: Record<string, string> = {
   users: 'Users', flagged: 'Flagged', verification: 'Verification', announcements: 'Announcements',
   flags: 'Feature Flags', audit: 'Audit Log', professional: 'Professional',
   admin: 'Admin', 'browse-jobs': 'Browse Jobs', workspaces: 'Workspaces',
+  'job-alerts': 'Job Alerts',
 }
 if (RECRUITER_VISIBLE) CRUMB_LABELS.recruiter = 'Recruiter'
+
+const UUID_SEGMENT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+function segmentLabel(segment: string): string {
+  if (UUID_SEGMENT.test(segment)) return segment
+  return segment
+    .split('-')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ')
+}
 
 interface BreadcrumbsProps {
   title?: string
@@ -381,7 +392,9 @@ function Breadcrumbs({ title, description }: BreadcrumbsProps) {
   const urlRole = getRoleFromPath(pathname) || 'student'
   const segs = pathname.split('/').filter(Boolean)
 
-  const pageTitle = title ?? CRUMB_LABELS[segs[segs.length - 1]] ?? segs[segs.length - 1] ?? 'Page'
+  const lastSeg = segs[segs.length - 1]
+  const fallbackTitle = lastSeg ? CRUMB_LABELS[lastSeg] ?? segmentLabel(lastSeg) : 'Page'
+  const pageTitle = title ?? fallbackTitle
   const pageDescription = description ?? ''
 
   return (
@@ -390,7 +403,7 @@ function Breadcrumbs({ title, description }: BreadcrumbsProps) {
         <Link to={ROLE_ROUTE[urlRole]} className="shrink-0 hover:text-foreground"><Home className="h-3.5 w-3.5" /></Link>
         {segs.map((s, i) => {
           const href = '/' + segs.slice(0, i + 1).join('/')
-          const label = CRUMB_LABELS[s] ?? visibleProfessionals.find((p) => p.id === s)?.name ?? s
+          const label = CRUMB_LABELS[s] ?? visibleProfessionals.find((p) => p.id === s)?.name ?? segmentLabel(s)
           const last = i === segs.length - 1
           return (
             <span key={href} className="flex shrink-0 items-center gap-1">

@@ -25,6 +25,14 @@ const STAGES: { key: ReferralStatus | 'all'; label: string }[] = [
   { key: 'closed', label: 'Closed' },
 ]
 
+const EMPTY_PHRASE: Record<string, string> = {
+  requested: 'pending',
+  accepted: 'accepted',
+  referral_submitted: 'submitted',
+  declined: 'declined',
+  closed: 'closed',
+}
+
 const STAGE_ICONS: Record<PipelineStage, typeof Send> = {
   requested: Send,
   under_review: Clock,
@@ -164,10 +172,10 @@ export default function MyReferrals() {
       {filtered.length === 0 ? (
         <EmptyState
           illustration={<ReferralIllustration />}
-          title={tab === 'all' ? "No referrals yet" : `No ${tab} requests`}
+          title={tab === 'all' ? "No referrals yet" : `No ${EMPTY_PHRASE[tab] ?? tab} requests`}
           description={tab === 'all'
             ? "Referrals are your gateway to dream roles. Send your first request to a verified professional and get one step closer to your next opportunity."
-            : `No ${tab} requests right now. Check back later or browse professionals to send a new request.`}
+            : `No ${EMPTY_PHRASE[tab] ?? tab} requests right now. Check back later or browse professionals to send a new request.`}
           primaryCtaLabel="Send your first referral request"
           primaryCtaHref="/job-seeker/professionals"
           secondaryCtaLabel="Learn how referrals work"

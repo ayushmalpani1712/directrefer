@@ -62,6 +62,34 @@ function getFileColor(name: string): string {
   return 'text-primary bg-primary/10'
 }
 
+async function copyToClipboard(text: string): Promise<void> {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return
+    } catch {
+      // clipboard API refused (unfocused document, permission) — try the legacy path
+    }
+  }
+  const field = document.createElement('textarea')
+  field.value = text
+  field.setAttribute('readonly', '')
+  field.style.position = 'fixed'
+  field.style.top = '0'
+  field.style.opacity = '0'
+  document.body.appendChild(field)
+  field.select()
+  field.setSelectionRange(0, field.value.length)
+  let copied = false
+  try {
+    copied = document.execCommand('copy')
+  } catch {
+    copied = false
+  }
+  field.remove()
+  if (!copied) throw new Error('clipboard-unavailable')
+}
+
 function getProfilePath(role?: string, userId?: string, slug?: string): string | null {
   if (!userId) return null
   return profileUrl(role ?? '', userId, slug)
@@ -216,6 +244,20 @@ export default function Messages() {
   const sorted = [...conversations]
     .filter((c) => c.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned))
+
+  const copyChat = async () => {
+    if (!active) return
+    try {
+      const transcript = active.messages.map((m) => {
+        const fi = m.kind === 'file' ? parseFileContent(m.text) : null
+        return `${m.from === 'me' ? 'You' : active.name}: ${fi ? `📎 ${fi.name}` : m.text}`
+      }).join('\n')
+      await copyToClipboard(transcript)
+      toast.success('Chat copied to clipboard')
+    } catch {
+      toast.error('Copy blocked by this browser — select the text and press Ctrl+C')
+    }
+  }
 
   useEffect(() => {
     const convId = searchParams.get('conversation')
@@ -497,10 +539,7 @@ export default function Messages() {
               {active.online ? <><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online · {active.subtitle}</> : `Away · ${active.subtitle}`}
             </div>
           </div>
-          <Button variant="ghost" size="icon" className="h-11 w-11" onClick={async () => { try { await navigator.clipboard.writeText(active.messages.map(m => {
-            const fi = m.kind === 'file' ? parseFileContent(m.text) : null
-            return `${m.from === 'me' ? 'You' : active.name}: ${fi ? `📎 ${fi.name}` : m.text}`
-          }).join('\n')); toast.success('Chat copied to clipboard') } catch { toast.error('Failed to copy') } }}><MoreVertical className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" className="h-11 w-11" onClick={copyChat}><MoreVertical className="h-4 w-4" /></Button>
         </div>
 
         {/* Messages */}

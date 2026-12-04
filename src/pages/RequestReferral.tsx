@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft, ArrowRight, AlertTriangle, Info, Check, CheckCircle2, Clock, FileText, FileUp, Github, Globe, Briefcase, Link2, Linkedin, Loader2,
@@ -55,6 +55,7 @@ const DEFAULT_MSG = (p?: Professional, s?: { name: string }) =>
 
 export default function RequestReferral() {
   const { id } = useParams()
+  const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const isMobile = useMobile()
   const { addRequest, visibleProfessionals: professionals, student, requests } = useApp()
@@ -70,7 +71,7 @@ export default function RequestReferral() {
     portfolioUrl: student.links.website || '',
     linkedinUrl: student.links.linkedin || '',
     githubUrl: student.links.github || '',
-    message: '', role: '',
+    message: '', role: searchParams.get('role')?.trim() ?? '',
   })
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const [sending, setSending] = useState(false)

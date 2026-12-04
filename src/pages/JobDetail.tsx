@@ -375,7 +375,7 @@ export default function JobDetailPage() {
           <div className="flex flex-col gap-2 p-4">
             {role === 'student' && (
               <>
-                <Link to="/job-seeker/request-referral" className="block">
+                <Link to={`/job-seeker/request-referral?role=${encodeURIComponent(job.title)}`} className="block">
                   <Button className="w-full h-12 rounded-xl bg-primary text-white shadow-sm">
                     Request Referral
                   </Button>
@@ -604,7 +604,7 @@ export default function JobDetailPage() {
                         {applying ? 'Submitting…' : 'Apply via DirectRefer'}
                       </Button>
                     )}
-                    <Link to="/job-seeker/request-referral" className="block">
+                    <Link to={`/job-seeker/request-referral?role=${encodeURIComponent(job.title)}`} className="block">
                       <Button variant="outline" className="w-full">
                         Request Referral
                       </Button>

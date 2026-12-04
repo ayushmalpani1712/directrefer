@@ -1082,6 +1082,9 @@ function RecruiterJobsManager() {
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => toggleSelectJob(j.id)}
+                        aria-label={`Select job ${j.title}`}
+                        aria-pressed={selectedJobIds.has(j.id)}
+                        title={selectedJobIds.has(j.id) ? 'Deselect job' : 'Select job'}
                         className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
                       >
                         {selectedJobIds.has(j.id)
@@ -1162,7 +1165,7 @@ function RecruiterJobsManager() {
                           </>
                         ) : (
                           <>
-                            <Button variant="ghost" size="icon" onClick={() => startEdit(j.id)}>
+                            <Button variant="ghost" size="icon" onClick={() => startEdit(j.id)} title="Edit job" aria-label={`Edit job ${j.title}`}>
                               <Pencil className="h-4 w-4" />
                             </Button>
                             {j.stage === 'Draft' && (
@@ -1171,16 +1174,16 @@ function RecruiterJobsManager() {
                               </Button>
                             )}
                             {j.stage === 'Active' && (
-                              <Button variant="ghost" size="icon" onClick={() => setPauseTargetId(j.id)}>
+                              <Button variant="ghost" size="icon" onClick={() => setPauseTargetId(j.id)} title="Pause job" aria-label={`Pause job ${j.title}`}>
                                 <Pause className="h-4 w-4 text-amber-500" />
                               </Button>
                             )}
                             {j.stage === 'Paused' && (
-                              <Button variant="ghost" size="icon" onClick={() => handlePauseResume(j.id)}>
+                              <Button variant="ghost" size="icon" onClick={() => handlePauseResume(j.id)} title="Resume job" aria-label={`Resume job ${j.title}`}>
                                 <Play className="h-4 w-4 text-emerald-500" />
                               </Button>
                             )}
-                            <Button variant="ghost" size="icon" onClick={() => setDeleteTargetId(j.id)}>
+                            <Button variant="ghost" size="icon" onClick={() => setDeleteTargetId(j.id)} title="Delete job" aria-label={`Delete job ${j.title}`}>
                               <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>
                           </>
