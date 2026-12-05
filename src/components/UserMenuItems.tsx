@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from 'react-router'
 import {
-  User, Settings, Bell, Sun, Moon, LogOut, ChevronRight,
+  User, Settings, Bell, Sun, Moon, LogOut, ChevronRight, Shield,
   type LucideIcon,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
@@ -51,6 +51,14 @@ export function useUserMenu() {
       icon: User,
       onClick: () => navigate(`${prefix}/profile`),
     },
+    ...(isAdmin
+      ? [{
+          key: 'admin',
+          label: 'Admin panel',
+          icon: Shield,
+          onClick: () => navigate('/admin/overview'),
+        }]
+      : []),
     {
       key: 'settings',
       label: 'Account Settings',
