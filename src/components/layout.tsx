@@ -32,7 +32,7 @@ import { MobileBottomNav } from '@/components/MobileBottomNav'
 import { useMobile } from '@/hooks/use-mobile'
 import { MobileHeader } from '@/components/mobile/MobileHeader'
 import { SkipToContent } from '@/components/SkipToContent'
-import { UserMenuHeader, UserMenuList, WorkspaceSwitchList } from '@/components/UserMenuItems'
+import { UserMenuHeader, UserMenuList } from '@/components/UserMenuItems'
 import { ADMIN_GROUPS } from '@/data/admin-nav'
 
 // ── Logo ────────────────────────────────────────────────────
@@ -133,8 +133,6 @@ function WorkspaceSwitcher() {
         <UserMenuHeader />
         <DropdownMenuSeparator />
         <UserMenuList />
-        <DropdownMenuSeparator />
-        <WorkspaceSwitchList />
       </DropdownMenuContent>
     </DropdownMenu>
   )

@@ -36,15 +36,26 @@ async function ensureUserRow(user: User) {
   const fullName = meta?.full_name || meta?.name || user.email?.split('@')[0] || 'User'
   const provider = user.app_metadata?.provider || 'email'
 
-  await supabase.from('users').upsert({
-    id: user.id,
+  const common = {
     email: user.email || '',
     full_name: fullName,
-    role,
     email_verified: provider !== 'email',
     verified: provider !== 'email',
     last_login_at: new Date().toISOString(),
-  }, { onConflict: 'id', ignoreDuplicates: false })
+  }
+
+  const { data, error } = await supabase
+    .from('users')
+    .update(common)
+    .eq('id', user.id)
+    .select('id')
+  if (error) throw error
+
+  if (!data?.length) {
+    await supabase.from('users').insert({ id: user.id, ...common, role })
+  }
+  // Single-role enforcement: users.role is NEVER rewritten on login — role
+  // only changes through approve_role_change() or an admin (R1/R6).
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

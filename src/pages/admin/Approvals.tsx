@@ -255,6 +255,189 @@ export default function AdminApprovals() {
           ))}
         </div>
       )}
+
+      <RoleChangeRequestsSection />
+    </div>
+  )
+}
+
+interface RoleChangeRequestRow {
+  id: string
+  user_id: string
+  from_role: string
+  to_role: string
+  status: 'pending' | 'approved' | 'rejected'
+  created_at: string
+  reviewed_at: string | null
+  full_name?: string
+  email?: string
+}
+
+const ROLE_LABELS: Record<string, string> = {
+  job_seeker: 'Job Seeker',
+  professional: 'Professional',
+  recruiter: 'Recruiter',
+  admin: 'Admin',
+}
+
+function RoleChangeRequestsSection() {
+  const [rows, setRows] = useState<RoleChangeRequestRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [processingId, setProcessingId] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    try {
+      const { data, error } = await supabase
+        .from('role_change_requests')
+        .select('id, user_id, from_role, to_role, status, created_at, reviewed_at, user:users(full_name, email)')
+        .order('created_at', { ascending: false })
+      if (error) throw error
+      setRows(((data ?? []) as Array<RoleChangeRequestRow & { user: { full_name: string; email: string } | Array<{ full_name: string; email: string }> | null }>).map(r => {
+        const u = Array.isArray(r.user) ? r.user[0] : r.user
+        return {
+          ...r,
+          full_name: u?.full_name ?? 'Unknown',
+          email: u?.email ?? '',
+        }
+      }))
+    } catch {
+      toast.error('Failed to load role change requests')
+      setRows([])
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { load() }, [load])
+
+  const handleReview = async (requestId: string, approve: boolean) => {
+    setProcessingId(requestId)
+    try {
+      const { error } = await supabase.rpc(approve ? 'approve_role_change' : 'reject_role_change', {
+        p_request_id: requestId,
+      })
+      if (error) {
+        toast.error(error.message)
+        return
+      }
+      setRows(prev => prev.map(r =>
+        r.id === requestId
+          ? { ...r, status: approve ? 'approved' as const : 'rejected' as const, reviewed_at: new Date().toISOString() }
+          : r,
+      ))
+      toast.success(approve ? 'Role change approved — role switched, old profile archived' : 'Role change rejected')
+      logAdminAction(approve ? 'approved_role_change' : 'rejected_role_change', requestId)
+    } finally {
+      setProcessingId(null)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold tracking-tight">Role Change Requests</h3>
+        <ListSkeleton count={3} />
+      </div>
+    )
+  }
+
+  const pending = rows.filter(r => r.status === 'pending')
+  const reviewed = rows.filter(r => r.status !== 'pending')
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h3 className="text-lg font-semibold tracking-tight">Role Change Requests</h3>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">{pending.length} pending, {reviewed.length} reviewed</p>
+      </div>
+
+      {rows.length === 0 ? (
+        <Card className="">
+          <CardContent className="flex items-center justify-center p-8">
+            <div className="text-center">
+              <Shield className="mx-auto h-10 w-10 text-muted-foreground/50" />
+              <p className="mt-3 text-sm text-muted-foreground">No role change requests yet.</p>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {[...pending, ...reviewed].map(r => (
+            <Card key={r.id} className={r.status === 'pending' ? 'border-amber-500/20' : ''}>
+              <CardContent className="flex items-center gap-4 p-4">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="truncate text-sm font-semibold">{r.full_name ?? 'Unknown'}</span>
+                    <span className="truncate text-xs text-muted-foreground">{r.email}</span>
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <Badge variant="outline">{ROLE_LABELS[r.from_role] ?? r.from_role}</Badge>
+                    <span aria-hidden="true">→</span>
+                    <Badge variant="outline" className="border-primary/30 text-primary">{ROLE_LABELS[r.to_role] ?? r.to_role}</Badge>
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </span>
+                    {r.reviewed_at && (
+                      <span>reviewed {new Date(r.reviewed_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {r.status === 'pending' ? (
+                    <>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10"
+                        disabled={processingId === r.id}
+                        onClick={() => handleReview(r.id, true)}
+                      >
+                        {processingId === r.id ? (
+                          <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <CheckCircle2 className="mr-1 h-3.5 w-3.5" />
+                        )}
+                        Approve
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="border-rose-500/30 text-rose-600 hover:bg-rose-500/10"
+                        disabled={processingId === r.id}
+                        onClick={() => handleReview(r.id, false)}
+                      >
+                        {processingId === r.id ? (
+                          <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <XCircle className="mr-1 h-3.5 w-3.5" />
+                        )}
+                        Reject
+                      </Button>
+                    </>
+                  ) : (
+                    <Badge
+                      variant="outline"
+                      className={
+                        r.status === 'approved'
+                          ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/25'
+                          : 'bg-rose-500/10 text-rose-600 border-rose-500/25'
+                      }
+                    >
+                      {r.status === 'approved' ? (
+                        <><CheckCircle2 className="mr-1 h-3 w-3" />Approved</>
+                      ) : (
+                        <><XCircle className="mr-1 h-3 w-3" />Rejected</>
+                      )}
+                    </Badge>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

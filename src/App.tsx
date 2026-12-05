@@ -165,24 +165,18 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 
 function RequireRole({ allowed, children }: { allowed: Role[]; children: React.ReactNode }) {
   const { role, roleLoaded } = useApp()
-  const { pathname } = useLocation()
-  const urlRole = getRoleFromPath(pathname)
 
   if (!roleLoaded) {
-    if (urlRole && allowed.includes(urlRole)) {
-      return <>{children}</>
-    }
     return (
       <div className="flex h-full items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
       </div>
     )
   }
-
+  // Single-role enforcement: the guard follows users.role (via AppContext),
+  // never the URL segment — opening another role's pages redirects to the
+  // user's own dashboard. Admins may open everything.
   if (role === 'admin') {
-    return <>{children}</>
-  }
-  if (urlRole && allowed.includes(urlRole)) {
     return <>{children}</>
   }
   if (!allowed.includes(role)) return <Navigate to={ROLE_ROUTE[role]} replace />

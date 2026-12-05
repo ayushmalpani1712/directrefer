@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { useApp } from '@/context/AppContext'
 import { GAvatar } from '@/components/ui-kit'
 import { MobileSheet } from '@/components/mobile/MobileSheet'
-import { UserMenuHeader, UserMenuList, WorkspaceSwitchList } from '@/components/UserMenuItems'
+import { UserMenuHeader, UserMenuList } from '@/components/UserMenuItems'
 import { getRoleFromPath } from '@/data/constants'
 
 const ROOT_PATHS = ['/', '/login', '/signup', '/auth']
@@ -148,8 +148,6 @@ export function MobileHeader() {
           <UserMenuHeader />
           <div className="my-2 border-t border-border/50" />
           <UserMenuList onAction={() => setMenuOpen(false)} />
-          <div className="my-2 border-t border-border/50" />
-          <WorkspaceSwitchList onAction={() => setMenuOpen(false)} />
         </div>
       </MobileSheet>
     </>

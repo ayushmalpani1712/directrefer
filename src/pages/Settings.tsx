@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
   BadgeCheck, Bell, Building2, Check, ChevronRight, CreditCard, FileImage, Globe, KeyRound, Laptop, Lock, Mail, Monitor, Palette,
-  ShieldCheck, Trash2, Upload, User, X, Zap, Loader2,
+  Repeat2, ShieldCheck, Trash2, Upload, User, X, Zap, Loader2,
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { toast } from 'sonner'
@@ -787,6 +787,7 @@ export default function Settings() {
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="workspace"><Building2 className="mr-1.5 h-4 w-4" /> Workspace</TabsTrigger>
+          <TabsTrigger value="role"><Repeat2 className="mr-1.5 h-4 w-4" /> Switch role</TabsTrigger>
           <TabsTrigger value="notifications"><Bell className="mr-1.5 h-4 w-4" /> Notifications</TabsTrigger>
           <TabsTrigger value="privacy"><Lock className="mr-1.5 h-4 w-4" /> Privacy</TabsTrigger>
           <TabsTrigger value="security"><ShieldCheck className="mr-1.5 h-4 w-4" /> Security</TabsTrigger>
@@ -796,6 +797,10 @@ export default function Settings() {
 
         <TabsContent value="workspace" className="mt-5 space-y-5">
           <WorkspaceVerificationCard />
+        </TabsContent>
+
+        <TabsContent value="role" className="mt-5">
+          <RoleSwitchCard />
         </TabsContent>
 
         <TabsContent value="notifications" className="mt-5">
@@ -1019,5 +1024,128 @@ function WorkspaceVerificationCard() {
       </Card>
       <VerificationModal open={verifyOpen} onOpenChange={setVerifyOpen} />
     </>
+  )
+}
+
+interface RoleChangeRow {
+  id: string
+  from_role: string
+  to_role: string
+  status: 'pending' | 'approved' | 'rejected'
+  created_at: string
+  reviewed_at: string | null
+}
+
+const ROLE_LABELS: Record<string, string> = {
+  job_seeker: 'Job Seeker',
+  professional: 'Professional',
+  recruiter: 'Recruiter',
+  admin: 'Admin',
+}
+
+function RoleSwitchCard() {
+  const { role } = useApp()
+  const { user } = useAuth()
+  const current = role === 'student' ? 'job_seeker' : role
+  const [rows, setRows] = useState<RoleChangeRow[]>([])
+  const [target, setTarget] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  const load = useCallback(async () => {
+    if (!user) return
+    const { data, error } = await supabase
+      .from('role_change_requests')
+      .select('id, from_role, to_role, status, created_at, reviewed_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(5)
+    if (!error) setRows((data ?? []) as RoleChangeRow[])
+  }, [user])
+
+  useEffect(() => { load() }, [load])
+
+  const pending = rows.find(r => r.status === 'pending')
+  const lastReviewed = rows.find(r => r.status !== 'pending')
+  const targets = ['job_seeker', 'professional', 'recruiter'].filter(r => r !== current)
+
+  const submit = async () => {
+    if (!target) return
+    setSubmitting(true)
+    const { error } = await supabase.rpc('request_role_change', { p_to_role: target })
+    setSubmitting(false)
+    if (error) {
+      toast.error(error.message)
+      return
+    }
+    toast.success('Role change request submitted — an admin will review it')
+    setTarget('')
+    load()
+  }
+
+  return (
+    <Card className="">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Repeat2 className="h-4 w-4 text-primary" /> Switch role
+        </CardTitle>
+        <CardDescription>One account, one active role — switching is requested here and approved by an admin</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex items-center justify-between rounded-xl border p-4">
+          <div className="min-w-0">
+            <p className="text-sm font-medium">Current role</p>
+            <p className="truncate text-xs text-muted-foreground">Your dashboard and permissions follow this role.</p>
+          </div>
+          <Badge variant="outline" className="shrink-0 border-primary/30 text-primary">
+            {ROLE_LABELS[current] ?? current}
+          </Badge>
+        </div>
+
+        {current === 'admin' ? (
+          <p className="text-xs text-muted-foreground">
+            Admins manage roles from the admin panel — no self-service request needed.
+          </p>
+        ) : pending ? (
+          <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-4">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
+              <Badge variant="outline" className="border-amber-500/40 text-amber-600 dark:text-amber-400">Pending</Badge>
+              <span>{ROLE_LABELS[pending.from_role] ?? pending.from_role}</span>
+              <span aria-hidden="true">→</span>
+              <span>{ROLE_LABELS[pending.to_role] ?? pending.to_role}</span>
+            </div>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Requested {new Date(pending.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} — waiting for admin review. Your current role stays active until it is approved.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <Label htmlFor="role-switch-target">Request a new role</Label>
+            <Select value={target} onValueChange={setTarget}>
+              <SelectTrigger id="role-switch-target">
+                <SelectValue placeholder="Choose a role" />
+              </SelectTrigger>
+              <SelectContent>
+                {targets.map(r => (
+                  <SelectItem key={r} value={r}>{ROLE_LABELS[r] ?? r}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button onClick={submit} disabled={!target || submitting}>
+              {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+              Request switch
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              Reviewed by an admin: your role changes only on approval, your old profile is archived (never deleted), and open referrals or applications must close first. Recruiter access always needs admin approval; Job Seeker → Professional additionally requires existing work-identity verification.
+            </p>
+          </div>
+        )}
+
+        {!pending && lastReviewed && (
+          <p className="text-xs text-muted-foreground">
+            Last request: {ROLE_LABELS[lastReviewed.from_role] ?? lastReviewed.from_role} → {ROLE_LABELS[lastReviewed.to_role] ?? lastReviewed.to_role} — {lastReviewed.status} on {new Date(lastReviewed.reviewed_at ?? lastReviewed.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}.
+          </p>
+        )}
+      </CardContent>
+    </Card>
   )
 }

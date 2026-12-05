@@ -13,7 +13,6 @@ import {
   type AppNotification,
   type Job,
   PIPELINE_STAGES,
-  getRoleFromPath,
 } from '@/data/constants'
 import { supabase, advanceReferralPipeline as dbAdvancePipeline } from '@/lib/supabase'
 import { sendReferralStatusEmail, sendReminderEmail } from '@/lib/email'
@@ -300,7 +299,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         loadDb(),
         supabase
           .from('users')
-          .select('role, full_name, city, state, country, active_workspace, banner_theme')
+          .select('role, full_name, city, state, country, banner_theme')
           .eq('id', userId)
           .single(),
       ])
@@ -316,40 +315,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       const mappedRole: Role = userRole === 'job_seeker' ? 'student' : (userRole as Role)
 
-      // Resolve active workspace role.
-      // Priority: DB active_workspace (authoritative) > cookie/localStorage > URL path > DB registration role
-      const DB_WORKSPACE_ROLES: Role[] = ['student', 'professional', 'recruiter', 'admin']
-      const dbActiveWorkspace = (userRow?.active_workspace as string) || null
-      const isValidDbWorkspace = dbActiveWorkspace && (DB_WORKSPACE_ROLES as string[]).includes(dbActiveWorkspace)
-
+      // Single-role enforcement: users.role is the only authority. The
+      // instant workspace switcher is removed — active_workspace is no longer
+      // read or written here (legacy column left untouched in the DB).
       if (!roleLoaded) {
-        if (isValidDbWorkspace) {
-          // DB has a valid active workspace — use it (authoritative, works across devices)
-          const dbRole = dbActiveWorkspace as Role
-          setRole(dbRole)
-          persistRole(dbRole)
-        } else {
-          // No DB workspace yet — fall back to cookie/localStorage, then URL, then DB registration role
-          const persisted = readPersistedRole()
-          if (persisted) {
-            setRole(persisted)
-          } else {
-            const urlRole = getRoleFromPath(window.location.pathname)
-            if (urlRole !== 'student') {
-              setRole(urlRole)
-              persistRole(urlRole)
-            } else {
-              setRole(mappedRole)
-              persistRole(mappedRole)
-            }
-          }
-          // Write back to DB so other devices get the correct workspace
-          const roleToWrite = readPersistedRole() || dbActiveWorkspace as Role || mappedRole
-          supabase.from('users').update({ active_workspace: roleToWrite }).eq('id', userId).then(
-            () => {},
-            () => {}
-          )
-        }
+        setRole(mappedRole)
+        persistRole(mappedRole)
         setIsAdmin(userRole === 'admin')
         setRoleLoaded(true)
       }
