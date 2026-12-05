@@ -30,9 +30,9 @@ interface RecruiterData {
 async function resolveUserId(paramId: string): Promise<string | null> {
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
   if (UUID_RE.test(paramId)) return paramId
-  const { data } = await supabase.from('users').select('id').eq('slug', paramId).single()
+  const { data } = await supabase.from('public_profiles').select('id').eq('slug', paramId).single()
   if (data?.id) return data.id
-  const { data: fallback } = await supabase.from('users').select('id').ilike('slug', `%/${paramId}`).single()
+  const { data: fallback } = await supabase.from('public_profiles').select('id').ilike('slug', `%/${paramId}`).single()
   return fallback?.id ?? null
 }
 
@@ -64,7 +64,7 @@ export default function RecruiterPublic() {
           return
         }
         const { data: userData } = await supabase
-          .from('users')
+          .from('public_profiles')
           .select('id, full_name, slug, banner_theme')
           .eq('id', userId)
           .single()

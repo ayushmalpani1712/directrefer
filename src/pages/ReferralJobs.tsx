@@ -226,7 +226,7 @@ export default function ReferralJobs() {
         // Only surface professional users who are real, verified, and open to referrals
         const proIds = [...new Set(proRows.map((p) => p.user_id))]
         const { data: userRows } = await supabase
-          .from('users')
+          .from('public_profiles')
           .select('id, full_name, slug, verified, professional_verified, work_email_verified')
           .in('id', proIds)
 

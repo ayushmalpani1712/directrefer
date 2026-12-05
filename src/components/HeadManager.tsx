@@ -55,7 +55,7 @@ export function HeadManager() {
       try {
         let userId = resolvedId
         if (!userId) {
-          const { data: slugUser } = await supabase.from('users').select('id').eq('slug', companyId).single()
+          const { data: slugUser } = await supabase.from('public_profiles').select('id').eq('slug', companyId).single()
           userId = slugUser?.id
         }
         if (!userId) return
