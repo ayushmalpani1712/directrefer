@@ -25,7 +25,7 @@ export function ImpersonationBanner({ onStop }: ImpersonationBannerProps) {
   if (!state) return null
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[9999] flex items-center justify-center gap-3 bg-amber-500 px-4 py-2 text-sm font-medium text-amber-950 shadow-lg dark:bg-amber-600 dark:text-amber-50">
+    <div className="fixed top-0 left-0 right-0 z-[60] flex items-center justify-center gap-3 bg-amber-500 px-4 py-2 text-sm font-medium text-amber-950 shadow-lg dark:bg-amber-600 dark:text-amber-50">
       <AlertTriangle className="h-4 w-4 shrink-0" />
       <span>
         Viewing as <strong>{state.targetUserName}</strong> ({state.targetUserEmail})

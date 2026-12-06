@@ -184,7 +184,7 @@ export default function ScreeningSubmit() {
     }
   }
 
-  if (loading) return <div className="space-y-6 p-6"><ListSkeleton count={4} /></div>
+  if (loading) return <div className="space-y-6 py-6"><ListSkeleton count={4} /></div>
 
   if (existingAttempt) {
     return (
@@ -289,14 +289,14 @@ export default function ScreeningSubmit() {
     return (
       <div className="bg-background">
         {attemptNumber > 1 && (
-          <div className="px-4 pt-4">
+          <div className="pt-4">
             <Badge variant="outline" className="text-xs gap-1">
               <RotateCcw className="h-2.5 w-2.5" /> #{attemptNumber}
             </Badge>
           </div>
         )}
 
-        <div className="px-4 pt-4 pb-2">
+        <div className="pt-4 pb-2">
           <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
             <span>Step {currentStep + 1} of {totalSteps}</span>
             <span>{Math.round(((currentStep + 1) / totalSteps) * 100)}%</span>
@@ -309,7 +309,7 @@ export default function ScreeningSubmit() {
           </div>
         </div>
 
-        <div className="px-4 py-3">
+        <div className="py-3">
           <ScreeningProgress
             steps={screeningSteps}
             currentStepIndex={currentStep}
@@ -318,7 +318,7 @@ export default function ScreeningSubmit() {
         </div>
 
         {previousAttempts.length > 0 && (
-          <div className="px-4 pb-3">
+          <div className="pb-3">
             <button
               onClick={() => setShowPreviousAttempts(!showPreviousAttempts)}
               className="w-full flex items-center justify-between text-xs font-medium text-muted-foreground py-2"
@@ -347,12 +347,12 @@ export default function ScreeningSubmit() {
                           <Trophy className="h-3 w-3 text-muted-foreground" />
                           <span className="text-xs font-medium">{attempt.score}%</span>
                           {attempt.passed ? (
-                            <Badge variant="success" className="text-[10px]">Passed</Badge>
+                            <Badge variant="success" className="text-xs">Passed</Badge>
                           ) : (
-                            <Badge variant="secondary" className="text-[10px]">Failed</Badge>
+                            <Badge variant="secondary" className="text-xs">Failed</Badge>
                           )}
                         </div>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {new Date(attempt.created_at).toLocaleDateString()}
                         </span>
                       </div>
@@ -360,7 +360,7 @@ export default function ScreeningSubmit() {
                   </div>
                 ))}
                 {bestScore !== null && (
-                  <div className="flex items-center justify-between text-[10px] pt-1.5 border-t border-border/60">
+                  <div className="flex items-center justify-between text-xs pt-1.5 border-t border-border/60">
                     <span className="text-muted-foreground">Best Score</span>
                     <span className="font-medium">{bestScore}%</span>
                   </div>
@@ -371,7 +371,7 @@ export default function ScreeningSubmit() {
         )}
 
         {!canRetake && cooldownRemaining && (
-          <div className="px-4 pb-3">
+          <div className="pb-3">
             <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 shrink-0">
@@ -389,17 +389,17 @@ export default function ScreeningSubmit() {
         )}
 
         {currentStep < totalSteps && currentCriteria && (
-          <div className="px-4 pb-32">
+          <div className="pb-20">
             <div className="rounded-2xl border border-border/60 bg-card p-4 space-y-3">
               <div className="space-y-1">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="text-sm font-semibold leading-tight">{currentCriteria.name}</h3>
-                  <Badge variant="secondary" className="shrink-0 text-[10px] capitalize">{currentCriteria.category}</Badge>
+                  <Badge variant="secondary" className="shrink-0 text-xs capitalize">{currentCriteria.category}</Badge>
                 </div>
                 {currentCriteria.description && (
                   <p className="text-xs text-muted-foreground leading-relaxed">{currentCriteria.description}</p>
                 )}
-                <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <span>Weight:</span>
                   <span className="font-medium text-foreground">{currentCriteria.weight}x</span>
                 </div>
@@ -415,7 +415,7 @@ export default function ScreeningSubmit() {
         )}
 
         {currentStep < totalSteps && currentCriteria && (
-          <div className="fixed bottom-[calc(64px+env(safe-area-inset-bottom,0px))] inset-x-0 z-30 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-t border-border/40 px-4 py-3">
+          <div className="fixed bottom-[calc(64px+env(safe-area-inset-bottom,0px))] inset-x-0 z-30 bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-t border-border/40 py-3">
             <div className="flex items-center justify-between gap-3">
               <Button
                 variant="outline"
@@ -447,7 +447,7 @@ export default function ScreeningSubmit() {
         )}
 
         {currentStep === totalSteps && (
-          <div className="px-4 pb-32 space-y-3">
+          <div className="pb-20 space-y-3">
             <div className="rounded-2xl border border-border/60 bg-card p-4 space-y-3">
               <h3 className="text-sm font-semibold">Review & Submit</h3>
               <div className="space-y-2 text-xs text-muted-foreground">
@@ -471,7 +471,7 @@ export default function ScreeningSubmit() {
                 </div>
               </div>
             </div>
-            <div className="fixed bottom-[calc(64px+env(safe-area-inset-bottom,0px))] inset-x-0 z-30 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-t border-border/40 px-4 py-3">
+            <div className="fixed bottom-[calc(64px+env(safe-area-inset-bottom,0px))] inset-x-0 z-30 bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-t border-border/40 py-3">
               <div className="flex items-center gap-3">
                 <Button
                   variant="outline"

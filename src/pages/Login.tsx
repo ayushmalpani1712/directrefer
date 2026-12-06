@@ -80,7 +80,7 @@ const ROLE_CARDS: { role: Role; icon: typeof GraduationCap; label: string; descr
 ]
 
 const PIPELINE_STEPS = [
-  { icon: Send, label: 'Request Sent', color: 'text-[#8B8FD4]', bg: 'bg-primary/10' },
+  { icon: Send, label: 'Request Sent', color: 'text-[var(--logo-fallback)]', bg: 'bg-primary/10' },
   { icon: Clock, label: 'Under Review', color: 'text-amber-400', bg: 'bg-amber-500/10' },
   { icon: CheckCircle2, label: 'Accepted', color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
 ]
@@ -259,7 +259,7 @@ export default function Login() {
         >
           <h2 className="font-display text-4xl font-bold leading-tight tracking-tight text-white lg:text-[44px]">
             Connect directly with{' '}
-            <span className="bg-gradient-to-r from-primary to-[#8B8FD4] bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-primary to-[var(--logo-fallback)] bg-clip-text text-transparent">
               verified corporate insiders.
             </span>
           </h2>
@@ -437,7 +437,7 @@ export default function Login() {
                     >
                       <div className={cn(
                         'flex h-9 w-9 items-center justify-center rounded-lg transition-colors duration-200',
-                        active ? 'bg-primary/20 text-[#8B8FD4]' : 'bg-white/[0.06] text-slate-400 group-hover:text-slate-300',
+                        active ? 'bg-primary/20 text-[var(--logo-fallback)]' : 'bg-white/[0.06] text-slate-400 group-hover:text-slate-300',
                       )}>
                         <card.icon className="h-4 w-4" />
                       </div>
@@ -450,7 +450,7 @@ export default function Login() {
                         </span>
                         <p className={cn(
                           'mt-0.5 text-xs leading-tight',
-                          active ? 'text-[#8B8FD4]/70' : 'text-slate-500',
+                          active ? 'text-[var(--logo-fallback)]/70' : 'text-slate-500',
                         )}>
                           {card.description}
                         </p>
@@ -512,7 +512,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => { setIsSignUp(!isSignUp); setError(null) }}
-              className="font-semibold text-primary transition-colors duration-200 hover:text-primary/80 hover:underline"
+              className="inline-flex min-h-[44px] items-center gap-1 px-2 font-semibold text-primary transition-colors duration-200 hover:text-primary/80 hover:underline"
             >
               {isSignUp ? 'Sign in' : (
                 <span className="inline-flex items-center gap-1">

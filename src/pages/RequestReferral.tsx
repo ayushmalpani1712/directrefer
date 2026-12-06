@@ -207,14 +207,14 @@ export default function RequestReferral() {
 
   if (isMobile) {
     return (
-      <div className="bg-background pb-32">
-        <div className="sticky top-0 z-20 border-b border-border/40 bg-background/80 backdrop-blur-xl">
+      <div className="bg-background pb-24">
+        <div className="sticky top-0 z-20 -mx-4 border-b border-border/40 bg-background/80 px-4 backdrop-blur-xl">
           {savedAt && step < 7 && (
-            <div className="flex items-center justify-end px-4 pt-3">
+            <div className="flex items-center justify-end pt-3">
               <span className="flex items-center gap-1 text-[11px] text-muted-foreground"><Save className="h-3 w-3 text-emerald-500" /> Saved</span>
             </div>
           )}
-          <div className="px-4 py-4">
+          <div className="py-4">
             <div className="flex items-center gap-3">
               {step > 1 && step < 7 && (
                 <button
@@ -243,7 +243,7 @@ export default function RequestReferral() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.2 }}
-            className="px-4 pt-5"
+            className="pt-5"
           >
             {step === 1 && (
               <div className="space-y-4">
@@ -621,7 +621,7 @@ export default function RequestReferral() {
                   Continue <ArrowRight className="ml-1.5 h-4 w-4" />
                 </Button>
               ) : (
-                <Button onClick={submit} disabled={sending} className="w-full h-13 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white text-sm font-semibold">
+                <Button onClick={submit} disabled={sending} className="w-full h-13 rounded-xl text-sm font-semibold">
                   {sending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-4 w-4" />}
                   {sending ? 'Sending…' : 'Send referral request'}
                 </Button>
@@ -1039,7 +1039,7 @@ export default function RequestReferral() {
       </AnimatePresence>
 
       {step < 7 && (
-        <div className="sticky bottom-0 z-10 border-t border-border bg-background/95 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="sticky bottom-0 z-20 border-t border-border bg-background/95 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="flex items-center justify-between">
             <div className="text-xs text-muted-foreground">Step {step} of {STEPS.length - 1}</div>
             {step < 6 ? (
@@ -1047,7 +1047,7 @@ export default function RequestReferral() {
                 Continue <ArrowRight className="ml-1.5 h-4 w-4" />
               </Button>
             ) : (
-              <Button onClick={submit} disabled={sending} className="h-12 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 px-6 text-white">
+              <Button onClick={submit} disabled={sending} className="h-12 rounded-xl px-6">
                 {sending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-4 w-4" />}
                 {sending ? 'Sending…' : 'Send referral request'}
               </Button>

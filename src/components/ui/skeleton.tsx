@@ -180,9 +180,9 @@ function ListSkeleton({ count = 5, className }: { count?: number; className?: st
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5">
           <Skeleton className="h-12 w-12 rounded-full shrink-0" />
-          <div className="space-y-2 flex-1">
-            <Skeleton className="h-4 w-36" />
-            <Skeleton className="h-3 w-52" />
+          <div className="min-w-0 space-y-2 flex-1">
+            <Skeleton className="h-4 w-36 max-w-full" />
+            <Skeleton className="h-3 w-52 max-w-full" />
           </div>
           <Skeleton className="h-8 w-20 rounded-lg shrink-0" />
         </div>

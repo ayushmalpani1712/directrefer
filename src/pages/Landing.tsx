@@ -128,7 +128,7 @@ function TheProblemScene({ active }: { active: boolean }) {
 }
 
 const MOCK_PROS = [
-  { name: 'Priya Sharma', role: 'SDE-2', company: 'Google', rating: 4.9, referrals: 47, gradient: 'from-[#3B5FE5] to-[#8B8FD4]' },
+  { name: 'Priya Sharma', role: 'SDE-2', company: 'Google', rating: 4.9, referrals: 47, gradient: 'from-[var(--logo)] to-[var(--logo-fallback)]' },
   { name: 'Arjun Patel', role: 'Senior SWE', company: 'Google', rating: 4.8, referrals: 32, gradient: 'from-sky-500 to-cyan-400' },
   { name: 'Neha Gupta', role: 'Product Manager', company: 'Google', rating: 4.7, referrals: 28, gradient: 'from-emerald-500 to-teal-400' },
 ]
@@ -158,7 +158,7 @@ function DiscoverScene({ active }: { active: boolean }) {
           </motion.div>
         ))}
       </div>
-      <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 6 }} transition={{ delay: 1.5 }} className="flex items-center justify-center gap-2 text-xs sm:text-xs text-muted-foreground/60">
+      <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 6 }} transition={{ delay: 1.5 }} className="flex items-center justify-center gap-2 text-xs sm:text-xs text-muted-foreground">
         <ShieldCheck className="h-3 w-3 text-emerald-400" />
         <span>Google {'\u2022'} Microsoft {'\u2022'} Amazon {'\u2022'} 50+ companies</span>
       </motion.div>
@@ -399,7 +399,7 @@ function DashboardTab() {
 
 function ProfessionalsTab() {
   const pros = [
-    { name: 'Priya Sharma', role: 'SDE-2', company: 'Google', rating: 4.9, referrals: 47, gradient: 'from-[#3B5FE5] to-[#8B8FD4]' },
+    { name: 'Priya Sharma', role: 'SDE-2', company: 'Google', rating: 4.9, referrals: 47, gradient: 'from-[var(--logo)] to-[var(--logo-fallback)]' },
     { name: 'Arjun Patel', role: 'Senior SWE', company: 'Microsoft', rating: 4.8, referrals: 32, gradient: 'from-sky-500 to-cyan-400' },
     { name: 'Neha Gupta', role: 'Product Manager', company: 'Amazon', rating: 4.7, referrals: 28, gradient: 'from-emerald-500 to-teal-400' },
     { name: 'Rohit Kumar', role: 'ML Engineer', company: 'Flipkart', rating: 4.9, referrals: 19, gradient: 'from-rose-500 to-pink-400' },
@@ -431,7 +431,7 @@ function ProfessionalsTab() {
 function ReferralsTab() {
   const jobs = [
     { company: 'Flipkart', role: 'SDE-2', stage: 'Accepted', color: '#34D399', date: '2 days ago' },
-    { company: 'Razorpay', role: 'Frontend Engineer', stage: 'Applied', color: '#3B5FE5', date: '5 days ago' },
+    { company: 'Razorpay', role: 'Frontend Engineer', stage: 'Applied', color: 'var(--logo)', date: '5 days ago' },
     { company: 'Google', role: 'L3 SWE', stage: 'Under Review', color: '#E8B44C', date: '1 week ago' },
   ]
   return (
@@ -519,14 +519,14 @@ export default function Landing() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-background">
       {/* ── Nav ── */}
-      <header className="glass-nav sticky top-0 z-40">
+      <header className="glass-nav sticky top-0 z-20">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Logo />
           <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
-            <Link to="/referral-jobs" className="hover:text-foreground">Referral Jobs</Link>
-            <Link to="/job-seeker/professionals" className="hover:text-foreground">Professionals</Link>
-            <button type="button" onClick={() => scrollTo('how-it-works')} className="hover:text-foreground">How it works</button>
-            <button type="button" onClick={() => scrollTo('trust')} className="hover:text-foreground">Why Trust</button>
+            <Link to="/referral-jobs" className="flex min-h-[44px] items-center hover:text-foreground">Referral Jobs</Link>
+            <Link to="/job-seeker/professionals" className="flex min-h-[44px] items-center hover:text-foreground">Professionals</Link>
+            <button type="button" onClick={() => scrollTo('how-it-works')} className="flex min-h-[44px] items-center hover:text-foreground">How it works</button>
+            <button type="button" onClick={() => scrollTo('trust')} className="flex min-h-[44px] items-center hover:text-foreground">Why Trust</button>
           </nav>
           <div className="flex items-center gap-1.5 sm:gap-2">
             {user ? (
@@ -579,7 +579,7 @@ export default function Landing() {
             </div>
               <h1 className="hero-anim-2 font-display mt-6 text-3xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">
               Get referred into<br className="hidden sm:block" />{' '}
-              <span className="bg-gradient-to-r from-primary to-[#8B8FD4] bg-clip-text text-transparent">your dream company</span>
+              <span className="bg-gradient-to-r from-primary to-[var(--logo-fallback)] bg-clip-text text-transparent">your dream company</span>
             </h1>
             <p className="hero-anim-3 mx-auto mt-5 max-w-xl text-base sm:text-lg text-muted-foreground leading-relaxed">
               Stop sending resumes into the void. Find verified professionals at real companies, then request a referral in two clicks.
@@ -592,7 +592,7 @@ export default function Landing() {
                 How it works
               </Button>
             </div>
-            <p className="hero-anim-4 mt-4 text-xs text-muted-foreground/60">
+            <p className="hero-anim-4 mt-4 text-xs text-muted-foreground">
               Free for job seekers. No spam. Request limits protect every professional.
             </p>
             <div className="hero-anim-4 mt-5">

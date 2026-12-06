@@ -571,7 +571,7 @@ export default function Settings() {
   if (isMobile) {
     return (
       <div className="bg-background">
-        <div className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="sticky top-0 z-20 -mx-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="flex gap-1 overflow-x-auto px-4 py-3 scrollbar-none">
             {[
               { key: 'workspace', label: 'Workspace', icon: Building2 },
@@ -597,7 +597,7 @@ export default function Settings() {
           </div>
         </div>
 
-        <div className="px-4 py-4 space-y-4">
+        <div className="space-y-4 py-4">
           {activeTab === 'workspace' && (
             <div className="space-y-4">
               <div className="space-y-3">

@@ -104,7 +104,7 @@ function MobileQuickActionCard({ icon: Icon, label, desc, onClick }: { icon: typ
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-3 rounded-xl border border-border/60 bg-card p-3.5 text-left active:bg-muted/40 transition-colors min-h-[68px]"
+      className="flex items-center gap-3 rounded-xl border border-border/60 bg-card p-4 text-left active:bg-muted/40 transition-colors min-h-[68px]"
     >
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
         <Icon className="h-5 w-5" />
@@ -201,7 +201,7 @@ function ScrollToTopButton() {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px)+1rem)] right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+      className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px)+1rem)] right-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25"
       aria-label="Scroll to top"
     >
       <ChevronUp className="h-5 w-5" />
@@ -400,7 +400,7 @@ function DesktopPartialUser({ profilePct, nextStep, profileChecklist, myRequests
               <CardContent className="pt-0">
                 <div className="flex items-center gap-4">
                   <div className="text-center"><ProgressRing value={profilePct} size={64} stroke={4} /></div>
-                  <div><div className="text-[14px] font-medium text-foreground">{profilePct >= 70 ? 'Great job!' : 'Almost there'}</div><div className="text-[13px] text-muted-foreground">{profilePct >= 70 ? "You're almost there. Complete the remaining sections to boost your visibility." : 'Complete your profile to increase referral success.'}</div></div>
+                  <div className="min-w-0"><div className="text-[14px] font-medium text-foreground">{profilePct >= 70 ? 'Great job!' : 'Almost there'}</div><div className="text-[13px] text-muted-foreground">{profilePct >= 70 ? "You're almost there. Complete the remaining sections to boost your visibility." : 'Complete your profile to increase referral success.'}</div></div>
                 </div>
                 <div className="mt-4 space-y-2">
                   {profileChecklist.map((item) => (
@@ -591,21 +591,21 @@ function MobileNewUser({ messages, profilePct, profileChecklist, jobRecs, naviga
 }) {
   return (
     <div className="flex flex-col gap-5 pb-6">
-      <div className="px-1 pt-1">
+      <div className="pt-1">
         <h1 className="text-[20px] font-bold text-foreground">{messages.greeting}</h1>
         <p className="text-[13px] text-muted-foreground mt-0.5">{messages.sub}</p>
       </div>
 
       <MobileProfileStatus pct={profilePct} checklist={profileChecklist} onContinue={() => navigate('/job-seeker/profile')} />
 
-      <div className="px-1">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1 mb-2.5">Referral Activity</div>
+      <div>
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">Referral Activity</div>
         <MobileEmptyReferrals onFindProfessionals={() => navigate('/job-seeker/professionals')} />
       </div>
 
       {jobRecs.length > 0 ? (
-        <div className="px-1">
-          <div className="flex items-center justify-between px-1 mb-2.5">
+        <div>
+          <div className="flex items-center justify-between mb-2.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Recommended Jobs</span>
             <Link to="/job-seeker/browse-jobs" className="text-[12px] font-medium text-primary">View all</Link>
           </div>
@@ -614,14 +614,14 @@ function MobileNewUser({ messages, profilePct, profileChecklist, jobRecs, naviga
           </div>
         </div>
       ) : (
-        <div className="px-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1 mb-2.5">Recommended Jobs</div>
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">Recommended Jobs</div>
           <MobileEmptyJobs onBrowseJobs={() => navigate('/job-seeker/browse-jobs')} />
         </div>
       )}
 
-      <div className="px-1">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1 mb-2.5">Quick Actions</div>
+      <div>
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">Quick Actions</div>
         <div className="space-y-2">
           <MobileQuickActionCard icon={Search} label="Find Professionals" desc="Browse verified professionals" onClick={() => navigate('/job-seeker/professionals')} />
           <MobileQuickActionCard icon={Briefcase} label="Browse Jobs" desc="Explore matching opportunities" onClick={() => navigate('/job-seeker/browse-jobs')} />
@@ -642,15 +642,15 @@ function MobilePartialUser({ messages, profilePct, profileChecklist, myRequests,
   const pendingRequests = myRequests.filter((r) => r.status === 'requested' || r.status === 'under_review')
   return (
     <div className="flex flex-col gap-5 pb-6">
-      <div className="px-1 pt-1">
+      <div className="pt-1">
         <h1 className="text-[20px] font-bold text-foreground">{messages.greeting}</h1>
         <p className="text-[13px] text-muted-foreground mt-0.5">{messages.sub}</p>
       </div>
 
       <MobileProfileStatus pct={profilePct} checklist={profileChecklist} onContinue={() => navigate('/job-seeker/profile')} />
 
-      <div className="px-1">
-        <div className="flex items-center justify-between px-1 mb-2.5">
+      <div>
+        <div className="flex items-center justify-between mb-2.5">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Referral Activity</span>
           {myRequests.length > 0 && (
             <Link to="/job-seeker/applications" className="text-[12px] font-medium text-primary">View all</Link>
@@ -660,7 +660,7 @@ function MobilePartialUser({ messages, profilePct, profileChecklist, myRequests,
           <MobileEmptyReferrals onFindProfessionals={() => navigate('/job-seeker/professionals')} />
         ) : pendingRequests.length > 0 ? (
           <div className="space-y-2.5">
-            <div className="text-[12px] font-medium text-muted-foreground px-1">Pending ({pendingRequests.length})</div>
+            <div className="text-[12px] font-medium text-muted-foreground">Pending ({pendingRequests.length})</div>
             {pendingRequests.slice(0, 3).map((r) => {
               const p = professionals.find((x) => x.id === r.professionalId)
               if (!p) return null
@@ -679,8 +679,8 @@ function MobilePartialUser({ messages, profilePct, profileChecklist, myRequests,
       </div>
 
       {jobRecs.length > 0 ? (
-        <div className="px-1">
-          <div className="flex items-center justify-between px-1 mb-2.5">
+        <div>
+          <div className="flex items-center justify-between mb-2.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Recommended Jobs</span>
             <Link to="/job-seeker/browse-jobs" className="text-[12px] font-medium text-primary">View all</Link>
           </div>
@@ -689,14 +689,14 @@ function MobilePartialUser({ messages, profilePct, profileChecklist, myRequests,
           </div>
         </div>
       ) : (
-        <div className="px-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1 mb-2.5">Recommended Jobs</div>
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">Recommended Jobs</div>
           <MobileEmptyJobs onBrowseJobs={() => navigate('/job-seeker/browse-jobs')} />
         </div>
       )}
 
-      <div className="px-1">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1 mb-2.5">Quick Actions</div>
+      <div>
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">Quick Actions</div>
         <div className="space-y-2">
           <MobileQuickActionCard icon={Search} label="Find Professionals" desc="Browse verified professionals" onClick={() => navigate('/job-seeker/professionals')} />
           <MobileQuickActionCard icon={Briefcase} label="Browse Jobs" desc="Explore matching opportunities" onClick={() => navigate('/job-seeker/browse-jobs')} />
@@ -719,13 +719,13 @@ function MobileActiveUser({ messages, myRequests, professionals, jobRecs, activi
   const pendingRequests = myRequests.filter((r) => r.status === 'requested' || r.status === 'under_review')
   return (
     <div className="flex flex-col gap-5 pb-6">
-      <div className="px-1 pt-1">
+      <div className="pt-1">
         <h1 className="text-[20px] font-bold text-foreground">{messages.greeting}</h1>
         <p className="text-[13px] text-muted-foreground mt-0.5">{messages.sub}</p>
       </div>
 
-      <div className="px-1">
-        <div className="flex items-center justify-between px-1 mb-2.5">
+      <div>
+        <div className="flex items-center justify-between mb-2.5">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Referral Activity</span>
           <Link to="/job-seeker/applications" className="text-[12px] font-medium text-primary">View all</Link>
         </div>
@@ -733,7 +733,7 @@ function MobileActiveUser({ messages, myRequests, professionals, jobRecs, activi
           <MobileEmptyReferrals onFindProfessionals={() => navigate('/job-seeker/professionals')} />
         ) : pendingRequests.length > 0 ? (
           <div className="space-y-2.5">
-            <div className="text-[12px] font-medium text-muted-foreground px-1">Pending ({pendingRequests.length})</div>
+            <div className="text-[12px] font-medium text-muted-foreground">Pending ({pendingRequests.length})</div>
             {pendingRequests.slice(0, 3).map((r) => {
               const p = professionals.find((x) => x.id === r.professionalId)
               if (!p) return null
@@ -752,8 +752,8 @@ function MobileActiveUser({ messages, myRequests, professionals, jobRecs, activi
       </div>
 
       {jobRecs.length > 0 ? (
-        <div className="px-1">
-          <div className="flex items-center justify-between px-1 mb-2.5">
+        <div>
+          <div className="flex items-center justify-between mb-2.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Recommended Jobs</span>
             <Link to="/job-seeker/browse-jobs" className="text-[12px] font-medium text-primary">View all</Link>
           </div>
@@ -762,14 +762,14 @@ function MobileActiveUser({ messages, myRequests, professionals, jobRecs, activi
           </div>
         </div>
       ) : (
-        <div className="px-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1 mb-2.5">Recommended Jobs</div>
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">Recommended Jobs</div>
           <MobileEmptyJobs onBrowseJobs={() => navigate('/job-seeker/browse-jobs')} />
         </div>
       )}
 
-      <div className="px-1">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1 mb-2.5">Quick Actions</div>
+      <div>
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">Quick Actions</div>
         <div className="space-y-2">
           <MobileQuickActionCard icon={UserPlus} label="Find Professionals" desc="Browse verified professionals" onClick={() => navigate('/job-seeker/professionals')} />
           <MobileQuickActionCard icon={Briefcase} label="Browse Jobs" desc="Explore matching opportunities" onClick={() => navigate('/job-seeker/browse-jobs')} />
@@ -778,8 +778,8 @@ function MobileActiveUser({ messages, myRequests, professionals, jobRecs, activi
       </div>
 
       {saved.length > 0 && (
-        <div className="px-1">
-          <div className="flex items-center justify-between px-1 mb-2.5">
+        <div>
+          <div className="flex items-center justify-between mb-2.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Saved</span>
             <Link to="/job-seeker/bookmarks" className="text-[12px] font-medium text-primary">View all</Link>
           </div>
@@ -803,8 +803,8 @@ function MobileActiveUser({ messages, myRequests, professionals, jobRecs, activi
       )}
 
       {activity.length > 0 && (
-        <div className="px-1">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1 mb-2.5 block">Recent Activity</span>
+        <div>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2.5 block">Recent Activity</span>
           <div className="rounded-xl border border-border/40 bg-card divide-y divide-border/40">
             {activity.slice(0, 4).map((a) => (
               <div key={a.id} className="flex items-start gap-3 p-3">

@@ -16,7 +16,7 @@ interface NavSlot {
   icon: IconType
   href: string
   badge?: number
-  center?: boolean
+  match?: string[]
 }
 
 function slotsFor(role: Role, pendingCount: number): NavSlot[] {
@@ -27,7 +27,7 @@ function slotsFor(role: Role, pendingCount: number): NavSlot[] {
       return [
         { key: 'dashboard', label: 'Dashboard', icon: Home, href: `${prefix}/dashboard` },
         { key: 'jobs', label: 'Jobs', icon: Search, href: '/job-seeker/browse-jobs' },
-        { key: 'referrals', label: 'Referrals', icon: Send, href: '/job-seeker/applications', badge: pendingCount || undefined, center: true },
+        { key: 'referrals', label: 'Referrals', icon: Send, href: '/job-seeker/applications', badge: pendingCount || undefined, match: ['/job-seeker/referrals', '/job-seeker/request-referral'] },
         { key: 'professionals', label: 'Pros', icon: Users, href: '/job-seeker/professionals' },
         { key: 'profile', label: 'Profile', icon: User, href: `${prefix}/profile` },
       ]
@@ -35,7 +35,7 @@ function slotsFor(role: Role, pendingCount: number): NavSlot[] {
       return [
         { key: 'dashboard', label: 'Dashboard', icon: Home, href: `${prefix}/dashboard` },
         { key: 'requests', label: 'Requests', icon: Inbox, href: '/professional/referrals', badge: pendingCount || undefined },
-        { key: 'talent', label: 'Talent', icon: Users, href: '/professional/talent', center: true },
+        { key: 'talent', label: 'Talent', icon: Users, href: '/professional/talent' },
         { key: 'earnings', label: 'Earnings', icon: BarChart3, href: '/professional/analytics' },
         { key: 'profile', label: 'Profile', icon: User, href: `${prefix}/profile` },
       ]
@@ -43,7 +43,7 @@ function slotsFor(role: Role, pendingCount: number): NavSlot[] {
       return [
         { key: 'dashboard', label: 'Dashboard', icon: Home, href: `${prefix}/dashboard` },
         { key: 'jobs', label: 'Jobs', icon: Briefcase, href: '/recruiter/jobs' },
-        { key: 'candidates', label: 'Candidates', icon: Users, href: '/recruiter/talent', center: true },
+        { key: 'candidates', label: 'Candidates', icon: Users, href: '/recruiter/talent' },
         { key: 'referrals', label: 'Pipeline', icon: Send, href: '/recruiter/screening' },
         { key: 'profile', label: 'Profile', icon: User, href: `${prefix}/profile` },
       ]
@@ -51,9 +51,8 @@ function slotsFor(role: Role, pendingCount: number): NavSlot[] {
       return [
         { key: 'users', label: 'People', icon: Users, href: '/admin/users' },
         { key: 'referrals', label: 'Referrals', icon: Send, href: '/admin/referrals' },
-        { key: 'admin', label: 'Admin', icon: Shield, href: '/admin/overview', center: true },
+        { key: 'admin', label: 'Admin', icon: Shield, href: '/admin/overview' },
         { key: 'screening', label: 'Trust', icon: LayoutDashboard, href: '/admin/screening' },
-        { key: 'analytics', label: 'Growth', icon: BarChart3, href: '/admin/analytics' },
         { key: 'profile', label: 'Profile', icon: User, href: '/admin/profile' },
       ]
     default:
@@ -77,53 +76,28 @@ export function MobileBottomNav() {
   ).length
   const slots = slotsFor(urlRole, pendingCount)
 
-  const isActive = (href: string) =>
-    pathname === href || pathname.startsWith(href + '/')
+  const isActive = (slot: NavSlot) =>
+    [slot.href, ...(slot.match || [])].some(
+      (href) => pathname === href || pathname.startsWith(href + '/')
+    )
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/30 bg-background/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/80 md:hidden"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/30 bg-background/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/80 md:hidden"
       role="navigation"
       aria-label="Main navigation"
     >
       <div className="flex h-[60px] items-center px-1">
         {slots.map((slot) => {
-          const active = isActive(slot.href)
+          const active = isActive(slot)
           const Icon = slot.icon
-
-          if (slot.center) {
-            return (
-              <div key={slot.key} className="flex flex-1 flex-col items-center justify-center">
-                <button
-                  onClick={() => navigate(slot.href)}
-                  className={cn(
-                    'relative -mt-6 flex h-[50px] w-[50px] items-center justify-center rounded-[18px] shadow-lg shadow-primary/25 transition-all duration-200 active:scale-95',
-                    'bg-gradient-to-b from-[#8B8FD4] via-primary to-[#3B5FE5] ring-1 ring-white/15 ring-inset',
-                    active && 'shadow-primary/40 brightness-110'
-                  )}
-                  aria-label={slot.label}
-                  aria-current={active ? 'page' : undefined}
-                >
-                  <Icon className="h-[22px] w-[22px] text-white drop-shadow-sm" strokeWidth={2.25} />
-                  {slot.badge && (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white ring-2 ring-background">
-                      {slot.badge}
-                    </span>
-                  )}
-                </button>
-                <span className={cn('mt-1 text-[10px] font-medium tracking-tight transition-colors', active ? 'text-foreground' : 'text-muted-foreground')}>
-                  {slot.label}
-                </span>
-              </div>
-            )
-          }
 
           return (
             <button
               key={slot.key}
               onClick={() => navigate(slot.href)}
               className={cn(
-                'relative flex h-full flex-1 flex-col items-center justify-center gap-1',
+                'relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-1 p-0',
                 active ? 'text-primary' : 'text-muted-foreground active:text-foreground'
               )}
               aria-label={slot.label}
@@ -145,7 +119,14 @@ export function MobileBottomNav() {
                   </span>
                 )}
               </span>
-              <span className={cn('text-[10px] font-medium tracking-tight transition-colors', active && 'font-semibold')}>{slot.label}</span>
+              <span
+                className={cn(
+                  'w-full truncate px-0.5 text-center text-xs leading-none tracking-tight transition-colors',
+                  active && 'font-semibold'
+                )}
+              >
+                {slot.label}
+              </span>
             </button>
           )
         })}

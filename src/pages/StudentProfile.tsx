@@ -338,11 +338,11 @@ export default function StudentProfile() {
         <input ref={resumeInputRef} type="file" accept=".pdf" className="hidden" onChange={handleResumeUpload} />
 
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="relative h-32 bg-gradient-to-br from-primary/30 via-card to-card">
+          <div className="relative -mx-4 h-32 bg-gradient-to-br from-primary/30 via-card to-card">
             <div className="absolute inset-0 bg-grid opacity-10" />
           </div>
 
-          <div className="px-4 -mt-12 relative z-10">
+          <div className="-mt-12 relative z-10">
             <div className="flex items-end justify-between gap-3">
               <GAvatar
                 name={s.name}
@@ -352,7 +352,7 @@ export default function StudentProfile() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 text-xs font-medium text-primary shrink-0"
+                className="h-11 rounded-xl px-4 text-sm font-semibold text-primary shrink-0 hover:bg-primary/10"
                 onClick={() => { setEditName(s.name); setEditHeadline(s.headline); setEditLocation(s.location); setEditing(true) }}
               >
                 <Pencil className="h-3.5 w-3.5 mr-1" />
@@ -430,7 +430,7 @@ export default function StudentProfile() {
             </div>
           </div>
 
-          <div className="px-4 mt-3 flex overflow-x-auto gap-2 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="mt-3 flex overflow-x-auto gap-2 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {editing && (
               <>
                 <div className="flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs shrink-0">
@@ -504,7 +504,7 @@ export default function StudentProfile() {
           </div>
 
           {editing && (
-            <div className="px-4 mt-3 flex gap-2">
+            <div className="mt-3 flex gap-2">
               <Button variant="outline" size="sm" className="rounded-full flex-1" onClick={handleCancelEdit}>
                 Cancel
               </Button>
@@ -518,7 +518,7 @@ export default function StudentProfile() {
         <div className="mt-4">
           <Tabs defaultValue="about" className="w-full">
             <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <TabsList className="inline-flex w-auto gap-1 bg-transparent px-4 pb-2 h-auto">
+              <TabsList className="inline-flex w-auto gap-1 bg-transparent pb-2 h-auto">
                 {mobileTabTriggers.map(({ value, label }) => (
                   <TabsTrigger
                     key={value}
@@ -531,7 +531,7 @@ export default function StudentProfile() {
               </TabsList>
             </div>
 
-            <div className="px-4 pt-2 pb-4 space-y-4">
+            <div className="pt-2 pb-4 space-y-4">
               <TabsContent value="about" className="mt-0">
                 <AboutTab student={s} onEdit={() => { setEditing(true) }} />
               </TabsContent>
@@ -570,7 +570,7 @@ export default function StudentProfile() {
           </Tabs>
         </div>
 
-        <div className="px-4 pb-4">
+        <div className="pb-4">
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -604,7 +604,7 @@ export default function StudentProfile() {
           </div>
         </div>
 
-        <div className="px-4 pb-6">
+        <div className="pb-6">
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-center gap-4">
               <ProgressRing value={s.profileCompletion} size={64} />
@@ -641,7 +641,7 @@ export default function StudentProfile() {
           </div>
         </div>
 
-        <div className="px-4 pb-4">
+        <div className="pb-4">
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-center gap-2 mb-3">
               <FileText className="h-4 w-4 shrink-0 text-primary" />
@@ -670,7 +670,7 @@ export default function StudentProfile() {
           </div>
         </div>
 
-        <div className="px-4 pb-4 space-y-4">
+        <div className="pb-4 space-y-4">
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-center gap-2 mb-3">
               <BadgeCheck className="h-4 w-4 shrink-0 text-primary" />
@@ -701,7 +701,7 @@ export default function StudentProfile() {
           </div>
         </div>
 
-        <div className="px-4 pb-4">
+        <div className="pb-4">
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
@@ -769,7 +769,7 @@ export default function StudentProfile() {
           </div>
         </div>
 
-        <div className="px-4 pb-4">
+        <div className="pb-4">
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
@@ -837,7 +837,7 @@ export default function StudentProfile() {
           </div>
         </div>
 
-        <div className="px-4 pb-6">
+        <div className="pb-6">
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">

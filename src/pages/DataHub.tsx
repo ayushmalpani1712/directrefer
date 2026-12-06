@@ -259,7 +259,7 @@ export default function DataHub() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-background">
       {/* ── Header ── */}
-      <header className="glass-nav sticky top-0 z-40">
+      <header className="glass-nav sticky top-0 z-20">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Logo />
           <nav className="hidden items-center gap-1 md:flex">

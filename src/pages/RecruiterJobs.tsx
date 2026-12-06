@@ -28,7 +28,7 @@ import { logAndCheckActivity } from '@/lib/suspiciousActivity'
 const STAGE_COLORS: Record<string, string> = {
   Applied: 'border-t-slate-400',
   Screened: 'border-t-sky-500',
-  Review: 'border-t-[#3B5FE5]',
+  Review: 'border-t-[var(--logo)]',
   Offer: 'border-t-emerald-500',
 }
 
@@ -627,7 +627,7 @@ function RecruiterJobsManager() {
       stage,
       rating: 0,
       source: 'Manual',
-      gradient: pro.gradient || 'from-[#3B5FE5] to-[#8B8FD4]',
+      gradient: pro.gradient || 'from-[var(--logo)] to-[var(--logo-fallback)]',
       skills: pro.skills || [],
       location: pro.location || '',
       exp: pro.yearsExp || 0,

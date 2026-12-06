@@ -58,7 +58,7 @@ export default function ProfessionalProfile() {
     openPositions: [],
     bio: '',
     badges: [],
-    gradient: 'from-[#3B5FE5] to-[#8B8FD4]',
+    gradient: 'from-[var(--logo)] to-[var(--logo-fallback)]',
     phone: '',
     whatsapp: '',
     email: user?.email ?? '',

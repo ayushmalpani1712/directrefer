@@ -147,7 +147,7 @@ export default function Applications() {
 
   if (loading) {
     return (
-      <div className={cn('space-y-6', isMobile ? 'px-4 py-4' : 'p-6')}>
+      <div className={cn('space-y-6', isMobile ? 'py-4' : 'py-6')}>
         <div className={cn('animate-pulse rounded-lg bg-muted/50', isMobile ? 'h-8 w-40' : 'h-8 w-48')} />
         <div className={cn('grid gap-4', isMobile ? 'grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-4')}>
           {[1, 2, 3, 4].map((i) => (
@@ -172,7 +172,7 @@ export default function Applications() {
 
   if (isMobile) {
     return (
-      <div className="space-y-4 px-4 py-4">
+      <div className="space-y-4 py-4">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
@@ -293,7 +293,7 @@ export default function Applications() {
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 py-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">My Applications</h1>
         <p className="mt-1 text-sm text-muted-foreground">Track your job applications and their status</p>

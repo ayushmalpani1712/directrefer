@@ -213,7 +213,7 @@ export default function JobDetailPage() {
     }
   }
 
-  if (loading) return <div className="space-y-6 p-6"><ListSkeleton count={3} /></div>
+  if (loading) return <div className="space-y-6 py-6"><ListSkeleton count={3} /></div>
 
   if (!job) {
     return (
@@ -232,8 +232,8 @@ export default function JobDetailPage() {
 
   if (isMobile) {
     return (
-      <div className="pb-[140px]">
-        <div className="px-4 pt-4 space-y-5">
+      <div className="pb-48">
+        <div className="pt-4 space-y-5">
           <div>
             <h1 className="text-[20px] font-bold leading-tight">{job.title}</h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -371,7 +371,7 @@ export default function JobDetailPage() {
           )}
         </div>
 
-        <div className="fixed bottom-[calc(64px+env(safe-area-inset-bottom,0px))] left-0 right-0 z-40 border-t border-border/40 bg-background/95 backdrop-blur-lg">
+        <div className="fixed bottom-[calc(64px+env(safe-area-inset-bottom,0px))] left-0 right-0 z-30 border-t border-border/40 bg-background/95 backdrop-blur-lg">
           <div className="flex flex-col gap-2 p-4">
             {role === 'student' && (
               <>

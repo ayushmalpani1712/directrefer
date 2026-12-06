@@ -135,6 +135,7 @@ export interface EmptyStateProps {
   onSecondaryCtaClick?: () => void
   /** Allow removing the dashed border for inline contexts */
   bordered?: boolean
+  className?: string
 }
 
 export function EmptyState({
@@ -149,6 +150,7 @@ export function EmptyState({
   secondaryCtaLabel,
   onSecondaryCtaClick,
   bordered = true,
+  className,
 }: EmptyStateProps) {
   const hasPrimary = primaryCtaLabel && (primaryCtaHref || onPrimaryCtaClick)
 
@@ -173,6 +175,7 @@ export function EmptyState({
       className={cn(
         'flex flex-col items-center justify-center rounded-2xl py-16 text-center animate-in fade-in slide-in-from-bottom-3 duration-400 fill-mode-both',
         bordered && 'border border-dashed border-border/60',
+        className,
       )}
     >
       {illustration ? (

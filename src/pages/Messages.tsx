@@ -357,7 +357,7 @@ export default function Messages() {
         {!active ? (
           /* Mobile conversation list */
           <div className="flex flex-col">
-            <div className="sticky top-0 z-10 border-b border-border bg-background px-4 py-3">
+            <div className="sticky top-0 z-20 -mx-4 border-b border-border bg-background px-4 py-3">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations..." className="w-full h-11 rounded-full bg-muted pl-9 pr-4 text-sm outline-none" />
@@ -365,13 +365,13 @@ export default function Messages() {
             </div>
             <div className="pb-2">
               {sorted.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
+                <div className="flex flex-col items-center justify-center py-20 text-center">
                   <MessageIllustration />
                   <h3 className="mt-4 text-base font-semibold">No conversations yet</h3>
                   <p className="mt-1 text-sm text-muted-foreground">Start a conversation from a professional's profile.</p>
                 </div>
               ) : sorted.map((c) => (
-                <button key={c.id} type="button" onClick={() => setActiveId(c.id)} className="flex w-full items-center gap-3 border-b border-border/60 px-4 py-3.5 text-left active:bg-muted/50">
+                <button key={c.id} type="button" onClick={() => setActiveId(c.id)} className="flex w-full items-center gap-3 border-b border-border/60 py-3.5 text-left active:bg-muted/50">
                   <div className="relative shrink-0">
                     <GAvatar name={c.name} color={c.gradient} className="h-11 w-11 text-xs" />
                     {c.online && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-emerald-500" />}
@@ -395,7 +395,7 @@ export default function Messages() {
         ) : (
           /* Mobile chat thread */
           <div className="flex flex-col h-[calc(100dvh-48px-64px-env(safe-area-inset-bottom,0px))]">
-            <div className="sticky top-0 z-30 flex items-center gap-3 bg-background/95 backdrop-blur border-b border-border px-2 py-2">
+            <div className="sticky top-0 z-20 -mx-4 flex items-center gap-3 bg-background/95 px-4 backdrop-blur border-b border-border py-2">
               <button type="button" onClick={() => setActiveId('')} className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground active:bg-muted" aria-label="Back">
                 <ArrowLeft className="h-5 w-5" />
               </button>
@@ -418,7 +418,7 @@ export default function Messages() {
               )}
             </div>
 
-            <div className="flex-1 overflow-y-auto px-4 py-4 pb-4">
+            <div className="flex-1 overflow-y-auto py-4">
               <div className="space-y-3">
                 {active!.messages.map((m) => {
                   const fileInfo = m.kind === 'file' ? parseFileContent(m.text) : null
@@ -434,7 +434,7 @@ export default function Messages() {
                               {linkify(m.text)}
                             </div>
                           )}
-                          <div className={cn('mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground', m.from === 'me' && 'justify-end')}>
+                          <div className={cn('mt-0.5 flex items-center gap-1 text-xs text-muted-foreground', m.from === 'me' && 'justify-end')}>
                             {m.time} {m.from === 'me' && <CheckCheck className={cn('h-2.5 w-2.5', m.is_read ? 'text-sky-500' : 'text-muted-foreground')} />}
                           </div>
                         </div>

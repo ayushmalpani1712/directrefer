@@ -20,7 +20,7 @@ function getSteps(role: Role) {
         description: 'Add your company, role, and the positions you can refer for so candidates can find you.',
         action: 'Set up profile',
         to: `${base}/profile`,
-        gradient: 'from-[#3B5FE5] to-[#8B8FD4]',
+        gradient: 'from-[var(--logo)] to-[var(--logo-fallback)]',
       },
       {
         icon: Briefcase,
@@ -49,7 +49,7 @@ function getSteps(role: Role) {
         description: 'Add your company details, open positions, and benefits so candidates understand your offerings.',
         action: 'Set up profile',
         to: `${base}/profile`,
-        gradient: 'from-[#3B5FE5] to-[#8B8FD4]',
+        gradient: 'from-[var(--logo)] to-[var(--logo-fallback)]',
       },
       {
         icon: Search,
@@ -78,7 +78,7 @@ function getSteps(role: Role) {
       description: 'Add your headline, experience, skills, and education so professionals know who you are.',
       action: 'Go to Profile',
       to: `${base}/profile`,
-      gradient: 'from-[#3B5FE5] to-[#8B8FD4]',
+      gradient: 'from-[var(--logo)] to-[var(--logo-fallback)]',
     },
     {
       icon: Upload,
@@ -160,7 +160,7 @@ export function OnboardingOverlay() {
               <div className="text-sm font-medium text-muted-foreground">
                 Step {step + 1} of {steps.length}
               </div>
-              <button onClick={handleDismiss} className="text-muted-foreground hover:text-foreground" aria-label="Dismiss onboarding">
+              <button onClick={handleDismiss} className="-m-2 flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground" aria-label="Dismiss onboarding">
                 <X className="h-4 w-4" />
               </button>
             </div>

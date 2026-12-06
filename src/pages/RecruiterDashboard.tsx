@@ -109,7 +109,7 @@ export default function RecruiterDashboard() {
     loadCompany()
   }, [user])
 
-  const RECRUITER_USER = { name: recruiterCompany.name || user?.email?.split('@')[0] || 'Recruiter', designation: recruiterCompany.industry || '', gradient: 'from-[#3B5FE5] to-[#8B8FD4]' }
+  const RECRUITER_USER = { name: recruiterCompany.name || user?.email?.split('@')[0] || 'Recruiter', designation: recruiterCompany.industry || '', gradient: 'from-[var(--logo)] to-[var(--logo-fallback)]' }
   const saved = candidates.filter((c) => savedCandidates.includes(c.id))
   const [range] = useState<DateRange>(() => {
     const { from, to } = getPresetRange('6m')
@@ -239,7 +239,7 @@ export default function RecruiterDashboard() {
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-sm font-bold text-primary">{j.applicants}</div>
-                    <div className="text-[10px] text-muted-foreground">applicants</div>
+                    <div className="text-xs text-muted-foreground">applicants</div>
                   </div>
                 </Link>
               ))}

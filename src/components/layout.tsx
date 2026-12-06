@@ -440,7 +440,7 @@ function Topbar() {
   const unreadNotifs = notifications.filter((n) => !n.read).length
   const navigate = useNavigate()
   return (
-    <header className="glass-nav sticky top-0 z-30 flex h-16 items-center gap-1.5 border-b border-border/50 px-2 sm:px-4 bg-background shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
+    <header className="glass-nav sticky top-0 z-20 flex h-16 items-center gap-1.5 border-b border-border/50 px-2 sm:px-4 bg-background shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
       <SidebarTrigger className="md:hidden h-11 w-11 shrink-0 touch-target" aria-label="Toggle navigation menu" />
       <a href="/" onClick={(e) => { e.preventDefault(); navigate('/') }} className="flex items-center shrink-0 md:hidden" aria-label="Direct Refer — Go to homepage">
         <svg viewBox="0 0 512 385" className="h-8 w-auto shrink-0" aria-hidden="true">
@@ -471,14 +471,14 @@ function Topbar() {
       <div className="ml-auto flex items-center gap-1.5">
         <button
           onClick={() => document.dispatchEvent(new CustomEvent('toggle-command-palette'))}
-          className="relative flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="relative flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label="Quick actions"
         >
           <Zap className="h-[18px] w-[18px]" />
         </button>
         <button
           onClick={() => navigate(messagesPath)}
-          className="relative flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="relative flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label={`Messages${unreadMessages > 0 ? ` (${unreadMessages} unread)` : ''}`}
         >
           <MessageSquare className="h-[18px] w-[18px]" />
@@ -490,7 +490,7 @@ function Topbar() {
         </button>
         <button
           onClick={() => navigate(`${prefix}/notifications`)}
-          className="relative flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="relative flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label={`Notifications${unreadNotifs > 0 ? ` (${unreadNotifs} unread)` : ''}`}
         >
           <Bell className="h-[18px] w-[18px]" />
@@ -514,7 +514,7 @@ function Topbar() {
 
 // ── Animated Outlet ─────────────────────────────────────────
 function AnimatedOutlet() {
-  return <div className="flex flex-col min-w-0 min-h-0 overflow-x-hidden"><Outlet /></div>
+  return <div className="flex flex-col min-w-0 min-h-0"><Outlet /></div>
 }
 
 // ── Shell ───────────────────────────────────────────────────
@@ -526,7 +526,7 @@ export default function AppShell() {
       <div className="flex flex-col min-h-dvh bg-background">
         <SkipToContent />
         <MobileHeader />
-        <main id="main-content" className="flex-1 overflow-y-auto" style={{ paddingBottom: 'calc(64px + env(safe-area-inset-bottom, 0px))' }}>
+        <main id="main-content" className="flex-1 overflow-x-clip overflow-y-auto px-4 pb-[calc(64px+env(safe-area-inset-bottom,0px))]">
           <AnimatedOutlet />
         </main>
         <MobileBottomNav />
@@ -541,7 +541,7 @@ export default function AppShell() {
       <SidebarInset className="bg-background flex flex-col min-w-0 min-h-0 overflow-y-auto overflow-x-hidden">
         <AnnouncementBanner />
         <Topbar />
-        <main id="main-content" className="mx-auto w-full min-w-0 max-w-7xl min-h-0 px-4 py-6 sm:px-6 lg:px-8 overflow-x-hidden pb-24 md:pb-6" role="main" style={{ paddingBottom: 'max(96px, calc(80px + env(safe-area-inset-bottom, 0px)))' }}>
+        <main id="main-content" role="main" className="mx-auto w-full min-w-0 max-w-7xl min-h-0 px-4 py-6 sm:px-6 lg:px-8 overflow-x-clip overflow-y-auto">
           <Breadcrumbs />
           <AnimatedOutlet />
         </main>

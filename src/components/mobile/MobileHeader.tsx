@@ -95,7 +95,7 @@ export function MobileHeader() {
     <>
       <header
         className={cn(
-          'sticky top-0 z-40 flex h-12 items-center justify-between px-3',
+          'sticky top-0 z-20 flex h-12 items-center justify-between px-3',
           'border-b border-border/40 bg-background/90 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75'
         )}
       >
