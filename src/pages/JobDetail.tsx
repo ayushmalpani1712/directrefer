@@ -74,7 +74,7 @@ export default function JobDetailPage() {
           .from('jobs')
           .select('id, title, department, location, type, salary_range, description, requirements, application_url, track, status, posted_at, expires_at, recruiter_id, applicants, referrals')
           .eq('id', id)
-          .single()
+          .maybeSingle()
 
         if (jobErr || !jobRow) {
           toast.error('Job not found')
@@ -89,7 +89,7 @@ export default function JobDetailPage() {
             .from('users')
             .select('full_name, slug')
             .eq('id', jobRow.recruiter_id)
-            .single()
+            .maybeSingle()
           if (u) {
             recruiterName = u.full_name ?? ''
             recruiterSlug = u.slug ?? ''

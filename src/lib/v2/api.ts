@@ -190,7 +190,7 @@ export async function calculateProfileCompleteness(userId: string): Promise<numb
       .from('profiles_professional')
       .select('*')
       .eq('user_id', userId)
-      .single()
+      .maybeSingle()
 
     if (!profile) return 0
 

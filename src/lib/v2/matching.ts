@@ -323,7 +323,7 @@ export async function findMatchesForProfessional(
     .from('professional_capacities')
     .select('max_capacity, used')
     .eq('user_id', professionalId)
-    .single()
+    .maybeSingle()
 
   if (capacity && capacity.used >= capacity.max_capacity) return []
 
@@ -459,12 +459,12 @@ export async function storeMatches(matches: MatchResult[]): Promise<void> {
         .from('users')
         .select('full_name')
         .eq('id', m.candidate_id)
-        .single()
+        .maybeSingle()
       const { data: job } = await supabase
         .from('jobs')
         .select('title')
         .eq('id', m.job_id)
-        .single()
+        .maybeSingle()
       if (candidateProfile?.full_name && job?.title) {
         notifyNewMatch(candidateProfile.full_name, job.title, m.match_score)
       }
@@ -518,7 +518,7 @@ export async function checkCapacityAvailable(professionalId: string): Promise<bo
     .eq('user_id', professionalId)
     .lte('period_start', today)
     .gte('period_end', today)
-    .single()
+    .maybeSingle()
   if (error || !data) return false
   return data.used < data.max_capacity
 }

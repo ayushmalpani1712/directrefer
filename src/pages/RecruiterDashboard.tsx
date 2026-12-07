@@ -85,7 +85,7 @@ export default function RecruiterDashboard() {
           .from('profiles_recruiter')
           .select('company_name, hiring_department, company_size, company_website, time_to_hire, offer_accept_rate, referral_share')
           .eq('user_id', user.id)
-          .single()
+          .maybeSingle()
         if (data) {
           setRecruiterCompany((prev) => ({
             ...prev,

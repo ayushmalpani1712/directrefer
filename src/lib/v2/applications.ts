@@ -81,7 +81,7 @@ export async function getApplication(id: string): Promise<Application | null> {
     .from('applications')
     .select('*')
     .eq('id', id)
-    .single()
+    .maybeSingle()
 
   if (error && error.code !== 'PGRST116') throw error
   return data as Application | null

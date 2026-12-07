@@ -55,7 +55,7 @@ export function HeadManager() {
       try {
         let userId = resolvedId
         if (!userId) {
-          const { data: slugUser } = await supabase.from('public_profiles').select('id').eq('slug', companyId).single()
+          const { data: slugUser } = await supabase.from('public_profiles').select('id').eq('slug', companyId).maybeSingle()
           userId = slugUser?.id
         }
         if (!userId) return
@@ -63,7 +63,7 @@ export function HeadManager() {
           .from('profiles_recruiter')
           .select('company_name, company_description, hiring_department, company_size')
           .eq('user_id', userId)
-          .single()
+          .maybeSingle()
 
         if (profile) {
           const name = profile.company_name || 'Company'

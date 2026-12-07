@@ -69,7 +69,7 @@ export default function ScreeningSubmit() {
     const load = async () => {
       setLoading(true)
       try {
-        const { data: job } = await supabase.from('jobs').select('title').eq('id', jobId).single()
+        const { data: job } = await supabase.from('jobs').select('title').eq('id', jobId).maybeSingle()
         if (job) setJobTitle(job.title)
 
         const { data: allAttempts } = await supabase

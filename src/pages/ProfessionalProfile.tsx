@@ -179,7 +179,7 @@ export default function ProfessionalProfile() {
     if (!user?.id) return
     supabase.from('users').select('banner_theme').eq('id', user.id).single()
       .then(({ data }) => setBannerTheme(data?.banner_theme ?? null))
-    supabase.from('profiles_professional').select('show_on_find').eq('user_id', user.id).single()
+    supabase.from('profiles_professional').select('show_on_find').eq('user_id', user.id).maybeSingle()
       .then(({ data }) => setShowOnFind(data?.show_on_find ?? true))
     loadProfileHistory()
   }, [user?.id, loadProfileHistory])

@@ -46,7 +46,7 @@ export async function inviteMember(
     .from('users')
     .select('id')
     .eq('email', email)
-    .single()
+    .maybeSingle()
 
   if (!user) {
     throw new Error('No user found with that email address')

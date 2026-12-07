@@ -133,7 +133,7 @@ export async function getCurrentState(
     .eq('entity_id', entityId)
     .order('created_at', { ascending: false })
     .limit(1)
-    .single()
+    .maybeSingle()
 
   if (error && error.code !== 'PGRST116') throw error
   return (data as { new_value: string } | null)?.new_value ?? null

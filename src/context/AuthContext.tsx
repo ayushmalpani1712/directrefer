@@ -76,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .from('users')
         .select('professional_verified, recruiter_verified, active_workspace')
         .eq('id', u.id)
-        .single()
+        .maybeSingle()
       if (wsData) {
         setProfessionalVerified(wsData.professional_verified ?? false)
         setRecruiterVerified(wsData.recruiter_verified ?? false)

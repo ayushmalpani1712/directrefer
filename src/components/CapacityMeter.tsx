@@ -214,7 +214,7 @@ function CapacityMeter({
         .eq('user_id', professionalId)
         .lte('period_start', today)
         .gte('period_end', today)
-        .single()
+        .maybeSingle()
       if (!cancelled && data) {
         setDbUsed(data.used)
         setDbMax(data.max_capacity)

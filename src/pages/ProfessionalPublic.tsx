@@ -54,9 +54,9 @@ function toProfessional(p: PublicProfessional): Professional {
 async function resolveUserId(paramId: string): Promise<string | null> {
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
   if (UUID_RE.test(paramId)) return paramId
-  const { data } = await supabase.from('public_profiles').select('id').eq('slug', paramId).single()
+  const { data } = await supabase.from('public_profiles').select('id').eq('slug', paramId).maybeSingle()
   if (data?.id) return data.id
-  const { data: fallback } = await supabase.from('public_profiles').select('id').ilike('slug', `%/${paramId}`).single()
+  const { data: fallback } = await supabase.from('public_profiles').select('id').ilike('slug', `%/${paramId}`).maybeSingle()
   return fallback?.id ?? null
 }
 
@@ -84,19 +84,19 @@ export default function ProfessionalPublic() {
           .from('profiles_professional')
           .select('*')
           .eq('user_id', userId)
-          .single()
+          .maybeSingle()
         if (!data) { setLoadingData(false); return }
         const userQuery = user
           ? supabase
               .from('users')
               .select('full_name, email, mobile, city, state, country, linkedin, slug, verified, professional_verified, work_email_verified, banner_theme')
               .eq('id', userId)
-              .single()
+              .maybeSingle()
           : supabase
               .from('public_profiles')
               .select('full_name, city, state, country, linkedin, slug, verified, professional_verified, work_email_verified, banner_theme')
               .eq('id', userId)
-              .single()
+              .maybeSingle()
         const { data: userData } = (await userQuery) as unknown as {
           data: {
             full_name?: string | null

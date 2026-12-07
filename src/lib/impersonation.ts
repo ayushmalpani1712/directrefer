@@ -40,7 +40,7 @@ export async function startImpersonation(
       .from('users')
       .select('id, full_name, email')
       .eq('id', targetUserId)
-      .single()
+      .maybeSingle()
 
     if (fetchError || !targetUser) {
       return { success: false, error: 'Target user not found' }

@@ -35,7 +35,7 @@ export async function calculateTrustScore(userId: string): Promise<TrustScore> {
     .from('profiles_professional')
     .select('*')
     .eq('user_id', userId)
-    .single()
+    .maybeSingle()
 
   const { data: referrals } = await supabase
     .from('referrals')

@@ -2029,7 +2029,7 @@ export async function fetchUserDetail(userId: string): Promise<AdminUserDetail |
         .from('profiles_professional')
         .select('bio, job_title, company_name, department, years_experience, skills, open_for_referrals')
         .eq('user_id', userId)
-        .single()
+        .maybeSingle()
       if (pro) {
         base.bio = pro.bio
         base.designation = pro.job_title
@@ -2043,7 +2043,7 @@ export async function fetchUserDetail(userId: string): Promise<AdminUserDetail |
         .from('profiles_job_seeker')
         .select('headline, skills, experience, education')
         .eq('user_id', userId)
-        .single()
+        .maybeSingle()
       if (js) {
         base.bio = js.headline
         base.skills = js.skills
@@ -2055,7 +2055,7 @@ export async function fetchUserDetail(userId: string): Promise<AdminUserDetail |
         .from('profiles_recruiter')
         .select('company_description, company_name, job_title, hiring_department')
         .eq('user_id', userId)
-        .single()
+        .maybeSingle()
       if (rec) {
         base.bio = rec.company_description
         base.company_name = rec.company_name
@@ -2226,7 +2226,7 @@ export async function fetchSystemHealth(): Promise<SystemHealth> {
 
     // 2. DB ping — independent lightweight query (separate from API latency measurement)
     const dbStart = Date.now()
-    const { error: dbErr } = await supabase.from('users').select('id').limit(1).single()
+    const { error: dbErr } = await supabase.from('users').select('id').limit(1).maybeSingle()
     const dbPing = dbErr ? 0 : Date.now() - dbStart
 
     // 3. Error counts — last 24 hours from error_logs table

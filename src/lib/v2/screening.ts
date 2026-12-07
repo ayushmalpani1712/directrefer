@@ -65,7 +65,7 @@ export async function getCriteria(id: string): Promise<ScreeningCriteria | null>
     .from('screening_criteria')
     .select('*')
     .eq('id', id)
-    .single()
+    .maybeSingle()
 
   if (error && error.code !== 'PGRST116') throw error
   return data as ScreeningCriteria | null
@@ -127,7 +127,7 @@ async function evaluateCriterion(
     .from('profiles_job_seeker')
     .select('*')
     .eq('user_id', candidateId)
-    .single()
+    .maybeSingle()
 
   let passed = true
   let score = 100

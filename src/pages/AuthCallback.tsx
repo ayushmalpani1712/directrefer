@@ -13,7 +13,7 @@ async function getRoleRoute(): Promise<string> {
       .from('users')
       .select('role')
       .eq('id', user.id)
-      .single()
+      .maybeSingle()
     const dbRole = (userRow?.role as Role) || 'student'
     return ROLE_ROUTE[dbRole] || '/job-seeker'
   } catch {

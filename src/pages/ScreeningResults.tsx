@@ -60,7 +60,7 @@ export default function ScreeningResults() {
         .from('jobs')
         .select('title')
         .eq('id', jobId)
-        .single()
+        .maybeSingle()
       if (job) setJobTitle(job.title)
 
       const { data: attempts } = await supabase

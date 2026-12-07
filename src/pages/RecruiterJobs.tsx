@@ -519,7 +519,7 @@ function RecruiterJobsManager() {
           .from('profiles_recruiter')
           .select('*')
           .eq('user_id', user.id)
-          .single()
+          .maybeSingle()
         if (data) {
           setRecruiterCompany((prev) => ({
             ...prev,
