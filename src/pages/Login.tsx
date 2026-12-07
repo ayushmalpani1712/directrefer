@@ -87,9 +87,10 @@ const PIPELINE_STEPS = [
 
 export default function Login() {
   const { signIn, signUp, signInWithLinkedIn } = useAuth()
-  const { role, roleLoaded, roleUnknown, authed, viewingAs } = useApp()
+  const { role, roleLoaded, roleUnknown, authed, setViewingAs } = useApp()
   const navigate = useNavigate()
   const [selected, setSelected] = useState<Role | null>('student')
+  const [pickerTouched, setPickerTouched] = useState(false)
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')
@@ -99,6 +100,7 @@ export default function Login() {
   const [inviteCode, setInviteCode] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [readyToNavigate, setReadyToNavigate] = useState(false)
+  const [submitCount, setSubmitCount] = useState(0)
   const preventNavRef = useRef(false)
   const [lockoutRemaining, setLockoutRemaining] = useState(0)
 
@@ -132,12 +134,21 @@ export default function Login() {
   }, [])
 
   useEffect(() => {
-    if (readyToNavigate && authed && roleLoaded) {
-      if (roleUnknown) return
-      const effectiveRole = role === 'admin' ? viewingAs : role
-      navigate(ROLE_ROUTE[effectiveRole], { replace: true })
+    if (!(authed && roleLoaded)) return
+    if (roleUnknown) return
+    if (!readyToNavigate && loading) return
+    if (role === 'admin') {
+      const target = pickerTouched && selected ? selected : 'admin'
+      setViewingAs(target)
+      navigate(ROLE_ROUTE[target], { replace: true })
+      return
     }
-  }, [readyToNavigate, authed, roleLoaded, roleUnknown, role, viewingAs, navigate])
+    if (pickerTouched && selected && selected !== role) {
+      setError(`This is a ${ROLE_META[role].label} account — it can't open the ${ROLE_META[selected].label} workspace. Pick ${ROLE_META[role].label} below to continue, or create a ${ROLE_META[selected].label} account.`)
+      return
+    }
+    navigate(ROLE_ROUTE[role], { replace: true })
+  }, [readyToNavigate, submitCount, loading, authed, roleLoaded, roleUnknown, role, selected, pickerTouched, navigate, setViewingAs])
 
   const submit = async (e?: React.FormEvent) => {
     e?.preventDefault()
@@ -186,6 +197,7 @@ export default function Login() {
         toast.success('Account created! Taking you to your dashboard...')
         preventNavRef.current = true
         setReadyToNavigate(true)
+        setSubmitCount((n) => n + 1)
         if (inviteCode) recordInviteUse(inviteCode)
       } else {
         try { localStorage.removeItem('dr_active_role') } catch { /* ignore */ }
@@ -216,6 +228,7 @@ export default function Login() {
         clearLoginAttempts(email)
         preventNavRef.current = true
         setReadyToNavigate(true)
+        setSubmitCount((n) => n + 1)
       }
     } catch {
       setError('Something went wrong. Please try again.')
@@ -431,7 +444,7 @@ export default function Login() {
                     <button
                       key={card.role}
                       type="button"
-                      onClick={() => setSelected(card.role)}
+                      onClick={() => { setSelected(card.role); setPickerTouched(true) }}
                       className={cn(
                         'group flex flex-col items-center gap-2 rounded-xl border p-3.5 text-center transition-[border-color,background-color,box-shadow] duration-200',
                         active

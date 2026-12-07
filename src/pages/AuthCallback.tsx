@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
+import { useApp } from '@/context/AppContext'
 import { ROLE_ROUTE, type Role } from '@/data/constants'
 import { persistUTMEvent } from '@/lib/analytics'
 
@@ -27,16 +28,18 @@ export default function AuthCallback() {
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
   const { user, loading, signInWithGoogleIdToken } = useAuth()
+  const { setViewingAs } = useApp()
   const navigated = useRef(false)
   const handled = useRef(false)
 
   const goToDashboard = useCallback(async () => {
     if (navigated.current) return
     navigated.current = true
+    setViewingAs('admin')
     const route = await getRoleRoute()
     if (route) navigate(route, { replace: true })
     else setError("We couldn't determine your account role. Please sign in again.")
-  }, [navigate])
+  }, [navigate, setViewingAs])
 
   const idTokenRef = useRef<string | null>(null)
   const codeRef = useRef<string | null>(null)
@@ -130,12 +133,13 @@ export default function AuthCallback() {
   useEffect(() => {
     if (!loading && user && !navigated.current) {
       navigated.current = true
+      setViewingAs('admin')
       getRoleRoute().then((route) => {
         if (route) navigate(route, { replace: true })
         else setError("We couldn't determine your account role. Please sign in again.")
       })
     }
-  }, [user, loading, navigate])
+  }, [user, loading, navigate, setViewingAs])
 
   if (error) {
     return (

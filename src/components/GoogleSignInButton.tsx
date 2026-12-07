@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
+import { useApp } from '@/context/AppContext'
 
 declare global {
   interface Window {
@@ -62,6 +63,7 @@ interface Props {
 
 export default function GoogleSignInButton({ onError, disabled }: Props) {
   const { signInWithGoogleIdToken } = useAuth()
+  const { setViewingAs } = useApp()
   const [loading, setLoading] = useState(false)
   const initialized = useRef(false)
   const popupRef = useRef<Window | null>(null)
@@ -70,8 +72,9 @@ export default function GoogleSignInButton({ onError, disabled }: Props) {
     setLoading(true)
     const { error } = await signInWithGoogleIdToken(response.credential)
     if (error) onError?.(error)
+    else setViewingAs('admin')
     setLoading(false)
-  }, [signInWithGoogleIdToken, onError])
+  }, [signInWithGoogleIdToken, onError, setViewingAs])
 
   useEffect(() => {
     if (initialized.current) return
@@ -129,14 +132,17 @@ export default function GoogleSignInButton({ onError, disabled }: Props) {
       if (idToken) {
         setLoading(true)
         signInWithGoogleIdToken(idToken, nonce)
-          .then(({ error }) => { if (error) onError?.(error) })
+          .then(({ error }) => {
+            if (error) onError?.(error)
+            else setViewingAs('admin')
+          })
           .finally(() => setLoading(false))
       }
     }
 
     window.addEventListener('message', handleMessage)
     return () => window.removeEventListener('message', handleMessage)
-  }, [signInWithGoogleIdToken, onError])
+  }, [signInWithGoogleIdToken, onError, setViewingAs])
 
   const handleClick = async () => {
     if (loading || disabled) return

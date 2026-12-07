@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useLocation } from 'react-router'
 import { ArrowRight, CheckCircle, Search, Upload, X, Briefcase, Building2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -104,6 +104,7 @@ export function OnboardingOverlay() {
   const { user } = useAuth()
   const { role } = useApp()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [show, setShow] = useState(false)
   const [visible, setVisible] = useState(false)
   const [step, setStep] = useState(0)
@@ -111,7 +112,10 @@ export function OnboardingOverlay() {
   const steps = getSteps(role)
 
   useEffect(() => {
-    if (!user) return
+    if (!user || pathname === '/login') {
+      setShow(false)
+      return
+    }
     if (localStorage.getItem(ONBOARDING_DISMISSED_KEY)) return
 
     // Check if profile is incomplete based on role
@@ -122,7 +126,7 @@ export function OnboardingOverlay() {
       setShow(true)
       requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true)))
     }
-  }, [user])
+  }, [user, pathname])
 
   const handleDismiss = () => {
     setVisible(false)

@@ -176,6 +176,7 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
       )
     }
     if (roleUnknown) return <RoleUnavailable />
+    if (pathname === '/login') return <>{children}</>
     if (PUBLIC_PATHS.has(pathname) || POST_AUTH_PATHS.has(pathname)) {
       return <Navigate to={ROLE_ROUTE[effectiveRole]} replace />
     }

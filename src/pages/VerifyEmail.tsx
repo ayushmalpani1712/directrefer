@@ -5,6 +5,7 @@ import { CheckCircle2, Loader2, Mail, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/layout'
 import { supabase } from '@/lib/supabase'
+import { useApp } from '@/context/AppContext'
 import { ROLE_ROUTE, type Role } from '@/data/constants'
 import { toast } from 'sonner'
 
@@ -18,6 +19,7 @@ export default function VerifyEmail() {
   const [resending, setResending] = useState(false)
   const [userEmail, setUserEmail] = useState('')
   const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const { setViewingAs } = useApp()
 
   const verifyToken = useCallback(async () => {
     if (!token || !userId) return
@@ -43,6 +45,7 @@ export default function VerifyEmail() {
 
       setVerified(true)
       toast.success('Email verified! Redirecting...')
+      setViewingAs('admin')
       const { data: { user: verifyUser } } = await supabase.auth.getUser()
       let redirectRoute: string | null = null
       if (verifyUser) {
@@ -57,7 +60,7 @@ export default function VerifyEmail() {
     } finally {
       setVerifying(false)
     }
-  }, [token, userId, navigate])
+  }, [token, userId, navigate, setViewingAs])
 
   // Cleanup redirect timer on unmount
   useEffect(() => {

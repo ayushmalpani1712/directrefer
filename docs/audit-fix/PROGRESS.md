@@ -624,3 +624,60 @@ Fix (client-only; `users.role` is the only authority):
 - Gates: `npm run build` exit 0; `npx eslint src --quiet` exit 0
 
 **STOPPED for review - uncommitted by design (no SQL, no commit, no push).**
+
+
+---
+
+## Fix 3 - Sign-in bounce: admin stale view-as trap + inert role picker (2026-12-07)
+
+### Report
+"i do sign in as professional but its keep going back to jobseeker profile again and
+again ... for all the 3 profile" - after Fix 2 (`d92eb4e`) was already live on production.
+
+### Root cause (reproduced on dev before fixing)
+Two defects combined into one trap:
+
+1. **Stale `dr_viewing_as` survives sign-in.** The account is `role=admin`; a leftover
+   `dr_viewing_as='student'` (from earlier view-as testing) made `useEffectiveRole()`
+   resolve to `student` on every auth redirect - `PublicRoute`, `DashboardRedirect`,
+   `RequireRole` then sent the user to `/job-seeker/...` on **every** sign-in and also
+   bounced them back from `/professional/...` and `/recruiter/...` (RequireRole line:
+   `allowed.includes(effectiveRole)` fails -> `Navigate` to `ROLE_ROUTE[student]`).
+   Repro: `admin + stale dr_viewing_as=student` -> landed `/job-seeker/dashboard` 100%
+   of runs, **even when the Professional card was clicked**.
+2. **The sign-in role picker was inert for admins.** Login's navigate effect used
+   `role === 'admin' ? viewingAs : role` - the clicked card (`selected`) was ignored for
+   admins, so all three cards produced the same landing. Non-admins picking another
+   role's card got a silent bounce instead of an explanation.
+
+### Fix
+- `src/pages/Login.tsx` - navigate effect rewritten:
+  - admin: lands on the **clicked card's** workspace (`pickerTouched && selected`),
+    default (no card) -> `/admin/overview` **and** `setViewingAs('admin')` which wipes
+    the stale key (`persistViewingAs('admin')` removes it);
+  - non-admin + wrong card: explicit inline error ("This is a Job Seeker account - it
+    can't open the Referrer workspace..."), stays on `/login`, **no sign-out** (a
+    `signOut()` here remounted Login and lost the error - found by repro);
+  - non-admin + own card / no card: unchanged -> own `ROLE_ROUTE[role]`;
+  - `loading` guard + `submitCount` so the effect re-runs exactly once per submit and
+    never navigates mid-submit.
+- `src/App.tsx` - `PublicRoute`: `/login` renders its children even when authenticated
+  (Login owns its own redirect; PublicRoute's blanket redirect was beating the picker).
+- `src/components/GoogleSignInButton.tsx` (both GSI + popup paths) and
+  `src/pages/AuthCallback.tsx` - `setViewingAs('admin')` after OAuth sign-in so a stale
+  view-as can never decide the landing of an OAuth session either.
+- `src/pages/VerifyEmail.tsx` - `setViewingAs('admin')` before the post-verify redirect.
+- `src/components/OnboardingOverlay.tsx` - hides while `pathname === '/login'` (repro
+  showed the overlay covering the login page and its error after sign-in).
+
+Viewing-as semantics unchanged: still UI-only, never writes `users.role` (S2 clean).
+
+### Tests - Playwright, **31/31 PASS** (2026-12-07, dev :3000)
+- New picker suite **8/8**: stale student view-as + Professional/Recruiter/Job-Seeker
+  card -> correct landing; no card -> `/admin/overview` + `dr_viewing_as` wiped;
+  non-admin wrong card -> explicit error at `/login`; student/professional/recruiter
+  normal landings unchanged.
+- Fix 2 regression suite **14/14** (4 roles x login/refresh/foreign-URL + stale-cache +
+  logout-switch).
+- Viewing-as suite **9/9** (incl. zero `users.role` writes).
+- Gates: `npm run build` exit 0; `npx eslint src --quiet` exit 0.
