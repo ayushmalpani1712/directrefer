@@ -94,6 +94,8 @@ interface AppState {
   setRole: (r: Role) => void
   roleLoaded: boolean
   isAdmin: boolean
+  viewingAs: Role
+  setViewingAs: (r: Role) => void
   authed: boolean
   loading: boolean
   logout: () => void
@@ -195,6 +197,24 @@ function persistRole(r: Role) {
   setWorkspaceCookie(r)
 }
 
+const VIEWING_AS_KEY = 'dr_viewing_as'
+const VIEWING_AS_ROLES: Role[] = ['admin', 'student', 'professional', 'recruiter']
+
+function readViewingAs(): Role {
+  try {
+    const stored = localStorage.getItem(VIEWING_AS_KEY)
+    if (stored && (VIEWING_AS_ROLES as string[]).includes(stored)) return stored as Role
+  } catch { /* ignore */ }
+  return 'admin'
+}
+
+function persistViewingAs(r: Role) {
+  try {
+    if (r === 'admin') localStorage.removeItem(VIEWING_AS_KEY)
+    else localStorage.setItem(VIEWING_AS_KEY, r)
+  } catch { /* ignore */ }
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth()
   const [role, setRole] = useState<Role>(() => readPersistedRole() || 'student')
@@ -204,6 +224,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [demoMode, setDemoMode] = useState(false)
   const [npsOpen, setNpsOpen] = useState(false)
   const [roleLoaded, setRoleLoaded] = useState(false)
+  const [viewingAs, setViewingAsState] = useState<Role>(() => readViewingAs())
+
+  const setViewingAs = useCallback((r: Role) => {
+    persistViewingAs(r)
+    setViewingAsState(r)
+  }, [])
   const roleRef = useRef<Role>(role)
   useEffect(() => { roleRef.current = role }, [role])
 
@@ -301,7 +327,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           .from('users')
           .select('role, full_name, city, state, country, banner_theme')
           .eq('id', userId)
-          .single(),
+          .maybeSingle(),
       ])
       const { fetchProfessionals, fetchReferrals, fetchConversations, fetchCandidates, fetchBookmarks, fetchNotifications, fetchJobs } = dbModule
 
@@ -1638,6 +1664,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setDemoMode(false)
     setRoleLoaded(false)
     setRole('student')
+    persistViewingAs('admin')
+    setViewingAsState('admin')
     reminderSentRef.current = false
     // Clear persisted workspace to prevent stale role leaking to next account
     clearWorkspaceCookie()
@@ -1681,6 +1709,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setRole,
     roleLoaded,
     isAdmin,
+    viewingAs,
+    setViewingAs,
     authed,
     loading,
     logout,
@@ -1757,7 +1787,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     npsOpen,
     setNpsOpen,
   }), [
-    role, roleLoaded, authed, loading, logout, isAdmin, professionals, updateProfessional, updateRecruiter,
+    role, roleLoaded, authed, loading, logout, isAdmin, viewingAs, setViewingAs, professionals, updateProfessional, updateRecruiter,
     student, updateStudent, addStudentCertification, removeStudentCertification, addStudentAchievement, removeStudentAchievement, addStudentProject, removeStudentProject, addStudentSkill, removeStudentSkill, addStudentExperience, removeStudentExperience, addStudentEducation, removeStudentEducation, setStudentResume, removeStudentResume,
     bookmarks, toggleBookmark, savedCandidates, toggleCandidate,
     requests, addRequest, setRequestStatus, advancePipelineStage, submitReferral, cancelReferral, updateApplicationStatus, referralsSentToday, canSendReferral, nextReferralReset,

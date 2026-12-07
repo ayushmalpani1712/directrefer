@@ -87,7 +87,7 @@ const PIPELINE_STEPS = [
 
 export default function Login() {
   const { signIn, signUp, signInWithLinkedIn } = useAuth()
-  const { role, roleLoaded, authed } = useApp()
+  const { role, roleLoaded, authed, viewingAs } = useApp()
   const navigate = useNavigate()
   const [selected, setSelected] = useState<Role | null>('student')
   const [loading, setLoading] = useState(false)
@@ -133,9 +133,10 @@ export default function Login() {
 
   useEffect(() => {
     if (readyToNavigate && authed && roleLoaded) {
-      navigate(ROLE_ROUTE[role] || '/job-seeker', { replace: true })
+      const effectiveRole = role === 'admin' ? viewingAs : role
+      navigate(ROLE_ROUTE[effectiveRole] || '/job-seeker', { replace: true })
     }
-  }, [readyToNavigate, authed, roleLoaded, role, navigate])
+  }, [readyToNavigate, authed, roleLoaded, role, viewingAs, navigate])
 
   const submit = async (e?: React.FormEvent) => {
     e?.preventDefault()

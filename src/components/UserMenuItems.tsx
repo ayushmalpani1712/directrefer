@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from 'react-router'
 import {
-  User, Settings, Bell, Sun, Moon, LogOut, ChevronRight, Shield,
+  User, Settings, Bell, Sun, Moon, LogOut, ChevronRight, Shield, Eye,
   type LucideIcon,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
@@ -9,6 +9,7 @@ import { GAvatar } from '@/components/ui-kit'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { ROLE_META, ROLE_ROUTE, getRoleFromPath } from '@/data/constants'
+import type { Role } from '@/data/constants'
 import { toast } from 'sonner'
 
 interface MenuItem {
@@ -22,7 +23,7 @@ interface MenuItem {
 export function useUserMenu() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const { isAdmin, student, logout } = useApp()
+  const { isAdmin, student, logout, viewingAs, setViewingAs } = useApp()
   const { signOut } = useAuth()
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
@@ -32,6 +33,11 @@ export function useUserMenu() {
   useEffect(() => setMounted(true), [])
 
   const isDark = mounted && theme !== 'light'
+
+  const switchViewAs = (target: Role) => {
+    setViewingAs(target)
+    navigate(ROLE_ROUTE[target])
+  }
 
   const handleLogout = async () => {
     try {
@@ -56,8 +62,21 @@ export function useUserMenu() {
           key: 'admin',
           label: 'Admin panel',
           icon: Shield,
-          onClick: () => navigate('/admin/overview'),
+          onClick: () => {
+            setViewingAs('admin')
+            navigate('/admin/overview')
+          },
         }]
+      : []),
+    ...(isAdmin
+      ? (['student', 'professional', 'recruiter'] as Role[])
+          .filter((r) => r !== viewingAs)
+          .map((r) => ({
+            key: `view-as-${r}`,
+            label: `View as ${ROLE_META[r].label}`,
+            icon: Eye,
+            onClick: () => switchViewAs(r),
+          }))
       : []),
     {
       key: 'settings',

@@ -151,7 +151,7 @@ function LazyCommandPalette() {
 
 // ── Sidebar ─────────────────────────────────────────────────
 function AppSidebar() {
-  const { role, student, requests } = useApp()
+  const { role, viewingAs, student, requests } = useApp()
   const { state, setOpenMobile } = useSidebar()
   const { pathname } = useLocation()
   const [moreOpen, setMoreOpen] = useState(false)
@@ -320,7 +320,7 @@ function AppSidebar() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            {role === 'admin' && (
+            {role === 'admin' && viewingAs === 'admin' && (
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Admin Panel">
                 <Link to="/admin/overview" className={cn('flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-medium text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors duration-200', pathname.startsWith('/admin') && 'bg-primary/10 text-primary')}>

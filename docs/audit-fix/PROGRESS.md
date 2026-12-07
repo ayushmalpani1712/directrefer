@@ -536,3 +536,42 @@ this session â€” all four companion files are new and untracked.
 - Error logging `page, stack, metadata` â†’ mig 28
 - `trust_score_adjustments`, `profile_history` 404 â†’ created by mig 28
 - Public profile pages 401 for logged-out visitors â†’ deferred to anon phase
+
+## Viewing-as (UI-only) — 2026-12-07 (uncommitted; no SQL, no commit, no push)
+
+Bug: admin clicking "Job Seeker" (or Professional/Recruiter) only ever saw the admin
+panel — `RequireRole` passed admins unconditionally and every redirect keyed off the
+DB `role`.
+
+Fix shape (client-only, mirrors `src/lib/impersonation.ts`):
+- `src/context/AppContext.tsx` — `viewingAs: Role` state + `setViewingAs`, persisted in
+  localStorage under `dr_viewing_as` (key removed when `'admin'`), defaults `'admin'`,
+  reset on logout. **Zero DB writes; `users.role` untouched** (legit writers remain
+  `updateUserRole` in `Users.tsx` and `request_role_change` RPC in Settings).
+- `src/App.tsx` — `useEffectiveRole()` (`role === 'admin' ? viewingAs : role`) now drives
+  `RequireRole`, `DashboardRedirect`, `MessagesRedirect`, `PublicRoute`.
+- `src/components/ViewingAsBar.tsx` — persistent fixed bar (`z-[60]`, ImpersonationBanner
+  pattern): "Viewing as: {label}" + "Switch back to Admin"; rendered only when
+  `role === 'admin' && viewingAs !== 'admin'`; mounted next to `<ImpersonationWrapper />`.
+- `src/components/UserMenuItems.tsx` — admin-only "View as {Job Seeker|Referrer|Recruiter}"
+  items (filtered to exclude current view) + "Admin panel" now resets viewingAs first.
+  Non-admins get no viewing-as entries.
+- `src/components/layout.tsx` — sidebar "Admin" link hidden while viewing as another role.
+- Effective-role fallbacks also applied in `CommandPaletteInner`, `NotFound`, `Forbidden`,
+  `Login.tsx` post-login navigate.
+- `AdminShell` Access Denied still keys off real `role` (correct: non-admins never render it).
+- DB/RLS unchanged; anon email/mobile stays hidden.
+
+### Tests — Playwright 3 scenarios, **9/9 PASS** (2026-12-07, dev :3000)
+
+- S1a admin lands `/admin/overview` · S1b viewingAs=student ? `/job-seeker/dashboard` + bar
+  · S1c `/admin/overview` bounces to viewed-as panel · S1d cleared ? admin panel again
+- S2 zero non-GET `users` requests containing a `role` field during view-as switches
+  (pre-existing `ensureUserRow` last_login_at PATCHes only — no `role` key)
+- S3 non-admin: lands own panel, `/admin` + `/recruiter` redirect, no bar, no
+  `dr_viewing_as` state
+- Note: admin scenarios mock only the client-side role-read REST response (owner admin
+  password unknown — CHECKLIST R4); DB never written.
+- Gates: `npm run build` exit 0 · `npx eslint src --quiet` exit 0
+
+**STOPPED for review — uncommitted by design.**

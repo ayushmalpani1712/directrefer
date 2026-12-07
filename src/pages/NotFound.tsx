@@ -6,8 +6,8 @@ import { useApp } from '@/context/AppContext'
 import { ROLE_ROUTE, RECRUITER_VISIBLE } from '@/data/constants'
 
 export default function NotFound() {
-  const { role } = useApp()
-  const base = ROLE_ROUTE[role]
+  const { role, viewingAs } = useApp()
+  const base = ROLE_ROUTE[role === 'admin' ? viewingAs : role]
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">

@@ -56,7 +56,7 @@ function navFor(role: Role): NavGroup[] {
 export default function CommandPaletteInner() {
   const [open, setOpen] = useState(false)
   const navigate = useNavigate()
-  const { role, visibleProfessionals } = useApp()
+  const { role, viewingAs, visibleProfessionals } = useApp()
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
@@ -74,7 +74,7 @@ export default function CommandPaletteInner() {
   }, [])
 
   const go = (href: string) => { setOpen(false); navigate(href) }
-  const groups = navFor(role)
+  const groups = navFor(role === 'admin' ? viewingAs : role)
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>

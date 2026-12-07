@@ -13,6 +13,7 @@ import { ROLE_ROUTE, ROLE_MESSAGES_ROUTE, getRoleFromPath, type Role } from '@/d
 import { SessionTimeout } from '@/components/SessionTimeout'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { ImpersonationBanner } from '@/components/ImpersonationBanner'
+import { ViewingAsBar } from '@/components/ViewingAsBar'
 import { isImpersonating } from '@/lib/impersonation'
 
 const AppShell = lazyWithRetry(() => import('@/components/layout'))
@@ -98,16 +99,23 @@ function LazyErrorBoundary({ children }: { children: React.ReactNode }) {
   )
 }
 
+function useEffectiveRole(): Role {
+  const { role, viewingAs } = useApp()
+  return role === 'admin' ? viewingAs : role
+}
+
 function DashboardRedirect() {
-  const { role, roleLoaded } = useApp()
+  const { roleLoaded } = useApp()
+  const effectiveRole = useEffectiveRole()
   if (!roleLoaded) return null
-  return <Navigate to={ROLE_ROUTE[role]} replace />
+  return <Navigate to={ROLE_ROUTE[effectiveRole]} replace />
 }
 
 function MessagesRedirect() {
-  const { role, roleLoaded } = useApp()
+  const { roleLoaded } = useApp()
+  const effectiveRole = useEffectiveRole()
   if (!roleLoaded) return null
-  return <Navigate to={ROLE_MESSAGES_ROUTE[role]} replace />
+  return <Navigate to={ROLE_MESSAGES_ROUTE[effectiveRole]} replace />
 }
 
 function Profile() {
@@ -123,7 +131,8 @@ const POST_AUTH_PATHS = new Set(['/verify-email', '/auth/callback'])
 
 function PublicRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
-  const { authed, role } = useApp()
+  const { authed } = useApp()
+  const effectiveRole = useEffectiveRole()
   const { pathname } = useLocation()
 
   if (loading) {
@@ -136,7 +145,7 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 
   if (user && authed) {
     if (PUBLIC_PATHS.has(pathname) || POST_AUTH_PATHS.has(pathname)) {
-      return <Navigate to={ROLE_ROUTE[role]} replace />
+      return <Navigate to={ROLE_ROUTE[effectiveRole]} replace />
     }
   }
 
@@ -165,6 +174,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 
 function RequireRole({ allowed, children }: { allowed: Role[]; children: React.ReactNode }) {
   const { role, roleLoaded } = useApp()
+  const effectiveRole = useEffectiveRole()
 
   if (!roleLoaded) {
     return (
@@ -175,11 +185,12 @@ function RequireRole({ allowed, children }: { allowed: Role[]; children: React.R
   }
   // Single-role enforcement: the guard follows users.role (via AppContext),
   // never the URL segment — opening another role's pages redirects to the
-  // user's own dashboard. Admins may open everything.
-  if (role === 'admin') {
+  // user's own dashboard. Admins viewing as another role are treated as that
+  // role; viewingAs is UI-only and never writes users.role.
+  if (role === 'admin' && effectiveRole === 'admin') {
     return <>{children}</>
   }
-  if (!allowed.includes(role)) return <Navigate to={ROLE_ROUTE[role]} replace />
+  if (!allowed.includes(effectiveRole)) return <Navigate to={ROLE_ROUTE[effectiveRole]} replace />
   return <>{children}</>
 }
 
@@ -237,6 +248,7 @@ export default function App() {
               <HeadManager />
               <VersionChecker />
               <ImpersonationWrapper />
+              <ViewingAsBar />
               <Suspense fallback={null}><OnboardingOverlay /></Suspense>
               <Suspense fallback={null}><InstallPrompt /></Suspense>
               <RecoveryHandler />
