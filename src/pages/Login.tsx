@@ -24,7 +24,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useApp } from '@/context/AppContext'
 import GoogleSignInButton from '@/components/GoogleSignInButton'
 import { ROLE_META, ROLE_ROUTE, RECRUITER_VISIBLE, type Role } from '@/data/constants'
-import { cn } from '@/lib/utils'
+import { cn, clearWorkspaceCookie } from '@/lib/utils'
 import { toast } from 'sonner'
 import { captureUTMFromURL, storeUTMParams, persistUTMEvent } from '@/lib/analytics'
 import { validateInviteCode, recordInviteUse } from '@/lib/invites'
@@ -87,7 +87,7 @@ const PIPELINE_STEPS = [
 
 export default function Login() {
   const { signIn, signUp, signInWithLinkedIn } = useAuth()
-  const { role, roleLoaded, authed, viewingAs } = useApp()
+  const { role, roleLoaded, roleUnknown, authed, viewingAs } = useApp()
   const navigate = useNavigate()
   const [selected, setSelected] = useState<Role | null>('student')
   const [loading, setLoading] = useState(false)
@@ -133,10 +133,11 @@ export default function Login() {
 
   useEffect(() => {
     if (readyToNavigate && authed && roleLoaded) {
+      if (roleUnknown) return
       const effectiveRole = role === 'admin' ? viewingAs : role
-      navigate(ROLE_ROUTE[effectiveRole] || '/job-seeker', { replace: true })
+      navigate(ROLE_ROUTE[effectiveRole], { replace: true })
     }
-  }, [readyToNavigate, authed, roleLoaded, role, viewingAs, navigate])
+  }, [readyToNavigate, authed, roleLoaded, roleUnknown, role, viewingAs, navigate])
 
   const submit = async (e?: React.FormEvent) => {
     e?.preventDefault()
@@ -187,6 +188,8 @@ export default function Login() {
         setReadyToNavigate(true)
         if (inviteCode) recordInviteUse(inviteCode)
       } else {
+        try { localStorage.removeItem('dr_active_role') } catch { /* ignore */ }
+        clearWorkspaceCookie()
         const { error: signInError } = await signIn(email, password)
         if (signInError) {
           const msg = signInError.toLowerCase()

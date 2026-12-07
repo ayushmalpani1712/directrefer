@@ -52,11 +52,11 @@ const STATUS_PILL: Record<Job['stage'], { label: string; className: string }> = 
 }
 
 export default function RecruiterDashboard() {
-  const { jobs, candidates, savedCandidates, activity, loading } = useApp()
+  const { jobs, candidates, savedCandidates, activity, loading, role } = useApp()
   const { user } = useAuth()
   const { pathname } = useLocation()
   const isMobile = useIsMobile()
-  const prefix = ROLE_ROUTE[getRoleFromPath(pathname)]
+  const prefix = ROLE_ROUTE[getRoleFromPath(pathname) ?? role]
   const [recruiterCompany, setRecruiterCompany] = useState({
     name: '', industry: '', size: '',
     website: '', description: '',

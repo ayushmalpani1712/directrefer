@@ -96,10 +96,10 @@ function groupNotifications(notifications: AppNotification[]) {
 }
 
 export function NotificationsPage() {
-  const { notifications, markNotificationRead, markAllNotificationsRead, loading } = useApp()
+  const { notifications, markNotificationRead, markAllNotificationsRead, loading, role } = useApp()
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const prefix = ROLE_ROUTE[getRoleFromPath(pathname) || 'student']
+  const prefix = ROLE_ROUTE[getRoleFromPath(pathname) ?? role]
   const isMobile = useMobile()
   const [filter, setFilter] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')

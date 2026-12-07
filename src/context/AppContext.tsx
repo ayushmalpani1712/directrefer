@@ -93,6 +93,7 @@ interface AppState {
   role: Role
   setRole: (r: Role) => void
   roleLoaded: boolean
+  roleUnknown: boolean
   isAdmin: boolean
   viewingAs: Role
   setViewingAs: (r: Role) => void
@@ -176,8 +177,9 @@ interface AppState {
 
 const Ctx = createContext<AppState | null>(null)
 
+const VALID_ROLES: Role[] = ['student', 'professional', 'recruiter', 'admin']
+
 function readPersistedRole(): Role | null {
-  const VALID_ROLES: Role[] = ['student', 'professional', 'recruiter', 'admin']
   try {
     const cookie = getWorkspaceCookie()
     if (cookie && (VALID_ROLES as string[]).includes(cookie)) return cookie as Role
@@ -224,6 +226,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [demoMode, setDemoMode] = useState(false)
   const [npsOpen, setNpsOpen] = useState(false)
   const [roleLoaded, setRoleLoaded] = useState(false)
+  const [roleUnknown, setRoleUnknown] = useState(false)
   const [viewingAs, setViewingAsState] = useState<Role>(() => readViewingAs())
 
   const setViewingAs = useCallback((r: Role) => {
@@ -236,7 +239,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Persist active workspace role so page refreshes land on the correct workspace.
   // Only persist AFTER roleLoaded to avoid writing the default 'student' to cookie
   // before loadRealData has a chance to resolve the correct role from URL/DB.
-  useEffect(() => { if (roleLoaded) persistRole(role) }, [role, roleLoaded])
+  useEffect(() => { if (roleLoaded && !roleUnknown) persistRole(role) }, [role, roleLoaded, roleUnknown])
 
   const [professionals, setProfessionals] = useState<Professional[]>([])
   const [student, setStudent] = useState<StudentProfile>({
@@ -331,25 +334,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ])
       const { fetchProfessionals, fetchReferrals, fetchConversations, fetchCandidates, fetchBookmarks, fetchNotifications, fetchJobs } = dbModule
 
-      // Read role from users table (single query, no redundant getUser — session already valid)
-      let userRole = 'job_seeker'
+      // users.role is the single source of truth for routing. No metadata
+      // fallback and no default: a missing row or an unrecognised value marks
+      // the role unknown so guards stop instead of guessing job_seeker.
       const { data: userRow } = userRowResult
-      if (userRow?.role) {
-        userRole = userRow.role
-      } else {
-        userRole = (meta?.role as string) || 'job_seeker'
-      }
-      const mappedRole: Role = userRole === 'job_seeker' ? 'student' : (userRole as Role)
+      const rawRole = userRow?.role as string | undefined
+      const mappedRole: Role | null =
+        rawRole === 'job_seeker'
+          ? 'student'
+          : rawRole && (VALID_ROLES as string[]).includes(rawRole)
+            ? (rawRole as Role)
+            : null
 
-      // Single-role enforcement: users.role is the only authority. The
-      // instant workspace switcher is removed — active_workspace is no longer
-      // read or written here (legacy column left untouched in the DB).
-      if (!roleLoaded) {
+      if (mappedRole) {
         setRole(mappedRole)
+        setIsAdmin(mappedRole === 'admin')
+        setRoleUnknown(false)
         persistRole(mappedRole)
-        setIsAdmin(userRole === 'admin')
-        setRoleLoaded(true)
+      } else {
+        setRoleUnknown(true)
+        setIsAdmin(false)
+        clearWorkspaceCookie()
+        try { localStorage.removeItem('dr_active_role') } catch { /* ignore */ }
       }
+      setRoleLoaded(true)
       setAuthed(true)
 
       // Read name and location (inlined to avoid blocking data fetch)
@@ -401,7 +409,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const [profs, refs, convs, cands, profileData] = await Promise.allSettled([
         fetchProfessionals(userId),
         fetchReferrals(userId),
-        fetchConversations(userId, mappedRole),
+        fetchConversations(userId, mappedRole ?? undefined),
         fetchCandidates(userId),
         profilePromise,
       ])
@@ -1708,6 +1716,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     role,
     setRole,
     roleLoaded,
+    roleUnknown,
     isAdmin,
     viewingAs,
     setViewingAs,
@@ -1787,7 +1796,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     npsOpen,
     setNpsOpen,
   }), [
-    role, roleLoaded, authed, loading, logout, isAdmin, viewingAs, setViewingAs, professionals, updateProfessional, updateRecruiter,
+    role, roleLoaded, roleUnknown, authed, loading, logout, isAdmin, viewingAs, setViewingAs, professionals, updateProfessional, updateRecruiter,
     student, updateStudent, addStudentCertification, removeStudentCertification, addStudentAchievement, removeStudentAchievement, addStudentProject, removeStudentProject, addStudentSkill, removeStudentSkill, addStudentExperience, removeStudentExperience, addStudentEducation, removeStudentEducation, setStudentResume, removeStudentResume,
     bookmarks, toggleBookmark, savedCandidates, toggleCandidate,
     requests, addRequest, setRequestStatus, advancePipelineStage, submitReferral, cancelReferral, updateApplicationStatus, referralsSentToday, canSendReferral, nextReferralReset,

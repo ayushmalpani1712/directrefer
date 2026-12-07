@@ -386,8 +386,8 @@ interface BreadcrumbsProps {
 
 function Breadcrumbs({ title, description }: BreadcrumbsProps) {
   const { pathname } = useLocation()
-  const { visibleProfessionals } = useApp()
-  const urlRole = getRoleFromPath(pathname) || 'student'
+  const { visibleProfessionals, role } = useApp()
+  const urlRole = getRoleFromPath(pathname) ?? role
   const segs = pathname.split('/').filter(Boolean)
 
   const lastSeg = segs[segs.length - 1]
@@ -432,8 +432,8 @@ function Breadcrumbs({ title, description }: BreadcrumbsProps) {
 // ── Topbar ──────────────────────────────────────────────────
 function Topbar() {
   const { pathname } = useLocation()
-  const urlRole = getRoleFromPath(pathname) || 'student'
-  const { conversations, notifications, student } = useApp()
+  const { conversations, notifications, student, role } = useApp()
+  const urlRole = getRoleFromPath(pathname) ?? role
   const messagesPath = getMessagesPath(urlRole)
   const prefix = ROLE_ROUTE[urlRole]
   const unreadMessages = conversations.reduce((a, c) => a + c.unread, 0)

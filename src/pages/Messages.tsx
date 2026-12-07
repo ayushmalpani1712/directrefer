@@ -228,9 +228,9 @@ function FileAttachment({ fileInfo, isMe }: { fileInfo: FileInfo; isMe: boolean 
 
 export default function Messages() {
   const loading = usePageLoading(400)
-  const { sendMessage, markConversationRead, student, conversations } = useApp()
+  const { sendMessage, markConversationRead, student, conversations, role } = useApp()
   const { pathname } = useLocation()
-  const urlRole: Role = getRoleFromPath(pathname)
+  const urlRole: Role = getRoleFromPath(pathname) ?? role
   const isMobile = useIsMobile()
   const [searchParams, setSearchParams] = useSearchParams()
   const [activeId, setActiveId] = useState('')

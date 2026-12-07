@@ -5,19 +5,21 @@ import { useAuth } from '@/context/AuthContext'
 import { ROLE_ROUTE, type Role } from '@/data/constants'
 import { persistUTMEvent } from '@/lib/analytics'
 
-async function getRoleRoute(): Promise<string> {
+async function getRoleRoute(): Promise<string | null> {
   try {
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return '/job-seeker'
+    if (!user) return null
     const { data: userRow } = await supabase
       .from('users')
       .select('role')
       .eq('id', user.id)
       .maybeSingle()
-    const dbRole = (userRow?.role as Role) || 'student'
-    return ROLE_ROUTE[dbRole] || '/job-seeker'
+    const rawRole = userRow?.role as string | undefined
+    const mappedRole = rawRole === 'job_seeker' ? 'student' : rawRole
+    if (mappedRole && mappedRole in ROLE_ROUTE) return ROLE_ROUTE[mappedRole as Role]
+    return null
   } catch {
-    return '/job-seeker'
+    return null
   }
 }
 
@@ -32,7 +34,8 @@ export default function AuthCallback() {
     if (navigated.current) return
     navigated.current = true
     const route = await getRoleRoute()
-    navigate(route, { replace: true })
+    if (route) navigate(route, { replace: true })
+    else setError("We couldn't determine your account role. Please sign in again.")
   }, [navigate])
 
   const idTokenRef = useRef<string | null>(null)
@@ -127,7 +130,10 @@ export default function AuthCallback() {
   useEffect(() => {
     if (!loading && user && !navigated.current) {
       navigated.current = true
-      getRoleRoute().then((route) => navigate(route, { replace: true }))
+      getRoleRoute().then((route) => {
+        if (route) navigate(route, { replace: true })
+        else setError("We couldn't determine your account role. Please sign in again.")
+      })
     }
   }, [user, loading, navigate])
 

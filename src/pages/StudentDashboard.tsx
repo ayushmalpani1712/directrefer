@@ -827,11 +827,11 @@ function MobileActiveUser({ messages, myRequests, professionals, jobRecs, activi
 // ══════════════════════════════════════════════════════════════
 
 export default function StudentDashboard() {
-  const { visibleProfessionals: professionals, student, bookmarks, requests, activity, loading } = useApp()
+  const { visibleProfessionals: professionals, student, bookmarks, requests, activity, loading, role } = useApp()
   const { user } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const prefix = ROLE_ROUTE[getRoleFromPath(pathname)]
+  const prefix = ROLE_ROUTE[getRoleFromPath(pathname) ?? role]
   const isMobile = useIsMobile()
   const [range, setRange] = useState<DateRange>(() => {
     const { from, to } = getPresetRange('6m')

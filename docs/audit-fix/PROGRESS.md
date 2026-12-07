@@ -575,3 +575,52 @@ Fix shape (client-only, mirrors `src/lib/impersonation.ts`):
 - Gates: `npm run build` exit 0 · `npx eslint src --quiet` exit 0
 
 **STOPPED for review — uncommitted by design.**
+
+
+## Step 2: Role-landing fix (users.role single source of truth) - 2026-12-07 (uncommitted; no SQL, no commit, no push)
+
+Bug: user picking Professional/Recruiter at login still landed on the Job Seeker
+dashboard. Root causes confirmed by Playwright repro before the fix:
+- Sign-in ignores the role picker entirely (picker only feeds signup metadata).
+- `loadRealData` resolved role only `if (!roleLoaded)`, so a same-session account
+  switch kept the previous account's role (repro: student -> professional = job-seeker).
+- Missing row / unknown role silently fell back to `job_seeker` / `meta.role` /
+  `'/job-seeker'` in 5 places (AppContext, Login, AuthCallback, VerifyEmail, dashboards).
+
+Fix (client-only; `users.role` is the only authority):
+- `src/context/AppContext.tsx` - role read = `users.role` only (kept the existing
+  `job_seeker -> student` mapping); no `meta.role` fallback, no default. Missing row or
+  unrecognised value -> new `roleUnknown` flag (never job-seeker); `setRoleLoaded(true)`
+  either way; resolution no longer gated on `roleLoaded` so every sign-in re-resolves.
+  Unknown role also clears `dr_active_role` + workspace cookie; persist effect gated on
+  `!roleUnknown`. `roleUnknown` exposed in AppState/value/deps.
+- `src/App.tsx` - new `RoleUnavailable` panel (message + Sign out); `PublicRoute` now
+  waits for `roleLoaded` before any redirect (was redirecting on stale/default role) and
+  shows the panel on unknown role; `RequireRole`, `DashboardRedirect`, `MessagesRedirect`
+  likewise - unknown never reaches `/job-seeker`.
+- `src/pages/Login.tsx` - post-login navigate waits for `roleLoaded`, uses the loaded
+  role, `|| '/job-seeker'` fallback removed (unknown -> stays, panel takes over); sign-in
+  clears stale `dr_active_role` + cookie before authenticating (logout already cleared).
+- `src/pages/AuthCallback.tsx` - `getRoleRoute` returns null instead of `/job-seeker`;
+  both navigation paths show an error state when role is unknown.
+- `src/pages/VerifyEmail.tsx` - no `ROLE_ROUTE.student` default; unknown/no-session ->
+  `/login`; `.single()` -> `.maybeSingle()` on the role read.
+- Null-sweep for `getRoleFromPath(): Role | null`: `layout.tsx` (sidebar/breadcrumbs/
+  topbar), `UserMenuItems`, `Messages`, `Network`, `MobileHeader`, `MobileBottomNav`,
+  all three dashboards now fall back to the context role (never a hardcoded student).
+- `OnboardingOverlay` now reads role from `useApp().role` (users.role) instead of
+  `user_metadata.role` via `toRouteRole`.
+- Admin untouched: three panels kept, viewing-as stays UI-only (S2 still: zero role writes).
+
+### Tests - Playwright 4 roles x 3 scenarios + 2 regression, **14/14 PASS** (2026-12-07, dev :3000)
+
+- Job Seeker / Professional / Recruiter: login -> own dashboard; refresh -> stays;
+  typing another role's URL -> bounced back to own dashboard (9/9)
+- Admin (role-read response mocked client-side only): login -> /admin/overview; refresh
+  stays; typing /job-seeker/dashboard keeps the panel (view-as, by design) (3/3)
+- Stale `dr_active_role=student` cache + professional login -> professional (1/1)
+- student -> logout (UI) -> professional login -> professional (1/1; FAILED pre-fix)
+- Regression: existing viewing-as suite **9/9 PASS** (incl. zero `users.role` writes)
+- Gates: `npm run build` exit 0; `npx eslint src --quiet` exit 0
+
+**STOPPED for review - uncommitted by design (no SQL, no commit, no push).**

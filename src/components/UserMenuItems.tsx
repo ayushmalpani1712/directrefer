@@ -23,11 +23,11 @@ interface MenuItem {
 export function useUserMenu() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const { isAdmin, student, logout, viewingAs, setViewingAs } = useApp()
+  const { isAdmin, student, logout, viewingAs, setViewingAs, role } = useApp()
   const { signOut } = useAuth()
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
-  const urlRole = getRoleFromPath(pathname) || 'student'
+  const urlRole = getRoleFromPath(pathname) ?? role
   const prefix = ROLE_ROUTE[urlRole]
 
   useEffect(() => setMounted(true), [])

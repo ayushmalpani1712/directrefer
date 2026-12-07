@@ -104,17 +104,41 @@ function useEffectiveRole(): Role {
   return role === 'admin' ? viewingAs : role
 }
 
+function RoleUnavailable() {
+  const { logout } = useApp()
+  const { signOut } = useAuth()
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-sm text-center">
+        <h1 className="text-lg font-semibold text-foreground">Workspace unavailable</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {"We couldn't determine your account role, so we can't route you to a dashboard. Sign in again or contact support."}
+        </p>
+        <button
+          type="button"
+          onClick={async () => { logout(); await signOut() }}
+          className="mt-4 inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          Sign out
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function DashboardRedirect() {
-  const { roleLoaded } = useApp()
+  const { roleLoaded, roleUnknown } = useApp()
   const effectiveRole = useEffectiveRole()
   if (!roleLoaded) return null
+  if (roleUnknown) return <RoleUnavailable />
   return <Navigate to={ROLE_ROUTE[effectiveRole]} replace />
 }
 
 function MessagesRedirect() {
-  const { roleLoaded } = useApp()
+  const { roleLoaded, roleUnknown } = useApp()
   const effectiveRole = useEffectiveRole()
   if (!roleLoaded) return null
+  if (roleUnknown) return <RoleUnavailable />
   return <Navigate to={ROLE_MESSAGES_ROUTE[effectiveRole]} replace />
 }
 
@@ -131,7 +155,7 @@ const POST_AUTH_PATHS = new Set(['/verify-email', '/auth/callback'])
 
 function PublicRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
-  const { authed } = useApp()
+  const { authed, roleLoaded, roleUnknown } = useApp()
   const effectiveRole = useEffectiveRole()
   const { pathname } = useLocation()
 
@@ -144,6 +168,14 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (user && authed) {
+    if (!roleLoaded) {
+      return (
+        <div className="flex h-screen items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        </div>
+      )
+    }
+    if (roleUnknown) return <RoleUnavailable />
     if (PUBLIC_PATHS.has(pathname) || POST_AUTH_PATHS.has(pathname)) {
       return <Navigate to={ROLE_ROUTE[effectiveRole]} replace />
     }
@@ -173,7 +205,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 }
 
 function RequireRole({ allowed, children }: { allowed: Role[]; children: React.ReactNode }) {
-  const { role, roleLoaded } = useApp()
+  const { role, roleLoaded, roleUnknown } = useApp()
   const effectiveRole = useEffectiveRole()
 
   if (!roleLoaded) {
@@ -183,6 +215,7 @@ function RequireRole({ allowed, children }: { allowed: Role[]; children: React.R
       </div>
     )
   }
+  if (roleUnknown) return <RoleUnavailable />
   // Single-role enforcement: the guard follows users.role (via AppContext),
   // never the URL segment — opening another role's pages redirects to the
   // user's own dashboard. Admins viewing as another role are treated as that

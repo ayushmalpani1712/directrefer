@@ -35,12 +35,12 @@ export function getMessagesPath(role: Role): string {
   return ROLE_MESSAGES_ROUTE[role]
 }
 
-export function getRoleFromPath(pathname: string): Role {
+export function getRoleFromPath(pathname: string): Role | null {
   if (pathname.startsWith('/admin')) return 'admin'
   if (pathname.startsWith('/recruiter')) return 'recruiter'
   if (pathname.startsWith('/professional')) return 'professional'
   if (pathname.startsWith('/job-seeker')) return 'student'
-  return 'student'
+  return null
 }
 
 const ROUTE_ROLE_MAP: Record<string, Role> = {

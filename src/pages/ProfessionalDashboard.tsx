@@ -86,7 +86,7 @@ export default function ProfessionalDashboard() {
   const { professionals, conversations, requests, setRequestStatus, student, loading, role } = useApp()
   const { user } = useAuth()
   const { pathname } = useLocation()
-  const prefix = ROLE_ROUTE[getRoleFromPath(pathname)]
+  const prefix = ROLE_ROUTE[getRoleFromPath(pathname) ?? role]
   const [range] = useState<DateRange>(() => {
     const { from, to } = getPresetRange('6m')
     return { preset: '6m', from, to }

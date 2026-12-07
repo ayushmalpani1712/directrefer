@@ -44,12 +44,14 @@ export default function VerifyEmail() {
       setVerified(true)
       toast.success('Email verified! Redirecting...')
       const { data: { user: verifyUser } } = await supabase.auth.getUser()
-      let redirectRoute = ROLE_ROUTE.student
+      let redirectRoute: string | null = null
       if (verifyUser) {
-        const { data: ur } = await supabase.from('users').select('role').eq('id', verifyUser.id).single()
-        if (ur?.role) redirectRoute = ROLE_ROUTE[ur.role as Role] || ROLE_ROUTE.student
+        const { data: ur } = await supabase.from('users').select('role').eq('id', verifyUser.id).maybeSingle()
+        const rawRole = ur?.role as string | undefined
+        const mappedRole = rawRole === 'job_seeker' ? 'student' : rawRole
+        if (mappedRole && mappedRole in ROLE_ROUTE) redirectRoute = ROLE_ROUTE[mappedRole as Role]
       }
-      redirectTimerRef.current = setTimeout(() => navigate(redirectRoute), 2000)
+      redirectTimerRef.current = setTimeout(() => navigate(redirectRoute ?? '/login'), 2000)
     } catch {
       toast.error('Verification failed')
     } finally {
