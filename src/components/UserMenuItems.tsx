@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from 'react-router'
 import {
-  User, Settings, Bell, Sun, Moon, LogOut, ChevronRight, Shield, Eye,
+  User, Settings, Bell, Sun, Moon, LogOut, ChevronRight, Shield, ShieldCheck, Eye,
   type LucideIcon,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
@@ -39,6 +39,8 @@ export function useUserMenu() {
     navigate(ROLE_ROUTE[target])
   }
 
+  const isViewingOther = isAdmin && viewingAs !== 'admin'
+
   const handleLogout = async () => {
     try {
       logout()
@@ -51,6 +53,17 @@ export function useUserMenu() {
   }
 
   const items: MenuItem[] = [
+    ...(isViewingOther
+      ? [{
+          key: 'switch-back',
+          label: 'Switch back to Admin',
+          icon: ShieldCheck,
+          onClick: () => {
+            setViewingAs('admin')
+            navigate('/admin/overview')
+          },
+        }]
+      : []),
     {
       key: 'profile',
       label: 'My Profile',
@@ -98,11 +111,11 @@ export function useUserMenu() {
     },
   ]
 
-  return { items, handleLogout, urlRole, student, isAdmin }
+  return { items, handleLogout, urlRole, student, isAdmin, isViewingOther, viewingAs }
 }
 
 export function UserMenuHeader() {
-  const { student, urlRole } = useUserMenu()
+  const { student, urlRole, isViewingOther, viewingAs } = useUserMenu()
   return (
     <div className="flex items-center gap-3 px-1 py-2">
       <GAvatar name={student?.name ?? 'U'} color={student?.gradient} className="h-10 w-10 text-sm" />
@@ -111,6 +124,9 @@ export function UserMenuHeader() {
         <div className="truncate text-xs text-muted-foreground">
           {student?.headline || ROLE_META[urlRole]?.label || 'User'}
         </div>
+        {isViewingOther && (
+          <div className="truncate text-[11px] font-medium text-primary">Viewing as: {ROLE_META[viewingAs]?.label}</div>
+        )}
       </div>
     </div>
   )

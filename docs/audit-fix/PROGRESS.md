@@ -736,3 +736,13 @@ STEP 2 changes:
 VERIFY - new Playwright suite e2e/tests/responsive.spec.ts, 21/21 PASS: 360, 390, 430, 768, 1024, 1280, 1920 x (landing overflow, student dashboard nav/active/container, browse-jobs overflow). Checks: scrollWidth<=innerWidth, zero elements beyond viewport, zero clipped buttons, bottom nav visible <768 / sidebar >=768, aria-current/data-active matches route, main pb>=64px on mobile, main <=1152px and not edge-to-edge at >=1280. Two real bugs found+fixed en route: topbar overflow at exactly 768 (min-w-0) and 3-col dashboard grid squeezing card headers past the viewport (md:grid-cols-2 lg:grid-cols-3).
 
 Gates: npm run build exit 0; npx eslint src --quiet exit 0; playwright 21/21. NOT committed, NOT pushed (per instruction).
+
+---
+
+## Phase 12 - Viewing-as bar removed, control moved into avatar menu (2026-12-09; no SQL, no commit, no push)
+
+- Removed: src/components/ViewingAsBar.tsx (file deleted) + its only mount App.tsx:285 and import App.tsx:16. It was ixed top-0 z-[60] bg-primary and overlaid the sticky header; no padding/margin/sticky offsets compensated for it (grep: none), so removal leaves no gap.
+- Added (view-as logic untouched - setViewingAs is UI state only, users.role never written): UserMenuItems.tsx useUserMenu gains isViewingOther = isAdmin && viewingAs !== 'admin' and a first menu item 'Switch back to Admin' (ShieldCheck icon, setViewingAs('admin') + navigate('/admin/overview') - same action as the old bar); UserMenuHeader shows 'Viewing as: <role>' line only in that state.
+- Coverage: the menu is the desktop avatar dropdown (layout.tsx WorkspaceSwitcher :133-135) and the mobile sheet (MobileHeader :148-150) -> control reachable from every page at every size. Gating: isAdmin comes from users.role (AppContext:351) and is independent of viewingAs, so non-admins can never see or trigger it.
+- VERIFY: new e2e/tests/viewing-as.spec.ts - 4/4 PASS at 360/390/430/1280 (student session): zero 'Switch back to Admin'/'Viewing as' text on 3 routes, header rect top <= 1px (no gap), scrollWidth <= innerWidth, avatar menu shows no view-as controls and still opens (Account Settings present). Admin-side path is CODE-PROVEN only (owner admin password unknown) - same limitation as R3.
+- Gates: npm run build exit 0; npx eslint src --quiet exit 0; playwright 4/4. NOT committed, NOT pushed (per instruction).

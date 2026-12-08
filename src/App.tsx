@@ -13,7 +13,6 @@ import { ROLE_ROUTE, ROLE_MESSAGES_ROUTE, getRoleFromPath, type Role } from '@/d
 import { SessionTimeout } from '@/components/SessionTimeout'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { ImpersonationBanner } from '@/components/ImpersonationBanner'
-import { ViewingAsBar } from '@/components/ViewingAsBar'
 import { isImpersonating } from '@/lib/impersonation'
 
 const AppShell = lazyWithRetry(() => import('@/components/layout'))
@@ -282,7 +281,6 @@ export default function App() {
               <HeadManager />
               <VersionChecker />
               <ImpersonationWrapper />
-              <ViewingAsBar />
               <Suspense fallback={null}><OnboardingOverlay /></Suspense>
               <Suspense fallback={null}><InstallPrompt /></Suspense>
               <RecoveryHandler />
