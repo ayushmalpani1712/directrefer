@@ -91,5 +91,11 @@ module.exports = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+  require("tailwindcss-animate"),
+  ({ addVariant }) => {
+    addVariant("hover", "@media (hover: hover) { &:hover }");
+    addVariant("group-hover", "@media (hover: hover) { &:is(:where(.group):hover *) }");
+  },
+],
 }

@@ -79,7 +79,7 @@ export function DataTable<T extends Record<string, unknown>>({
           className="pl-9"
         />
       </div>
-      <div className="overflow-x-auto rounded-xl border border-border/60">
+      <div className="hidden overflow-x-auto rounded-xl border border-border/60 md:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border/60 bg-muted/30">
@@ -125,6 +125,26 @@ export function DataTable<T extends Record<string, unknown>>({
             )}
           </tbody>
         </table>
+      </div>
+      <div className="space-y-2 md:hidden">
+        {paged.length === 0 ? (
+          <div className="rounded-xl border border-border/60 px-4 py-12 text-center text-sm text-muted-foreground">
+            No data found
+          </div>
+        ) : (
+          paged.map((row, i) => (
+            <div key={i} className="rounded-xl border border-border/60 bg-card p-3">
+              {columns.map(col => (
+                <div key={col.key} className="flex items-start justify-between gap-3 border-b border-border/40 py-2 last:border-0 last:pb-0 first:pt-0">
+                  <span className="shrink-0 text-xs font-medium text-muted-foreground">{col.label}</span>
+                  <span className="min-w-0 break-words text-right text-sm">
+                    {col.render ? col.render(row) : String(row[col.key] ?? '')}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ))
+        )}
       </div>
       {totalPages > 1 && (
         <div className="flex justify-center">

@@ -193,7 +193,7 @@ function ListSkeleton({ count = 5, className }: { count?: number; className?: st
 
 function MessagesSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("flex h-[calc(100vh-13rem)] min-h-[480px] overflow-hidden rounded-2xl border border-border bg-card", className)}>
+    <div className={cn("flex h-[calc(100dvh-13rem)] min-h-[480px] overflow-hidden rounded-2xl border border-border bg-card", className)}>
       <div className="w-80 border-r border-border p-4 space-y-4 hidden sm:block">
         <Skeleton className="h-6 w-28" />
         <Skeleton className="h-9 w-full rounded-full" />

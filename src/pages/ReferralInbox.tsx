@@ -457,7 +457,7 @@ export default function ReferralInbox() {
     <div className="space-y-6">
       <SectionHeader title="Referral requests" subtitle="Review, accept, and track candidates through the pipeline" />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <StatCard icon={Inbox} label="New requests" value={counts('requested')} />
         <StatCard icon={CheckCheck} label="Accepted" value={counts('accepted')} />
         <StatCard icon={Send} label="Submitted" value={counts('referral_submitted')} />

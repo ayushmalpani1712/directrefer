@@ -715,3 +715,24 @@ px eslint src --quiet exit 0. Probe exit 1 is by design (8 real FAILs reported).
 
 **STOPPED - nothing committed, no SQL run, no data touched (reads only).**
 **UPDATE 2026-12-09 01:56:** owner ran TEST-DATA S7 in the Supabase SQL Editor -> section-6 POST-VERIFY emaining = 0 (T1 targets all deleted; account needed no action). Optional suspicious_activity (315) delete not confirmed - owner's call.
+
+---
+
+## Phase 11 - Full responsive pass, mobile + desktop (2026-12-09; no SQL, no commit, no push)
+
+STEP 1 (read-only audit): viewport meta present (index.html:5); shared shell = layout.tsx (mobile main :529, desktop main :544) + MobileBottomNav (md:hidden, safe-area) + sidebar (hidden md:flex); 100vh at skeleton.tsx:196 / ResumePreview.tsx:184 / ReviewerScoring.tsx:250; fixed px widths in ScreeningQueue/IncentiveAdmin/ReviewerScoring/PhoneVerification; no device-gated routes - but 9 pages JS-branch on useMobile() (=768, aligns with md).
+
+STEP 2 changes:
+1. layout.tsx - mobile main gains mx-auto w-full min-w-0; desktop main max-w-7xl -> max-w-6xl; topbar search input gains min-w-0 (was overflowing 19px at 768); SidebarMenuButton x3 now gets isActive={active} so data-active=true reflects the route (a11y).
+2. Grids -> grid-cols-1 md:grid-cols-2 lg:grid-cols-3 (referral/stats grids keep xl:grid-cols-4): FindProfessionals:760, Network:333, MyReferrals:152, ReferralInbox:460, StudentDashboard:240/320/457, RecruiterJobs:178 (BrowseJobsView).
+3. ui/data-table.tsx - table hidden md:block + new md:hidden card list (label/value rows) = tables become cards on mobile, tables from md.
+4. ui/dialog.tsx + ui/alert-dialog.tsx - bottom sheet on mobile (inset-x-0 bottom-0 rounded-t-2xl max-h-[85dvh] overflow-y-auto), centered from sm.
+5. tailwind.config.js - hover + group-hover variants redefined under @media (hover: hover) -> hover styles only on hover-capable devices (verified in built CSS: 0 bare .hover\: rules).
+6. 100vh -> 100dvh: skeleton.tsx:196, ResumePreview.tsx:184, ReviewerScoring.tsx:250. imgs gain max-w-full h-auto (VerificationModal:236, Settings:325). Card root gains min-w-0 (grid/flex children).
+7. Raw tables without scroll wrappers fixed: CompanyTeam:164 + admin/Referrals:115 -> overflow-x-auto.
+8. z-index verified already on one scale: content 0/10, sticky 20, floating 30, bottom nav 40, modals 50+ (50/60/100). No changes needed.
+9. Profile headers verified, no change needed: StudentProfile/ProfessionalProfile JS-split at 768 = md (stacked <768, row >=768); desktop uses approved ProfileHeader (flex-col sm:flex-row).
+
+VERIFY - new Playwright suite e2e/tests/responsive.spec.ts, 21/21 PASS: 360, 390, 430, 768, 1024, 1280, 1920 x (landing overflow, student dashboard nav/active/container, browse-jobs overflow). Checks: scrollWidth<=innerWidth, zero elements beyond viewport, zero clipped buttons, bottom nav visible <768 / sidebar >=768, aria-current/data-active matches route, main pb>=64px on mobile, main <=1152px and not edge-to-edge at >=1280. Two real bugs found+fixed en route: topbar overflow at exactly 768 (min-w-0) and 3-col dashboard grid squeezing card headers past the viewport (md:grid-cols-2 lg:grid-cols-3).
+
+Gates: npm run build exit 0; npx eslint src --quiet exit 0; playwright 21/21. NOT committed, NOT pushed (per instruction).

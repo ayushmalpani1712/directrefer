@@ -175,7 +175,7 @@ export function BrowseJobsView() {
           onPrimaryCtaClick={q || typeFilter !== 'all' ? () => { setQ(''); setTypeFilter('all') } : undefined}
         />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((j, i) => (
             <motion.div key={j.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
               <Link to={`/jobs/${j.id}`} className="block">

@@ -169,7 +169,7 @@ function AppSidebar() {
     const active = isActive(item.href)
     return (
       <SidebarMenuItem key={item.href}>
-        <SidebarMenuButton asChild tooltip={item.label}>
+        <SidebarMenuButton asChild tooltip={item.label} isActive={active}>
           <Link
             to={item.href}
             className={cn(
@@ -232,7 +232,7 @@ function AppSidebar() {
                 const active = isActive(item.href)
                 return (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton asChild tooltip={item.label}>
+                    <SidebarMenuButton asChild tooltip={item.label} isActive={active}>
                       <Link
                         to={item.href}
                         className={cn(
@@ -281,7 +281,7 @@ function AppSidebar() {
                   const active = isActive(item.href)
                   return (
                     <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton asChild tooltip={item.label}>
+                      <SidebarMenuButton asChild tooltip={item.label} isActive={active}>
                         <Link
                           to={item.href}
                           className={cn(
@@ -464,7 +464,7 @@ function Topbar() {
             document.dispatchEvent(ke)
           }
         }}
-        className="hidden sm:flex h-9 flex-1 items-center gap-2.5 rounded-full border border-border/60 bg-muted/50 px-4 text-[14px] text-muted-foreground placeholder:text-muted-foreground/60 transition-[border-color] duration-300 hover:border-primary/30 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 sm:max-w-md dark:bg-white/[0.04] dark:border-white/[0.08] dark:hover:border-primary/30 dark:focus:border-primary/40"
+        className="hidden sm:flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-border/60 bg-muted/50 px-4 text-[14px] text-muted-foreground placeholder:text-muted-foreground/60 transition-[border-color] duration-300 hover:border-primary/30 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 sm:max-w-md dark:bg-white/[0.04] dark:border-white/[0.08] dark:hover:border-primary/30 dark:focus:border-primary/40"
         aria-label="Search (Ctrl+K)"
       />
       <div className="flex-1 sm:hidden" />
@@ -526,7 +526,7 @@ export default function AppShell() {
       <div className="flex flex-col min-h-dvh bg-background">
         <SkipToContent />
         <MobileHeader />
-        <main id="main-content" className="flex-1 overflow-x-clip overflow-y-auto px-4 pb-[calc(64px+env(safe-area-inset-bottom,0px))]">
+        <main id="main-content" className="mx-auto w-full min-w-0 flex-1 overflow-x-clip overflow-y-auto px-4 pb-[calc(64px+env(safe-area-inset-bottom,0px))]">
           <AnimatedOutlet />
         </main>
         <MobileBottomNav />
@@ -541,7 +541,7 @@ export default function AppShell() {
       <SidebarInset className="bg-background flex flex-col min-w-0 min-h-0 overflow-y-auto overflow-x-hidden">
         <AnnouncementBanner />
         <Topbar />
-        <main id="main-content" role="main" className="mx-auto w-full min-w-0 max-w-7xl min-h-0 px-4 py-6 sm:px-6 lg:px-8 overflow-x-clip overflow-y-auto">
+        <main id="main-content" role="main" className="mx-auto w-full min-w-0 max-w-6xl min-h-0 px-4 py-6 sm:px-6 lg:px-8 overflow-x-clip overflow-y-auto">
           <Breadcrumbs />
           <AnimatedOutlet />
         </main>

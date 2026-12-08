@@ -322,7 +322,7 @@ function VerificationModal({
                           <span className="ml-2 text-sm text-muted-foreground">{idCardFile.name}</span>
                         </div>
                       ) : (
-                        <img src={idCardPreview} alt="ID Preview" className="mx-auto max-h-40 rounded-lg object-contain" loading="lazy" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
+                        <img src={idCardPreview} alt="ID Preview" className="mx-auto max-h-40 max-w-full h-auto rounded-lg object-contain" loading="lazy" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
                       )}
                       <button onClick={(e) => { e.stopPropagation(); setIdCardFile(null); setIdCardPreview(null) }} className="absolute -right-2 -top-2 rounded-full bg-background p-1 shadow-md hover:bg-muted">
                         <X className="h-4 w-4" />

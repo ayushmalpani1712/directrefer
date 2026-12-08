@@ -330,7 +330,7 @@ export function BookmarksPage() {
           primaryCtaHref="/job-seeker/professionals"
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 items-stretch">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 items-stretch">
           {saved.map((p, i) => <ProfessionalCard key={p.id} p={p} index={i} />)}
         </div>
       )}

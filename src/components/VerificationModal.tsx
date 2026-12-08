@@ -233,7 +233,7 @@ export function VerificationModal({ open, onOpenChange, defaultTab = 'email_otp'
                           <span className="ml-2 text-sm text-muted-foreground">{idCardFile.name}</span>
                         </div>
                       ) : (
-                        <img src={idCardPreview} alt="ID Preview" className="mx-auto max-h-40 rounded-lg object-contain" />
+                        <img src={idCardPreview} alt="ID Preview" className="mx-auto max-h-40 max-w-full h-auto rounded-lg object-contain" />
                       )}
                       <button
                         onClick={(e) => { e.stopPropagation(); setIdCardFile(null); setIdCardPreview(null) }}

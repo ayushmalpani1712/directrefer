@@ -237,7 +237,7 @@ function DesktopNewUser({ messages, profilePct, jobRecs, navigate }: {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         <Card className="transition-all duration-200 hover:shadow-md">
           <CardHeader className="pb-2"><CardTitle className="text-[15px] font-semibold">Quick Actions</CardTitle></CardHeader>
           <CardContent className="pt-0">
@@ -317,7 +317,7 @@ function DesktopPartialUser({ profilePct, nextStep, profileChecklist, myRequests
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         <StatCard icon={Send} label="Referrals sent" value={totalRequests} trend={totalRequests > 0 ? { value: Math.round((totalRequests / Math.max(1, totalRequests + 2)) * 100), direction: 'up' } : undefined} emptyState={{ message: 'Send your first referral request to get started.', action: { label: 'Find professionals', onClick: () => navigate('/job-seeker/professionals') } }} />
         <StatCard icon={TrendingUp} label="Acceptance rate" value={totalRequests > 0 ? `${acceptanceRate}%` : '0%'} emptyState={{ message: 'Your acceptance rate will appear after your first referral.', action: { label: 'Browse professionals', onClick: () => navigate('/job-seeker/professionals') } }} />
         <StatCard icon={Users} label="Active referrals" value={activeCount} emptyState={{ message: 'No active referrals yet. Send a request to get the ball rolling.', action: { label: 'Start browsing', onClick: () => navigate('/job-seeker/professionals') } }} />
@@ -454,7 +454,7 @@ function DesktopActiveUser({ messages, totalRequests, acceptedCount, acceptanceR
         <div className="flex items-center gap-3"><DateRangeSelector value={range} onChange={setRange} /></div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <DataCard title="Referrals Sent" value={totalRequests} subtitle={`${activeCount} active`} trend={totalRequests > 0 ? { value: Math.round((totalRequests / Math.max(1, totalRequests + 2)) * 100), direction: 'up' } : undefined} icon={<Send className="h-5 w-5" />} />
         <DataCard title="Acceptance Rate" value={`${acceptanceRate}%`} subtitle={`${acceptedCount} accepted`} trend={acceptanceTrend} icon={<TrendingUp className="h-5 w-5" />} />
         <DataCard title="Active Referrals" value={activeCount} subtitle="awaiting response" icon={<Users className="h-5 w-5" />} />

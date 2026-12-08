@@ -160,7 +160,7 @@ export function CompanyTeam({ companyId, currentUserId }: CompanyTeamProps) {
           <p className="mt-2 text-sm text-muted-foreground">No team members yet</p>
         </div>
       ) : (
-        <div className="rounded-lg border">
+        <div className="rounded-lg border overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-muted/50">

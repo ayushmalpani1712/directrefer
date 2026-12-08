@@ -149,7 +149,7 @@ export default function MyReferrals() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <StatCard icon={Send} label="Total sent" value={mine.length} />
         <StatCard icon={CheckCircle2} label="Accepted" value={mine.filter((r) => r.status === 'accepted').length} />
         <StatCard icon={Clock} label="Awaiting reply" value={mine.filter((r) => r.status === 'requested' || r.status === 'under_review').length} />

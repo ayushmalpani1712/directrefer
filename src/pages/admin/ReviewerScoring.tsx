@@ -247,7 +247,7 @@ export default function ReviewerScoring() {
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-2 max-h-[calc(100vh-280px)] overflow-y-auto">
+            <div className="space-y-2 max-h-[calc(100dvh-280px)] overflow-y-auto">
               {filtered.map((attempt, i) => (
                 <motion.div key={attempt.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}>
                   <Card
