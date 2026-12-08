@@ -681,3 +681,37 @@ Viewing-as semantics unchanged: still UI-only, never writes `users.role` (S2 cle
   logout-switch).
 - Viewing-as suite **9/9** (incl. zero `users.role` writes).
 - Gates: `npm run build` exit 0; `npx eslint src --quiet` exit 0.
+
+---
+
+## Phase 10 - Final audit deliverables (2026-12-09; docs + one new script only; no src changes; no SQL run; no commit)
+
+1. **scripts/smoke-probe.js (new)** - dep-free Node ESM probe matching scripts/load-test.js tooling.
+   Env-only config (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY with .env fallback; optional AUTH_TOKEN for read probes; keys never printed/hardcoded).
+   Probes every client surface: 43 REST tables (select=*), 331 client-used columns (select/filter/insert/update keys extracted from src), 18 RPCs (exact client param names, ALWAYS ANON so write-capable functions never execute against a live session), 3 storage buckets (sentinel GET distinguishes NoSuchKey vs NoSuchBucket), 1 edge function.
+   PASS/FAIL + HTTP status per endpoint; exit 1 on any FAIL.
+   **Run: 
+ode scripts/smoke-probe.js -> 396 probes, 388 PASS / 8 FAIL.** Post-run counts unchanged (probe wrote zero rows).
+
+2. **CHECKLIST.md re-verified -> final ID | status | evidence table delivered in the phase reply.**
+   N1-N5 re-grepped this session (0 hits each); S1-S10 re-proven by the probe's column grid; all other items re-affirmed from recorded evidence.
+   Result: **46 VERIFIED, R3 BLOCKED (needs owner-admin browser session), T1 -> VERIFIED this phase** (TEST-DATA S6 filled, S7 SQL delivered, not run).
+
+3. **TEST-DATA.md updated:** S1 corrected (items 1/3/4 already 0 rows; source column does not exist -> it is ctivity_type; suspicious_activity = 315 unresolved all audit-era), S6 filled from live service-role counts, S7 = exact verify+DELETE SQL for job 738b696a, application a3b4eefd (+ state_history b923b9dc), referral dc301e81, conversation baa05b71 + 5 QA messages (mandate said 4 - live has 5, extra 'C3 dedupe test' 2026-11-30); account e2e-audit-20261127@directrefer.test matches NOTHING (0 auth / 0 public - already-deleted C4 throwaway). **SQL NOT RUN - owner executes.**
+
+4. **Manual click-path checklist** for the 10 critical flows delivered in the phase reply.
+
+5. **New risks surfaced by the probe (owner asked; NONE fixed yet):**
+   - eview_verification_request -> HTTP 300 PGRST203 with the client's exact 2-param call (src/pages/admin/Approvals.tsx:83-86): two overloads (uuid,boolean) + (uuid,boolean,text) -> admin approve/reject on Verifications is broken (resolution fails BEFORE permission, role-independent).
+   - storage bucket ideo-interviews DOES NOT EXIST (NoSuchBucket, anon and service role): src/components/VideoUpload.tsx:87/96 uploads there -> screening video upload broken.
+   - /api/send-email 404 in production: api/send-email.js absent from repo and git history; src/lib/email.ts:28 returns false -> verification/referral/reminder emails silently never send (AGENT_CONTEXT.md:37 stale).
+   - edge function send-reference-request not deployed (404): client swallows it (ReferenceForm.tsx:167-169); mitigating: ReferenceForm itself has no importers (dead code).
+   - dead-code schema drift (42703 if ever wired): company_members.joined_at (src/lib/team.ts:104-115), screening_references.user_id/sent_at (ReferenceForm upserts), users.phone_verified (src/pages/PhoneVerification.tsx:100), users.linkedin_url (src/lib/v2/api.ts:204 calculateProfileCompleteness - exported, never called).
+   - pre-existing, intentionally unchanged: legacy api/ Vercel layer (unused by client; any active JWT; GETs un-role-gated; jobs.js:30/51 + admin.js:76 write stage synced by 28b; admin.js router IS admin-gated at 96-99) and capacity no-row fail-open (src/components/CapacityMeter.tsx:211-217, src/lib/v2/matching.ts:322-326 + guard :328) - both already recorded under Deferred above.
+
+6. **Gates (this phase, docs+script only):** 
+pm run build exit 0; 
+px eslint src --quiet exit 0. Probe exit 1 is by design (8 real FAILs reported).
+
+**STOPPED - nothing committed, no SQL run, no data touched (reads only).**
+**UPDATE 2026-12-09 01:56:** owner ran TEST-DATA S7 in the Supabase SQL Editor -> section-6 POST-VERIFY emaining = 0 (T1 targets all deleted; account needed no action). Optional suspicious_activity (315) delete not confirmed - owner's call.
