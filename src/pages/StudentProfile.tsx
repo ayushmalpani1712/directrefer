@@ -130,12 +130,13 @@ export default function StudentProfile() {
   }, [s.noticePeriod, s.workPreference, s.whyFit])
 
   // --- Handlers ---
-  function handleSaveProfile() {
+  async function handleSaveProfile() {
     if (!editName.trim()) {
       toast.error('Name cannot be empty')
       return
     }
-    updateStudent({ name: editName.trim(), headline: editHeadline.trim(), location: editLocation.trim(), links: { linkedin: editLinkedin.trim(), github: editGithub.trim(), website: s.links.website } })
+    const ok = await updateStudent({ name: editName.trim(), headline: editHeadline.trim(), location: editLocation.trim(), links: { linkedin: editLinkedin.trim(), github: editGithub.trim(), website: s.links.website } })
+    if (!ok) return
     setEditing(false)
     markSaved()
     toast.success('Profile updated')
@@ -151,15 +152,16 @@ export default function StudentProfile() {
     markSaved()
   }
 
-  function handleSaveCareer() {
+  async function handleSaveCareer() {
     const parseList = (v: string) => v.split(',').map((x) => x.trim()).filter(Boolean)
-    updateStudent({
+    const ok = await updateStudent({
       preferredRoles: parseList(editPreferredRoles),
       preferredCompanies: parseList(editPreferredCompanies),
       careerInterests: parseList(editCareerInterests),
       expectedSalary: editExpectedSalary.trim(),
       languages: parseList(editLanguages),
     })
+    if (!ok) return
     setShowCareerEdit(false)
     toast.success('Career preferences updated')
   }
@@ -173,12 +175,13 @@ export default function StudentProfile() {
     setShowCareerEdit(false)
   }
 
-  function handleSaveJobPrefs() {
-    updateStudent({
+  async function handleSaveJobPrefs() {
+    const ok = await updateStudent({
       noticePeriod: editNoticePeriod.trim(),
       workPreference: editWorkPreference.trim(),
       whyFit: editWhyFit.trim(),
     })
+    if (!ok) return
     setShowJobPrefEdit(false)
     toast.success('Job preferences updated')
   }

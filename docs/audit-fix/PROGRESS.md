@@ -766,3 +766,28 @@ Gates: npm run build exit 0; npx eslint src --quiet exit 0; playwright 21/21. NO
 - VERIFY: new e2e/tests/profile-wiring.spec.ts - PASS 3/3: student headline -> profiles_job_seeker.headline, professional designation -> profiles_professional.job_title, recruiter company name -> profiles_recruiter.company_name + LinkedIn -> users.linkedin; each verified by service-role DB read AND by re-rendering after a full reload with drafts cleared (drafts otherwise mask the read-back). Original fixture values restored at the end of each test.
 - Note: profiles_recruiter.company_linkedin exists only in dead code references (now zero) - schema drift already logged in Phase 12 open items (users.linkedin, users.phone_verified, etc.).
 - Gates: npm run build exit 0; npx eslint src --quiet exit 0. NOT committed, NOT pushed (per instruction).
+
+---
+
+## Phase 15 - Full profile e2e suite: all three profile pages exercised end-to-end (2026-12-09; no SQL, no commit, no push)
+
+- New e2e/tests/profile-e2e.spec.ts (9 tests): every editable section per role - student header (name/headline/location/LinkedIn/GitHub), career preferences, job preferences; professional header (8 fields), About/bio, skills add; recruiter header (company/industry/website/LinkedIn), About (description+highlights), benefits + office locations. Each test: UI edit -> service-role DB read of the target column -> cold reload (drafts cleared) -> value rendered back -> originals restored.
+- Shared service-role REST helpers extracted to e2e/fixtures/db.ts; profile-wiring.spec.ts refactored to use them (same assertions, still PASS 3/3).
+- VERIFY: profile-e2e 9/9 PASS + profile-wiring 3/3 PASS (12/12, ~4.6m). Gates: npm run build exit 0; npx eslint src --quiet exit 0.
+- FINDING 1 (bug, needs SQL to fix): student Career Preferences - 'Career interests' and 'Expected salary' never persist. handleSaveCareer sends them (StudentProfile.tsx:154) but AppContext.updateStudent has no mapping for careerInterests/expectedSalary on write (AppContext.tsx:794-835) and none on load (AppContext.tsx:466-520) - values are in-memory only and reset to Not set on every reload. The test asserts today's behaviour with a KNOWN GAP message so a future fix flips it loudly. Fix needs a column (SQL) - owner decision.
+- FINDING 2 (silent-failure risk, not fixed): profile saves are fire-and-forget - toast.success fires before the write resolves, and updateUserProfile/updateJobSeekerProfile swallow errors and return false (db.ts:1135-1146), so a failed write shows 'Profile updated' with no rollback and no log.
+- FINDING 3 (clearing a field does not save, not fixed): falsy guards in AppContext.updateProfessional (734-736: if patch.company/designation/industry) and updateStudent (811-812: if patch.links?.linkedin/github) mean emptying a field writes nothing - UI shows the empty value until reload restores the old one.
+- Test-only fixes made while stabilising: cookie-consent banner accepted before edits (it covered card Save buttons), startEdit tolerates the form auto-opening before the Edit Profile button exists, card scoping by stable index (the pencil disappears once a card enters edit mode), render assertions given 15s.
+- NOT committed, NOT pushed (per instruction).
+
+---
+
+## Phase 16 - All three Phase-15 findings fixed + stale ui-integrity selectors repaired (2026-12-10; no SQL executed, no commit, no push)
+
+- FINDING 1 fixed: new database/58-career-prefs-columns.sql adds profiles_job_seeker.career_interests text[] and expected_salary text (NOT run - owner must apply in the Supabase SQL Editor). App side uses the existing probe pattern: careerPrefsSupported() in src/lib/db.ts, conditional select in AppContext load, conditional write in updateStudent, and careerInterests/expectedSalary are read back into student state. Before the SQL is applied the app keeps working and the e2e test prints a KNOWN GAP message; after it lands the same test asserts DB + render.
+- FINDING 2 fixed: profile saves are no longer fire-and-forget. updateStudent/updateProfessional now await updateUserProfile + the profile write, return Promise<boolean>, roll back local state and toast.error on failure; AppContext interface types updated to Promise<boolean>. StudentProfile (header, career, job prefs), ProfessionalProfile (header, About) await the result and only show the success toast + close the form when it returns true. Recruiter About save is awaited with an existing catch -> toast.error.
+- FINDING 3 fixed: falsy guards replaced with undefined checks so clearing a field persists - AppContext.updateProfessional (company/designation/industry), updateStudent links (linkedin/github), professional name/location; ProfessionalProfile header no longer maps empty college to undefined.
+- e2e/tests/profile-e2e.spec.ts: career-prefs test now asserts DB + render when the columns exist (probe via service-role select, KNOWN GAP otherwise); added a new test 'student: clearing a field persists' (set LinkedIn -> DB -> clear -> DB empty -> cold reload -> link gone).
+- e2e/pages/ProfilePage.ts: repaired stale selectors from the initial commit - banner was bg-gradient-to-r (banner is now an inline-style div behind the Edit Banner button) and avatar was bg-gradient (GAvatar uses inline backgroundColor). Both now resolve structurally.
+- VERIFY: profile-e2e + profile-wiring + toggle-persistence + auto-save-draft = 19/19 PASS (6.8m); ui-integrity 3/3 PASS. Gates: npm run build exit 0; npx eslint src --quiet exit 0.
+- NOT committed, NOT pushed (per instruction).

@@ -540,9 +540,11 @@ export default function RecruiterProfile() {
                         const parsedHighlights = editHighlights.split(',').map((h) => h.trim()).filter(Boolean)
                         setHighlights(parsedHighlights)
                         setRecruiterCompany((prev) => ({ ...prev, description, highlights: parsedHighlights }))
-                        updateRecruiter({ company_description: description, company_highlights: parsedHighlights })
+                        await updateRecruiter({ company_description: description, company_highlights: parsedHighlights })
                         setEditingCard(null)
                         toast.success('About section saved')
+                      } catch {
+                        toast.error('Failed to save. Please try again.')
                       } finally {
                         setSavingAbout(false)
                       }

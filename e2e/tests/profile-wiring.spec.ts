@@ -2,6 +2,13 @@ import type { Page, Locator } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { test } from '../fixtures/test';
 import { TEST_USERS } from '../fixtures/auth';
+import {
+  clearDraft,
+  restPatch,
+  restSelect,
+  userIdByEmail,
+  waitForDbValue,
+} from '../fixtures/db';
 
 /**
  * Profile write-path wiring: edit a field in the UI -> it must land in the
@@ -13,58 +20,23 @@ import { TEST_USERS } from '../fixtures/auth';
  * The original value is restored at the end so fixtures stay pristine.
  */
 
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://ecdqnysmosxmojhvxbdu.supabase.co';
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-
-const authHeaders = {
-  apikey: SERVICE_KEY,
-  Authorization: `Bearer ${SERVICE_KEY}`,
-  'Content-Type': 'application/json',
-};
-
-async function restSelect(table: string, column: string, filter: string): Promise<unknown> {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=${column}&${filter}`, {
-    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
-  });
-  if (!res.ok) throw new Error(`${table} read failed: ${res.status}`);
-  const rows = (await res.json()) as Record<string, unknown>[];
-  return rows[0]?.[column] ?? null;
-}
-
-async function restPatch(table: string, filter: string, body: Record<string, unknown>, method = 'PATCH') {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${filter}`, {
-    method,
-    headers: { ...authHeaders, Prefer: 'return=minimal' },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`${table} ${method} failed: ${res.status}`);
-}
-
-async function clearDraft(userId: string) {
-  await restPatch('profile_drafts', `user_id=eq.${userId}`, {}, 'DELETE');
-}
-
-async function waitForDbValue(table: string, column: string, filter: string, expected: string) {
-  await expect
-    .poll(async () => restSelect(table, column, filter), {
-      timeout: 10_000,
-      message: `${table}.${column} never became "${expected}"`,
-    })
-    .toBe(expected);
-}
-
-async function userIdByEmail(email: string): Promise<string> {
-  const id = (await restSelect('users', 'id', `email=eq.${email}`)) as string | null;
-  expect(id, `${email} exists in public.users`).toBeTruthy();
-  return id as string;
-}
-
 async function startEdit(page: Page, field: Locator) {
-  if (await field.isVisible().catch(() => false)) return;
-  const editBtn = page.getByRole('button', { name: /edit profile/i }).first();
-  await expect(editBtn, 'Edit Profile button visible').toBeVisible({ timeout: 10_000 });
-  await editBtn.click();
-  await expect(field, 'edit field visible after clicking Edit').toBeVisible();
+  try {
+    await expect(field).toBeVisible({ timeout: 5000 });
+    return;
+  } catch {
+    const editBtn = page.getByRole('button', { name: /edit profile/i }).first();
+    await expect(editBtn, 'Edit Profile button visible').toBeVisible({ timeout: 10_000 });
+    await editBtn.click();
+    await expect(field, 'edit field visible after clicking Edit').toBeVisible();
+  }
+}
+
+async function dismissCookies(page: Page) {
+  const accept = page.getByRole('button', { name: /^accept$/i }).first();
+  if (await accept.isVisible().catch(() => false)) {
+    await accept.click().catch(() => undefined);
+  }
 }
 
 async function saveAndVerify(
@@ -95,6 +67,7 @@ test.describe('profile write wiring', () => {
     await clearDraft(userId);
     await page.goto('/job-seeker/profile', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(2000);
+    await dismissCookies(page);
 
     const headline = page.locator('input[placeholder="e.g. Software Engineer | React & Node.js"]');
     await startEdit(page, headline);
@@ -114,6 +87,7 @@ test.describe('profile write wiring', () => {
     await clearDraft(userId);
     await page.goto('/professional/profile', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(2000);
+    await dismissCookies(page);
 
     const title = page.locator('input[placeholder="Professional title"]');
     await startEdit(page, title);
@@ -134,6 +108,7 @@ test.describe('profile write wiring', () => {
     await clearDraft(userId);
     await page.goto('/recruiter/profile', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(2000);
+    await dismissCookies(page);
 
     const companyName = page.locator('input[placeholder="Company name"]').first();
     await startEdit(page, companyName);

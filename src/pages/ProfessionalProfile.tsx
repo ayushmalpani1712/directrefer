@@ -449,24 +449,25 @@ export default function ProfessionalProfile() {
                       setEditingHeader(false)
                       clearDraft()
                     }}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
-                    <Button size="sm" className="rounded-full" onClick={() => {
-                      updateProfessional(ME.id, {
+                    <Button size="sm" className="rounded-full" onClick={async () => {
+                      const ok = await updateProfessional(ME.id, {
                         name: editName,
                         designation: editDesignation,
                         company: editCompany,
                         location: editLocation,
                         industry: editIndustry,
-                        college: editCollege.trim() || undefined,
+                        college: editCollege.trim(),
                         linkedinUrl,
                         githubUrl,
                       })
-                      saveProfileSnapshot({
+                      if (!ok) return
+                      await saveProfileSnapshot({
                         name: editName,
                         designation: editDesignation,
                         company: editCompany,
                         location: editLocation,
                         industry: editIndustry,
-                        college: editCollege.trim() || undefined,
+                        college: editCollege.trim(),
                         linkedinUrl,
                         githubUrl,
                       })
@@ -556,7 +557,7 @@ export default function ProfessionalProfile() {
                   <Textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={4} className="resize-none text-sm leading-relaxed" />
                   <div className="flex gap-2">
                     <Button variant="outline" size="sm" className="rounded-full" onClick={() => { setBio(ME.bio); setEditingAbout(false) }}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
-                    <Button size="sm" className="rounded-full bg-primary " onClick={() => { updateProfessional(ME.id, { bio }); saveProfileSnapshot({ bio }); setEditingAbout(false); toast.success('About section saved') }}><Check className="mr-1 h-3.5 w-3.5" /> Save</Button>
+                    <Button size="sm" className="rounded-full bg-primary " onClick={async () => { const ok = await updateProfessional(ME.id, { bio }); if (!ok) return; await saveProfileSnapshot({ bio }); setEditingAbout(false); toast.success('About section saved') }}><Check className="mr-1 h-3.5 w-3.5" /> Save</Button>
                   </div>
                 </div>
               ) : (

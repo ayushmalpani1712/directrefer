@@ -102,11 +102,11 @@ interface AppState {
   logout: () => void
 
   professionals: Professional[]
-  updateProfessional: (id: string, patch: Partial<Professional>) => void
+  updateProfessional: (id: string, patch: Partial<Professional>) => Promise<boolean>
   updateRecruiter: (patch: Record<string, unknown>) => void
 
   student: StudentProfile
-  updateStudent: (patch: Partial<StudentProfile>) => void
+  updateStudent: (patch: Partial<StudentProfile>) => Promise<boolean>
   addStudentCertification: (cert: string) => void
   removeStudentCertification: (cert: string) => void
   addStudentAchievement: (ach: string) => void
@@ -378,14 +378,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
             await supabase
               .from('profiles_job_seeker')
               .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true })
-            const { candidateFieldsSupported } = await loadDb()
+            const { candidateFieldsSupported, careerPrefsSupported } = await loadDb()
             const baseSelect = 'headline, is_open_to_work, certifications, achievements, projects, preferred_companies, preferred_role, skills, portfolio_url, github_url, website, experience, education, languages, resume_url, resume_name, resume_size_bytes, resume_uploaded_at, avatar_color'
             const extraSelect = await candidateFieldsSupported()
               ? ', notice_period, work_preference, why_me'
               : ''
+            const careerSelect = await careerPrefsSupported()
+              ? ', career_interests, expected_salary'
+              : ''
             const { data } = (await supabase
               .from('profiles_job_seeker')
-              .select(baseSelect + extraSelect)
+              .select(baseSelect + extraSelect + careerSelect)
               .eq('user_id', userId)
               .single()) as { data: Record<string, unknown> | null; error: unknown }
             return data
@@ -486,6 +489,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           notice_period?: string
           work_preference?: string
           why_me?: string
+          career_interests?: string[]
+          expected_salary?: string
           avatar_color?: string
         }
         setStudent((prev) => ({
@@ -498,6 +503,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           projects: typeof pd.projects === 'string' ? (() => { try { return JSON.parse(pd.projects) } catch { return prev.projects } })() : (pd.projects ?? prev.projects),
           preferredCompanies: pd.preferred_companies ?? prev.preferredCompanies,
           preferredRoles: pd.preferred_role ? pd.preferred_role.split(',').map((s: string) => s.trim()).filter(Boolean) : prev.preferredRoles,
+          careerInterests: Array.isArray(pd.career_interests) ? pd.career_interests : prev.careerInterests,
+          expectedSalary: pd.expected_salary ?? prev.expectedSalary,
           skills: pd.skills ?? prev.skills,
           noticePeriod: pd.notice_period ?? prev.noticePeriod,
           workPreference: pd.work_preference ?? prev.workPreference,
@@ -719,21 +726,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     })
     if (user) {
       const userPatch: Record<string, unknown> = {}
-      if (patch.name) userPatch.full_name = patch.name
-      if (patch.location) {
+      if (patch.name !== undefined) userPatch.full_name = patch.name
+      if (patch.location !== undefined) {
         const parts = patch.location.split(',').map((s: string) => s.trim())
         if (parts.length >= 2) { userPatch.city = parts[0]; userPatch.state = parts[1] }
       }
       if (patch.linkedinUrl !== undefined) userPatch.linkedin = patch.linkedinUrl
-      if (Object.keys(userPatch).length > 0) updateUserProfile(id, userPatch).catch(() => {
-        setProfessionals(prevProfessionals) // Rollback
-        toast.error('Failed to save changes. Please try again.')
-      })
 
       const profilePatch: Record<string, unknown> = {}
-      if (patch.company) profilePatch.company_name = patch.company
-      if (patch.designation) profilePatch.job_title = patch.designation
-      if (patch.industry) profilePatch.department = patch.industry
+      if (patch.company !== undefined) profilePatch.company_name = patch.company
+      if (patch.designation !== undefined) profilePatch.job_title = patch.designation
+      if (patch.industry !== undefined) profilePatch.department = patch.industry
       if (patch.yearsExp !== undefined) profilePatch.years_experience = patch.yearsExp
       if (patch.openForReferrals !== undefined) profilePatch.open_for_referrals = patch.openForReferrals
       if (patch.isOpenToWork !== undefined) profilePatch.is_open_to_work = patch.isOpenToWork
@@ -745,13 +748,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (patch.githubUrl !== undefined) profilePatch.github_url = patch.githubUrl
       if (patch.college !== undefined) profilePatch.college = patch.college
       if (patch.gradient !== undefined) profilePatch.avatar_color = patch.gradient
-      if (Object.keys(profilePatch).length > 0) {
-        updateProfessionalProfile(id, profilePatch).catch(() => {
-          setProfessionals(prevProfessionals) // Rollback
-          toast.error('Failed to save changes. Please try again.')
-        })
+      try {
+        if (Object.keys(userPatch).length > 0 && !(await updateUserProfile(id, userPatch))) {
+          throw new Error('user profile write failed')
+        }
+        if (Object.keys(profilePatch).length > 0) await updateProfessionalProfile(id, profilePatch)
+        return true
+      } catch {
+        setProfessionals(prevProfessionals)
+        toast.error('Failed to save changes. Please try again.')
+        return false
       }
     }
+    return true
   }, [user, professionals])
 
   const updateRecruiter = useCallback(async (patch: Record<string, unknown>) => {
@@ -784,12 +793,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (parts.length >= 2) { userPatch.city = parts[0]; userPatch.state = parts[1] }
         else if (parts.length === 1) { userPatch.city = parts[0] }
       }
-      if (Object.keys(userPatch).length > 0) updateUserProfile(user.id, userPatch).catch(() => {
-        setStudent(prev)
-        studentSnapshotRef.current = prev
-        toast.error('Failed to save changes. Please try again.')
-      })
-
       const profilePatch: Record<string, unknown> = {}
       if (patch.skills !== undefined) profilePatch.skills = patch.skills
       if (patch.preferredRoles !== undefined) profilePatch.preferred_role = patch.preferredRoles.join(', ')
@@ -808,20 +811,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
       }
       if (patch.languages !== undefined) profilePatch.languages = JSON.stringify(patch.languages)
-      if (patch.links?.linkedin) profilePatch.portfolio_url = patch.links.linkedin
-      if (patch.links?.github) profilePatch.github_url = patch.links.github
+      if (patch.links && patch.links.linkedin !== undefined) profilePatch.portfolio_url = patch.links.linkedin
+      if (patch.links && patch.links.github !== undefined) profilePatch.github_url = patch.links.github
       if (patch.headline !== undefined) profilePatch.headline = patch.headline
       if (patch.openToWork !== undefined) profilePatch.is_open_to_work = patch.openToWork
       if (patch.certifications !== undefined) profilePatch.certifications = JSON.stringify(patch.certifications)
       if (patch.achievements !== undefined) profilePatch.achievements = JSON.stringify(patch.achievements)
       if (patch.projects !== undefined) profilePatch.projects = JSON.stringify(patch.projects)
       if (patch.gradient !== undefined) profilePatch.avatar_color = patch.gradient
+      if (patch.careerInterests !== undefined || patch.expectedSalary !== undefined) {
+        const { careerPrefsSupported } = await loadDb()
+        if (await careerPrefsSupported()) {
+          if (patch.careerInterests !== undefined) profilePatch.career_interests = patch.careerInterests
+          if (patch.expectedSalary !== undefined) profilePatch.expected_salary = patch.expectedSalary
+        }
+      }
+
       const profilePatchBase = { ...profilePatch } as Record<string, unknown>
-      if (Object.keys(profilePatch).length > 0) updateJobSeekerProfile(user.id, profilePatchBase).catch(() => {
-        setStudent(prev)
-        studentSnapshotRef.current = prev
-        toast.error('Failed to save changes. Please try again.')
-      })
+
+      try {
+        if (Object.keys(userPatch).length > 0 && !(await updateUserProfile(user.id, userPatch))) {
+          throw new Error('user profile write failed')
+        }
+        if (Object.keys(profilePatchBase).length > 0) await updateJobSeekerProfile(user.id, profilePatchBase)
 
       // Phase 2 candidate fields — best-effort so older DBs (migration not applied yet)
       // don't break the rest of the profile save.
@@ -833,10 +845,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
           if (patch.noticePeriod !== undefined) extra.notice_period = patch.noticePeriod
           if (patch.workPreference !== undefined) extra.work_preference = patch.workPreference
           if (patch.whyFit !== undefined) extra.why_me = patch.whyFit
-          updateJobSeekerProfile(user.id, extra).catch(() => {})
+            await updateJobSeekerProfile(user.id, extra)
+          }
         }
+        return true
+      } catch {
+        setStudent(prev)
+        studentSnapshotRef.current = prev
+        toast.error('Failed to save changes. Please try again.')
+        return false
       }
     }
+    return true
   }, [user, student])
 
   const addStudentCertification = useCallback(async (cert: string) => {

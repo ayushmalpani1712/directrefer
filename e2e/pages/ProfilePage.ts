@@ -33,8 +33,8 @@ export class ProfilePage {
   constructor(page: Page) {
     this.page = page;
 
-    this.banner = page.locator('[class*="bg-gradient-to-r"]').first();
-    this.avatar = page.locator('[class*="rounded-full"][class*="bg-gradient"]').first();
+    this.banner = page.locator('div:has(> button)').filter({ hasText: 'Edit Banner' }).first();
+    this.avatar = page.locator('[class*="-mt-14"] [class*="rounded-full"]').first();
     this.fullName = page.locator('h1').first();
     this.location = page.locator('[class*="text-xs"][class*="text-muted-foreground"]').first();
 

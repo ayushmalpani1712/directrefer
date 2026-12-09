@@ -50,6 +50,22 @@ export async function candidateFieldsSupported(): Promise<boolean> {
   return candidateFieldsSupportedCache
 }
 
+let careerPrefsSupportedCache: boolean | null = null
+
+export async function careerPrefsSupported(): Promise<boolean> {
+  if (careerPrefsSupportedCache !== null) return careerPrefsSupportedCache
+  try {
+    const { error } = await supabase
+      .from('profiles_job_seeker')
+      .select('career_interests, expected_salary')
+      .limit(1)
+    careerPrefsSupportedCache = !error
+  } catch {
+    careerPrefsSupportedCache = false
+  }
+  return careerPrefsSupportedCache
+}
+
 let applicationUrlSupportedCache: boolean | null = null
 
 // Phase 4 added jobs.application_url via database/08-referral-jobs.sql so the
