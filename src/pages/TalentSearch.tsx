@@ -329,14 +329,14 @@ export default function TalentSearch() {
           }
         />
       ) : (
-        <motion.div layout className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <motion.div layout className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {results.map((c, i) => {
               const saved = savedCandidates.includes(c.id)
               return (
-                <motion.div key={c.id} layout initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ delay: Math.min(i * 0.04, 0.3) }}>
+                <motion.div key={c.id} layout className="h-full" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ delay: Math.min(i * 0.04, 0.3) }}>
                   <Card className="h-full cursor-pointer transition-all duration-200 hover:border-border/80" onClick={() => navigate(profileUrl(c.profileRole || 'job-seeker', c.id, c.slug))}>
-                    <CardContent className="p-5">
+                    <CardContent className="flex min-h-0 flex-1 flex-col p-5">
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-3">
                           <GAvatar name={c.name} color={c.gradient} className="h-11 w-11 text-sm" />
@@ -359,14 +359,14 @@ export default function TalentSearch() {
                         <Chip tone={c.source === 'Referral' ? 'primary' : 'default'}>{c.source}</Chip>
                       </div>
                       {c.matchReasons && c.matchReasons.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
+                        <div className="mt-2 flex max-h-20 flex-wrap gap-1.5 overflow-y-auto">
                           {c.matchReasons.map((reason: string) => (
                             <span key={reason} className="inline-flex items-center rounded-md bg-primary/5 px-2 py-0.5 text-xs font-medium text-primary">{reason}</span>
                           ))}
                         </div>
                       )}
-                      <div className="mt-3 flex flex-wrap gap-1.5">{c.skills.map((s) => <Chip key={s} tone={mySkills.some((ms) => ms.toLowerCase() === s.toLowerCase()) ? 'primary' : 'default'}>{s}</Chip>)}</div>
-                      <div className="mt-4 flex gap-2">
+                      <div className="mt-3 flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">{c.skills.map((s) => <Chip key={s} tone={mySkills.some((ms) => ms.toLowerCase() === s.toLowerCase()) ? 'primary' : 'default'}>{s}</Chip>)}</div>
+                      <div className="mt-auto flex gap-2 pt-4">
                         <Button size="sm" className="flex-1 rounded-lg bg-primary" disabled={c.id === user?.id} onClick={async (e) => {
                           e.stopPropagation()
                           const convId = await startConversation(c.id)

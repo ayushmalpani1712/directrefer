@@ -746,3 +746,13 @@ Gates: npm run build exit 0; npx eslint src --quiet exit 0; playwright 21/21. NO
 - Coverage: the menu is the desktop avatar dropdown (layout.tsx WorkspaceSwitcher :133-135) and the mobile sheet (MobileHeader :148-150) -> control reachable from every page at every size. Gating: isAdmin comes from users.role (AppContext:351) and is independent of viewingAs, so non-admins can never see or trigger it.
 - VERIFY: new e2e/tests/viewing-as.spec.ts - 4/4 PASS at 360/390/430/1280 (student session): zero 'Switch back to Admin'/'Viewing as' text on 3 routes, header rect top <= 1px (no gap), scrollWidth <= innerWidth, avatar menu shows no view-as controls and still opens (Account Settings present). Admin-side path is CODE-PROVEN only (owner admin password unknown) - same limitation as R3.
 - Gates: npm run build exit 0; npx eslint src --quiet exit 0; playwright 4/4. NOT committed, NOT pushed (per instruction).
+
+---
+
+## Phase 13 - Talent grid cards made uniform (2026-12-09; no SQL, no commit, no push)
+
+- Issue (owner screenshot of /professional/talent): candidate cards had different heights per row - card height followed the skill-chip count, so a profile with 15 skills made its row tall while neighbours ended early and the Invite buttons did not line up.
+- Fix (src/pages/TalentSearch.tsx, desktop grid only, no data/logic change): grid gains auto-rows-fr (every row = tallest row, so all cards are one constant size); grid item motion.div gains h-full; CardContent becomes flex min-h-0 flex-1 flex-col; Invite/message row mt-4 -> mt-auto pt-4 so actions pin to the card bottom; matchReasons capped max-h-20 and skills capped max-h-28, both overflow-y-auto so a long skill list scrolls inside the card instead of stretching every card.
+- Mobile branch (TalentSearch.tsx:86 list view) untouched - single column, heights are per-item by design.
+- VERIFY: new e2e/tests/talent-cards.spec.ts - PASS: at 1280px all grid cards within 2px of each other in height AND the Invite row within 2px of each card's bottom edge. Screenshot eyeballed: three cards flush top and bottom, buttons on one baseline.
+- Gates: npm run build exit 0; npx eslint src --quiet exit 0. NOT committed, NOT pushed (per instruction).
