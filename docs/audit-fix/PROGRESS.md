@@ -791,3 +791,17 @@ Gates: npm run build exit 0; npx eslint src --quiet exit 0; playwright 21/21. NO
 - e2e/pages/ProfilePage.ts: repaired stale selectors from the initial commit - banner was bg-gradient-to-r (banner is now an inline-style div behind the Edit Banner button) and avatar was bg-gradient (GAvatar uses inline backgroundColor). Both now resolve structurally.
 - VERIFY: profile-e2e + profile-wiring + toggle-persistence + auto-save-draft = 19/19 PASS (6.8m); ui-integrity 3/3 PASS. Gates: npm run build exit 0; npx eslint src --quiet exit 0.
 - NOT committed, NOT pushed (per instruction).
+
+---
+
+## Phase 17 - Mobile card width parity across the app (2026-12-10; no SQL, no commit, no push)
+
+- BUG: mobile content was double-padded. components/layout.tsx:529 already puts px-4 on <main>, so any page adding its own px-4 stacked to 32px and made cards visibly narrower than sibling pages.
+- src/pages/TalentSearch.tsx: removed the 6 duplicate px-4 (search row, filter chips, count/sort row, skeleton, empty state, card list). Talent Search cards went 32px -> 16px inset, matching Find Professionals.
+- src/pages/RecruiterJobs.tsx (mobile branch 743-1001): removed px-4 from the 4 content containers (post-job row, postings, pipeline, applications).
+- src/pages/RecruiterProfile.tsx (mobile branch 143-332): removed px-4 from the 7 content containers (banner overlay, chips row, action row, stats grid, sections). CardContent internal px-4 at :357 is desktop and was left alone.
+- src/pages/FindProfessionals.tsx (desktop only, flagged separately): filter rail now xl:block (was lg) + Filters button xl:hidden, and the results grid uses grid-cols-[repeat(auto-fit,minmax(260px,1fr))] so cards never shrink below 260px. Before: 120px cards at 1024, 205px at 1280. After: 2x344 at 1024, 2x316 at 1280, 2x380 at 1600. SkeletonGrid given the matching classes.
+- e2e/pages/TalentSearchPage.ts: searchInput now scoped to #main-content. shadcn SidebarInset renders its own <main> around the topbar, so 'input[placeholder*=Search]' matched the global header search (empty) instead of the page search - cross-role-search 3.1/3.2 were failing on that.
+- VERIFY (temporary probe, deleted after): 23 mobile routes at 390x844 all report main padding 16px, first card x=16, right edge 374, scrollWidth 390 (no overflow) - i.e. every card uses max width minus one 16px phone margin.
+- VERIFY: responsive 21/21 PASS; talent-cards + viewing-as PASS; cross-role-search 2/2 PASS (after the selector fix); profile-e2e recruiter 3/3 PASS; combined earlier run 26 passed / 2 failed -> now all green. Gates: npm run build exit 0; npx eslint src --quiet exit 0.
+- NOT committed, NOT pushed (per instruction).

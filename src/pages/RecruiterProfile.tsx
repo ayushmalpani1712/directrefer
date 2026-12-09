@@ -147,7 +147,7 @@ export default function RecruiterProfile() {
             <div className="absolute inset-0 bg-grid opacity-10" />
           </div>
 
-          <div className="px-4 -mt-12 relative z-10">
+          <div className="-mt-12 relative z-10">
             <div className="flex items-end justify-between gap-3">
               <CompanyChip name={c.name} className="h-20 w-20 border-[3px] border-primary/40 ring-2 ring-primary/10 text-xl shrink-0" />
               <Button
@@ -194,7 +194,7 @@ export default function RecruiterProfile() {
             </div>
           </div>
 
-          <div className="px-4 mt-3 flex overflow-x-auto gap-2 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="mt-3 flex overflow-x-auto gap-2 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {c.website && (
               <a
                 href={c.website.startsWith('http') ? c.website : `https://${c.website}`}
@@ -227,7 +227,7 @@ export default function RecruiterProfile() {
           </div>
 
           {editing && (
-            <div className="px-4 mt-3 flex gap-2">
+            <div className="mt-3 flex gap-2">
               <Button variant="outline" size="sm" className="rounded-full flex-1" onClick={() => {
                 setEditName(c.name); setEditIndustry(c.industry); setEditSize(c.size); setEditWebsite(c.website); setEditLinkedin(c.linkedin); setEditing(false); clearDraft()
               }}>Cancel</Button>
@@ -246,7 +246,7 @@ export default function RecruiterProfile() {
           )}
         </motion.div>
 
-        <div className="px-4 mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2">
           <div className="rounded-xl border border-border p-3">
             <div className="text-xs text-muted-foreground">Team size</div>
             <div className="mt-0.5 text-sm font-bold">{c.size || '—'}</div>
@@ -257,7 +257,7 @@ export default function RecruiterProfile() {
           </div>
         </div>
 
-        <div className="px-4 mt-3">
+        <div className="mt-3">
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-center gap-2 mb-3">
               <Trophy className="h-4 w-4 shrink-0 text-primary" />
@@ -280,7 +280,7 @@ export default function RecruiterProfile() {
           </div>
         </div>
 
-        <div className="px-4 mt-3">
+        <div className="mt-3">
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
@@ -311,7 +311,7 @@ export default function RecruiterProfile() {
           </div>
         </div>
 
-        <div className="px-4 mt-3 pb-6">
+        <div className="mt-3 pb-6">
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-center gap-2 mb-3">
               <Info className="h-4 w-4 shrink-0 text-primary" />

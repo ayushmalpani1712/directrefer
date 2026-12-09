@@ -607,7 +607,7 @@ export default function FindProfessionals() {
 
   return (
     <div className="flex gap-6">
-      <aside className="hidden w-72 shrink-0 lg:block">
+      <aside className="hidden w-72 shrink-0 xl:block">
         <div className="sticky top-24 rounded-2xl border border-border bg-card p-5">
           <h3 className="text-sm font-semibold mb-3">Filters</h3>
           <FilterSheet f={f} setF={setF} companies={COMPANIES} allSkills={ALL_SKILLS} allLocations={ALL_LOCATIONS} />
@@ -662,7 +662,7 @@ export default function FindProfessionals() {
 
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="outline" className="h-11 rounded-xl px-4 text-sm lg:hidden">
+              <Button variant="outline" className="h-11 rounded-xl px-4 text-sm xl:hidden">
                 <SlidersHorizontal className="mr-2 h-4 w-4" />
                 Filters
                 {activeCount > 0 && (
@@ -747,7 +747,7 @@ export default function FindProfessionals() {
         )}
 
         {loading ? (
-          <SkeletonGrid count={6} />
+          <SkeletonGrid count={6} className="grid-cols-[repeat(auto-fit,minmax(260px,1fr))] sm:grid-cols-none xl:grid-cols-none" />
         ) : results.length === 0 ? (
           <EmptyState
             icon={Search}
@@ -757,7 +757,7 @@ export default function FindProfessionals() {
             onPrimaryCtaClick={() => setF(EMPTY_FILTERS)}
           />
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 items-stretch">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4 items-stretch">
             <AnimatePresence mode="popLayout">
               {results.map((p, i) => <ProfessionalCard key={p.id} p={p} index={i} matchResult={matchByProId.get(p.id)} />)}
             </AnimatePresence>

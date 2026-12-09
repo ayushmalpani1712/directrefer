@@ -12,7 +12,7 @@ export class TalentSearchPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.searchInput = page.locator('input[placeholder*="Search" i], input[placeholder*="search" i], input[type="search"]').first();
+    this.searchInput = page.locator('#main-content input[placeholder*="Search" i], #main-content input[placeholder*="search" i], #main-content input[type="search"]').first();
     this.searchResults = page.locator('[class*="grid"] > div, [class*="space-y"] > div').filter({ hasText: /./ });
     this.noResultsMessage = page.locator('text=/no results|not found|no candidates/i');
   }

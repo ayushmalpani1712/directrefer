@@ -86,7 +86,7 @@ export default function TalentSearch() {
   if (isMobile) {
     return (
       <div className="bg-background">
-        <div className="px-4 pt-4 pb-3">
+        <div className="pt-4 pb-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -98,7 +98,7 @@ export default function TalentSearch() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto px-4 pt-3 pb-2 no-scrollbar">
+        <div className="flex items-center gap-2 overflow-x-auto pt-3 pb-2 no-scrollbar">
           {(['all', 'Referral', 'Open to work'] as const).map((s) => (
             <button
               key={s}
@@ -128,7 +128,7 @@ export default function TalentSearch() {
           ))}
         </div>
 
-        <div className="flex items-center justify-between px-4 py-2">
+        <div className="flex items-center justify-between py-2">
           <span className="text-xs text-muted-foreground">{results.length} candidate{results.length !== 1 ? 's' : ''}</span>
           <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortKey)}>
             <SelectTrigger className="h-9 w-auto gap-1 border-0 bg-transparent px-2 text-xs font-medium text-muted-foreground">
@@ -144,7 +144,7 @@ export default function TalentSearch() {
         </div>
 
         {loading ? (
-          <div className="space-y-3 px-4 pt-2">
+          <div className="space-y-3 pt-2">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="rounded-2xl border border-border/60 bg-card p-4">
                 <div className="flex items-center gap-3">
@@ -162,7 +162,7 @@ export default function TalentSearch() {
             ))}
           </div>
         ) : results.length === 0 ? (
-          <div className="flex flex-col items-center px-4 pt-16 text-center">
+          <div className="flex flex-col items-center pt-16 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
               <Users className="h-7 w-7 text-muted-foreground" />
             </div>
@@ -178,7 +178,7 @@ export default function TalentSearch() {
             )}
           </div>
         ) : (
-          <div className="space-y-3 px-4">
+          <div className="space-y-3">
             <AnimatePresence mode="popLayout">
               {results.map((c, i) => {
                 const saved = savedCandidates.includes(c.id)

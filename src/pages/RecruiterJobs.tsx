@@ -743,7 +743,7 @@ function RecruiterJobsManager() {
   if (isMobile) {
     return (
       <div className="bg-background">
-        <div className="flex justify-end px-4 pt-3">
+        <div className="flex justify-end pt-3">
           <Button size="icon" className="h-11 w-11 rounded-full" onClick={() => handlePostJob()}>
             <Plus className="h-5 w-5" />
           </Button>
@@ -761,7 +761,7 @@ function RecruiterJobsManager() {
         />
 
         {mobileTab === 'postings' && (
-          <div className="px-4 py-4 space-y-3">
+          <div className="py-4 space-y-3">
             {jobs.filter((j) => {
               if (j.expires_at && new Date(j.expires_at) < new Date()) return false
               return j.title.toLowerCase().includes(q.toLowerCase())
@@ -824,7 +824,7 @@ function RecruiterJobsManager() {
         )}
 
         {mobileTab === 'pipeline' && (
-          <div className="px-4 py-4">
+          <div className="py-4">
             <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
               {STAGES.map((stage) => {
                 const cands = allCandidates.filter((c) => candidateStages[c.id] === stage)
@@ -917,7 +917,7 @@ function RecruiterJobsManager() {
         )}
 
         {mobileTab === 'applications' && (
-          <div className="px-4 py-4 space-y-3">
+          <div className="py-4 space-y-3">
             <div className="rounded-2xl border border-border/60 bg-card p-4">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Select job</span>
               <select
