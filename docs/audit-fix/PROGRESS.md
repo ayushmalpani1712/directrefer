@@ -756,3 +756,13 @@ Gates: npm run build exit 0; npx eslint src --quiet exit 0; playwright 21/21. NO
 - Mobile branch (TalentSearch.tsx:86 list view) untouched - single column, heights are per-item by design.
 - VERIFY: new e2e/tests/talent-cards.spec.ts - PASS: at 1280px all grid cards within 2px of each other in height AND the Invite row within 2px of each card's bottom edge. Screenshot eyeballed: three cards flush top and bottom, buttons on one baseline.
 - Gates: npm run build exit 0; npx eslint src --quiet exit 0. NOT committed, NOT pushed (per instruction).
+
+---
+
+## Phase 14 - Profile write-path wiring verified end-to-end, recruiter LinkedIn save fixed (2026-12-09; no SQL, no commit, no push)
+
+- Verified wiring (UI edit -> profiles_* table -> render after cold reload) for all three profile routes with a new service-role read-back test.
+- BUG FOUND + FIXED (src/pages/RecruiterProfile.tsx): both recruiter Save handlers sent company_linkedin, a column that does not exist on profiles_recruiter -> PostgREST PGRST204 -> the ENTIRE save 400'd, so recruiter profile edits silently never persisted (user saw 'Failed to save'). Fix per owner choice: LinkedIn URL now saved to users.linkedin (column exists, same as professionals) via a second update; company_linkedin removed from both payloads; profile load now reads users.linkedin alongside profiles_recruiter.
+- VERIFY: new e2e/tests/profile-wiring.spec.ts - PASS 3/3: student headline -> profiles_job_seeker.headline, professional designation -> profiles_professional.job_title, recruiter company name -> profiles_recruiter.company_name + LinkedIn -> users.linkedin; each verified by service-role DB read AND by re-rendering after a full reload with drafts cleared (drafts otherwise mask the read-back). Original fixture values restored at the end of each test.
+- Note: profiles_recruiter.company_linkedin exists only in dead code references (now zero) - schema drift already logged in Phase 12 open items (users.linkedin, users.phone_verified, etc.).
+- Gates: npm run build exit 0; npx eslint src --quiet exit 0. NOT committed, NOT pushed (per instruction).

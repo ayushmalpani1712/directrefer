@@ -45,15 +45,23 @@ export default function RecruiterProfile() {
       if (profileLoadedRef.current) return
       profileLoadedRef.current = true
       try {
-        const { data } = await supabase
-          .from('profiles_recruiter')
-          .select('*')
-          .eq('user_id', user.id)
-          .maybeSingle()
+        const [{ data }, { data: userRow }] = await Promise.all([
+          supabase
+            .from('profiles_recruiter')
+            .select('*')
+            .eq('user_id', user.id)
+            .maybeSingle(),
+          supabase
+            .from('users')
+            .select('linkedin')
+            .eq('id', user.id)
+            .maybeSingle(),
+        ])
         if (data) {
           setRecruiterCompany((prev) => ({
             ...prev,
             name: data.company_name ?? prev.name,
+            linkedin: userRow?.linkedin ?? prev.linkedin,
             industry: data.hiring_department ?? prev.industry,
             size: data.company_size ?? prev.size,
             website: data.company_website ?? prev.website,
@@ -227,7 +235,10 @@ export default function RecruiterProfile() {
                 setSavingHeader(true)
                 try {
                   setRecruiterCompany((prev) => ({ ...prev, name: editName, industry: editIndustry, size: editSize, website: editWebsite, linkedin: editLinkedin, description }))
-                  await updateRecruiter({ company_name: editName, hiring_department: editIndustry, company_size: editSize, company_website: editWebsite, company_description: description, company_linkedin: editLinkedin })
+                  await updateRecruiter({ company_name: editName, hiring_department: editIndustry, company_size: editSize, company_website: editWebsite, company_description: description })
+                  if (!user) throw new Error('Not signed in')
+                  const { error: linkErr } = await supabase.from('users').update({ linkedin: editLinkedin }).eq('id', user.id)
+                  if (linkErr) throw linkErr
                   setEditing(false); markSaved(); toast.success('Profile saved')
                 } catch { toast.error('Failed to save. Please try again.') } finally { setSavingHeader(false) }
               }}>Save</Button>
@@ -442,8 +453,10 @@ export default function RecruiterProfile() {
                           company_size: editSize,
                           company_website: editWebsite,
                           company_description: description,
-                          company_linkedin: editLinkedin,
                         })
+                        if (!user) throw new Error('Not signed in')
+                        const { error: linkErr } = await supabase.from('users').update({ linkedin: editLinkedin }).eq('id', user.id)
+                        if (linkErr) throw linkErr
                         setEditing(false)
                         markSaved()
                         toast.success('Profile saved')
