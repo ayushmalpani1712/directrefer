@@ -818,3 +818,13 @@ All work costs $0; paid-ready features sit behind src/config/features.ts flags, 
 - VERIFY: npm test -> 102 passed / 3 failed; the 3 are the pre-existing ErrorBoundary Retry failures, proven identical at pristine HEAD via git stash (not from this batch). npm run build exit 0. npx eslint src --quiet exit 0. Playwright: responsive 21/21 PASS (360/390/430/768/1024/1280/1920, no horizontal overflow, nav/padding/container checks) + free-tier-spot 2/2 PASS (zero third-party calls; zero writes before Confirm).
 - UNVERIFIED-NEEDS-SQL: all Part B behavior (vouch tables, proven counts, badge levels, hide_company, X1 trigger fix) until 59-trust-vouches-privacy.sql postcheck results are pasted back.
 - NOT committed, NOT pushed (per instruction).
+---## Phase 18 SQL postcheck results - 2026-12-10 - FT7 VERIFIED
+
+database/59-trust-vouches-privacy.sql ran in the Supabase SQL Editor (project main / PRODUCTION) with "Success. No rows returned" (backfill DO block, expected). Postchecks, run one statement at a time:
+1) professionals without a trust_scores row = 0 (backfill covered everyone).
+2) badge groups = self-declared x 8 (no linked/vouch/proven/verified-employer yet - correct for current data).
+3) trust_scores rows with calculated_at older than 1 day = 0 -> audit item X1 (stale trust) is fixed; triggers + backfill are live.
+4) profiles_professional.hide_company column exists = 1.
+5) tables vouches + proven_referrals exist (2 rows); routines create_vouch, can_vouch, mark_referral_proven exist (3 rows).
+6) SELECT * FROM admin_vouch_review as a normal user = 0 rows (admin-gated view behaves for non-admins).
+NOT exercised (deliberately - no test data in production): create_vouch/mark_referral_proven runtime behavior, RLS as a second user, admin-row view. FT12 also flipped to VERIFIED (commit 74c5953 pushed).
