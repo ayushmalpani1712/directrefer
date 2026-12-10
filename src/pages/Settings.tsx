@@ -25,6 +25,7 @@ import { supabase } from '@/lib/supabase'
 import { isPwnedPassword } from '@/lib/hibp'
 import { checkPasswordReuse, recordPasswordHistory } from '@/lib/passwordHistory'
 import { cn } from '@/lib/utils'
+import { hideCompanySupported } from '@/lib/db'
 
 interface Session {
   id: string
@@ -429,6 +430,43 @@ export default function Settings() {
   })
   const [language, setLanguage] = useState('en')
   const [timezone, setTimezone] = useState('ist')
+  const [hideCompany, setHideCompany] = useState(false)
+  const [hideCompanyReady, setHideCompanyReady] = useState(false)
+
+  useEffect(() => {
+    if (role !== 'professional' || !user) return
+    let alive = true
+    void hideCompanySupported().then(async (ok) => {
+      if (!ok || !alive) return
+      const { data } = await supabase
+        .from('profiles_professional')
+        .select('hide_company')
+        .eq('user_id', user.id)
+        .maybeSingle()
+      if (alive) {
+        setHideCompany(!!data?.hide_company)
+        setHideCompanyReady(true)
+      }
+    })
+    return () => {
+      alive = false
+    }
+  }, [role, user])
+
+  const handleHideCompanyChange = async (v: boolean) => {
+    if (!user) return
+    setHideCompany(v)
+    const { error } = await supabase
+      .from('profiles_professional')
+      .update({ hide_company: v })
+      .eq('user_id', user.id)
+    if (error) {
+      setHideCompany(!v)
+      toast.error('Couldn’t save that setting. Please try again.')
+    } else {
+      toast.success(v ? 'Company hidden from search and public views' : 'Company visible again')
+    }
+  }
 
   useEffect(() => {
     try {
@@ -688,6 +726,9 @@ export default function Settings() {
                 <Row title="Show salary expectations" desc="Visible to verified recruiters only"><Switch checked={privacy.show_salary} onCheckedChange={(v) => handlePrivacyChange('show_salary', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
                 <Row title="Activity status" desc="Show when you're online in messages"><Switch checked={privacy.activity_status} onCheckedChange={(v) => handlePrivacyChange('activity_status', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
                 <Row title="Search engine indexing" desc="Allow your public profile to appear on Google"><Switch checked={privacy.search_indexing} onCheckedChange={(v) => handlePrivacyChange('search_indexing', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
+              {role === 'professional' && hideCompanyReady && (
+                <Row title="Hide my company name" desc="Search and public views show only your industry and role; job seekers whose request you accepted still see it"><Switch checked={hideCompany} onCheckedChange={(v) => void handleHideCompanyChange(v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
+              )}
               </CardContent>
             </Card>
           )}
@@ -837,6 +878,9 @@ export default function Settings() {
               <Row title="Show salary expectations" desc="Visible to verified recruiters only"><Switch checked={privacy.show_salary} onCheckedChange={(v) => handlePrivacyChange('show_salary', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
               <Row title="Activity status" desc="Show when you're online in messages"><Switch checked={privacy.activity_status} onCheckedChange={(v) => handlePrivacyChange('activity_status', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
               <Row title="Search engine indexing" desc="Allow your public profile to appear on Google"><Switch checked={privacy.search_indexing} onCheckedChange={(v) => handlePrivacyChange('search_indexing', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
+              {role === 'professional' && hideCompanyReady && (
+                <Row title="Hide my company name" desc="Search and public views show only your industry and role; job seekers whose request you accepted still see it"><Switch checked={hideCompany} onCheckedChange={(v) => void handleHideCompanyChange(v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

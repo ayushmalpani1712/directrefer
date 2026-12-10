@@ -66,6 +66,22 @@ export async function careerPrefsSupported(): Promise<boolean> {
   return careerPrefsSupportedCache
 }
 
+let hideCompanySupportedCache: boolean | null = null
+
+export async function hideCompanySupported(): Promise<boolean> {
+  if (hideCompanySupportedCache !== null) return hideCompanySupportedCache
+  try {
+    const { error } = await supabase
+      .from('profiles_professional')
+      .select('hide_company')
+      .limit(1)
+    hideCompanySupportedCache = !error
+  } catch {
+    hideCompanySupportedCache = false
+  }
+  return hideCompanySupportedCache
+}
+
 let applicationUrlSupportedCache: boolean | null = null
 
 // Phase 4 added jobs.application_url via database/08-referral-jobs.sql so the
@@ -205,12 +221,15 @@ function buildLocation(
 
 // ── Professionals ───────────────────────────────────────────────
 
-export async function fetchProfessionals(_currentUserId?: string): Promise<Professional[]> {
+export async function fetchProfessionals(currentUserId?: string): Promise<Professional[]> {
   try {
     const baseProfessionalSelect = 'user_id, company_name, job_title, department, years_experience, open_for_referrals, is_open_to_work, referral_capacity, referrals_used, referral_policy, bio, skills, open_positions, response_rate, avg_reply_hours, success_rate, rating, review_count, github_url, avatar_color'
     const collegeSupported = await professionalCollegeSupported()
     const showOnFind = await showOnFindSupported()
-    const professionalSelect = (collegeSupported ? baseProfessionalSelect + ', college' : baseProfessionalSelect) + (showOnFind ? ', show_on_find' : '')
+    const hideCompany = await hideCompanySupported()
+    const professionalSelect = (collegeSupported ? baseProfessionalSelect + ', college' : baseProfessionalSelect)
+      + (showOnFind ? ', show_on_find' : '')
+      + (hideCompany ? ', hide_company' : '')
     const allProfilesRes = await supabase
       .from('profiles_professional')
       .select(professionalSelect) as { data: Record<string, unknown>[] | null; error: unknown }
@@ -230,6 +249,16 @@ export async function fetchProfessionals(_currentUserId?: string): Promise<Profe
 
     if (usersRes.error || !usersRes.data) return []
 
+    let companyRevealIds = new Set<string>()
+    if (hideCompany && currentUserId) {
+      const { data: myRefs } = await supabase
+        .from('referrals')
+        .select('professional_id, status')
+        .eq('requester_id', currentUserId)
+        .in('status', ['accepted', 'referral_submitted', 'application_submitted', 'closed'])
+      if (myRefs) companyRevealIds = new Set(myRefs.map((r) => String(r.professional_id)))
+    }
+
     const profileMap = new Map<string, Record<string, unknown>>()
     for (const p of filteredProfiles) {
       profileMap.set(String(p.user_id), p)
@@ -240,6 +269,7 @@ export async function fetchProfessionals(_currentUserId?: string): Promise<Profe
         company_name: string
         job_title: string
         department: string | null
+        hide_company?: boolean
         years_experience: number
         open_for_referrals: boolean
         is_open_to_work: boolean
@@ -275,7 +305,9 @@ export async function fetchProfessionals(_currentUserId?: string): Promise<Profe
           slug: row.slug || undefined,
           name: row.full_name,
           designation: profile?.job_title ?? '',
-          company: profile?.company_name ?? '',
+          company: hideCompany && profile?.hide_company === true && !companyRevealIds.has(row.id)
+            ? ''
+            : profile?.company_name ?? '',
           industry: profile?.department ?? 'Technology',
           location: buildLocation(row.city, row.state, row.country),
           yearsExp: profile?.years_experience ?? 0,
@@ -564,10 +596,57 @@ export async function updateApplicationStatus(
       .from('referrals')
       .update(update)
       .eq('id', referralId)
+
+    if (!error && (status === 'closed' || status === 'application_submitted')) {
+      supabase.rpc('mark_referral_proven', { p_referral: referralId })
+        .then(({ error: rpcErr }) => {
+          if (rpcErr && rpcErr.code !== '42883') {
+            console.warn('mark_referral_proven failed:', rpcErr.message)
+          }
+        })
+    }
     return !error
   } catch (err) {
     console.error('updateApplicationStatus failed:', err)
     return false
+  }
+}
+
+export type VouchError =
+  | 'sign_in_required' | 'no_self_vouch' | 'already_vouched'
+  | 'no_interaction' | 'rate_limited' | 'not_professional'
+  | 'unsupported' | 'network'
+
+export type VouchResult = { ok: true; flagged: boolean } | { ok: false; error: VouchError }
+
+export async function canVouch(professionalId: string): Promise<boolean | null> {
+  try {
+    const { data, error } = await supabase.rpc('can_vouch', { p_professional: professionalId })
+    if (error) return error.code === '42883' ? null : false
+    return data === true
+  } catch {
+    return null
+  }
+}
+
+export async function createVouch(professionalId: string, note?: string): Promise<VouchResult> {
+  try {
+    const { data, error } = await supabase.rpc('create_vouch', {
+      p_professional: professionalId,
+      p_note: note ?? null,
+    })
+    if (error) {
+      if (error.code === '42883') return { ok: false, error: 'unsupported' }
+      return { ok: false, error: 'network' }
+    }
+    const result = data as { ok?: boolean; error?: string; flagged?: boolean } | null
+    if (!result?.ok) {
+      const code = (result?.error ?? 'network') as VouchError
+      return { ok: false, error: code }
+    }
+    return { ok: true, flagged: result.flagged === true }
+  } catch {
+    return { ok: false, error: 'network' }
   }
 }
 

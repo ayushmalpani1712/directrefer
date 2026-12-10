@@ -509,7 +509,7 @@ export default function Login() {
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <GoogleSignInButton onError={setError} disabled={loading || !selected} />
+            <GoogleSignInButton onError={setError} disabled={loading || !selected} role={selected ?? undefined} />
             <Button
               type="button"
               variant="outline"

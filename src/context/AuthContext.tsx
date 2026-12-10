@@ -30,11 +30,29 @@ function cleanError(msg: string): string {
   return msg.replace(/\s*\{\}\s*$/, '').replace(/Invalid login credentials/gi, 'Invalid email or password').trim()
 }
 
+const SIGNUP_ROLE_KEY = 'dr_signup_role'
+const CONFIRM_PENDING_KEY = 'dr_confirm_pending'
+
+function readSignupRole(): string | null {
+  try {
+    return localStorage.getItem(SIGNUP_ROLE_KEY)
+  } catch {
+    return null
+  }
+}
+
 async function ensureUserRow(user: User) {
   const meta = user.user_metadata
-  const role = (meta?.role as string) || 'job_seeker'
+  const storedRole = readSignupRole()
+  const role = (meta?.role as string) || storedRole || 'job_seeker'
   const fullName = meta?.full_name || meta?.name || user.email?.split('@')[0] || 'User'
   const provider = user.app_metadata?.provider || 'email'
+  const photo =
+    typeof meta?.avatar_url === 'string' && meta.avatar_url
+      ? meta.avatar_url
+      : typeof meta?.picture === 'string' && meta.picture
+        ? meta.picture
+        : ''
 
   const common = {
     email: user.email || '',
@@ -48,14 +66,50 @@ async function ensureUserRow(user: User) {
     .from('users')
     .update(common)
     .eq('id', user.id)
-    .select('id')
+    .select('id, avatar_url')
   if (error) throw error
 
   if (!data?.length) {
-    await supabase.from('users').insert({ id: user.id, ...common, role })
+    await supabase.from('users').insert({
+      id: user.id,
+      ...common,
+      role,
+      ...(photo ? { avatar_url: photo } : {}),
+    })
+    try {
+      localStorage.setItem(CONFIRM_PENDING_KEY, '1')
+    } catch {
+      /* ignore */
+    }
+  } else if (photo && !data[0].avatar_url) {
+    await supabase
+      .from('users')
+      .update({ avatar_url: photo })
+      .eq('id', user.id)
+      .is('avatar_url', null)
+  }
+  if (storedRole) {
+    try {
+      localStorage.removeItem(SIGNUP_ROLE_KEY)
+    } catch {
+      /* ignore */
+    }
   }
   // Single-role enforcement: users.role is NEVER rewritten on login — role
   // only changes through approve_role_change() or an admin (R1/R6).
+}
+
+export const SIGNUP_ROLE_STORAGE_KEY = SIGNUP_ROLE_KEY
+export const CONFIRM_CARD_PENDING_KEY = CONFIRM_PENDING_KEY
+
+export function stashSignupRole(role: string | null | undefined) {
+  if (!role || role === 'admin') return
+  const mapped = role === 'student' ? 'job_seeker' : role
+  try {
+    localStorage.setItem(SIGNUP_ROLE_KEY, mapped)
+  } catch {
+    /* ignore */
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

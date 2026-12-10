@@ -5,6 +5,7 @@ import {
   ShieldCheck, Wrench, X, Palette, Eye, EyeOff, MessageCircle, Send,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { ProgressiveChips } from '@/components/ProgressiveChips'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -216,6 +217,7 @@ export default function ProfessionalProfile() {
 
     return (
       <div className="bg-background">
+        <ProgressiveChips />
         <div className="relative">
           {(() => { const bs = getBannerStyle(user?.id, bannerTheme); return (
             <div className="relative h-32 w-full" style={bs.style}>
@@ -361,7 +363,7 @@ export default function ProfessionalProfile() {
 
   return (
     <div className="space-y-6">
-
+      <ProgressiveChips />
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <Card className="overflow-hidden">

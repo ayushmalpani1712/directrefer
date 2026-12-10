@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/sidebar'
 import { GAvatar } from '@/components/ui-kit'
 import { AnnouncementBanner } from '@/components/AnnouncementBanner'
+import { IsThisYouCard } from '@/components/IsThisYouCard'
 import { useApp } from '@/context/AppContext'
 import {
   ROLE_META,
@@ -527,6 +528,7 @@ export default function AppShell() {
         <SkipToContent />
         <MobileHeader />
         <main id="main-content" className="mx-auto w-full min-w-0 flex-1 overflow-x-clip overflow-y-auto px-4 pb-[calc(64px+env(safe-area-inset-bottom,0px))]">
+          <IsThisYouCard />
           <AnimatedOutlet />
         </main>
         <MobileBottomNav />
@@ -543,6 +545,7 @@ export default function AppShell() {
         <Topbar />
         <main id="main-content" role="main" className="mx-auto w-full min-w-0 max-w-6xl min-h-0 px-4 py-6 sm:px-6 lg:px-8 overflow-x-clip overflow-y-auto">
           <Breadcrumbs />
+          <IsThisYouCard />
           <AnimatedOutlet />
         </main>
       </SidebarInset>

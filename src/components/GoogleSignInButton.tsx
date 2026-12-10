@@ -1,7 +1,8 @@
 import { useEffect, useRef, useCallback, useState } from 'react'
 import { Loader2 } from 'lucide-react'
-import { useAuth } from '@/context/AuthContext'
+import { useAuth, stashSignupRole } from '@/context/AuthContext'
 import { useApp } from '@/context/AppContext'
+import type { Role } from '@/data/constants'
 
 declare global {
   interface Window {
@@ -59,9 +60,10 @@ function buildGoogleOAuthUrl(nonce: string): string {
 interface Props {
   onError?: (msg: string) => void
   disabled?: boolean
+  role?: Role
 }
 
-export default function GoogleSignInButton({ onError, disabled }: Props) {
+export default function GoogleSignInButton({ onError, disabled, role }: Props) {
   const { signInWithGoogleIdToken } = useAuth()
   const { setViewingAs } = useApp()
   const [loading, setLoading] = useState(false)
@@ -146,6 +148,7 @@ export default function GoogleSignInButton({ onError, disabled }: Props) {
 
   const handleClick = async () => {
     if (loading || disabled) return
+    stashSignupRole(role)
 
     if (window.google?.accounts?.id && GOOGLE_CLIENT_ID) {
       setLoading(true)

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowLeft, ArrowRight, AlertTriangle, Info, Check, CheckCircle2, Clock, FileText, FileUp, Github, Globe, Briefcase, Link2, Linkedin, Loader2,
+  ArrowLeft, ArrowRight, Info, Check, CheckCircle2, Clock, FileText, FileUp, Github, Globe, Briefcase, Link2, Linkedin, Loader2,
   MessageSquare, PartyPopper, Save, Search, Send, ShieldCheck, Sparkles, User, UserX, Users, Handshake,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -24,6 +24,7 @@ import { type Professional, type RelationshipType, REFERRAL_RELATIONSHIPS, POLIC
 import { uploadResume } from '@/lib/db'
 import { cn } from '@/lib/utils'
 import { ListSkeleton } from '@/components/ui/skeleton'
+import { TrustLabel } from '@/components/TrustLabel'
 
 const STEPS = [
   { id: 1, label: 'Professional', icon: User },
@@ -132,7 +133,7 @@ export default function RequestReferral() {
   }
 
   const canNext =
-    step === 1 ? !!draft.professionalId && !isUnverified
+    step === 1 ? !!draft.professionalId
     : step === 2 ? !!draft.relationshipType && draft.policyAcknowledged
     : step === 3 ? !!draft.resumeName
     : step === 4 ? true
@@ -252,11 +253,11 @@ export default function RequestReferral() {
                   <p className="mt-1 text-xs text-muted-foreground">to request referral from</p>
                 </div>
                 {isUnverified && (
-                  <div className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/5 p-4">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+                  <div className="flex items-start gap-3 rounded-xl border border-border/60 bg-muted/40 p-4">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                     <div>
-                      <div className="text-sm font-semibold text-red-700 dark:text-red-400">Request blocked</div>
-                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">This professional has an unverified trust tier.</p>
+                      <div className="text-sm font-semibold">Self-declared professional</div>
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">Trust label: self-declared — this professional hasn’t built a trust score yet. You can still send a request.</p>
                     </div>
                   </div>
                 )}
@@ -291,6 +292,7 @@ export default function RequestReferral() {
                           <span className="text-sm font-semibold">{p.name}</span>
                           {p.verified && <ShieldCheck className="h-3.5 w-3.5 text-sky-500" />}
                         </div>
+                        <TrustLabel professionalId={p.id} linkedin={p.linkedinUrl} className="mb-1" />
                         <div className="text-xs text-muted-foreground">{p.designation}</div>
                         <div className="text-xs text-muted-foreground">{p.company} · Trust: {Math.round(p.responseRate * 0.85)}</div>
                       </div>
@@ -680,13 +682,13 @@ export default function RequestReferral() {
             <Card className="">
               <CardContent className="p-6">
                 <h2 className="font-display text-xl font-bold">Who would you like a referral from?</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Pick a verified professional with open capacity.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Pick a professional with open capacity. Every request shows their trust label.</p>
                 {isUnverified && (
-                  <div className="mt-4 flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/5 p-4">
-                    <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
+                  <div className="mt-4 flex items-start gap-3 rounded-xl border border-border/60 bg-muted/40 p-4">
+                    <Info className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
                     <div>
-                      <div className="text-sm font-semibold text-red-700 dark:text-red-400">Referral request blocked</div>
-                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">This professional has an unverified trust tier. You cannot submit a referral request until their trust score improves.</p>
+                      <div className="text-sm font-semibold">Self-declared professional</div>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Trust label: self-declared — this professional hasn’t built a trust score yet. You can still send a request.</p>
                     </div>
                   </div>
                 )}
@@ -716,6 +718,7 @@ export default function RequestReferral() {
                       <GAvatar name={p.name} color={p.gradient} className="h-11 w-11 text-xs" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 text-sm font-semibold">{p.name} {p.verified && <ShieldCheck className="h-3.5 w-3.5 text-sky-500" />}</div>
+                        <TrustLabel professionalId={p.id} linkedin={p.linkedinUrl} className="mb-1" />
                         <div className="truncate text-xs text-muted-foreground">{p.designation} · {p.company}</div>
                       </div>
                       <div className="text-right text-xs text-muted-foreground">

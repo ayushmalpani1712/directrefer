@@ -13,6 +13,7 @@ import { Progress } from '@/components/ui/progress'
 import { SkeletonCard } from '@/components/ui/skeleton'
 import { CompanyChip, GAvatar, ReportDialog } from '@/components/ui-kit'
 import { TrustBadge } from '@/components/TrustBadge'
+import { TrustLabel, VouchButton } from '@/components/TrustLabel'
 import { useTrustScore } from '@/hooks/useTrustScore'
 import { useApp } from '@/context/AppContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
@@ -70,6 +71,8 @@ export default function ProfessionalPublic() {
   const [pro, setPro] = useState<PublicProfessional | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
   const [bannerTheme, setBannerTheme] = useState<string | null>(null)
+  const [viewerLinkedin, setViewerLinkedin] = useState<string | null>(null)
+  const [workEmailVerified, setWorkEmailVerified] = useState(false)
   const [loadingData, setLoadingData] = useState(true)
 
   useEffect(() => {
@@ -114,12 +117,25 @@ export default function ProfessionalPublic() {
         }
         const locationParts = [userData?.city, userData?.state].filter(Boolean).join(', ')
         setBannerTheme(userData?.banner_theme ?? null)
+        setViewerLinkedin(userData?.linkedin ?? null)
+        setWorkEmailVerified(!!userData?.work_email_verified)
+        let companyVisible = data.hide_company !== true
+        if (!companyVisible && user) {
+          const { data: acceptedRef } = await supabase
+            .from('referrals')
+            .select('id')
+            .eq('requester_id', user.id)
+            .eq('professional_id', userId)
+            .in('status', ['accepted', 'referral_submitted', 'application_submitted', 'closed'])
+            .limit(1)
+          if (acceptedRef?.length) companyVisible = true
+        }
         setPro({
           id: userId,
           slug: userData?.slug || undefined,
           name: userData?.full_name || 'Professional',
           designation: data.job_title || 'Professional',
-          company: data.company_name || 'Company',
+          company: companyVisible ? data.company_name || 'Company' : '',
           location: locationParts || '',
           yearsExp: data.years_experience || 0,
           verified: !!(userData?.verified || userData?.professional_verified || userData?.work_email_verified),
@@ -194,14 +210,27 @@ export default function ProfessionalPublic() {
                   </h1>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     {trustScore && <TrustBadge tier={trustScore.tier} score={trustScore.score} showScore />}
+                    {userId && (
+                      <TrustLabel
+                        professionalId={userId}
+                        linkedin={viewerLinkedin ?? pro.linkedinUrl}
+                        workEmailVerified={workEmailVerified}
+                      />
+                    )}
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                    <span>{pro.designation}</span><span>·</span>
-                    <span className="flex items-center gap-1.5"><CompanyChip name={pro.company} className="h-5 w-5 text-[8px]" />{pro.company}</span>
+                    <span>{pro.designation}</span>
+                    {pro.company && (
+                      <><span>·</span>
+                      <span className="flex items-center gap-1.5"><CompanyChip name={pro.company} className="h-5 w-5 text-[8px]" />{pro.company}</span></>
+                    )}
                   </div>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2 sm:pb-1">
+                {userId && user && user.id !== userId && (
+                  <VouchButton professionalId={userId} />
+                )}
                 <Button
                   className="rounded-full bg-primary "
                   disabled={!pro.openForReferrals}

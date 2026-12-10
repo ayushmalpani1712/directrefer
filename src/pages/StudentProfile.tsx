@@ -7,6 +7,7 @@ import {
   CheckCircle2, Circle,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { ProgressiveChips } from '@/components/ProgressiveChips'
 import ResumePreview from '@/components/ResumePreview'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -339,6 +340,7 @@ export default function StudentProfile() {
     return (
       <div className="bg-background">
         <input ref={resumeInputRef} type="file" accept=".pdf" className="hidden" onChange={handleResumeUpload} />
+        <ProgressiveChips />
 
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
           <div className="relative -mx-4 h-32 bg-gradient-to-br from-primary/30 via-card to-card">
@@ -928,6 +930,7 @@ export default function StudentProfile() {
   return (
     <div className="space-y-6">
       <input ref={resumeInputRef} type="file" accept=".pdf" className="hidden" onChange={handleResumeUpload} />
+      <ProgressiveChips />
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <ProfileHeader

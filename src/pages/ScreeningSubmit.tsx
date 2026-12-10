@@ -14,6 +14,7 @@ import { supabase } from '@/lib/supabase'
 import { logAndCheckActivity } from '@/lib/suspiciousActivity'
 import { cn } from '@/lib/utils'
 import { onScreeningPassed } from '@/lib/v2/behaviorScore'
+import { isFeatureEnabled } from '@/config/features'
 import { ScreeningProgress } from '@/components/ScreeningProgress'
 import { VideoUpload } from '@/components/VideoUpload'
 import { SkillsAssessment } from '@/components/SkillsAssessment'
@@ -277,7 +278,9 @@ export default function ScreeningSubmit() {
   const screeningSteps = [
     { id: 'questionnaire', label: 'Questionnaire', icon: FileText, timeEstimate: '~5 min' },
     { id: 'skills', label: 'Skills Assessment', icon: Trophy, timeEstimate: '~10 min' },
-    { id: 'video', label: 'Video Interview', icon: Send, timeEstimate: '~15 min' },
+    ...(isFeatureEnabled('videoScreening')
+      ? [{ id: 'video', label: 'Video Interview', icon: Send, timeEstimate: '~15 min' }]
+      : []),
     { id: 'complete', label: 'Submit', icon: CheckCircle2, timeEstimate: '' },
   ]
 
@@ -466,7 +469,7 @@ export default function ScreeningSubmit() {
                   {videoUrl ? (
                     <><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /><span>Video recorded ({videoDuration ?? 0}s)</span></>
                   ) : (
-                    <><AlertCircle className="h-3.5 w-3.5 text-amber-500" /><span>Video interview skipped</span></>
+                    <><AlertCircle className="h-3.5 w-3.5 text-amber-500" /><span>{isFeatureEnabled('videoScreening') ? 'Video interview skipped' : 'Video interview not required'}</span></>
                   )}
                 </div>
               </div>
@@ -637,7 +640,7 @@ export default function ScreeningSubmit() {
             userId={user.id}
             onComplete={(results) => {
               setSkillsResults(results as unknown as Record<string, unknown>)
-              setCurrentStep(2)
+              setCurrentStep(isFeatureEnabled('videoScreening') ? 2 : 3)
             }}
             onCancel={() => setCurrentStep(0)}
           />
@@ -646,16 +649,36 @@ export default function ScreeningSubmit() {
 
       {currentStep === 2 && user && (
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <VideoUpload
-            userId={user.id}
-            jobId={jobId}
-            onUploadComplete={(url, duration) => {
-              setVideoUrl(url)
-              setVideoDuration(duration)
-              setCurrentStep(3)
-            }}
-            onCancel={() => setCurrentStep(1)}
-          />
+          {isFeatureEnabled('videoScreening') ? (
+            <VideoUpload
+              userId={user.id}
+              jobId={jobId}
+              onUploadComplete={(url, duration) => {
+                setVideoUrl(url)
+                setVideoDuration(duration)
+                setCurrentStep(3)
+              }}
+              onCancel={() => setCurrentStep(1)}
+            />
+          ) : (
+            <Card>
+              <CardContent className="p-6 text-center">
+                <h3 className="text-sm font-semibold">Video interview unavailable</h3>
+                <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-muted-foreground">
+                  Video interviews are temporarily unavailable. Your questionnaire and skills answers
+                  are enough for review — continue to submit.
+                </p>
+                <div className="mt-4 flex justify-center gap-2">
+                  <Button variant="outline" onClick={() => setCurrentStep(1)}>
+                    <ArrowLeft className="mr-1.5 h-4 w-4" /> Back
+                  </Button>
+                  <Button onClick={() => setCurrentStep(3)}>
+                    Continue <ArrowRight className="ml-1.5 h-4 w-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </motion.div>
       )}
 
@@ -680,7 +703,7 @@ export default function ScreeningSubmit() {
                   {videoUrl ? (
                     <><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /><span>Video recorded ({videoDuration ?? 0}s)</span></>
                   ) : (
-                    <><AlertCircle className="h-3.5 w-3.5 text-amber-500" /><span>Video interview skipped</span></>
+                    <><AlertCircle className="h-3.5 w-3.5 text-amber-500" /><span>{isFeatureEnabled('videoScreening') ? 'Video interview skipped' : 'Video interview not required'}</span></>
                   )}
                 </div>
               </div>
@@ -689,7 +712,7 @@ export default function ScreeningSubmit() {
 
           <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
             <CardContent className="p-5 flex items-center justify-between">
-              <Button variant="outline" onClick={() => setCurrentStep(2)} className="gap-1.5">
+              <Button variant="outline" onClick={() => setCurrentStep(isFeatureEnabled('videoScreening') ? 2 : 1)} className="gap-1.5">
                 <ArrowLeft className="h-4 w-4" /> Back
               </Button>
               <Button

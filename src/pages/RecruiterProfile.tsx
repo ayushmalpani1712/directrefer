@@ -5,6 +5,7 @@ import {
   Briefcase, Check, Clock, Globe, Heart, Info, Linkedin, MapPin, Pencil, Plus, Trophy, Users, X, Palette,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { ProgressiveChips } from '@/components/ProgressiveChips'
 import { Button } from '@/components/ui/button'
 import { getBannerStyle } from '@/lib/utils'
 import { BannerColorModal } from '@/components/BannerColorModal'
@@ -142,6 +143,7 @@ export default function RecruiterProfile() {
   if (isMobile) {
     return (
       <div className="bg-background">
+        <ProgressiveChips />
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
           <div className="relative h-32 bg-gradient-to-br from-primary/30 via-card to-card">
             <div className="absolute inset-0 bg-grid opacity-10" />
@@ -331,7 +333,7 @@ export default function RecruiterProfile() {
 
   return (
     <div className="space-y-6">
-
+      <ProgressiveChips />
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <Card className="overflow-hidden">
