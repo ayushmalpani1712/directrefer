@@ -882,7 +882,6 @@ export default function Landing() {
             <div className="flex flex-col items-center gap-2.5 sm:items-start">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">Company</p>
               <Link to="/about" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">About Us</Link>
-              <Link to="/success-stories" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Success Stories</Link>
               <Link to="/contact" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Contact</Link>
             </div>
             <div className="flex flex-col items-center gap-2.5 sm:items-start">

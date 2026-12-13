@@ -83,7 +83,6 @@ const JobAlerts = lazyWithRetry(() => import('@/pages/JobAlerts'))
 const AudiencePage = lazyWithRetry(() => import('@/pages/AudiencePage').then(m => ({ default: m.default })))
 const GuidesPage = lazyWithRetry(() => import('@/pages/GuidesPage'))
 const DataHub = lazyWithRetry(() => import('@/pages/DataHub'))
-const SuccessStoriesPage = lazyWithRetry(() => import('@/pages/SuccessStoriesPage'))
 const AcquisitionDashboard = lazyWithRetry(() => import('@/pages/admin/AcquisitionDashboard'))
 const AdminScreeningQueue = lazyWithRetry(() => import('@/pages/admin/ScreeningQueue'))
 const AdminReviewerScoring = lazyWithRetry(() => import('@/pages/admin/ReviewerScoring'))
@@ -315,8 +314,8 @@ export default function App() {
 
                 {/* ── Data Hub ── */}
                 <Route path="/data-hub" element={<DataHub />} />
-                <Route path="/success-stories" element={<SuccessStoriesPage />} />
-                <Route path="/success-stories/:slug" element={<SuccessStoriesPage />} />
+                <Route path="/success-stories" element={<Navigate to="/" replace />} />
+                <Route path="/success-stories/:slug" element={<Navigate to="/" replace />} />
 
                 {/* ── Public profile pages (accessible by anyone) ── */}
                 <Route path="/job-seekers/:id" element={<JobSeekerPublic />} />

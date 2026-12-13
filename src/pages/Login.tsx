@@ -12,7 +12,6 @@ import {
   Loader2,
   Send,
   Shield,
-  Sparkles,
   Users,
   Zap,
 } from 'lucide-react'
@@ -542,7 +541,6 @@ export default function Login() {
           <div className="mt-8 flex items-center justify-center gap-4">
             {[
               { icon: Shield, label: 'SSO Protected' },
-              { icon: Sparkles, label: 'SOC 2 Type II' },
             ].map(({ icon: Icon, label }) => (
               <div key={label} className="flex items-center gap-1.5 text-[11px] text-slate-500">
                 <Icon className="h-3 w-3" />
