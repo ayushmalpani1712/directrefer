@@ -84,6 +84,7 @@ export function ErrorFallback({
   error,
   componentStack,
   fullScreen = false,
+  onRetry,
 }: {
   error: Error
   componentStack?: string | null
@@ -166,8 +167,18 @@ export function ErrorFallback({
         )}
 
         <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
+          {onRetry && (
+            <Button
+              className="rounded-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200"
+              onClick={onRetry}
+            >
+              <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              Retry
+            </Button>
+          )}
           <Button
-            className="rounded-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200"
+            variant={onRetry ? 'outline' : 'default'}
+            className={onRetry ? 'rounded-full' : 'rounded-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200'}
             onClick={handleReload}
             aria-label="Reload page"
           >

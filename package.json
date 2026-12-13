@@ -4,9 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "cmd /c \"start /b node server/index.js & vite\"",
+    "dev": "vite",
     "dev:client": "vite",
-    "dev:email": "node server/index.js",
     "build": "tsc -b && vite build",
     "test": "vitest run",
     "test:watch": "vitest",
