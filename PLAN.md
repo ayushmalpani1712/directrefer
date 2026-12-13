@@ -151,6 +151,8 @@ How to keep it unchanged:
 - [x] Step 0: skills lock committed; `upgrade` branch created; Login baselines in `e2e/visual/__screenshots__/` (check with `npx playwright test -c playwright.visual.config.ts` (spec: `e2e/visual/login.visual.ts`)).
 - [x] A1: Error screens get their "Retry" button back (it recovers the broken section without a full reload); `npm run dev` now just runs Vite. Forgot/reset-password calls under `/api` still need `npx vercel dev` locally (to go in README in Phase 6). 105/105 unit tests pass.
 - [x] A2 (part 1): Invented success stories removed; `/success-stories` redirects to `/` (app + vercel.json); removed from Landing footer and sitemaps. Login footer: only "SOC 2 Type II" removed (screenshot diff confirmed only that row changed; baselines updated).
+- [x] A2 (part 2): Audience pages: unsourced and platform claims removed (10x, 60%, 100+, 48hrs, 72hrs, McKinsey, 50+ companies, directors/VPs, "thousands"). Stat rows now use only the sourced Landing stats (Jobvite, SHRM) with the source shown. Premium-feature FAQ kept (planned).
+- [ ] Flagged, not changed (Landing copy is frozen): "Google • Microsoft • Amazon • 50+ companies", "2% callback rate", "Direct Refer, Inc.", "46%" (vague source "Employee Referrals Benchmark"), "900M+ profiles", "InMail 10–15%". Owner to confirm.
 
 ## Extra findings during Step 0
 - Cookie banner: choosing "Reject" is saved but `hasCookieConsent()` only checks for "accepted", so the banner comes back on every visit (`src/lib/cookie-consent.ts`). To fix in A6.

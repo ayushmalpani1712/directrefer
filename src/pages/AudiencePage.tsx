@@ -3,6 +3,10 @@ import { Link } from 'react-router'
 import { ArrowRight, Briefcase, Building2, GraduationCap, Users } from 'lucide-react'
 import { Logo } from '@/components/layout'
 
+const HIRED_13X = { value: '13\u00d7', label: 'More likely to be hired', source: 'Jobvite' }
+const FASTER_FILL = { value: '55%', label: 'Faster time-to-fill', source: 'SHRM' }
+const OFFER_ACCEPT = { value: '2.6\u00d7', label: 'Higher offer acceptance', source: 'Jobvite' }
+
 export interface AudiencePageProps {
   audience: 'freshers' | 'mba-students' | 'career-switchers' | 'experienced'
 }
@@ -10,13 +14,13 @@ export interface AudiencePageProps {
 const AUDIENCE_CONFIG = {
   freshers: {
     title: 'Employee Referrals for Freshers — Get Referred Before You Apply',
-    description: 'Fresh graduates: get referred by verified professionals at top companies. Employee referrals increase your chance of landing your first tech job by 10x.',
+    description: 'Fresh graduates: get referred by verified professionals at top companies. A referral puts your application in front of a person, not a filter.',
     hero: 'Get Your First Job Through Employee Referrals',
-    subhero: 'Fresh graduates are 10x more likely to get hired through employee referrals. Skip the black hole of online applications.',
+    subhero: 'Skip the black hole of online applications. With a referral, a person at the company reads your resume.',
     stats: [
-      { value: '10x', label: 'Higher callback rate' },
-      { value: '60%', label: 'Of jobs filled via referrals' },
-      { value: '0', label: 'Cost to you' },
+      HIRED_13X,
+      FASTER_FILL,
+      { value: '0', label: 'Cost to you', source: '' },
     ],
     benefits: [
       { icon: Building2, title: 'Skip the ATS', text: 'Your resume reaches a human, not an applicant tracking system' },
@@ -38,19 +42,19 @@ const AUDIENCE_CONFIG = {
     hero: 'Turn Your MBA Into Interviews With Employee Referrals',
     subhero: 'Your MBA opens doors — but a referral opens them faster. Get referred to consulting, product, and finance roles.',
     stats: [
-      { value: '3x', label: 'Faster interview process' },
-      { value: '45%', label: 'Of MBA hires via referrals' },
-      { value: '100+', label: 'Verified professionals' },
+      HIRED_13X,
+      FASTER_FILL,
+      OFFER_ACCEPT,
     ],
     benefits: [
       { icon: GraduationCap, title: 'MBA-targeted roles', text: 'Find referral opportunities specifically for consulting, PM, and finance roles' },
-      { icon: Building2, title: 'Top companies', text: 'Get referred to McKinsey, BCG, Google, Amazon, and other top employers' },
+      { icon: Building2, title: 'Top companies', text: 'Find professionals at the consulting, product and finance employers you are targeting' },
       { icon: Users, title: 'Alumni network', text: 'Connect with MBA alumni who can vouch for your skills and potential' },
     ],
     faqs: [
-      { q: 'Which companies can I get referred to?', a: 'We have verified professionals at 50+ top companies including Google, Microsoft, Amazon, McKinsey, and leading Indian companies.' },
+      { q: 'Which companies can I get referred to?', a: 'It depends on who has joined so far. Browse professionals to see which companies are represented today.' },
       { q: 'Do I need to be at a top-tier MBA?', a: 'No. We have professionals from various backgrounds who are happy to help motivated candidates.' },
-      { q: 'How long does a referral take?', a: 'Most referrals are reviewed within 3-5 business days. Some companies respond faster.' },
+      { q: 'How long does a referral take?', a: 'It depends on the professional and the company. You can follow the status of every request from your dashboard.' },
     ],
     cta: 'Find MBA Referral Opportunities',
     ctaLink: '/referral-jobs',
@@ -62,13 +66,13 @@ const AUDIENCE_CONFIG = {
     hero: 'Switch Careers Faster With Employee Referrals',
     subhero: 'Career switchers face the hardest screening. A referral puts your application on top of the pile.',
     stats: [
-      { value: '5x', label: 'More likely to get interviewed' },
-      { value: '30%', label: 'Of career switchers hired via referrals' },
-      { value: '48hrs', label: 'Average response time' },
+      HIRED_13X,
+      FASTER_FILL,
+      OFFER_ACCEPT,
     ],
     benefits: [
       { icon: Users, title: 'Insider perspective', text: 'Learn what skills actually matter for the role you want to switch into' },
-      { icon: Building2, title: 'Bypass resume filters', text: 'ATS systems often reject career changers — referrals bypass this entirely' },
+      { icon: Building2, title: 'Bypass resume filters', text: 'Keyword filters often miss career changers. A referral gets a person to read your application' },
       { icon: Briefcase, title: 'Contextual introduction', text: 'Your professional contact explains your transferable skills better than a resume ever could' },
     ],
     faqs: [
@@ -82,13 +86,13 @@ const AUDIENCE_CONFIG = {
   },
   experienced: {
     title: 'Employee Referrals for Experienced Professionals — Get Referred to Senior Roles',
-    description: 'Senior professionals: get referred to leadership and specialist roles. Employee referrals are the #1 way executives find new positions.',
+    description: 'Senior professionals: get referred to leadership and specialist roles. A referral gets you in front of the people who make the hiring decision.',
     hero: 'Land Senior Roles Through Employee Referrals',
-    subhero: 'The best senior roles are filled through referrals. Get introduced to decision-makers at top companies.',
+    subhero: 'Many senior roles are filled through referrals. Get introduced to the people making the decision.',
     stats: [
-      { value: '80%', label: 'Of senior roles via referrals' },
-      { value: '2x', label: 'Higher salary negotiation leverage' },
-      { value: '72hrs', label: 'Average time to first interview' },
+      HIRED_13X,
+      FASTER_FILL,
+      OFFER_ACCEPT,
     ],
     benefits: [
       { icon: Building2, title: 'Executive access', text: 'Get introduced directly to hiring managers, not HR screening' },
@@ -96,7 +100,7 @@ const AUDIENCE_CONFIG = {
       { icon: Briefcase, title: 'Contextual matching', text: 'Your professional contact advocates for your specific skills and leadership style' },
     ],
     faqs: [
-      { q: 'Are there senior-level professionals?', a: 'Yes. Our verified professionals include directors, VPs, and senior leads at top companies.' },
+      { q: 'Are there senior-level professionals?', a: 'Professionals of every seniority can join. Browse profiles to see who is available at your target companies.' },
       { q: 'How does this differ from executive search?', a: 'DirectRefer gives you direct access to current employees who can refer you internally, often before roles are publicly posted.' },
       { q: 'Can I refer others too?', a: 'Absolutely. Senior professionals often refer peers and build their network through the platform.' },
     ],
@@ -168,6 +172,7 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
             <div key={stat.label}>
               <div className="text-3xl font-bold text-primary">{stat.value}</div>
               <div className="mt-1 text-sm text-muted-foreground">{stat.label}</div>
+              {stat.source && <div className="mt-1 text-xs text-muted-foreground">Source: {stat.source}</div>}
             </div>
           ))}
         </div>
@@ -230,7 +235,7 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
       <section className="border-t border-border/50 bg-muted/30 px-4 py-16 text-center">
         <div className="mx-auto max-w-xl">
           <h2 className="text-2xl font-bold sm:text-3xl">Ready to get referred?</h2>
-          <p className="mt-3 text-muted-foreground">Join thousands of professionals and candidates using DirectRefer.</p>
+          <p className="mt-3 text-muted-foreground">Create your profile and send your first referral request.</p>
           <Link to="/login" className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
             Get started — it's free <ArrowRight className="h-4 w-4" />
           </Link>
