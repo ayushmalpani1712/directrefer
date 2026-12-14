@@ -66,7 +66,7 @@ export default function ProfessionalPublic() {
   const navigate = useNavigate()
   const app = useApp()
   const { user, loading: authLoading } = useAuth()
-  const { bookmarks, toggleBookmark, requests, student } = app ?? {}
+  const { bookmarks, toggleBookmark, requests } = app ?? {}
   const loading = usePageLoading(400)
   const [pro, setPro] = useState<PublicProfessional | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
@@ -74,6 +74,7 @@ export default function ProfessionalPublic() {
   const [viewerLinkedin, setViewerLinkedin] = useState<string | null>(null)
   const [workEmailVerified, setWorkEmailVerified] = useState(false)
   const [loadingData, setLoadingData] = useState(true)
+  const [contactUnlocked, setContactUnlocked] = useState(false)
 
   useEffect(() => {
     if (!paramId || authLoading) return
@@ -92,7 +93,7 @@ export default function ProfessionalPublic() {
         const userQuery = user
           ? supabase
               .from('users')
-              .select('full_name, email, mobile, city, state, country, linkedin, slug, verified, professional_verified, work_email_verified, banner_theme')
+              .select('full_name, city, state, country, linkedin, slug, verified, professional_verified, work_email_verified, banner_theme')
               .eq('id', userId)
               .maybeSingle()
           : supabase
@@ -103,8 +104,6 @@ export default function ProfessionalPublic() {
         const { data: userData } = (await userQuery) as unknown as {
           data: {
             full_name?: string | null
-            email?: string | null
-            mobile?: string | null
             city?: string | null
             state?: string | null
             linkedin?: string | null
@@ -120,7 +119,9 @@ export default function ProfessionalPublic() {
         setViewerLinkedin(userData?.linkedin ?? null)
         setWorkEmailVerified(!!userData?.work_email_verified)
         let companyVisible = data.hide_company !== true
-        if (!companyVisible && user) {
+        let contact: { email?: string | null; mobile?: string | null } | null = null
+        let accepted = false
+        if (user && user.id !== userId) {
           const { data: acceptedRef } = await supabase
             .from('referrals')
             .select('id')
@@ -128,8 +129,14 @@ export default function ProfessionalPublic() {
             .eq('professional_id', userId)
             .in('status', ['accepted', 'referral_submitted', 'application_submitted'])
             .limit(1)
-          if (acceptedRef?.length) companyVisible = true
+          accepted = !!acceptedRef?.length
         }
+        if (accepted) {
+          companyVisible = true
+          const { data: c } = await supabase.from('users').select('email, mobile').eq('id', userId).maybeSingle()
+          contact = c
+        }
+        setContactUnlocked(accepted)
         setPro({
           id: userId,
           slug: userData?.slug || undefined,
@@ -149,12 +156,12 @@ export default function ProfessionalPublic() {
           referralDuration: '2 weeks',
           avgReplyHours: data.avg_reply_hours || 12,
           referralsCompleted: data.referrals_used || 0,
-          rating: data.rating || 4.8,
+          rating: data.rating || 0,
           linkedinUrl: userData?.linkedin || '',
           githubUrl: data.github_url || '',
-          email: userData?.email || '',
-          phone: userData?.mobile || '',
-          whatsapp: userData?.mobile || '',
+          email: contact?.email || '',
+          phone: contact?.mobile || '',
+          whatsapp: contact?.mobile || '',
         })
       } catch {
         setPro(null)
@@ -179,9 +186,7 @@ export default function ProfessionalPublic() {
 
   if (!pro) return <NotFound />
   const saved = bookmarks?.includes(pro.id) ?? false
-  const hasAcceptedReferral = requests?.some(
-    (r) => r.professionalId === pro.id && r.student === student?.name && r.status === 'accepted'
-  ) ?? false
+  const hasAcceptedReferral = contactUnlocked
 
   return (
     <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">

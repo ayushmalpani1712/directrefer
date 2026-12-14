@@ -1,3 +1,4 @@
+import { selectIn } from '@/lib/chunkedIn'
 // ============================================================================
 // DirectRefer V2.0 — Client API Layer
 // ============================================================================
@@ -40,12 +41,11 @@ export async function fetchTrustScore(userId: string): Promise<TrustScore | null
  */
 export async function fetchTrustScores(userIds: string[]): Promise<Map<string, TrustScore>> {
   const scores = new Map<string, TrustScore>()
-  await Promise.allSettled(
-    userIds.map(async (id) => {
-      const score = await fetchTrustScore(id)
-      if (score) scores.set(id, score)
-    })
-  )
+  if (userIds.length === 0 || !(await trustScoresSupported())) return scores
+  const { data, error } = await selectIn<TrustScore>(userIds, (c) =>
+    supabase.from('trust_scores').select('*').in('user_id', c) as unknown as PromiseLike<{ data: TrustScore[] | null; error: unknown }>)
+  if (error) return scores
+  for (const row of data) scores.set(row.user_id, row)
   return scores
 }
 

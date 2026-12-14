@@ -225,7 +225,7 @@ function FileAttachment({ fileInfo, isMe }: { fileInfo: FileInfo; isMe: boolean 
 
 export default function Messages() {
   const loading = usePageLoading(400)
-  const { sendMessage, markConversationRead, student, conversations, role } = useApp()
+  const { sendMessage, markConversationRead, loadThread, student, conversations, role } = useApp()
   const { pathname } = useLocation()
   const urlRole: Role = getRoleFromPath(pathname) ?? role
   const isMobile = useIsMobile()
@@ -275,11 +275,30 @@ export default function Messages() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [active?.messages.length, activeId])
+  }, [active?.messages[active.messages.length - 1]?.id, activeId])
 
   useEffect(() => {
     if (activeId) markConversationRead(activeId)
   }, [activeId, markConversationRead])
+
+  useEffect(() => {
+    if (activeId) void loadThread(activeId)
+  }, [activeId, loadThread])
+
+  const [loadingOlder, setLoadingOlder] = useState(false)
+  const loadOlder = async () => {
+    if (!activeId || loadingOlder) return
+    setLoadingOlder(true)
+    await loadThread(activeId, true)
+    setLoadingOlder(false)
+  }
+  const olderButton = active?.hasMore ? (
+    <div className="flex justify-center py-2">
+      <button type="button" onClick={loadOlder} disabled={loadingOlder} className="focus-ring rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground disabled:opacity-60">
+        {loadingOlder ? 'Loading…' : 'Earlier messages'}
+      </button>
+    </div>
+  ) : null
 
   if (conversations.length === 0 && !loading) {
     return (
@@ -432,6 +451,7 @@ export default function Messages() {
 
             <div className="flex-1 overflow-y-auto py-4">
               <div className="space-y-3">
+                {olderButton}
                 {active!.messages.map((m) => {
                   const fileInfo = m.kind === 'file' ? parseFileContent(m.text) : null
                   return (
@@ -557,6 +577,7 @@ export default function Messages() {
         {/* Messages */}
         <ScrollArea className="flex-1 px-4 py-4">
           <div className="space-y-4">
+            {olderButton}
             <AnimatePresence initial={false}>
               {active.messages.map((m) => {
                 const fileInfo = m.kind === 'file' ? parseFileContent(m.text) : null

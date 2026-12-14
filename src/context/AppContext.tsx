@@ -130,6 +130,7 @@ interface AppState {
 
   requests: ReferralRequest[]
   addRequest: (r: ReferralRequest) => Promise<boolean>
+  loadThread: (conversationId: string, older?: boolean) => Promise<boolean>
   referralAction: (id: string, action: ReferralAction, reason?: string) => Promise<boolean>
   setRequestStatus: (id: string, status: ReferralRequest['status'], passReason?: string) => Promise<boolean>
   advancePipelineStage: (id: string) => Promise<boolean>
@@ -424,7 +425,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         fetchProfessionals(userId),
         fetchReferrals(userId),
         fetchConversations(userId),
-        fetchCandidates(userId),
+        mappedRole === 'professional' || mappedRole === 'recruiter' || mappedRole === 'admin' ? fetchCandidates(userId) : Promise.resolve([]),
         profilePromise,
       ])
 
@@ -658,14 +659,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       supabase.removeChannel(refChannel)
     }
   }, [user?.id])
-
-  useEffect(() => {
-    if (!user || !roleLoaded) return
-    ;(async () => {
-      const { fetchConversations } = await loadDb()
-      fetchConversations(user.id).then((convs) => setConversations(convs)).catch(() => {})
-    })()
-  }, [user, roleLoaded])
 
   const referralsSentToday = useMemo(() => {
     const now = Date.now()
@@ -1357,6 +1350,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [referralAction],
   )
 
+  const loadThread = useCallback(async (conversationId: string, older = false): Promise<boolean> => {
+    if (!user) return false
+    const { fetchThread } = await loadDb()
+    const conv = currentConvsRef.current.find((c) => c.id === conversationId)
+    const before = older ? conv?.messages.find((m) => m.createdAt)?.createdAt : undefined
+    try {
+      const { messages, hasMore } = await fetchThread(conversationId, user.id, before)
+      setConversations((prev) => prev.map((c) => {
+        if (c.id !== conversationId) return c
+        if (older) return { ...c, messages: [...messages, ...c.messages], hasMore }
+        const known = new Set(messages.map((m) => m.id))
+        const newer = c.messages.filter((m) => !known.has(m.id) && (!m.createdAt || !messages.length || m.createdAt > (messages[messages.length - 1].createdAt ?? '')))
+        return { ...c, messages: [...messages, ...newer], hasMore }
+      }))
+      return true
+    } catch {
+      toast.error('Couldn’t load this conversation. Try again.')
+      return false
+    }
+  }, [user])
+
   const sendMessage = useCallback(async (conversationId: string, text: string, kind: 'text' | 'file' = 'text', fileUrl?: string, fileName?: string) => {
     const { sendMessage: sendMessageDb } = await loadDb()
     const displayText = kind === 'file' && fileName ? `📎 ${fileName}` : text
@@ -1651,6 +1665,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     requests,
     addRequest,
+    loadThread,
     referralAction,
     setRequestStatus,
     advancePipelineStage,
@@ -1699,7 +1714,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     role, roleLoaded, roleUnknown, authed, loading, logout, isAdmin, viewingAs, setViewingAs, professionals, updateProfessional, updateRecruiter,
     student, updateStudent, addStudentCertification, removeStudentCertification, addStudentAchievement, removeStudentAchievement, addStudentProject, removeStudentProject, replaceStudentProject, addStudentSkill, removeStudentSkill, addStudentExperience, removeStudentExperience, addStudentEducation, removeStudentEducation, setStudentResume, removeStudentResume,
     bookmarks, toggleBookmark, savedCandidates, toggleCandidate,
-    requests, addRequest, referralAction, setRequestStatus, advancePipelineStage, submitReferral, cancelReferral, updateApplicationStatus, referralsSentToday, canSendReferral, nextReferralReset,
+    requests, addRequest, loadThread, referralAction, setRequestStatus, advancePipelineStage, submitReferral, cancelReferral, updateApplicationStatus, referralsSentToday, canSendReferral, nextReferralReset,
     conversations, setConversations, sendMessage, markConversationRead, startConversation,
     notifications, markNotificationRead, markAllNotificationsRead, unreadNotificationCount,
     jobs, setJobs, updateJob, candidates, refreshCandidates,

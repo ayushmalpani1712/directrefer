@@ -22,17 +22,9 @@ function writeLs(key: string, val: boolean) {
   try { localStorage.setItem(LS_PREFIX + key, val ? '1' : '0') } catch { /* private mode or quota */ }
 }
 
-let _trustScores: boolean | null = null
-let _stateHistory: boolean | null = null
-let _screening: boolean | null = null
-let _applications: boolean | null = null
-let _matches: boolean | null = null
+const inflight = new Map<string, Promise<boolean>>()
 
-async function probe(
-  tableName: string,
-  lsKey: string,
-  selectCol: string,
-): Promise<boolean> {
+async function runProbe(tableName: string, lsKey: string, selectCol: string): Promise<boolean> {
   const ls = readLs(lsKey)
   if (ls !== null) return ls
   try {
@@ -46,34 +38,33 @@ async function probe(
   }
 }
 
-export async function trustScoresSupported(): Promise<boolean> {
-  if (_trustScores !== null) return _trustScores
-  _trustScores = await probe('trust_scores', 'trust_scores', 'user_id')
-  return _trustScores
+function probe(tableName: string, lsKey: string, selectCol: string): Promise<boolean> {
+  let p = inflight.get(lsKey)
+  if (!p) {
+    p = runProbe(tableName, lsKey, selectCol)
+    inflight.set(lsKey, p)
+  }
+  return p
 }
 
-export async function stateHistorySupported(): Promise<boolean> {
-  if (_stateHistory !== null) return _stateHistory
-  _stateHistory = await probe('state_history', 'state_history', 'id')
-  return _stateHistory
+export function trustScoresSupported(): Promise<boolean> {
+  return probe('trust_scores', 'trust_scores', 'user_id')
 }
 
-export async function screeningSupported(): Promise<boolean> {
-  if (_screening !== null) return _screening
-  _screening = await probe('screening_criteria', 'screening', 'id')
-  return _screening
+export function stateHistorySupported(): Promise<boolean> {
+  return probe('state_history', 'state_history', 'id')
 }
 
-export async function applicationsSupported(): Promise<boolean> {
-  if (_applications !== null) return _applications
-  _applications = await probe('applications', 'applications', 'id')
-  return _applications
+export function screeningSupported(): Promise<boolean> {
+  return probe('screening_criteria', 'screening', 'id')
 }
 
-export async function matchesSupported(): Promise<boolean> {
-  if (_matches !== null) return _matches
-  _matches = await probe('matches', 'matches', 'id')
-  return _matches
+export function applicationsSupported(): Promise<boolean> {
+  return probe('applications', 'applications', 'id')
+}
+
+export function matchesSupported(): Promise<boolean> {
+  return probe('matches', 'matches', 'id')
 }
 
 export async function getV2FeatureFlags(): Promise<{

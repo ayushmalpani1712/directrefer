@@ -1,3 +1,4 @@
+import { selectIn } from '@/lib/chunkedIn'
 export { logClientError, logAdminAction } from '@/lib/log'
 // ============================================================================
 // Direct Refer — Supabase Data Access Layer
@@ -33,109 +34,61 @@ const ROLE_TO_DB: Record<string, string> = {
   admin: 'ADMIN',
 }
 
-let candidateFieldsSupportedCache: boolean | null = null
+const columnProbes = new Map<string, Promise<boolean>>()
 
-// Phase 2 candidate fields (notice_period / work_preference / why_me) were added by
-// database/06-phase2-candidate-fields.sql. Probe once whether the columns exist so the
-// app keeps working before that migration is applied. Falls back to "not supported".
-export async function candidateFieldsSupported(): Promise<boolean> {
-  if (candidateFieldsSupportedCache !== null) return candidateFieldsSupportedCache
-  try {
-    const { error } = await supabase
-      .from('profiles_job_seeker')
-      .select('notice_period, work_preference, why_me')
-      .limit(1)
-    candidateFieldsSupportedCache = !error
-  } catch {
-    candidateFieldsSupportedCache = false
+function columnProbe(table: string, columns: string): Promise<boolean> {
+  const key = `${table}:${columns}`
+  let p = columnProbes.get(key)
+  if (!p) {
+    p = (async () => {
+      try {
+        const cached = sessionStorage.getItem(`dr_col_${key}`)
+        if (cached === '1') return true
+        if (cached === '0') return false
+      } catch {
+        void 0
+      }
+      let ok = false
+      try {
+        const { error } = await supabase.from(table).select(columns).limit(1)
+        ok = !error
+      } catch {
+        ok = false
+      }
+      try {
+        sessionStorage.setItem(`dr_col_${key}`, ok ? '1' : '0')
+      } catch {
+        void 0
+      }
+      return ok
+    })()
+    columnProbes.set(key, p)
   }
-  return candidateFieldsSupportedCache
+  return p
 }
 
-let careerPrefsSupportedCache: boolean | null = null
-
-export async function careerPrefsSupported(): Promise<boolean> {
-  if (careerPrefsSupportedCache !== null) return careerPrefsSupportedCache
-  try {
-    const { error } = await supabase
-      .from('profiles_job_seeker')
-      .select('career_interests, expected_salary')
-      .limit(1)
-    careerPrefsSupportedCache = !error
-  } catch {
-    careerPrefsSupportedCache = false
-  }
-  return careerPrefsSupportedCache
+export function candidateFieldsSupported(): Promise<boolean> {
+  return columnProbe('profiles_job_seeker', 'notice_period, work_preference, why_me')
 }
 
-let hideCompanySupportedCache: boolean | null = null
-
-export async function hideCompanySupported(): Promise<boolean> {
-  if (hideCompanySupportedCache !== null) return hideCompanySupportedCache
-  try {
-    const { error } = await supabase
-      .from('profiles_professional')
-      .select('hide_company')
-      .limit(1)
-    hideCompanySupportedCache = !error
-  } catch {
-    hideCompanySupportedCache = false
-  }
-  return hideCompanySupportedCache
+export function careerPrefsSupported(): Promise<boolean> {
+  return columnProbe('profiles_job_seeker', 'career_interests, expected_salary')
 }
 
-let applicationUrlSupportedCache: boolean | null = null
-
-// Phase 4 added jobs.application_url via database/08-referral-jobs.sql so the
-// /referral-jobs page can link out to the company ATS. Probe once so the app keeps
-// working before that migration is applied.
-export async function applicationUrlSupported(): Promise<boolean> {
-  if (applicationUrlSupportedCache !== null) return applicationUrlSupportedCache
-  try {
-    const { error } = await supabase
-      .from('jobs')
-      .select('application_url')
-      .limit(1)
-    applicationUrlSupportedCache = !error
-  } catch {
-    applicationUrlSupportedCache = false
-  }
-  return applicationUrlSupportedCache
+export function hideCompanySupported(): Promise<boolean> {
+  return columnProbe('profiles_professional', 'hide_company')
 }
 
-let professionalCollegeSupportedCache: boolean | null = null
-
-// Phase 4 also added profiles_professional.college (database/08-referral-jobs.sql)
-// to drive honest "Same College" affinity matching. Probe once so the rest of the
-// app keeps working before that migration is applied.
-export async function professionalCollegeSupported(): Promise<boolean> {
-  if (professionalCollegeSupportedCache !== null) return professionalCollegeSupportedCache
-  try {
-    const { error } = await supabase
-      .from('profiles_professional')
-      .select('college')
-      .limit(1)
-    professionalCollegeSupportedCache = !error
-  } catch {
-    professionalCollegeSupportedCache = false
-  }
-  return professionalCollegeSupportedCache
+export function applicationUrlSupported(): Promise<boolean> {
+  return columnProbe('jobs', 'application_url')
 }
 
-let showOnFindSupportedCache: boolean | null = null
+export function professionalCollegeSupported(): Promise<boolean> {
+  return columnProbe('profiles_professional', 'college')
+}
 
-export async function showOnFindSupported(): Promise<boolean> {
-  if (showOnFindSupportedCache !== null) return showOnFindSupportedCache
-  try {
-    const { error } = await supabase
-      .from('profiles_professional')
-      .select('show_on_find')
-      .limit(1)
-    showOnFindSupportedCache = !error
-  } catch {
-    showOnFindSupportedCache = false
-  }
-  return showOnFindSupportedCache
+export function showOnFindSupported(): Promise<boolean> {
+  return columnProbe('profiles_professional', 'show_on_find')
 }
 
 function daysSince(iso: string): number {
@@ -223,7 +176,9 @@ function buildLocation(
 
 // ── Professionals ───────────────────────────────────────────────
 
-export async function fetchProfessionals(currentUserId?: string): Promise<Professional[]> {
+export async function fetchProfessionals(currentUserId?: string, opts: { limit?: number; offset?: number } = {}): Promise<Professional[]> {
+  const limit = opts.limit ?? 500
+  const offset = opts.offset ?? 0
   try {
     const baseProfessionalSelect = 'user_id, company_name, job_title, department, years_experience, open_for_referrals, is_open_to_work, referral_capacity, referrals_used, referral_policy, bio, skills, open_positions, response_rate, avg_reply_hours, success_rate, rating, review_count, github_url, avatar_color'
     const collegeSupported = await professionalCollegeSupported()
@@ -234,7 +189,9 @@ export async function fetchProfessionals(currentUserId?: string): Promise<Profes
       + (hideCompany ? ', hide_company' : '')
     const allProfilesRes = await supabase
       .from('profiles_professional')
-      .select(professionalSelect) as { data: Record<string, unknown>[] | null; error: unknown }
+      .select(professionalSelect + ', users!inner(id, full_name, city, state, country, verified, created_at, linkedin, slug)')
+      .order('user_id')
+      .range(offset, offset + limit - 1) as { data: Record<string, unknown>[] | null; error: unknown }
 
     if (allProfilesRes.error || !allProfilesRes.data) return []
 
@@ -242,14 +199,8 @@ export async function fetchProfessionals(currentUserId?: string): Promise<Profes
       ? allProfilesRes.data.filter((p) => p.show_on_find !== false)
       : allProfilesRes.data
 
-    const userIds = [...new Set(filteredProfiles.map((p) => String(p.user_id)))]
-
-    const usersRes = await supabase
-      .from('users')
-      .select('id, full_name, email, mobile, city, state, country, verified, created_at, linkedin, slug')
-      .in('id', userIds)
-
-    if (usersRes.error || !usersRes.data) return []
+    type ProUserRow = { id: string; full_name: string; city: string | null; state: string | null; country: string | null; verified: boolean; created_at: string; linkedin: string | null; slug: string | null }
+    const usersRes = { data: filteredProfiles.map((p) => p.users as ProUserRow).filter(Boolean) }
 
     let companyRevealIds = new Set<string>()
     if (hideCompany && currentUserId) {
@@ -333,9 +284,9 @@ export async function fetchProfessionals(currentUserId?: string): Promise<Profes
           bio: profile?.bio ?? '',
           badges: [],
           gradient: (profile?.avatar_color as string) || avatarColor(row.id),
-          phone: row.mobile ?? '',
-          whatsapp: row.mobile ?? '',
-          email: row.email,
+          phone: '',
+          whatsapp: '',
+          email: '',
           hiringTimeline: [
             { stage: 'Referral request', duration: 'Within 24 hours' },
             { stage: 'Profile review', duration: '1–2 days' },
@@ -383,29 +334,26 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
   try {
     const { data, error } = await supabase
       .from('referrals')
-      .select('id, requester_id, professional_id, job_title, status, pipeline_stage, created_at, note, progress, relationship_type, relationship_note, policy_acknowledged')
+      .select('id, requester_id, professional_id, job_title, status, pipeline_stage, created_at, note, progress, relationship_type, relationship_note, policy_acknowledged, requester:users!referrals_requester_id_fkey(id, full_name), professional:users!referrals_professional_id_fkey(id, full_name)')
       .or(`requester_id.eq.${userId},professional_id.eq.${userId}`)
       .order('created_at', { ascending: false })
 
     if (error) throw error
     if (!data) return []
 
-    const allUserIds = [...new Set(data.flatMap(r => [r.requester_id, r.professional_id]).filter(Boolean))]
-    const { data: userRows } = allUserIds.length > 0
-      ? await supabase.from('users').select('id, full_name').in('id', allUserIds)
-      : { data: [] }
     const userMap = new Map<string, { full_name: string }>()
-    for (const u of (userRows ?? [])) userMap.set(u.id, u)
+    for (const r of data as unknown as { requester: { id: string; full_name: string } | null; professional: { id: string; full_name: string } | null }[]) {
+      if (r.requester) userMap.set(r.requester.id, r.requester)
+      if (r.professional) userMap.set(r.professional.id, r.professional)
+    }
 
     const requesterIds = [...new Set(data.map(r => r.requester_id).filter(Boolean))]
     const baseSeekerSelect = 'user_id, resume_url, headline, skills, experience, education, preferred_role, college'
     const seekerSelect = (await candidateFieldsSupported())
       ? baseSeekerSelect + ', notice_period, work_preference, why_me'
       : baseSeekerSelect
-    const { data: seekerProfiles } = (await supabase
-      .from('profiles_job_seeker')
-      .select(seekerSelect)
-      .in('user_id', requesterIds)) as { data: Record<string, unknown>[] | null; error: unknown }
+    const { data: seekerProfiles } = await selectIn<Record<string, unknown>>(requesterIds, (c) =>
+      supabase.from('profiles_job_seeker').select(seekerSelect).in('user_id', c) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: unknown }>)
 
     const seekerMap = new Map<string, Record<string, unknown>>()
     for (const sp of seekerProfiles ?? []) {
@@ -607,12 +555,7 @@ export async function fetchConversations(userId: string): Promise<Conversation[]
     // viewer's role, or a thread the other side created stays invisible (BUG-015).
     const query = supabase
       .from('conversations')
-      .select(`
-        id,
-        user_a_id,
-        user_b_id,
-        updated_at
-      `)
+      .select('id, user_a_id, user_b_id, updated_at, a:users!conversations_user_a_id_fkey(id, full_name, avatar_url, role, slug), b:users!conversations_user_b_id_fkey(id, full_name, avatar_url, role, slug)')
       .or(`user_a_id.eq.${userId},user_b_id.eq.${userId}`)
       .order('updated_at', { ascending: false })
 
@@ -621,20 +564,23 @@ export async function fetchConversations(userId: string): Promise<Conversation[]
     if (convError) throw convError
     if (!convRows) return []
 
-    const allUserIds = [...new Set(convRows.flatMap(c => [c.user_a_id, c.user_b_id]).filter(Boolean))]
-    const { data: userRows } = allUserIds.length > 0
-      ? await supabase.from('users').select('id, full_name, avatar_url, role, slug').in('id', allUserIds)
-      : { data: [] }
-    const userMap = new Map<string, { id: string; full_name: string; avatar_url: string | null; role: string; slug?: string | null }>()
-    for (const u of (userRows ?? [])) userMap.set(u.id, u)
+    type ConvUser = { id: string; full_name: string; avatar_url: string | null; role: string; slug?: string | null }
+    const userMap = new Map<string, ConvUser>()
+    for (const c of convRows as unknown as { a: ConvUser | null; b: ConvUser | null }[]) {
+      if (c.a) userMap.set(c.a.id, c.a)
+      if (c.b) userMap.set(c.b.id, c.b)
+    }
 
     // Batch-fetch all messages for all conversations (avoids N+1)
     const convIds = convRows.map(c => c.id)
-    const { data: allMsgRows } = await supabase
-      .from('messages')
-      .select('id, conversation_id, sender_id, content, created_at, is_read, read_at, kind')
-      .in('conversation_id', convIds)
-      .order('created_at', { ascending: true })
+    const { data: recentMsgRows } = await selectIn<Record<string, unknown>>(convIds, (c) =>
+      supabase
+        .from('messages')
+        .select(MESSAGE_COLUMNS)
+        .in('conversation_id', c)
+        .order('created_at', { ascending: false })
+        .limit(STARTUP_MESSAGE_LIMIT) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: unknown }>)
+    const allMsgRows = [...recentMsgRows].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
 
     // Group messages by conversation_id
     const msgByConv = new Map<string, Array<Record<string, unknown>>>()
@@ -656,15 +602,7 @@ export async function fetchConversations(userId: string): Promise<Conversation[]
 
       const msgRows = msgByConv.get(conv.id) ?? []
 
-      const messages: Message[] = msgRows.map((msg) => ({
-        id: String(msg.id),
-        from: msg.sender_id === userId ? 'me' : 'them',
-        text: String(msg.content ?? ''),
-        time: formatRelativeTime(String(msg.created_at)),
-        is_read: Boolean(msg.is_read),
-        read_at: msg.read_at ? String(msg.read_at) : undefined,
-        kind: (msg.kind as 'text' | 'file') ?? 'text',
-      }))
+      const messages: Message[] = msgRows.map((msg) => toMessage(msg, userId))
 
       const lastMsg = messages[messages.length - 1]
 
@@ -703,6 +641,38 @@ export async function fetchConversations(userId: string): Promise<Conversation[]
     console.error('fetchConversations failed:', err)
     throw err
   }
+}
+
+const MESSAGE_COLUMNS = 'id, conversation_id, sender_id, content, created_at, is_read, read_at, kind'
+const STARTUP_MESSAGE_LIMIT = 500
+const THREAD_PAGE = 200
+
+function toMessage(msg: Record<string, unknown>, userId: string): Message {
+  return {
+    id: String(msg.id),
+    from: msg.sender_id === userId ? 'me' : 'them',
+    text: String(msg.content ?? ''),
+    time: formatRelativeTime(String(msg.created_at)),
+    is_read: Boolean(msg.is_read),
+    read_at: msg.read_at ? String(msg.read_at) : undefined,
+    kind: (msg.kind as 'text' | 'file') ?? 'text',
+    createdAt: String(msg.created_at),
+  }
+}
+
+export async function fetchThread(conversationId: string, userId: string, before?: string): Promise<{ messages: Message[]; hasMore: boolean }> {
+  let q = supabase
+    .from('messages')
+    .select(MESSAGE_COLUMNS)
+    .eq('conversation_id', conversationId)
+    .order('created_at', { ascending: false })
+    .limit(THREAD_PAGE + 1)
+  if (before) q = q.lt('created_at', before)
+  const { data, error } = await q
+  if (error) throw error
+  const rows = (data ?? []) as Record<string, unknown>[]
+  const hasMore = rows.length > THREAD_PAGE
+  return { messages: rows.slice(0, THREAD_PAGE).reverse().map((m) => toMessage(m, userId)), hasMore }
 }
 
 export async function findOrCreateConversation(userId1: string, userId2: string, roleContext: string = 'job_seeker'): Promise<string | null> {
@@ -806,9 +776,7 @@ export async function fetchJobs(recruiterId?: string): Promise<Job[]> {
     if (error || !data) return []
 
     const recruiterIds = [...new Set(data.map((r) => r.recruiter_id).filter(Boolean))]
-    const { data: recruiterUsers } = recruiterIds.length > 0
-      ? await supabase.from('users').select('id, slug, full_name').in('id', recruiterIds)
-      : { data: [] }
+    const { data: recruiterUsers } = await selectIn<{ id: string; slug: string | null; full_name: string | null }>(recruiterIds, (c) => supabase.from('users').select('id, slug, full_name').in('id', c))
     const recruiterSlugMap = new Map<string, { slug?: string | null; full_name?: string | null }>()
     for (const u of (recruiterUsers ?? [])) recruiterSlugMap.set(u.id, u)
 
@@ -986,15 +954,18 @@ export async function fetchCandidates(_userId?: string): Promise<
       supabase
         .from('referrals')
         .select('id, status, job_title, requester_id, professional_id')
-        .order('created_at', { ascending: false }),
+        .order('created_at', { ascending: false })
+        .limit(300),
       supabase
         .from('profiles_job_seeker')
         .select('user_id, skills, experience_years, preferred_role, headline, is_open_to_work')
-        .eq('is_open_to_work', true),
+        .eq('is_open_to_work', true)
+        .limit(300),
       supabase
         .from('profiles_professional')
         .select('user_id, company_name, job_title, skills, years_experience, open_for_referrals')
-        .eq('open_for_referrals', true),
+        .eq('open_for_referrals', true)
+        .limit(300),
     ])
 
     const { data: referrals, error: refError } = referralResult
@@ -1039,15 +1010,9 @@ export async function fetchCandidates(_userId?: string): Promise<
 
     // Wave 2: all lookups in parallel (no dependency between them)
     const [usersRes, seekerProfilesRes, profProfilesRes] = await Promise.all([
-      allUserIds.size > 0
-        ? supabase.from('users').select('id, full_name, city, state, country, slug, role').in('id', [...allUserIds])
-        : Promise.resolve({ data: [] }),
-      requesterIds.size > 0
-        ? supabase.from('profiles_job_seeker').select('user_id, skills, experience_years, preferred_role').in('user_id', [...requesterIds])
-        : Promise.resolve({ data: [] }),
-      professionalIds.size > 0
-        ? supabase.from('profiles_professional').select('user_id, company_name').in('user_id', [...professionalIds])
-        : Promise.resolve({ data: [] }),
+      selectIn<{ id: string; full_name: string; city: string | null; state: string | null; country: string | null; slug: string | null; role: string | null }>(allUserIds, (c) => supabase.from('users').select('id, full_name, city, state, country, slug, role').in('id', c)),
+      selectIn<{ user_id: string; skills: string[]; experience_years: number; preferred_role: string | null }>(requesterIds, (c) => supabase.from('profiles_job_seeker').select('user_id, skills, experience_years, preferred_role').in('user_id', c)),
+      selectIn<{ user_id: string; company_name: string }>(professionalIds, (c) => supabase.from('profiles_professional').select('user_id, company_name').in('user_id', c)),
     ])
 
     const userMap = new Map<string, { id: string; full_name: string; city: string | null; state: string | null; country: string | null; slug?: string | null; role: string | null }>()

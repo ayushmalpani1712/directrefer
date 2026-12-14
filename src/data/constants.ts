@@ -327,13 +327,14 @@ export interface Job {
   expires_at?: string
 }
 
-export interface Message { id: string; from: 'me' | 'them'; text: string; time: string; is_read: boolean; read_at?: string; kind?: 'text' | 'file' }
+export interface Message { id: string; from: 'me' | 'them'; text: string; time: string; is_read: boolean; read_at?: string; kind?: 'text' | 'file'; createdAt?: string }
 export interface Conversation {
   id: string; name: string; subtitle: string; lastMessage: string; time: string
   unread: number; pinned: boolean; online: boolean; gradient: string; messages: Message[]
   otherUserId?: string
   otherUserRole?: string
   otherUserSlug?: string
+  hasMore?: boolean
 }
 
 export type NotificationType = 'accepted' | 'rejected' | 'declined' | 'referral_submitted' | 'application_submitted' | 'closed' | 'message' | 'view' | 'reminder' | 'system'
