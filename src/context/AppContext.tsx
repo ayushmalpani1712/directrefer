@@ -113,6 +113,7 @@ interface AppState {
   removeStudentAchievement: (ach: string) => void
   addStudentProject: (proj: { name: string; desc: string; tags: string[] }) => void
   removeStudentProject: (name: string) => void
+  replaceStudentProject: (oldName: string, proj: { name: string; desc: string; tags: string[] }) => void
   addStudentSkill: (skill: string) => void
   removeStudentSkill: (skill: string) => void
   addStudentExperience: (exp: { title: string; org: string; period: string; desc: string }) => void
@@ -132,7 +133,7 @@ interface AppState {
   setRequestStatus: (id: string, status: ReferralRequest['status'], passReason?: string) => void
   advancePipelineStage: (id: string) => void
   submitReferral: (id: string) => void
-  cancelReferral: (id: string) => void
+  cancelReferral: (id: string) => Promise<boolean>
   updateApplicationStatus: (id: string, status: 'application_submitted' | 'closed') => void
   referralsSentToday: number
   canSendReferral: boolean
@@ -265,6 +266,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     links: { linkedin: '', github: '', website: '' },
   })
   const studentSnapshotRef = useRef<StudentProfile>(student)
+  const projectWriteChainRef = useRef<Promise<unknown>>(Promise.resolve())
+
+  // Serializes project-column writes in gesture order so a later gesture's
+  // full-state payload always lands after an earlier one (no stale overwrite).
+  function queueProjectWrite(write: () => Promise<unknown>): Promise<unknown> {
+    const run = projectWriteChainRef.current.then(write, write)
+    projectWriteChainRef.current = run.catch(() => {})
+    return run
+  }
   const [bookmarks, setBookmarks] = useState<string[]>([])
   const [savedCandidates, setSavedCandidates] = useState<string[]>([])
   const [requests, setRequests] = useState<ReferralRequest[]>([])
@@ -412,7 +422,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const [profs, refs, convs, cands, profileData] = await Promise.allSettled([
         fetchProfessionals(userId),
         fetchReferrals(userId),
-        fetchConversations(userId, mappedRole ?? undefined),
+        fetchConversations(userId),
         fetchCandidates(userId),
         profilePromise,
       ])
@@ -610,7 +620,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
               })
             }
             // Conversation not in state yet — fetch it and prepend
-            fetchConversations(currentUser.id, roleRef.current).then((convs) => setConversations(convs)).catch(() => {})
+            fetchConversations(currentUser.id).then((convs) => setConversations(convs)).catch(() => {})
             return prev
           })
 
@@ -648,14 +658,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [user?.id])
 
-  // Re-fetch conversations when workspace role changes
   useEffect(() => {
     if (!user || !roleLoaded) return
     ;(async () => {
       const { fetchConversations } = await loadDb()
-      fetchConversations(user.id, role).then((convs) => setConversations(convs)).catch(() => {})
+      fetchConversations(user.id).then((convs) => setConversations(convs)).catch(() => {})
     })()
-  }, [user, role, roleLoaded])
+  }, [user, roleLoaded])
 
   const referralsSentToday = useMemo(() => {
     const now = Date.now()
@@ -889,7 +898,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       studentSnapshotRef.current = next
       return next
     })
-    if (user) updateJobSeekerProfile(user.id, { projects: JSON.stringify([...student.projects, proj]) }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+    if (user) queueProjectWrite(() => updateJobSeekerProfile(user.id, { projects: JSON.stringify([...student.projects, proj]) })).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
   }, [user, student.projects])
 
   const addStudentSkill = useCallback(async (skill: string) => {
@@ -944,8 +953,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
       studentSnapshotRef.current = next
       return next
     })
-    if (user) updateJobSeekerProfile(user.id, { projects: JSON.stringify(student.projects.filter((p) => p.name !== name)) }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+    if (user) queueProjectWrite(() => updateJobSeekerProfile(user.id, { projects: JSON.stringify(student.projects.filter((p) => p.name !== name)) })).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
   }, [user, student.projects])
+
+  const replaceStudentProject = useCallback(async (oldName: string, proj: { name: string; desc: string; tags: string[] }) => {
+    const { updateJobSeekerProfile } = await loadDb()
+    const prev = studentSnapshotRef.current
+    const base = student.projects
+    const exists = base.some((pr) => pr.name === oldName)
+    const projects = exists ? base.map((pr) => (pr.name === oldName ? proj : pr)) : [...base, proj]
+    const next = { ...student, projects }
+    studentSnapshotRef.current = next
+    setStudent(next)
+    if (user) queueProjectWrite(() => updateJobSeekerProfile(user.id, { projects: JSON.stringify(projects) })).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+  }, [user, student])
 
   const addStudentExperience = useCallback(async (exp: { title: string; org: string; period: string; desc: string }) => {
     const { updateJobSeekerProfile } = await loadDb()
@@ -1417,22 +1438,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [requests])
 
-  const cancelReferral = useCallback(async (id: string) => {
+  const cancelReferral = useCallback(async (id: string): Promise<boolean> => {
     const { cancelReferral: cancelReferralDb } = await loadDb()
     const req = requests.find((r) => r.id === id)
     setRequests((prev) => prev.map((r) => {
       if (r.id !== id) return r
-      return { ...r, status: 'closed' as ReferralStatus, pipelineStage: 'closed' as PipelineStage, progress: 0 }
+      return { ...r, status: 'declined' as ReferralStatus, pipelineStage: 'closed' as PipelineStage, progress: 0 }
     }))
-    cancelReferralDb(id).catch(() => {
-      toast.error('Something went wrong. Please try again.')
+    const ok = await cancelReferralDb(id).catch(() => false)
+    if (!ok) {
+      toast.error('Could not cancel the request. Please try again.')
       if (req) {
         setRequests((prev) => prev.map((r) => {
           if (r.id !== id) return r
           return { ...r, status: req.status, pipelineStage: req.pipelineStage, progress: req.progress }
         }))
       }
-    })
+      return false
+    }
+    return true
   }, [requests])
 
   const updateApplicationStatus = useCallback(async (id: string, newStatus: 'application_submitted' | 'closed') => {
@@ -1567,7 +1591,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return null
     }
     // Refresh conversations list so the new conversation appears
-    const updatedConvs = await fetchConversations(user.id, activeRole)
+    const updatedConvs = await fetchConversations(user.id)
     setConversations(updatedConvs)
     return convId
   }, [user])
@@ -1756,6 +1780,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     removeStudentAchievement,
     addStudentProject,
     removeStudentProject,
+    replaceStudentProject,
     addStudentSkill,
     removeStudentSkill,
     addStudentExperience,
@@ -1817,7 +1842,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setNpsOpen,
   }), [
     role, roleLoaded, roleUnknown, authed, loading, logout, isAdmin, viewingAs, setViewingAs, professionals, updateProfessional, updateRecruiter,
-    student, updateStudent, addStudentCertification, removeStudentCertification, addStudentAchievement, removeStudentAchievement, addStudentProject, removeStudentProject, addStudentSkill, removeStudentSkill, addStudentExperience, removeStudentExperience, addStudentEducation, removeStudentEducation, setStudentResume, removeStudentResume,
+    student, updateStudent, addStudentCertification, removeStudentCertification, addStudentAchievement, removeStudentAchievement, addStudentProject, removeStudentProject, replaceStudentProject, addStudentSkill, removeStudentSkill, addStudentExperience, removeStudentExperience, addStudentEducation, removeStudentEducation, setStudentResume, removeStudentResume,
     bookmarks, toggleBookmark, savedCandidates, toggleCandidate,
     requests, addRequest, setRequestStatus, advancePipelineStage, submitReferral, cancelReferral, updateApplicationStatus, referralsSentToday, canSendReferral, nextReferralReset,
     conversations, setConversations, sendMessage, markConversationRead, startConversation,

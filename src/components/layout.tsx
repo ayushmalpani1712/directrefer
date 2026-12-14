@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 
 import {
   Bell, Bookmark, Briefcase, ChevronDown, ChevronRight, CircleHelp,
-  FileText, Home, LayoutDashboard, MessageSquare, MoreHorizontal,
+  ClipboardList, FileText, Home, LayoutDashboard, MessageSquare, MoreHorizontal,
   Settings, Shield, User, Users, Zap, Inbox, LineChart, Activity,
   type LucideIcon,
 } from 'lucide-react'
@@ -104,6 +104,7 @@ function navFor(role: Role, pendingCount: number, prefix: string): { primary: Na
       { label: 'Dashboard', href: '/recruiter/dashboard', icon: LayoutDashboard },
       { label: 'Profile', href: '/recruiter/profile', icon: Home },
       { label: 'Jobs', href: '/recruiter/jobs', icon: Briefcase },
+      { label: 'Screening', href: '/recruiter/screening', icon: ClipboardList },
     )
     more.push(
       { label: 'Talent', href: '/recruiter/talent', icon: Users },

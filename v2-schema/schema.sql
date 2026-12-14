@@ -1156,6 +1156,15 @@ CREATE POLICY "Referrals update by professional" ON referrals
     professional_id = auth.uid() OR
     EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND role = 'admin')
   );
+-- Requester may update their OWN row, but only into a requester-owned status
+-- (cancel/un-cancel/mark-applied) — never accept or any professional decision
+CREATE POLICY "Referrals cancel by requester" ON referrals
+  FOR UPDATE TO authenticated
+  USING (requester_id = auth.uid())
+  WITH CHECK (
+    requester_id = auth.uid()
+    AND status::text IN ('pending', 'requested', 'expired', 'application_submitted')
+  );
 
 -- Notifications: read/write own
 CREATE POLICY "Notifications visible" ON notifications

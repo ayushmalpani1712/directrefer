@@ -304,6 +304,16 @@ CREATE POLICY "ref_update_professional"
   ON referrals FOR UPDATE TO authenticated
   USING (professional_id = auth.uid() OR is_admin());
 
+-- Requester may update their OWN row, but only into a requester-owned status
+-- (cancel/un-cancel/mark-applied) — never accept or any professional decision
+CREATE POLICY "ref_update_requester_cancel"
+  ON referrals FOR UPDATE TO authenticated
+  USING (requester_id = auth.uid())
+  WITH CHECK (
+    requester_id = auth.uid()
+    AND status::text IN ('pending', 'requested', 'expired', 'application_submitted')
+  );
+
 CREATE POLICY "ref_delete_requester_pending"
   ON referrals FOR DELETE TO authenticated
   USING (requester_id = auth.uid() AND status = 'requested');

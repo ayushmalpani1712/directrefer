@@ -564,7 +564,7 @@ export async function cancelReferral(
   referralId: string
 ): Promise<boolean> {
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('referrals')
       .update({
         status: 'expired',
@@ -572,7 +572,14 @@ export async function cancelReferral(
         progress: 0,
       })
       .eq('id', referralId)
-    return !error
+      .select('id')
+    if (error) {
+      console.error('cancelReferral failed:', error)
+      return false
+    }
+    // A 0-row UPDATE (e.g. RLS filtering the row out) is NOT a Postgres error —
+    // treat it as failure so callers roll back instead of false-succeeding.
+    return (data?.length ?? 0) > 0
   } catch (err) {
     console.error('cancelReferral failed:', err)
     return false
@@ -652,24 +659,20 @@ export async function createVouch(professionalId: string, note?: string): Promis
 
 // ── Conversations & Messages ────────────────────────────────────
 
-export async function fetchConversations(userId: string, roleContext?: string): Promise<Conversation[]> {
+export async function fetchConversations(userId: string): Promise<Conversation[]> {
   try {
-    const dbRole = roleContext ? (ROLE_TO_DB[roleContext] || roleContext) : undefined
-    let query = supabase
+    // Conversations are unique per PAIR of users — never filter by the
+    // viewer's role, or a thread the other side created stays invisible (BUG-015).
+    const query = supabase
       .from('conversations')
       .select(`
         id,
         user_a_id,
         user_b_id,
-        role_context,
         updated_at
       `)
       .or(`user_a_id.eq.${userId},user_b_id.eq.${userId}`)
       .order('updated_at', { ascending: false })
-
-    if (dbRole) {
-      query = query.eq('role_context', dbRole)
-    }
 
     const { data: convRows, error: convError } = await query
 
@@ -762,12 +765,14 @@ export async function fetchConversations(userId: string, roleContext?: string): 
 export async function findOrCreateConversation(userId1: string, userId2: string, roleContext: string = 'job_seeker'): Promise<string | null> {
   try {
     const dbRole = ROLE_TO_DB[roleContext] || roleContext
-    // Check if conversation already exists for this role context (either direction)
+    // One conversation per pair (unique(user_a_id, user_b_id)) — look up by pair
+    // ONLY: filtering by role_context misses a thread the other side created,
+    // and the INSERT then 409s on the pair key (BUG-015).
+    const pairFilter = `and(user_a_id.eq.${userId1},user_b_id.eq.${userId2}),and(user_a_id.eq.${userId2},user_b_id.eq.${userId1})`
     const { data: existing } = await supabase
       .from('conversations')
       .select('id')
-      .eq('role_context', dbRole)
-      .or(`and(user_a_id.eq.${userId1},user_b_id.eq.${userId2}),and(user_a_id.eq.${userId2},user_b_id.eq.${userId1})`)
+      .or(pairFilter)
       .maybeSingle()
 
     if (existing) return existing.id
@@ -786,8 +791,7 @@ export async function findOrCreateConversation(userId1: string, userId2: string,
       const { data: retry } = await supabase
         .from('conversations')
         .select('id')
-        .eq('role_context', dbRole)
-        .or(`and(user_a_id.eq.${userId1},user_b_id.eq.${userId2}),and(user_a_id.eq.${userId2},user_b_id.eq.${userId1})`)
+        .or(pairFilter)
         .maybeSingle()
       if (retry) return retry.id
       console.error('Failed to create conversation:', error)

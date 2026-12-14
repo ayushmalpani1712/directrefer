@@ -232,7 +232,7 @@ export default function MyReferrals() {
                           </Button>
                         )}
                         {(r.status === 'requested' || r.status === 'under_review') && (
-                          <Button variant="outline" size="sm" className="rounded-full text-rose-500 hover:text-rose-600 hover:bg-rose-500/10" onClick={() => { cancelReferral(r.id); toast.success('Request cancelled') }}>
+                          <Button variant="outline" size="sm" className="rounded-full text-rose-500 hover:text-rose-600 hover:bg-rose-500/10" onClick={async () => { if (await cancelReferral(r.id)) toast.success('Request cancelled') }}>
                             <Ban className="mr-1.5 h-3.5 w-3.5" /> Cancel
                           </Button>
                         )}

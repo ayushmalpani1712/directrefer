@@ -176,7 +176,7 @@ export default function ScreeningSubmit() {
           if (blocked) toast.warning('Unusual screening volume detected on your account. Please slow down.')
         })
       onScreeningPassed(user.id).catch(() => {})
-      navigate('/job-seeker/browse-jobs')
+      navigate(`/job-seeker/screening-results/${jobId}`)
     } catch (err) {
       console.error('Failed to submit screening:', err)
       toast.error('Failed to submit screening')

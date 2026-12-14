@@ -132,6 +132,7 @@ export default function RecruiterScreening() {
           attempt.candidate_name ?? 'Candidate',
           'screening',
           passed ? 'pass' : 'fail',
+          { jobId: attempt.job_id },
         )
       }
       loadAttempts()
@@ -174,7 +175,7 @@ export default function RecruiterScreening() {
               reviewed_at: new Date().toISOString(),
             })
             .eq('id', attempt.id)
-          notifyScreeningUpdate(attempt.candidate_name ?? 'Candidate', 'screening', bulkAction)
+          notifyScreeningUpdate(attempt.candidate_name ?? 'Candidate', 'screening', bulkAction, { jobId: attempt.job_id })
         })
       )
       toast.success(`${pendingSelected.length} candidate${pendingSelected.length !== 1 ? 's' : ''} ${bulkAction === 'pass' ? 'approved' : 'rejected'}`)

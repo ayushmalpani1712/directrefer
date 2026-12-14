@@ -164,6 +164,7 @@ export async function notifyScreeningUpdate(
   candidateName: string,
   jobTitle: string,
   result: string,
+  opts?: { jobId?: string | null },
 ) {
   const { supabase } = await import('@/lib/supabase')
   const { data: { user } } = await supabase.auth.getUser()
@@ -174,6 +175,12 @@ export async function notifyScreeningUpdate(
       type: 'screening_update',
       title: `Screening ${result === 'pass' ? 'Passed' : 'Failed'}`,
       description: `${candidateName}'s screening for ${jobTitle} has been ${result}.`,
+      // Entity link: Network's getNotificationRoute('screening') resolves to
+      // /job-seeker/screening-results/:jobId — without these the deep-link
+      // could never be built (BUG-020).
+      ...(opts?.jobId
+        ? { entity_type: 'screening', entity_id: opts.jobId }
+        : {}),
     })
   }
 

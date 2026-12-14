@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { Briefcase, Calendar, Building2, FileText, XCircle, Search, Clock, Star, MapPin } from 'lucide-react'
+import { Briefcase, Calendar, Building2, FileText, XCircle, Search, Clock, Star, MapPin, ClipboardList } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { DataCard } from '@/components/ui/card-primitives'
@@ -11,7 +11,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useMobile } from '@/hooks/use-mobile'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import type { ApplicationStatus, Application } from '@/lib/v2/applications'
 
 const STATUS_TABS: { key: string; label: string }[] = [
@@ -272,6 +272,22 @@ export default function Applications() {
 
                   {(app.status === 'submitted' || app.status === 'screening') && (
                     <div className="mt-1.5 flex justify-end px-1">
+                      {app.status === 'screening' && (
+                        <Link
+                          to={`/job-seeker/screening/${app.job_id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="mr-1.5"
+                        >
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-10 min-w-[44px] px-3 rounded-lg text-[11px] text-primary hover:bg-primary/10 hover:text-primary"
+                          >
+                            <ClipboardList className="mr-1 h-3 w-3" />
+                            Take Screening
+                          </Button>
+                        </Link>
+                      )}
                       <Button
                         variant="ghost"
                         size="sm"
@@ -379,6 +395,21 @@ export default function Applications() {
                             {formatDate(app.submitted_at)}
                           </div>
                           <AppStatusBadge status={app.status} />
+                          {app.status === 'screening' && (
+                            <Link
+                              to={`/job-seeker/screening/${app.job_id}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex"
+                            >
+                              <Button
+                                size="sm"
+                                className="h-8 rounded-lg"
+                              >
+                                <ClipboardList className="mr-1 h-3.5 w-3.5" />
+                                Take Screening
+                              </Button>
+                            </Link>
+                          )}
                           {(app.status === 'submitted' || app.status === 'screening') && (
                             <Button
                               variant="outline"

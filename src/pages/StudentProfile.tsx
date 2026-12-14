@@ -40,6 +40,7 @@ export default function StudentProfile() {
     updateStudent, addStudentSkill, addStudentProject,
     setStudentResume,
     removeStudentProject,
+    replaceStudentProject,
     removeStudentExperience,
     removeStudentEducation,
     removeStudentResume, removeStudentSkill,
@@ -235,8 +236,7 @@ export default function StudentProfile() {
   }
 
   function handleEditProject(oldName: string, proj: { name: string; desc: string; tags: string[] }) {
-    removeStudentProject(oldName)
-    addStudentProject(proj)
+    replaceStudentProject(oldName, proj)
     toast.success('Project updated')
   }
 

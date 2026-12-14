@@ -204,7 +204,7 @@ export default function Login() {
         const { error: signInError } = await signIn(email, password)
         if (signInError) {
           const msg = signInError.toLowerCase()
-          if (msg.includes('invalid login') || msg.includes('invalid credentials') || msg.includes('wrong password')) {
+          if (msg.includes('invalid login') || msg.includes('invalid credentials') || msg.includes('wrong password') || msg.includes('invalid email or password')) {
             const attempts = getLoginAttempts(email)
             const newCount = attempts.count + 1
             if (newCount >= MAX_ATTEMPTS) {
