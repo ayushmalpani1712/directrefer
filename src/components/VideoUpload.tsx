@@ -10,6 +10,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
 import { supabase } from '@/lib/supabase'
+import { storedFileLink } from '@/lib/fileUrl'
 
 interface VideoUploadProps {
   userId: string
@@ -92,9 +93,7 @@ export function VideoUpload({
 
       if (uploadError) throw uploadError
 
-      const { data: urlData } = supabase.storage
-        .from('video-interviews')
-        .getPublicUrl(filePath)
+      const urlData = { publicUrl: storedFileLink('video-interviews', filePath) }
 
       setUploadProgress(100)
 

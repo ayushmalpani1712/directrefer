@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useRef } from 'react'
 import { Download, ExternalLink, FileText, Loader2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { supabase } from '@/lib/supabase'
+import { getViewableFileUrl } from '@/lib/fileUrl'
 import * as pdfjsLib from 'pdfjs-dist'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 
@@ -18,23 +18,7 @@ interface ResumePreviewProps {
   onOpenChange: (open: boolean) => void
 }
 
-function parseSupabaseStorageUrl(url: string): { bucket: string; path: string } | null {
-  const match = url.match(/\/storage\/v\d+\/object\/(?:public|sign)\/([^/]+)\/(.+?)(?:\?.*)?$/)
-  if (match) return { bucket: match[1], path: match[2] }
-  return null
-}
-
-async function resolveUrl(url: string): Promise<string> {
-  const parsed = parseSupabaseStorageUrl(url)
-  if (parsed) {
-    const { data, error } = await supabase.storage
-      .from(parsed.bucket)
-      .createSignedUrl(parsed.path, 3600)
-    if (error || !data?.signedUrl) throw new Error(error?.message || 'Failed to get signed URL')
-    return data.signedUrl
-  }
-  return url
-}
+const resolveUrl = getViewableFileUrl
 
 async function fetchPdfData(url: string): Promise<ArrayBuffer> {
   const signedUrl = await resolveUrl(url)

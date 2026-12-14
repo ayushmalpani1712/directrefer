@@ -9,6 +9,7 @@ import {
 import { toast } from 'sonner'
 import { ProgressiveChips } from '@/components/ProgressiveChips'
 import ResumePreview from '@/components/ResumePreview'
+import { openStoredFile } from '@/lib/fileUrl'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -295,7 +296,7 @@ export default function StudentProfile() {
       return
     }
     if (s.resumeFile.url) {
-      window.open(s.resumeFile.url, '_blank', 'noopener,noreferrer')
+      openStoredFile(s.resumeFile.url).catch((err: Error) => toast.error(err.message))
     } else {
       const blob = new Blob([`Resume: ${s.resumeFile.name}`], { type: 'application/pdf' })
       const url = URL.createObjectURL(blob)

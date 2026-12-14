@@ -20,6 +20,7 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { logAdminAction } from '@/lib/db'
 import { VideoPlayer } from '@/components/VideoPlayer'
+import { useViewableFileUrl } from '@/hooks/useViewableFileUrl'
 
 interface ScreeningAttempt {
   id: string
@@ -54,6 +55,7 @@ export default function ReviewerScoring() {
   const [loading, setLoading] = useState(true)
   const [q, setQ] = useState('')
   const [selectedAttempt, setSelectedAttempt] = useState<ScreeningAttempt | null>(null)
+  const resumeView = useViewableFileUrl(selectedAttempt?.candidate_resume_url)
   const [score, setScore] = useState([50])
   const [qualityTier, setQualityTier] = useState('standard')
   const [notes, setNotes] = useState('')
@@ -304,7 +306,7 @@ export default function ReviewerScoring() {
                     {selectedAttempt.candidate_resume_url ? (
                       <>
                         <h4 className="text-sm font-medium">Resume Preview</h4>
-                        <iframe src={selectedAttempt.candidate_resume_url} className="w-full h-[300px] rounded-lg border border-border" title="Resume" />
+                        <iframe src={resumeView.url} className="w-full h-[300px] rounded-lg border border-border" title="Resume" />
                       </>
                     ) : (
                       <div className="flex flex-col items-center justify-center py-8 bg-muted/30 rounded-lg">

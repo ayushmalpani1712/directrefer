@@ -17,6 +17,8 @@ import { cn } from '@/lib/utils'
 import { MessagesSkeleton } from '@/components/ui/skeleton'
 import ResumePreview from '@/components/ResumePreview'
 import { supabase } from '@/lib/supabase'
+import { openStoredFile, storedFileLink } from '@/lib/fileUrl'
+import { useViewableFileUrl } from '@/hooks/useViewableFileUrl'
 import { getRoleFromPath, profileUrl, type Role } from '@/data/constants'
 import { useIsMobile } from '@/hooks/use-mobile'
 
@@ -117,6 +119,7 @@ function FileAttachment({ fileInfo, isMe }: { fileInfo: FileInfo; isMe: boolean 
   const name = fileInfo.name
   const url = fileInfo.url
   const hasUrl = !!url
+  const image = useViewableFileUrl(isImageFile(name) ? url : undefined)
 
   const Icon = getFileIcon(name)
   const colorClass = getFileColor(name)
@@ -129,7 +132,7 @@ function FileAttachment({ fileInfo, isMe }: { fileInfo: FileInfo; isMe: boolean 
     if (isPdfFile(name)) {
       setPreviewOpen(true)
     } else {
-      window.open(url, '_blank', 'noopener,noreferrer')
+      openStoredFile(url).catch((err: Error) => toast.error(err.message))
     }
   }, [hasUrl, name, url])
 
@@ -137,21 +140,14 @@ function FileAttachment({ fileInfo, isMe }: { fileInfo: FileInfo; isMe: boolean 
     e.preventDefault()
     e.stopPropagation()
     if (!hasUrl) return
-    const a = document.createElement('a')
-    a.href = url
-    a.download = name
-    a.target = '_blank'
-    a.rel = 'noopener noreferrer'
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-  }, [hasUrl, url, name])
+    openStoredFile(url).catch((err: Error) => toast.error(err.message))
+  }, [hasUrl, url])
 
-  if (isImageFile(name) && hasUrl && !imgError) {
+  if (isImageFile(name) && hasUrl && !imgError && !image.error) {
     return (
       <>
         <a
-          href={url}
+          href={image.url}
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
@@ -160,7 +156,7 @@ function FileAttachment({ fileInfo, isMe }: { fileInfo: FileInfo; isMe: boolean 
           )}
         >
           <img
-            src={url}
+            src={image.url}
             alt={name}
             className="w-full h-auto object-cover hover:opacity-90 transition-opacity"
             onError={() => setImgError(true)}
@@ -321,7 +317,9 @@ export default function Messages() {
 
     try {
       const ext = file.name.split('.').pop() || 'bin'
-      const path = `chat/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`
+      const { data: { user: me } } = await supabase.auth.getUser()
+      if (!me) throw new Error('Not signed in')
+      const path = `chat/${me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`
 
       const { data, error } = await supabase.storage
         .from('resumes')
@@ -338,8 +336,7 @@ export default function Messages() {
         return
       }
 
-      const { data: urlData } = supabase.storage.from('resumes').getPublicUrl(data.path)
-      send('file', file.name, urlData.publicUrl, file.name)
+      send('file', file.name, storedFileLink('resumes', data.path), file.name)
     } catch (err) {
       console.error('File upload failed:', err)
       send('file', file.name, undefined, file.name)

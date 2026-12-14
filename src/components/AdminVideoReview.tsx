@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { Link } from 'react-router'
 import { supabase } from '@/lib/supabase'
 import { logAdminAction } from '@/lib/db'
+import { useViewableFileUrl } from '@/hooks/useViewableFileUrl'
 
 
 interface TimestampNote {
@@ -36,6 +37,7 @@ export function AdminVideoReview({
   onReviewed,
 }: AdminVideoReviewProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const video = useViewableFileUrl(videoUrl)
   const [playing, setPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
@@ -130,7 +132,7 @@ export function AdminVideoReview({
             <div className="relative rounded-lg overflow-hidden bg-black">
               <video
                 ref={videoRef}
-                src={videoUrl}
+                src={video.url}
                 className="w-full max-h-[400px]"
                 onTimeUpdate={() => setCurrentTime(videoRef.current?.currentTime ?? 0)}
                 onLoadedMetadata={() => setDuration(videoRef.current?.duration ?? 0)}
