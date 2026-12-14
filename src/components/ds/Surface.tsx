@@ -8,6 +8,7 @@ const surfaceVariants = cva('rounded-card', {
       default: 'surface',
       raised: 'surface-raised',
       plain: 'border border-[hsl(var(--surface-border))]',
+      accent: 'rounded-card border border-primary/25 bg-primary/[0.06]',
     },
     padding: {
       none: '',

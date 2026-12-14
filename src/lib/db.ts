@@ -374,6 +374,7 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
         requesterId: row.requester_id,
         studentResumeUrl: (sp?.resume_url as string) || undefined,
         professionalId: row.professional_id,
+        professionalName: userMap.get(row.professional_id)?.full_name ?? undefined,
         role: row.job_title,
         status: fromDb(row.status, row.pipeline_stage),
         pipelineStage: mapPipelineStage(row.pipeline_stage ?? row.status),

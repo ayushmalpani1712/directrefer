@@ -354,45 +354,22 @@ export function useFilteredRecruiterWeekly(range: DateRange): WeeklyRecruitDataP
         return
       }
 
-      const { data: nonRecruiters } = await supabase
-        .from('users')
-        .select('id')
-        .neq('role', 'recruiter')
+      const { selectIn } = await import('@/lib/chunkedIn')
+      const { weeklyApplications } = await import('@/lib/recruiterPipeline')
+      const { data: rows, error: appsError } = await selectIn<{ status: string; submitted_at: string }>(jobIds, (ids) =>
+        supabase
+          .from('applications')
+          .select('status, submitted_at')
+          .in('job_id', ids)
+          .is('deleted_at', null)
+          .gte('submitted_at', from.toISOString())
+          .lte('submitted_at', to.toISOString()),
+      )
+      if (appsError) throw appsError
 
       if (gen !== genRef.current) return
 
-      const proIds = nonRecruiters?.map((u) => u.id) ?? []
-
-      const { data: rows } = proIds.length > 0
-        ? await supabase
-          .from('referrals')
-          .select('created_at, status')
-          .in('professional_id', proIds)
-          .gte('created_at', from.toISOString())
-          .lte('created_at', to.toISOString())
-          .order('created_at', { ascending: true })
-        : { data: [] }
-
-      if (gen !== genRef.current) return
-
-      const slots = generateWeekSlots(from, to)
-      const result: WeeklyRecruitDataPoint[] = slots.map((s) => ({
-        label: formatWeekLabel(s),
-        applications: 0,
-        hires: 0,
-      }))
-
-      if (rows) {
-        for (const row of rows) {
-          const idx = bucketToWeek(row.created_at, slots)
-          if (idx >= 0 && idx < result.length) {
-            result[idx].applications++
-            if (row.status === 'accepted' || row.status === 'offered') {
-              result[idx].hires++
-            }
-          }
-        }
-      }
+      const result: WeeklyRecruitDataPoint[] = weeklyApplications(rows, generateWeekSlots(from, to), formatWeekLabel)
 
       setData(result)
     } catch {

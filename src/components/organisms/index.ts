@@ -7,7 +7,6 @@
 export { ConfirmDialog } from '@/components/ConfirmDialog'
 export { ErrorBoundary } from '@/components/ErrorBoundary'
 export { OnboardingChecklist } from '@/components/OnboardingChecklist'
-export { OnboardingOverlay } from '@/components/OnboardingOverlay'
 export { MigrationReadiness } from '@/components/MigrationReadiness'
 export { VerificationModal } from '@/components/VerificationModal'
 export { BannerColorModal } from '@/components/BannerColorModal'

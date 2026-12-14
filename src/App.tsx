@@ -15,7 +15,6 @@ import { ImpersonationBanner } from '@/components/ImpersonationBanner'
 import { isImpersonating } from '@/lib/impersonation'
 
 const AppShell = lazyWithRetry(() => import('@/components/layout'))
-const OnboardingOverlay = lazyWithRetry(() => import('@/components/OnboardingOverlay').then(m => ({ default: m.OnboardingOverlay })))
 const NPSSurveyModal = lazyWithRetry(() => import('@/components/NPSSurveyModal').then(m => ({ default: m.NPSSurveyModal })))
 const CookieConsentBanner = lazyWithRetry(() => import('@/components/CookieConsentBanner').then(m => ({ default: m.CookieConsentBanner })))
 const InstallPrompt = lazyWithRetry(() => import('@/components/InstallPrompt').then(m => ({ default: m.InstallPrompt })))
@@ -279,7 +278,6 @@ export default function App() {
               <HeadManager />
               <VersionChecker />
               <ImpersonationWrapper />
-              <Suspense fallback={null}><OnboardingOverlay /></Suspense>
               <Suspense fallback={null}><InstallPrompt /></Suspense>
               <RecoveryHandler />
               <LazyErrorBoundary>

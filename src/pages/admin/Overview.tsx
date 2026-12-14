@@ -195,7 +195,7 @@ export default function AdminOverview() {
         </button>
         <span className="flex items-center gap-2 rounded-full border border-border/60 px-3 py-1.5 text-[13px] font-medium text-muted-foreground">
           <Users className="h-3.5 w-3.5" />
-          <span className="tabular-nums">{weeklyData[weeklyData.length - 1]?.count ?? 0}</span> signups today
+          <span className="tabular-nums">{weeklyData[weeklyData.length - 1]?.count ?? 0}</span> signups this week
         </span>
       </div>
 
@@ -204,9 +204,8 @@ export default function AdminOverview() {
         <DataCard
           title="Total Users"
           value={totalUsers}
-          subtitle={`${studentCount} seekers · ${professionalCount} pros${RECRUITER_VISIBLE ? ` · ${recruiterCount} recruiters` : ''}`}
+          subtitle={`${studentCount} seekers · ${professionalCount} pros${RECRUITER_VISIBLE ? ` · ${recruiterCount} recruiters` : ''} · ${analytics?.activeUsersThisWeek ?? 0} active this week`}
           icon={<Users className="h-4 w-4" />}
-          trend={{ value: analytics?.activeUsersThisWeek ?? 0, direction: 'up', }}
           compact
         />
         <DataCard

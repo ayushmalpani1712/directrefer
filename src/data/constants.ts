@@ -287,6 +287,7 @@ export interface ReferralRequest {
   studentEmail?: string
   studentResumeUrl?: string
   professionalId: string
+  professionalName?: string
   role: string
   status: ReferralStatus
   pipelineStage: PipelineStage
