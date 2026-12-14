@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
+import { onScreeningPassed } from '@/lib/v2/behaviorScore'
 import { motion } from 'framer-motion'
 import {
   Search, CheckCircle2, XCircle, Eye, Loader2, FileText,
@@ -136,7 +137,7 @@ export default function ScreeningQueue() {
     setProcessingId(attemptId)
     try {
       const attempt = attempts.find(a => a.id === attemptId)
-      await supabase
+      const { error: reviewError } = await supabase
         .from('screening_attempts')
         .update({
           passed,
@@ -145,6 +146,7 @@ export default function ScreeningQueue() {
           evidence: { ...(attempt?.evidence ?? {}), admin_notes: notes ?? null },
         })
         .eq('id', attemptId)
+      if (reviewError) throw reviewError
 
       if (attempt?.candidate_id && attempt?.job_id) {
         try {
@@ -161,6 +163,7 @@ export default function ScreeningQueue() {
         } catch { /* non-critical */ }
       }
 
+      if (passed && attempt?.candidate_id) onScreeningPassed(attempt.candidate_id).catch((e) => console.warn('Trust award failed:', e))
       toast.success(`Candidate ${passed ? 'approved' : 'rejected'}`)
       logAdminAction(passed ? 'screening_approved' : 'screening_rejected', attemptId)
       loadAttempts()

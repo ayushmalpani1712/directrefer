@@ -160,34 +160,22 @@ export function notifyReferralUpdate(studentName: string, status: string, jobTit
   })
 }
 
-export async function notifyScreeningUpdate(
-  candidateName: string,
-  jobTitle: string,
-  result: string,
-  opts?: { jobId?: string | null },
-) {
-  const { supabase } = await import('@/lib/supabase')
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (user) {
-    await supabase.from('notifications').insert({
-      user_id: user.id,
-      type: 'screening_update',
-      title: `Screening ${result === 'pass' ? 'Passed' : 'Failed'}`,
-      description: `${candidateName}'s screening for ${jobTitle} has been ${result}.`,
-      // Entity link: Network's getNotificationRoute('screening') resolves to
-      // /job-seeker/screening-results/:jobId — without these the deep-link
-      // could never be built (BUG-020).
-      ...(opts?.jobId
-        ? { entity_type: 'screening', entity_id: opts.jobId }
-        : {}),
-    })
-  }
-
-  playNotificationSound()
-  showNotification(`Screening ${result === 'pass' ? 'Passed' : 'Failed'}`, {
-    body: `${candidateName}'s screening for ${jobTitle} has been ${result}.`,
-    tag: 'screening-update',
+export async function notifyScreeningUpdate(opts: {
+  candidateId: string
+  jobId: string | null
+  jobTitle: string
+  passed: boolean
+}): Promise<{ id: string | null; error: string | null }> {
+  const title = opts.passed ? 'Screening passed' : 'Screening result'
+  const description = opts.passed
+    ? `You passed the screening for ${opts.jobTitle}. The recruiter may contact you next.`
+    : `The recruiter reviewed your screening for ${opts.jobTitle}. They won't move forward this time.`
+  return notifyUser({
+    userId: opts.candidateId,
+    type: 'screening_update',
+    title,
+    description,
+    ...(opts.jobId ? { entityType: 'screening', entityId: opts.jobId } : {}),
   })
 }
 

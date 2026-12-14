@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { onScreeningPassed } from '@/lib/v2/behaviorScore'
 import { motion } from 'framer-motion'
 import {
   Search, CheckCircle2, XCircle, Loader2, FileText, Clock,
@@ -166,7 +167,7 @@ export default function ReviewerScoring() {
     setSaving(true)
     try {
       const normalizedScore = score[0]
-      await supabase
+      const { error: reviewError } = await supabase
         .from('screening_attempts')
         .update({
           passed,
@@ -180,6 +181,7 @@ export default function ReviewerScoring() {
           },
         })
         .eq('id', selectedAttempt.id)
+      if (reviewError) throw reviewError
 
       if (selectedAttempt.candidate_id) {
         try {
@@ -205,6 +207,7 @@ export default function ReviewerScoring() {
         } catch { /* non-critical */ }
       }
 
+      if (passed && selectedAttempt?.candidate_id) onScreeningPassed(selectedAttempt.candidate_id).catch((e) => console.warn('Trust award failed:', e))
       toast.success(`Candidate ${passed ? 'approved' : 'rejected'} with score ${normalizedScore}`)
       logAdminAction(passed ? 'scoring_approved' : 'scoring_rejected', selectedAttempt.id, { score: normalizedScore, qualityTier })
       setSelectedAttempt(null)

@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router'
 import { Cookie } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { hasCookieConsent, setCookieConsent } from '@/lib/cookie-consent'
+import { hasCookieDecision, setCookieConsent } from '@/lib/cookie-consent'
 
 export function CookieConsentBanner() {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    if (!hasCookieConsent()) {
+    if (!hasCookieDecision()) {
       setVisible(true)
     }
   }, [])

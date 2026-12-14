@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
-import { CheckCircle2, Clock, Download, FileText, MessageSquare, Send, ShieldCheck, Users, XCircle, FileCheck, Ban } from 'lucide-react'
+import { CheckCircle2, Clock, Download, FileText, MessageSquare, Send, ShieldCheck, Users, XCircle, FileCheck, Ban, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -130,6 +130,15 @@ export default function MyReferrals() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [tab, setTab] = useState<'all' | ReferralStatus>('all')
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const run = async (id: string, action: () => Promise<boolean>, success: string) => {
+    setBusyId(id)
+    try {
+      if (await action()) toast.success(success)
+    } finally {
+      setBusyId(null)
+    }
+  }
   const mine = requests.filter((r) => r.requesterId === user?.id)
   const filtered = useMemo(() => (tab === 'all' ? mine : mine.filter((r) => r.status === tab)), [mine, tab])
 
@@ -227,13 +236,13 @@ export default function MyReferrals() {
                           <LinkedInShareButton role={r.role} company={proCompany} professionalName={proName} size="sm" showCopy={false} />
                         )}
                         {r.status === 'referral_submitted' && (
-                          <Button size="sm" className="rounded-full bg-cyan-600 hover:bg-cyan-700" onClick={async () => { if (await updateApplicationStatus(r.id, 'application_submitted')) toast.success('Marked as applied') }}>
-                            <Send className="mr-1.5 h-3.5 w-3.5" /> Applied
+                          <Button size="sm" className="rounded-full bg-cyan-600 hover:bg-cyan-700" disabled={busyId === r.id} onClick={() => run(r.id, () => updateApplicationStatus(r.id, 'application_submitted'), 'Marked as applied')}>
+                            {busyId === r.id ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Send className="mr-1.5 h-3.5 w-3.5" />} I applied
                           </Button>
                         )}
                         {(r.status === 'requested' || r.status === 'under_review') && (
-                          <Button variant="outline" size="sm" className="rounded-full text-rose-500 hover:text-rose-600 hover:bg-rose-500/10" onClick={async () => { if (await cancelReferral(r.id)) toast.success('Request withdrawn') }}>
-                            <Ban className="mr-1.5 h-3.5 w-3.5" /> Cancel
+                          <Button variant="outline" size="sm" className="rounded-full text-rose-500 hover:text-rose-600 hover:bg-rose-500/10" disabled={busyId === r.id} onClick={() => run(r.id, () => cancelReferral(r.id), 'Request withdrawn')}>
+                            {busyId === r.id ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Ban className="mr-1.5 h-3.5 w-3.5" />} {busyId === r.id ? 'Withdrawing…' : 'Withdraw'}
                           </Button>
                         )}
                         <Button variant="outline" size="sm" className="rounded-full" onClick={async () => { const convId = await startConversation(r.professionalId); if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`) }}><MessageSquare className="mr-1.5 h-3.5 w-3.5" /> Message</Button>

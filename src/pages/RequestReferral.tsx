@@ -60,7 +60,7 @@ export default function RequestReferral() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const isMobile = useMobile()
-  const { addRequest, visibleProfessionals: professionals, student, requests } = useApp()
+  const { addRequest, visibleProfessionals: professionals, student, requests, canSendReferral, nextReferralReset } = useApp()
   const { user } = useAuth()
   const loading = usePageLoading(350)
   const [step, setStep] = useState(1)
@@ -77,6 +77,7 @@ export default function RequestReferral() {
   })
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
+  const submittingRef = useRef(false)
   const [, setUploading] = useState(false)
   const [q, setQ] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -153,21 +154,27 @@ export default function RequestReferral() {
   }
 
   const submit = async () => {
-    if (!checkRateLimit('referral-request', 5, 60_000)) {
-      toast.error('Too many referral requests. Please wait a minute before trying again.')
-      return
-    }
-    if (!await checkServerRateLimit('referral_request', 5, 60)) {
-      toast.error('Rate limit exceeded. Please wait before sending more requests.')
-      return
-    }
-    const activeCount = requests?.filter((r) => r.status === 'requested' || r.status === 'under_review').length ?? 0
-    if (activeCount >= MAX_ACTIVE_REQUESTS) {
-      toast.error(`You already have ${activeCount} pending referral requests. A slot frees up when one is accepted or declined.`)
-      return
-    }
+    if (submittingRef.current) return
+    submittingRef.current = true
     setSending(true)
     try {
+      if (!canSendReferral) {
+        toast.error(`You've reached today's request limit. You can send more ${nextReferralReset === 'Now' ? 'shortly' : `in ${nextReferralReset}`}.`)
+        return
+      }
+      if (!checkRateLimit('referral-request', 5, 60_000)) {
+        toast.error('Too many requests. Wait a minute and try again.')
+        return
+      }
+      if (!await checkServerRateLimit('referral_request', 5, 60)) {
+        toast.error('Too many requests. Wait a minute and try again.')
+        return
+      }
+      const activeCount = requests?.filter((r) => r.requesterId === user?.id && (r.status === 'requested' || r.status === 'under_review')).length ?? 0
+      if (activeCount >= MAX_ACTIVE_REQUESTS) {
+        toast.error(`You have ${activeCount} pending requests. A slot opens when one is answered or you withdraw one.`)
+        return
+      }
       const snapshotParts: string[] = []
       if (student.noticePeriod) snapshotParts.push(`Notice: ${student.noticePeriod}`)
       if (student.workPreference) snapshotParts.push(`Work: ${student.workPreference}`)
@@ -175,7 +182,7 @@ export default function RequestReferral() {
       const structuredNote = snapshotParts.length > 0
         ? `${draft.message}\n\n— Candidate snapshot —\n${snapshotParts.join('\n')}`
         : draft.message
-      addRequest({
+      const saved = await addRequest({
         id: `r${Date.now()}`,
         student: student.name,
         requesterId: user?.id,
@@ -191,6 +198,10 @@ export default function RequestReferral() {
         relationshipNote: draft.relationshipNote || undefined,
         policyAcknowledged: draft.policyAcknowledged,
       })
+      if (!saved) {
+        toast.error('Your request wasn’t sent. Check your connection and try again.')
+        return
+      }
       setStep(6)
       toast.success(`Referral request sent to ${pro?.name ?? 'professional'} for ${draft.role || pro?.openPositions[0] || 'Open role'}`)
       void logAndCheckActivity('mass_referral', { professionalId: draft.professionalId })
@@ -198,8 +209,9 @@ export default function RequestReferral() {
           if (blocked) toast.warning('Unusual request volume detected on your account. Please slow down.')
         })
     } catch {
-      toast.error('Failed to send referral request. Please try again.')
+      toast.error('Your request wasn’t sent. Check your connection and try again.')
     } finally {
+      submittingRef.current = false
       setSending(false)
     }
   }

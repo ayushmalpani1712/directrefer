@@ -493,14 +493,17 @@ export default function Settings() {
     }
   }
 
-  const upsertNotifPref = async (type: string, channel: string, enabled: boolean) => {
-    if (!user) return
-    await supabase
+  const upsertNotifPref = async (type: string, channel: string, enabled: boolean): Promise<boolean> => {
+    if (!user) return false
+    const { error } = await supabase
       .from('notification_preferences')
       .upsert({ user_id: user.id, type, channel, enabled }, { onConflict: 'user_id,type,channel' })
+    if (error) console.error('Notification preference save failed:', error.message)
+    return !error
   }
 
-  const handleNotifPrefChange = (key: string, value: boolean) => {
+  const handleNotifPrefChange = async (key: string, value: boolean) => {
+    const prev = notifPrefs
     const next = { ...notifPrefs, [key]: value }
     setNotifPrefs(next)
     if (key === 'notification_sound') {
@@ -517,8 +520,13 @@ export default function Settings() {
       email_opt_out: { type: 'all_email', channel: 'email' },
     }
     const mapping = typeMap[key]
-    if (mapping) upsertNotifPref(mapping.type, mapping.channel, key === 'email_opt_out' ? !value : value)
-    toast.success('Settings saved')
+    if (!mapping) return
+    if (await upsertNotifPref(mapping.type, mapping.channel, key === 'email_opt_out' ? !value : value)) {
+      toast.success('Saved')
+    } else {
+      setNotifPrefs(prev)
+      toast.error('Couldn’t save that setting. Try again.')
+    }
   }
 
   const handlePrivacyChange = (key: string, value: boolean) => {
@@ -722,10 +730,11 @@ export default function Settings() {
             <Card>
               <CardHeader><CardTitle className="text-base">Privacy</CardTitle></CardHeader>
               <CardContent className="divide-y divide-border px-3">
-                <Row title="Public profile" desc="Appear in search results for professionals and recruiters"><Switch checked={privacy.public_profile} onCheckedChange={(v) => handlePrivacyChange('public_profile', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
-                <Row title="Show salary expectations" desc="Visible to verified recruiters only"><Switch checked={privacy.show_salary} onCheckedChange={(v) => handlePrivacyChange('show_salary', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
-                <Row title="Activity status" desc="Show when you're online in messages"><Switch checked={privacy.activity_status} onCheckedChange={(v) => handlePrivacyChange('activity_status', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
-                <Row title="Search engine indexing" desc="Allow your public profile to appear on Google"><Switch checked={privacy.search_indexing} onCheckedChange={(v) => handlePrivacyChange('search_indexing', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
+                <p className="rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">Privacy controls are coming soon. These switches aren’t active yet.</p>
+                <Row title="Public profile" desc="Appear in search results for professionals and recruiters"><Switch checked={privacy.public_profile} disabled onCheckedChange={(v) => handlePrivacyChange('public_profile', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
+                <Row title="Show salary expectations" desc="Visible to verified recruiters only"><Switch checked={privacy.show_salary} disabled onCheckedChange={(v) => handlePrivacyChange('show_salary', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
+                <Row title="Activity status" desc="Show when you're online in messages"><Switch checked={privacy.activity_status} disabled onCheckedChange={(v) => handlePrivacyChange('activity_status', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
+                <Row title="Search engine indexing" desc="Allow your public profile to appear on Google"><Switch checked={privacy.search_indexing} disabled onCheckedChange={(v) => handlePrivacyChange('search_indexing', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
               {role === 'professional' && hideCompanyReady && (
                 <Row title="Hide my company name" desc="Search and public views show only your industry and role; job seekers whose request you accepted still see it"><Switch checked={hideCompany} onCheckedChange={(v) => void handleHideCompanyChange(v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
               )}
@@ -823,7 +832,7 @@ export default function Settings() {
 
       <SectionHeader title="Settings" subtitle="Manage your account, preferences and security" />
 
-      <MigrationReadiness />
+      {role === 'admin' && <MigrationReadiness />}
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="h-auto flex-wrap justify-start">
@@ -874,10 +883,11 @@ export default function Settings() {
           <Card className="">
             <CardHeader><CardTitle className="text-base">Privacy</CardTitle></CardHeader>
             <CardContent className="divide-y divide-border">
-              <Row title="Public profile" desc="Appear in search results for professionals and recruiters"><Switch checked={privacy.public_profile} onCheckedChange={(v) => handlePrivacyChange('public_profile', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
-              <Row title="Show salary expectations" desc="Visible to verified recruiters only"><Switch checked={privacy.show_salary} onCheckedChange={(v) => handlePrivacyChange('show_salary', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
-              <Row title="Activity status" desc="Show when you're online in messages"><Switch checked={privacy.activity_status} onCheckedChange={(v) => handlePrivacyChange('activity_status', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
-              <Row title="Search engine indexing" desc="Allow your public profile to appear on Google"><Switch checked={privacy.search_indexing} onCheckedChange={(v) => handlePrivacyChange('search_indexing', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
+              <p className="rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">Privacy controls are coming soon. These switches aren’t active yet.</p>
+              <Row title="Public profile" desc="Appear in search results for professionals and recruiters"><Switch checked={privacy.public_profile} disabled onCheckedChange={(v) => handlePrivacyChange('public_profile', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
+              <Row title="Show salary expectations" desc="Visible to verified recruiters only"><Switch checked={privacy.show_salary} disabled onCheckedChange={(v) => handlePrivacyChange('show_salary', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
+              <Row title="Activity status" desc="Show when you're online in messages"><Switch checked={privacy.activity_status} disabled onCheckedChange={(v) => handlePrivacyChange('activity_status', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
+              <Row title="Search engine indexing" desc="Allow your public profile to appear on Google"><Switch checked={privacy.search_indexing} disabled onCheckedChange={(v) => handlePrivacyChange('search_indexing', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
               {role === 'professional' && hideCompanyReady && (
                 <Row title="Hide my company name" desc="Search and public views show only your industry and role; job seekers whose request you accepted still see it"><Switch checked={hideCompany} onCheckedChange={(v) => void handleHideCompanyChange(v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
               )}

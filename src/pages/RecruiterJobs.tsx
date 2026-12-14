@@ -52,15 +52,14 @@ export function BrowseJobsView() {
   useEffect(() => {
     const autoCloseExpired = async () => {
       const now = new Date()
-      const expiredJobs = jobs.filter(j => j.stage === 'Active' && j.expires_at && new Date(j.expires_at) < now)
+      const expiredJobs = jobs.filter(j => j.recruiterId === user?.id && j.stage === 'Active' && j.expires_at && new Date(j.expires_at) < now)
       for (const job of expiredJobs) {
-        try {
-          await supabase.from('jobs').update({ status: 'closed' }).eq('id', job.id)
-        } catch { /* best effort */ }
+        const { error } = await supabase.from('jobs').update({ status: 'closed' }).eq('id', job.id)
+        if (error) console.warn('Auto-close of expired job failed:', error.message)
       }
     }
-    if (jobs.length > 0) autoCloseExpired()
-  }, [jobs])
+    if (user && jobs.length > 0) autoCloseExpired()
+  }, [jobs, user])
 
   useEffect(() => {
     const loadRecruiters = async () => {
@@ -357,7 +356,8 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
       const newStatus = bulkConfirmAction === 'shortlist' ? 'shortlisted' : 'rejected'
       try {
         const { supabase } = await import('@/lib/supabase')
-        await supabase.from('applications').update({ status: newStatus }).in('id', ids)
+        const { error } = await supabase.from('applications').update({ status: newStatus }).in('id', ids)
+        if (error) throw error
         setApplications((prev) => prev.map((a) => selectedAppIds.has(a.id) ? { ...a, status: newStatus } : a))
         toast.success(`${ids.length} application${ids.length > 1 ? 's' : ''} ${newStatus}`)
       } catch {
@@ -585,7 +585,7 @@ function RecruiterJobsManager() {
   const [showTemplateMenu, setShowTemplateMenu] = useState(false)
   const templateMenuRef = useRef<HTMLDivElement>(null)
   const [selectedJobIds, setSelectedJobIds] = useState<Set<string>>(new Set())
-  const [bulkAction, setBulkAction] = useState<'pause' | 'close' | 'delete' | null>(null)
+  const [bulkAction, setBulkAction] = useState<'pause' | 'close' | null>(null)
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -664,19 +664,21 @@ function RecruiterJobsManager() {
     setEditingJobId(null)
   }
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleteTargetId) return
-    updateJob(deleteTargetId, { stage: 'Closed' })
-    toast.success('Job deleted')
+    const id = deleteTargetId
     setDeleteTargetId(null)
+    if (await updateJob(id, { stage: 'Closed' }, { silent: true })) toast.success('Job closed')
+    else toast.error('Couldn’t close the job. Try again.')
   }
 
-  const handlePauseResume = (jobId: string) => {
+  const handlePauseResume = async (jobId: string) => {
     const job = jobs.find((j) => j.id === jobId)
     if (!job) return
     const newStage = job.stage === 'Active' ? 'Paused' : 'Active'
-    updateJob(jobId, { stage: newStage })
+    if (!(await updateJob(jobId, { stage: newStage }))) return
     if (job.stage === 'Draft') toast.success('Job published')
+    else if (job.stage === 'Closed') toast.success('Job reopened')
     else toast.success(`Job ${newStage === 'Paused' ? 'paused' : 'resumed'}`)
   }
 
@@ -689,15 +691,14 @@ function RecruiterJobsManager() {
     })
   }
 
-  const handleBulkAction = () => {
+  const handleBulkAction = async () => {
     if (!bulkAction || selectedJobIds.size === 0) return
-    const count = selectedJobIds.size
-    for (const id of selectedJobIds) {
-      if (bulkAction === 'pause') updateJob(id, { stage: 'Paused' })
-      else if (bulkAction === 'close') updateJob(id, { stage: 'Closed' })
-      else if (bulkAction === 'delete') updateJob(id, { stage: 'Closed' })
-    }
-    toast.success(`${count} job${count > 1 ? 's' : ''} ${bulkAction === 'delete' ? 'deleted' : bulkAction === 'pause' ? 'paused' : 'closed'}`)
+    const stage = bulkAction === 'pause' ? 'Paused' : 'Closed'
+    const results = await Promise.all([...selectedJobIds].map((id) => updateJob(id, { stage }, { silent: true })))
+    const done = results.filter(Boolean).length
+    const failed = results.length - done
+    if (done > 0) toast.success(`${done} job${done > 1 ? 's' : ''} ${bulkAction === 'pause' ? 'paused' : 'closed'}`)
+    if (failed > 0) toast.error(`${failed} job${failed > 1 ? 's' : ''} couldn’t be updated. Try again.`)
     setSelectedJobIds(new Set())
     setBulkAction(null)
   }
@@ -805,7 +806,7 @@ function RecruiterJobsManager() {
                         onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePauseResume(j.id) }}
                       >
                         {j.stage === 'Active' ? <Pause className="mr-1 h-3.5 w-3.5 text-amber-500" /> : <Play className="mr-1 h-3.5 w-3.5 text-emerald-500" />}
-                        {j.stage === 'Active' ? 'Pause' : 'Resume'}
+                        {j.stage === 'Active' ? 'Pause' : j.stage === 'Closed' ? 'Reopen' : 'Resume'}
                       </Button>
                       <Button
                         variant="ghost"
@@ -813,7 +814,7 @@ function RecruiterJobsManager() {
                         className="h-9 flex-1 text-xs text-destructive min-h-11"
                         onClick={(e) => { e.preventDefault(); e.stopPropagation(); setDeleteTargetId(j.id) }}
                       >
-                        <Trash2 className="mr-1 h-3.5 w-3.5" /> Delete
+                        <X className="mr-1 h-3.5 w-3.5" /> Close
                       </Button>
                     </div>
                   </div>
@@ -978,9 +979,9 @@ function RecruiterJobsManager() {
         <ConfirmDialog
           open={deleteTargetId !== null}
           onOpenChange={(open) => { if (!open) setDeleteTargetId(null) }}
-          title="Delete job posting"
-          description="This will permanently remove this job posting."
-          confirmLabel="Delete"
+          title="Close job posting"
+          description="Candidates stop seeing it and can't apply. You can reopen it later."
+          confirmLabel="Close job"
           onConfirm={handleDelete}
         />
 
@@ -1053,9 +1054,6 @@ function RecruiterJobsManager() {
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => setBulkAction('close')}>
                   <CheckSquare className="mr-1 h-3.5 w-3.5" /> Close
-                </Button>
-                <Button size="sm" variant="outline" className="text-destructive" onClick={() => setBulkAction('delete')}>
-                  <Trash2 className="mr-1 h-3.5 w-3.5" /> Delete
                 </Button>
               </div>
             )}
@@ -1187,14 +1185,16 @@ function RecruiterJobsManager() {
                                 <Pause className="h-4 w-4 text-amber-500" />
                               </Button>
                             )}
-                            {j.stage === 'Paused' && (
-                              <Button variant="ghost" size="icon" onClick={() => handlePauseResume(j.id)} title="Resume job" aria-label={`Resume job ${j.title}`}>
+                            {(j.stage === 'Paused' || j.stage === 'Closed') && (
+                              <Button variant="ghost" size="icon" onClick={() => handlePauseResume(j.id)} title={j.stage === 'Closed' ? 'Reopen job' : 'Resume job'} aria-label={`${j.stage === 'Closed' ? 'Reopen' : 'Resume'} job ${j.title}`}>
                                 <Play className="h-4 w-4 text-emerald-500" />
                               </Button>
                             )}
-                            <Button variant="ghost" size="icon" onClick={() => setDeleteTargetId(j.id)} title="Delete job" aria-label={`Delete job ${j.title}`}>
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
+                            {j.stage !== 'Closed' && (
+                              <Button variant="ghost" size="icon" onClick={() => setDeleteTargetId(j.id)} title="Close job" aria-label={`Close job ${j.title}`}>
+                                <X className="h-4 w-4 text-destructive" />
+                              </Button>
+                            )}
                           </>
                         )}
                       </div>
@@ -1401,9 +1401,9 @@ function RecruiterJobsManager() {
       <ConfirmDialog
         open={deleteTargetId !== null}
         onOpenChange={(open) => { if (!open) setDeleteTargetId(null) }}
-        title="Delete job posting"
-        description="This will permanently remove this job posting. This action cannot be undone."
-        confirmLabel="Delete"
+        title="Close job posting"
+        description="Candidates stop seeing it and can't apply. You can reopen it later."
+        confirmLabel="Close job"
         onConfirm={handleDelete}
       />
 
@@ -1423,9 +1423,9 @@ function RecruiterJobsManager() {
       <ConfirmDialog
         open={bulkAction !== null}
         onOpenChange={(open) => { if (!open) setBulkAction(null) }}
-        title={bulkAction === 'delete' ? 'Delete selected jobs' : bulkAction === 'pause' ? 'Pause selected jobs' : 'Close selected jobs'}
-        description={`This will ${bulkAction === 'delete' ? 'permanently remove' : bulkAction === 'pause' ? 'pause' : 'close'} ${selectedJobIds.size} job posting${selectedJobIds.size > 1 ? 's' : ''}. ${bulkAction === 'delete' ? 'This action cannot be undone.' : ''}`}
-        confirmLabel={bulkAction === 'delete' ? 'Delete' : bulkAction === 'pause' ? 'Pause' : 'Close'}
+        title={bulkAction === 'pause' ? 'Pause selected jobs' : 'Close selected jobs'}
+        description={`This will ${bulkAction === 'pause' ? 'pause' : 'close'} ${selectedJobIds.size} job posting${selectedJobIds.size > 1 ? 's' : ''}. Candidates stop seeing ${selectedJobIds.size > 1 ? 'them' : 'it'}. You can reopen ${selectedJobIds.size > 1 ? 'them' : 'it'} later.`}
+        confirmLabel={bulkAction === 'pause' ? 'Pause' : 'Close'}
         onConfirm={handleBulkAction}
       />
     </div>

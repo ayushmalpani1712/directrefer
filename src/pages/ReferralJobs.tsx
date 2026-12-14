@@ -421,7 +421,7 @@ export default function ReferralJobs() {
                     className="cursor-pointer active:scale-[0.98] transition-transform"
                     onClick={() => {
                       if (!user) { navigate('/login'); return }
-                      if (topReferrer?.slug) {
+                      if (topReferrer?.user_id) {
                         navigate(`/job-seeker/request-referral/${topReferrer.user_id}?role=${encodeURIComponent(job.title)}`)
                       }
                     }}
@@ -651,9 +651,9 @@ export default function ReferralJobs() {
                           No professional attached yet
                         </Button>
                       )}
-                      {topReferrer?.slug && (
+                      {topReferrer?.user_id && (
                         <Button size="sm" variant="ghost" className="rounded-full" asChild>
-                          <Link to={`/p/${topReferrer.slug}`}><ExternalLink className="mr-1.5 h-3.5 w-3.5" /> View professional</Link>
+                          <Link to={`/professionals/${topReferrer.user_id}`}><ExternalLink className="mr-1.5 h-3.5 w-3.5" /> View professional</Link>
                         </Button>
                       )}
                       {job.application_url && (

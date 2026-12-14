@@ -13,7 +13,6 @@ import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
 import { logAndCheckActivity } from '@/lib/suspiciousActivity'
 import { cn } from '@/lib/utils'
-import { onScreeningPassed } from '@/lib/v2/behaviorScore'
 import { isFeatureEnabled } from '@/config/features'
 import { ScreeningProgress } from '@/components/ScreeningProgress'
 import { VideoUpload } from '@/components/VideoUpload'
@@ -144,9 +143,9 @@ export default function ScreeningSubmit() {
     if (!user || !jobId || !allAnswered) return
     setSubmitting(true)
     try {
-      for (const crit of criteria) {
+      const rows = criteria.map((crit) => {
         const answer = answers.find(a => a.criteria_id === crit.id)
-        await supabase.from('screening_attempts').insert({
+        return {
           candidate_id: user.id,
           job_id: jobId,
           criteria_id: crit.id,
@@ -158,8 +157,10 @@ export default function ScreeningSubmit() {
             skills_results: skillsResults,
           },
           status: 'pending_review',
-        })
-      }
+        }
+      })
+      const { error: insertError } = await supabase.from('screening_attempts').insert(rows)
+      if (insertError) throw insertError
       const { data: app } = await supabase
         .from('applications')
         .select('id')
@@ -175,11 +176,10 @@ export default function ScreeningSubmit() {
         .then(({ blocked }) => {
           if (blocked) toast.warning('Unusual screening volume detected on your account. Please slow down.')
         })
-      onScreeningPassed(user.id).catch(() => {})
       navigate(`/job-seeker/screening-results/${jobId}`)
     } catch (err) {
       console.error('Failed to submit screening:', err)
-      toast.error('Failed to submit screening')
+      toast.error('Couldn’t submit your answers. Nothing was saved. Try again.')
     } finally {
       setSubmitting(false)
     }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
+import { validateChatFile, CHAT_FILE_ACCEPT } from '@/lib/chatFile'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -235,6 +236,7 @@ export default function Messages() {
   const bottomRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
+  const sendingRef = useRef(false)
 
   const active = conversations.find((c) => c.id === activeId)
   const sorted = [...conversations]
@@ -257,8 +259,10 @@ export default function Messages() {
 
   useEffect(() => {
     const convId = searchParams.get('conversation')
+    const prefill = searchParams.get('draft')
     if (convId) {
       setActiveId(convId)
+      if (prefill) setDraft(prefill.slice(0, 2000))
       setSearchParams({}, { replace: true })
     }
   }, [searchParams, setSearchParams])
@@ -294,25 +298,39 @@ export default function Messages() {
   if (loading) return <MessagesSkeleton />
 
   const send = async (kind: 'text' | 'file' = 'text', _text?: string, fileUrl?: string, fileName?: string) => {
-    if (!activeId) return
-    if (!checkRateLimit('message-send', 30, 60_000)) {
-      toast.error('Slow down! You can send up to 30 messages per minute.')
-      return
-    }
-    if (!await checkServerRateLimit('message', 30, 300)) {
-      toast.error('Message rate limit exceeded. Please wait before sending more.')
-      return
-    }
+    if (!activeId || sendingRef.current) return
     const body = kind === 'file' ? (fileName ?? 'File') : draft.trim()
     if (!body) return
-    sendMessage(activeId, body, kind, fileUrl, fileName)
-    setDraft('')
+    sendingRef.current = true
+    const convId = activeId
+    if (kind === 'text') setDraft('')
+    const restore = () => { if (kind === 'text') setDraft((d) => d || body) }
+    try {
+      if (!checkRateLimit('message-send', 30, 60_000)) {
+        toast.error('Slow down. You can send up to 30 messages a minute.')
+        restore()
+        return
+      }
+      if (!await checkServerRateLimit('message', 30, 300)) {
+        toast.error('Too many messages. Wait a moment and try again.')
+        restore()
+        return
+      }
+      sendMessage(convId, body, kind, fileUrl, fileName)
+    } finally {
+      sendingRef.current = false
+    }
   }
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
     e.target.value = ''
+    const invalid = validateChatFile(file)
+    if (invalid) {
+      toast.error(invalid)
+      return
+    }
     setUploading(true)
 
     try {
@@ -330,17 +348,14 @@ export default function Messages() {
 
       if (error) {
         console.warn('Storage upload failed:', error.message)
-        send('file', file.name, undefined, file.name)
-        toast.error('File upload failed — please try again')
-        setUploading(false)
+        toast.error('Upload failed. Nothing was sent. Try again.')
         return
       }
 
       send('file', file.name, storedFileLink('resumes', data.path), file.name)
     } catch (err) {
       console.error('File upload failed:', err)
-      send('file', file.name, undefined, file.name)
-      toast.error('File upload failed — please try again')
+      toast.error('Upload failed. Nothing was sent. Try again.')
     } finally {
       setUploading(false)
     }
@@ -445,7 +460,7 @@ export default function Messages() {
 
             <div className="border-t border-border bg-background p-3">
               <div className="flex items-center gap-2">
-                <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept=".pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.png,.jpg,.jpeg,.gif,.webp" />
+                <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept={CHAT_FILE_ACCEPT} />
                 <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-muted">
                   {uploading ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" /> : <Paperclip className="h-4.5 w-4.5" />}
                 </button>
@@ -585,7 +600,7 @@ export default function Messages() {
         {/* Composer */}
         <div className="shrink-0 border-t border-border p-3.5">
           <div className="flex items-center gap-2">
-            <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept=".pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.png,.jpg,.jpeg,.gif,.webp" />
+            <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept={CHAT_FILE_ACCEPT} />
             <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={() => fileInputRef.current?.click()} disabled={uploading} title="Send file">
               {uploading ? (
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />

@@ -43,7 +43,7 @@ export default function JobSeekerPublic() {
   const { id: paramId } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { addRequest, visibleProfessionals: professionals, startConversation, role } = useApp()
+  const { startConversation, role } = useApp()
   const loading = usePageLoading(400)
   const [seeker, setSeeker] = useState<PublicJobSeeker | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
@@ -187,25 +187,18 @@ export default function JobSeekerPublic() {
                 </div>
                 {!isOwnProfile && (
                   <div className="flex flex-wrap gap-2 sm:pb-1">
-                    <Button className="rounded-full bg-primary " onClick={() => {
-                      const pro = professionals?.find((p) => p.id === user?.id)
-                      if (!pro) return
-                      addRequest({
-                        id: `r${crypto.randomUUID()}`,
-                        student: seeker.name,
-                        studentEmail: user?.email,
-                        requesterId: user?.id,
-                        professionalId: pro.id,
-                        role: seeker.preferredRole || 'Referral',
-                        status: 'requested',
-                        pipelineStage: 'requested',
-                        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-                        note: `Referral request for ${seeker.name} — ${seeker.headline}`,
-                        progress: 15,
-                      })
-                    }}>
-                      <Send className="mr-1.5 h-4 w-4" /> Request Referral
-                    </Button>
+                    {role === 'professional' && (
+                      <Button className="rounded-full bg-primary" onClick={async () => {
+                        const convId = await startConversation(seeker.id)
+                        if (!convId) return
+                        const firstName = seeker.name.split(' ')[0] || 'there'
+                        const roleText = seeker.preferredRole ? ` for ${seeker.preferredRole} roles` : ''
+                        const text = `Hi ${firstName}, I saw your profile on DirectRefer and I'd be glad to refer you${roleText} at my company. Send me a referral request with the role you want and I'll take it from there.`
+                        navigate(`${getMessagesPath(role)}?conversation=${convId}&draft=${encodeURIComponent(text)}`)
+                      }}>
+                        <Send className="mr-1.5 h-4 w-4" /> Offer a referral
+                      </Button>
+                    )}
                     <Button variant="outline" className="rounded-full" onClick={async () => {
                       const convId = await startConversation(seeker.id)
                       if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)

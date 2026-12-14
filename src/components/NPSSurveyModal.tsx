@@ -5,13 +5,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
-const NPS_STORAGE_KEY = 'directrefer_nps_submitted'
-
-function markNPSSubmitted(): void {
-  try {
-    localStorage.setItem(NPS_STORAGE_KEY, 'true')
-  } catch { /* ignore */ }
-}
+import { markNpsSubmitted as markNPSSubmitted } from '@/lib/nps'
 
 interface NPSSurveyModalProps {
   open: boolean

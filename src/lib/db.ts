@@ -256,7 +256,7 @@ export async function fetchProfessionals(currentUserId?: string): Promise<Profes
         .from('referrals')
         .select('professional_id, status')
         .eq('requester_id', currentUserId)
-        .in('status', ['accepted', 'referral_submitted', 'application_submitted', 'closed'])
+        .in('status', ['accepted', 'referral_submitted', 'application_submitted'])
       if (myRefs) companyRevealIds = new Set(myRefs.map((r) => String(r.professional_id)))
     }
 

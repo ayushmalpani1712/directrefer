@@ -126,7 +126,7 @@ export default function ProfessionalPublic() {
             .select('id')
             .eq('requester_id', user.id)
             .eq('professional_id', userId)
-            .in('status', ['accepted', 'referral_submitted', 'application_submitted', 'closed'])
+            .in('status', ['accepted', 'referral_submitted', 'application_submitted'])
             .limit(1)
           if (acceptedRef?.length) companyVisible = true
         }

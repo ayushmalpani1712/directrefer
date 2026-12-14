@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { supabase } from '@/lib/supabase'
 import { notifyScreeningUpdate } from '@/lib/notifications'
+import { onScreeningPassed } from '@/lib/v2/behaviorScore'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel,
   AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
@@ -34,6 +35,7 @@ interface ScreeningAttempt {
   reviewed_at: string | null
   reviewed_by: string | null
   candidate_name?: string
+  job_title?: string
   criteria_name?: string
 }
 
@@ -64,19 +66,23 @@ export default function RecruiterScreening() {
 
       const { data: attemptsData, error } = await query
       if (error || !attemptsData) {
-        setLoading(false)
+        if (error) toast.error('Couldn’t load screening results. Try again.')
         return
       }
 
       const candidateIds = [...new Set(attemptsData.map(a => a.candidate_id))]
       const criteriaIds = [...new Set(attemptsData.map(a => a.criteria_id).filter(Boolean))]
+      const jobIds = [...new Set(attemptsData.map(a => a.job_id).filter(Boolean))]
 
-      const [candidatesRes, criteriaRes] = await Promise.all([
+      const [candidatesRes, criteriaRes, jobsRes] = await Promise.all([
         candidateIds.length > 0
           ? supabase.from('users').select('id, full_name').in('id', candidateIds)
           : { data: [] },
         criteriaIds.length > 0
           ? supabase.from('screening_criteria').select('id, name, category').in('id', criteriaIds)
+          : { data: [] },
+        jobIds.length > 0
+          ? supabase.from('jobs').select('id, title').in('id', jobIds)
           : { data: [] },
       ])
 
@@ -84,11 +90,14 @@ export default function RecruiterScreening() {
       for (const u of (candidatesRes.data ?? [])) nameMap.set(u.id, u.full_name)
       const critMap = new Map<string, { name: string; category: string }>()
       for (const c of (criteriaRes.data ?? [])) critMap.set(c.id, { name: c.name, category: c.category })
+      const jobMap = new Map<string, string>()
+      for (const j of ((jobsRes.data ?? []) as { id: string; title: string }[])) jobMap.set(j.id, j.title)
 
       setAttempts(attemptsData.map(a => ({
         ...a,
         candidate_name: nameMap.get(a.candidate_id) ?? 'Unknown',
         criteria_name: critMap.get(a.criteria_id)?.name ?? 'Unknown',
+        job_title: jobMap.get(a.job_id) ?? 'this role',
       })))
     } catch (err) {
       console.error('Failed to load screening attempts:', err)
@@ -102,7 +111,7 @@ export default function RecruiterScreening() {
     if (!user) return
     try {
       const attempt = attempts.find((a) => a.id === attemptId)
-      await supabase
+      const { error: reviewError } = await supabase
         .from('screening_attempts')
         .update({
           passed,
@@ -112,6 +121,7 @@ export default function RecruiterScreening() {
           evidence: { admin_notes: notes ?? null },
         })
         .eq('id', attemptId)
+      if (reviewError) throw reviewError
       if (attempt?.candidate_id && attempt?.job_id) {
         try {
           const { data: app } = await supabase
@@ -124,16 +134,16 @@ export default function RecruiterScreening() {
             const { updateApplicationStatus } = await import('@/lib/v2/applications')
             await updateApplicationStatus(app.id, passed ? 'shortlisted' : 'rejected', user.id, notes)
           }
-        } catch { /* non-critical */ }
+        } catch (appErr) {
+          console.error('Application status update failed:', appErr)
+          toast.warning('Review saved, but the application status could not be updated')
+        }
       }
       toast.success(`Candidate ${passed ? 'approved' : 'rejected'}`)
+      if (attempt && passed) onScreeningPassed(attempt.candidate_id).catch((e) => console.warn('Trust award failed:', e))
       if (attempt) {
-        notifyScreeningUpdate(
-          attempt.candidate_name ?? 'Candidate',
-          'screening',
-          passed ? 'pass' : 'fail',
-          { jobId: attempt.job_id },
-        )
+        notifyScreeningUpdate({ candidateId: attempt.candidate_id, jobId: attempt.job_id, jobTitle: attempt.job_title ?? 'this role', passed })
+          .then(({ error: nErr }) => { if (nErr) toast.warning('Review saved, but the candidate could not be notified') })
       }
       loadAttempts()
     } catch (err) {
@@ -163,10 +173,10 @@ export default function RecruiterScreening() {
     if (!user || !bulkAction) return
     try {
       const pendingSelected = filtered.filter((a) => selectedIds.has(a.id) && !a.reviewed_at)
-      await Promise.all(
+      const isPass = bulkAction === 'pass'
+      const results = await Promise.all(
         pendingSelected.map(async (attempt) => {
-          const isPass = bulkAction === 'pass'
-          await supabase
+          const { error: updErr } = await supabase
             .from('screening_attempts')
             .update({
               passed: isPass,
@@ -175,10 +185,16 @@ export default function RecruiterScreening() {
               reviewed_at: new Date().toISOString(),
             })
             .eq('id', attempt.id)
-          notifyScreeningUpdate(attempt.candidate_name ?? 'Candidate', 'screening', bulkAction, { jobId: attempt.job_id })
+          if (updErr) return false
+          if (isPass) onScreeningPassed(attempt.candidate_id).catch((e) => console.warn('Trust award failed:', e))
+          notifyScreeningUpdate({ candidateId: attempt.candidate_id, jobId: attempt.job_id, jobTitle: attempt.job_title ?? 'this role', passed: isPass })
+          return true
         })
       )
-      toast.success(`${pendingSelected.length} candidate${pendingSelected.length !== 1 ? 's' : ''} ${bulkAction === 'pass' ? 'approved' : 'rejected'}`)
+      const done = results.filter(Boolean).length
+      const failed = results.length - done
+      if (done > 0) toast.success(`${done} candidate${done !== 1 ? 's' : ''} ${isPass ? 'approved' : 'rejected'}`)
+      if (failed > 0) toast.error(`${failed} update${failed !== 1 ? 's' : ''} failed. Try those again.`)
       setSelectedIds(new Set())
       loadAttempts()
     } catch (err) {

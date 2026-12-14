@@ -15,6 +15,7 @@ import { supabase } from '@/lib/supabase'
 import { nextState, type ReferralAction, type ReferralActor } from '@/lib/referralFlow'
 import { runReferralAction } from '@/lib/referralActions'
 import { referralNotice } from '@/lib/referralNotice'
+import { shouldAskNps } from '@/lib/nps'
 import { sendReferralStatusEmail, sendReminderEmail } from '@/lib/email'
 import { notifyNewMessage, notifyReferralUpdate, notifyUser, requestNotificationPermission } from '@/lib/notifications'
 import { setWorkspaceCookie, getWorkspaceCookie, clearWorkspaceCookie } from '@/lib/utils'
@@ -129,7 +130,7 @@ interface AppState {
   toggleCandidate: (id: string) => void
 
   requests: ReferralRequest[]
-  addRequest: (r: ReferralRequest) => void
+  addRequest: (r: ReferralRequest) => Promise<boolean>
   referralAction: (id: string, action: ReferralAction, reason?: string) => Promise<boolean>
   setRequestStatus: (id: string, status: ReferralRequest['status'], passReason?: string) => Promise<boolean>
   advancePipelineStage: (id: string) => Promise<boolean>
@@ -158,7 +159,7 @@ interface AppState {
 
   jobs: Job[]
   setJobs: React.Dispatch<React.SetStateAction<Job[]>>
-  updateJob: (id: string, patch: Partial<Job>) => void
+  updateJob: (id: string, patch: Partial<Job>, opts?: { silent?: boolean }) => Promise<boolean>
 
   candidates: { id: string; slug?: string; name: string; role: string; company: string; stage: string; rating: number; source: string; gradient: string; skills: string[]; location: string; exp: number; profileRole: string }[]
   refreshCandidates: () => Promise<void>
@@ -1179,69 +1180,51 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [user])
 
-  const addRequest = useCallback(async (r: ReferralRequest) => {
+  const addRequest = useCallback(async (r: ReferralRequest): Promise<boolean> => {
+    if (!user || !r.professionalId) return false
     const { createReferral, formatRelativeTime } = await loadDb()
     setRequests((prev) => [r, ...prev])
     setRequestTimestamps((prev) => [...prev, Date.now()])
-    if (user && r.professionalId) {
-      createReferral({
-        requester_id: user.id,
-        professional_id: r.professionalId,
-        job_title: r.role,
-        note: r.note,
-        relationship_type: r.relationshipType,
-        relationship_note: r.relationshipNote,
-        policy_acknowledged: r.policyAcknowledged,
-      }).then(async (newRequest) => {
-        // Replace local optimistic request with server-returned one (has real UUID)
-        if (newRequest) {
-          setRequests((prev) => prev.map((req) => req.id === r.id ? { ...req, id: newRequest.id, status: newRequest.status, pipelineStage: newRequest.pipelineStage } : req))
-          // V2: Record initial state transition
-          try {
-            const { recordReferralTransition } = await import('@/lib/v2/api')
-            recordReferralTransition(newRequest.id, null, 'requested', user?.id ?? '', { job_title: r.role })
-          } catch {
-            // Non-critical
-          }
-          // Notification for the professional — only after successful referral creation
-          const reqTitle = 'New Referral Request'
-          const reqDesc = `${student.name || 'A user'} has requested a referral from you`
-          notifyUser({
-            userId: r.professionalId,
-            type: 'referral_request',
-            title: reqTitle,
-            description: reqDesc,
-            entityType: 'referral',
-            entityId: newRequest.id,
-          }).then(({ id: notifId, error }) => {
-            if (error) {
-              console.error('[notifications] referral_request delivery failed:', error)
-              logClientError(`notify_user referral_request (referral ${newRequest.id}) failed: ${error}`, 'notifications', 'error')
-              toast.warning('Referral saved — but the notification to the professional could not be delivered')
-              return
-            }
-            if (notifId) {
-              setNotifications((prev) => [{
-                id: notifId,
-                type: mapNotificationType('referral_request'),
-                title: reqTitle,
-                description: reqDesc,
-                time: formatRelativeTime(new Date().toISOString()),
-                read: false,
-              }, ...prev])
-            }
-          })
-        }
-      }).catch((err) => {
-        console.error('Failed to create referral:', err)
-        // Roll back optimistic update
-        setRequests((prev) => prev.filter((req) => req.id !== r.id))
-        // Roll back rate limiter timestamp
-        setRequestTimestamps((prev) => prev.slice(0, -1))
-        logClientError(`Referral creation failed: ${err}`, 'referral', 'error')
-        toast.error('Failed to save referral — please try again')
-      })
+    const newRequest = await createReferral({
+      requester_id: user.id,
+      professional_id: r.professionalId,
+      job_title: r.role,
+      note: r.note,
+      relationship_type: r.relationshipType,
+      relationship_note: r.relationshipNote,
+      policy_acknowledged: r.policyAcknowledged,
+    }).catch((err) => {
+      logClientError(`Referral creation failed: ${err}`, 'referral', 'error')
+      return null
+    })
+    if (!newRequest) {
+      setRequests((prev) => prev.filter((req) => req.id !== r.id))
+      setRequestTimestamps((prev) => prev.slice(0, -1))
+      return false
     }
+    setRequests((prev) => prev.map((req) => req.id === r.id ? { ...req, id: newRequest.id, status: newRequest.status, pipelineStage: newRequest.pipelineStage } : req))
+    import('@/lib/v2/api')
+      .then(({ recordReferralTransition }) => recordReferralTransition(newRequest.id, null, 'requested', user.id, { job_title: r.role }))
+      .catch(() => {})
+    const reqTitle = 'New referral request'
+    const reqDesc = `${student.name || 'A job seeker'} asked you for a referral${r.role ? ` for ${r.role}` : ''}.`
+    notifyUser({
+      userId: r.professionalId,
+      type: 'referral_request',
+      title: reqTitle,
+      description: reqDesc,
+      entityType: 'referral',
+      entityId: newRequest.id,
+    }).then(({ id: notifId, error }) => {
+      if (error) {
+        logClientError(`notify_user referral_request (referral ${newRequest.id}) failed: ${error}`, 'notifications', 'error')
+        return
+      }
+      if (notifId && r.professionalId === user.id) {
+        setNotifications((prev) => [{ id: notifId, type: mapNotificationType('referral_request'), title: reqTitle, description: reqDesc, time: formatRelativeTime(new Date().toISOString()), read: false }, ...prev])
+      }
+    })
+    return true
   }, [user, student.name])
 
   const referralInflightRef = useRef(new Set<string>())
@@ -1292,7 +1275,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             })
         }
         if (act === 'accept') {
-          setNpsOpen(true)
+          if (shouldAskNps()) setNpsOpen(true)
           if (req.professionalId) {
             autoAwardOnAcceptance(r.id, req.professionalId).then((award) => {
               if (!award) logClientError(`incentive award failed for referral ${r.id}`, 'incentives', 'warning')
@@ -1466,8 +1449,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [notifications]
   )
 
-  const updateJob = useCallback(async (id: string, patch: Partial<Job>) => {
+  const jobsRef = useRef<Job[]>([])
+  jobsRef.current = jobs
+  const updateJob = useCallback(async (id: string, patch: Partial<Job>, opts?: { silent?: boolean }): Promise<boolean> => {
     const { updateJob: updateJobDb } = await loadDb()
+    const before = jobsRef.current.find((j) => j.id === id)
     setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, ...patch } : j)))
     const dbPatch: Record<string, unknown> = {}
     if (patch.title) dbPatch.title = patch.title
@@ -1479,9 +1465,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     if (patch.salary !== undefined) dbPatch.salary_range = patch.salary
     if (patch.expires_at !== undefined) dbPatch.expires_at = patch.expires_at
-    if (Object.keys(dbPatch).length > 0) updateJobDb(id, dbPatch).catch(() => {
-      toast.error('Something went wrong. Please try again.')
-    })
+    if (Object.keys(dbPatch).length === 0) return true
+    const ok = await updateJobDb(id, dbPatch).catch(() => false)
+    if (!ok) {
+      if (before) setJobs((prev) => prev.map((j) => (j.id === id ? before : j)))
+      if (!opts?.silent) toast.error('Couldn’t save the job. Try again.')
+    }
+    return ok
   }, [])
 
   const myRequests = useMemo(() => {
