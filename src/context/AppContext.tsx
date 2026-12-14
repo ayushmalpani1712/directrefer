@@ -5,16 +5,16 @@ import {
   GRADIENTS,
   type Professional,
   type ReferralRequest,
-  type ReferralStatus,
-  type PipelineStage,
   type Role,
   type Conversation,
   type Message,
   type AppNotification,
   type Job,
-  PIPELINE_STAGES,
 } from '@/data/constants'
-import { supabase, advanceReferralPipeline as dbAdvancePipeline } from '@/lib/supabase'
+import { supabase } from '@/lib/supabase'
+import { nextState, type ReferralAction, type ReferralActor } from '@/lib/referralFlow'
+import { runReferralAction } from '@/lib/referralActions'
+import { referralNotice } from '@/lib/referralNotice'
 import { sendReferralStatusEmail, sendReminderEmail } from '@/lib/email'
 import { notifyNewMessage, notifyReferralUpdate, notifyUser, requestNotificationPermission } from '@/lib/notifications'
 import { setWorkspaceCookie, getWorkspaceCookie, clearWorkspaceCookie } from '@/lib/utils'
@@ -130,11 +130,12 @@ interface AppState {
 
   requests: ReferralRequest[]
   addRequest: (r: ReferralRequest) => void
-  setRequestStatus: (id: string, status: ReferralRequest['status'], passReason?: string) => void
-  advancePipelineStage: (id: string) => void
-  submitReferral: (id: string) => void
+  referralAction: (id: string, action: ReferralAction, reason?: string) => Promise<boolean>
+  setRequestStatus: (id: string, status: ReferralRequest['status'], passReason?: string) => Promise<boolean>
+  advancePipelineStage: (id: string) => Promise<boolean>
+  submitReferral: (id: string) => Promise<boolean>
   cancelReferral: (id: string) => Promise<boolean>
-  updateApplicationStatus: (id: string, status: 'application_submitted' | 'closed') => void
+  updateApplicationStatus: (id: string, status: 'application_submitted' | 'closed') => Promise<boolean>
   referralsSentToday: number
   canSendReferral: boolean
   nextReferralReset: string
@@ -1243,90 +1244,72 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [user, student.name])
 
-  const setRequestStatus = useCallback(async (id: string, status: ReferralRequest['status'], passReason?: string) => {
-    const { updateReferralStatus, formatRelativeTime } = await loadDb()
-    // Read the current request BEFORE updating state (avoids fragile side-effect pattern)
+  const referralInflightRef = useRef(new Set<string>())
+
+  const referralAction = useCallback(async (id: string, action: ReferralAction, reason?: string): Promise<boolean> => {
     const req = requests.find((r) => r.id === id)
-    setRequests((prev) => prev.map((r) => {
-      if (r.id !== id) return r
-      const updated = { ...r, status }
-      if (status === 'accepted') {
-        updated.pipelineStage = 'accepted'
-        updated.progress = 75
-      } else if (status === 'declined') {
-        updated.progress = r.progress
-      } else if (status === 'under_review') {
-        updated.pipelineStage = 'under_review'
-        updated.progress = 35
-      }
-      return updated
-    }))
-    if (req) {
-      recordStateTransition({
-        entity_type: 'referral',
-        entity_id: id,
-        from_state: req.status,
-        to_state: status,
-        triggered_by: user?.id ?? null,
-        metadata: passReason ? { reason: passReason } : null,
-      }).catch((e) => {
-        console.error('[state-history] referral transition failed:', e)
-        logClientError(`state_history referral ${req.status} → ${status} failed: ${e instanceof Error ? e.message : String(e)}`, 'state-history', 'error')
-        toast.warning('Referral updated — but the audit trail entry could not be recorded')
-      })
-      const dbStatus = status === 'declined' ? 'rejected' : status === 'requested' ? 'pending' : status
-      if (status === 'accepted' || status === 'declined' || status === 'under_review') {
-        updateReferralStatus(id, dbStatus as 'accepted' | 'rejected' | 'under_review', passReason).catch(() => {
-          toast.error('Something went wrong. Please try again.')
-        })
-      }
-      if (user && req.requesterId) {
-        const statusTitle = `Referral ${status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, ' ')}`
-        const statusDesc = `Your referral request for ${req.role} has been ${status.replace(/_/g, ' ')}`
-        notifyUser({
-          userId: req.requesterId,
-          type: `referral_${status}`,
-          title: statusTitle,
-          description: statusDesc,
-          entityType: 'referral',
-          entityId: id,
-        }).then(({ id: notifId, error }) => {
-          if (error) {
-            console.error('[notifications] referral status delivery failed:', error)
-            logClientError(`notify_user referral_${status} (referral ${id}) failed: ${error}`, 'notifications', 'error')
-            toast.warning('Referral updated — but the notification to the requester could not be delivered')
-            return
-          }
-          if (notifId) {
-            setNotifications((prev) => [{
-              id: notifId,
-              type: mapNotificationType(`referral_${status}`),
-              title: statusTitle,
-              description: statusDesc,
-              time: formatRelativeTime(new Date().toISOString()),
-              read: false,
-            }, ...prev])
-          }
-        })
-      }
-      if (status === 'accepted') {
-        setNpsOpen(true)
-        if (req.professionalId) {
-          autoAwardOnAcceptance(id, req.professionalId).then((award) => {
-            if (!award) {
-              toast.warning('Referral accepted — but the incentive award could not be recorded')
-            }
-          })
+    if (!req || !user) return false
+    const { transitionReferral, formatRelativeTime } = await loadDb()
+    const actor: ReferralActor = req.requesterId === user.id ? 'requester' : 'professional'
+    return runReferralAction(req, action, actor, {
+      inflight: referralInflightRef.current,
+      transition: transitionReferral,
+      apply: (rid, state) => setRequests((prev) => prev.map((r) => (r.id === rid ? { ...r, ...state } : r))),
+      onError: (error) => {
+        if (error === 'conflict' || error === 'not_allowed') {
+          toast.error('This request changed in the meantime. We refreshed it for you.')
+          loadDb().then(({ fetchReferrals }) => fetchReferrals(user.id)).then(setRequests).catch(() => {})
+        } else {
+          toast.error('Couldn’t save that. Check your connection and try again.')
         }
-      }
-      if (req.studentEmail) {
-        const professional = professionals.find((p) => p.id === req.professionalId)
-        const proName = professional?.name || 'the professional'
-        sendReferralStatusEmail(req.studentEmail, req.student, proName, req.role, status === 'declined' ? 'rejected' : status as 'accepted' | 'rejected')
-          .catch(() => { toast.error('Failed to send status email') })
-      }
-    }
+      },
+      afterCommit: (r, act, state) => {
+        recordStateTransition({
+          entity_type: 'referral',
+          entity_id: r.id,
+          from_state: r.status,
+          to_state: state.status,
+          triggered_by: user.id,
+          metadata: reason ? { reason } : null,
+        }).catch((e) => {
+          logClientError(`state_history referral ${r.status} → ${state.status} failed: ${e instanceof Error ? e.message : String(e)}`, 'state-history', 'error')
+        })
+        const pro = professionals.find((p) => p.id === req.professionalId)
+        const proName = pro?.name || 'The professional'
+        const toRequester = actor === 'professional'
+        const recipient = toRequester ? req.requesterId : req.professionalId
+        const message = referralNotice(act, { role: req.role, student: req.student, proName })
+        if (recipient && message) {
+          notifyUser({ userId: recipient, type: message.type, title: message.title, description: message.description, entityType: 'referral', entityId: r.id })
+            .then(({ id: notifId, error }) => {
+              if (error) {
+                logClientError(`notify_user ${message.type} (referral ${r.id}) failed: ${error}`, 'notifications', 'error')
+                return
+              }
+              if (notifId && recipient === user.id) {
+                setNotifications((prev) => [{ id: notifId, type: mapNotificationType(message.type), title: message.title, description: message.description, time: formatRelativeTime(new Date().toISOString()), read: false }, ...prev])
+              }
+            })
+        }
+        if (act === 'accept') {
+          setNpsOpen(true)
+          if (req.professionalId) {
+            autoAwardOnAcceptance(r.id, req.professionalId).then((award) => {
+              if (!award) logClientError(`incentive award failed for referral ${r.id}`, 'incentives', 'warning')
+            })
+          }
+        }
+        if ((act === 'accept' || act === 'decline') && req.studentEmail) {
+          sendReferralStatusEmail(req.studentEmail, req.student, proName, req.role, act === 'accept' ? 'accepted' : 'rejected').catch(() => {})
+        }
+      },
+    }, reason)
   }, [requests, professionals, user, setNpsOpen])
+
+  const setRequestStatus = useCallback((id: string, status: ReferralRequest['status'], passReason?: string) => {
+    const action: ReferralAction | null = status === 'accepted' ? 'accept' : status === 'declined' ? 'decline' : status === 'under_review' ? 'review' : null
+    return action ? referralAction(id, action, passReason) : Promise.resolve(false)
+  }, [referralAction])
 
   // Auto-reminder: send reminder emails for pending referrals older than 3 days (once per session)
   const reminderSentRef = useRef(false)
@@ -1359,156 +1342,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [requests, professionals, user])
 
   const advancePipelineStage = useCallback((id: string) => {
-    const current = requests.find((r) => r.id === id)
-    if (!current) return
-    const stages = PIPELINE_STAGES.map((s) => s.key)
-    const currentIdx = stages.indexOf(current.pipelineStage)
-    if (currentIdx < stages.length - 1) {
-      const nextStage = stages[currentIdx + 1]
-      setRequests((prev) => prev.map((r) => {
-        if (r.id !== id) return r
-        return { ...r, pipelineStage: nextStage, progress: Math.round(((currentIdx + 1) / (stages.length - 1)) * 100) }
-      }))
-      dbAdvancePipeline(id, nextStage).catch(() => {
-        toast.error('Something went wrong. Please try again.')
-        setRequests((prev) => prev.map((r) => {
-          if (r.id !== id) return r
-          return { ...r, pipelineStage: current.pipelineStage, progress: current.progress }
-        }))
-      })
-      recordStateTransition({
-        entity_type: 'referral',
-        entity_id: id,
-        from_state: current.pipelineStage,
-        to_state: nextStage,
-        triggered_by: user?.id ?? null,
-      }).catch(() => {})
-    }
-  }, [requests])
-
-  const submitReferral = useCallback(async (id: string) => {
-    const { submitReferral: submitReferralDb, formatRelativeTime } = await loadDb()
     const req = requests.find((r) => r.id === id)
-    setRequests((prev) => prev.map((r) => {
-      if (r.id !== id) return r
-      return { ...r, status: 'referral_submitted' as ReferralStatus, pipelineStage: 'referral_submitted' as PipelineStage, progress: 85 }
-    }))
-    submitReferralDb(id).catch(() => {
-      toast.error('Something went wrong. Please try again.')
-      setRequests((prev) => prev.map((r) => {
-        if (r.id !== id) return r
-        return { ...r, status: 'accepted' as ReferralStatus, pipelineStage: 'accepted' as PipelineStage, progress: 75 }
-      }))
-    })
-    // V2: Record state transition
-    try {
-      const { recordReferralTransition } = await import('@/lib/v2/api')
-      recordReferralTransition(id, 'accepted', 'referral_submitted', user?.id ?? '')
-    } catch {
-      // Non-critical
-    }
-    if (req?.requesterId) {
-      const submittedTitle = 'Referral Submitted'
-      const submittedDesc = `Your referral for ${req.role} has been submitted to the company`
-      notifyUser({
-        userId: req.requesterId,
-        type: 'referral_submitted',
-        title: submittedTitle,
-        description: submittedDesc,
-        entityType: 'referral',
-        entityId: id,
-      }).then(({ id: notifId, error }) => {
-        if (error) {
-          console.error('[notifications] referral_submitted delivery failed:', error)
-          logClientError(`notify_user referral_submitted (referral ${id}) failed: ${error}`, 'notifications', 'error')
-          toast.warning('Referral submitted — but the notification to the requester could not be delivered')
-          return
-        }
-        if (notifId) {
-          setNotifications((prev) => [{
-            id: notifId,
-            type: mapNotificationType('referral_submitted'),
-            title: submittedTitle,
-            description: submittedDesc,
-            time: formatRelativeTime(new Date().toISOString()),
-            read: false,
-          }, ...prev])
-        }
-      })
-    }
-  }, [requests])
+    if (!req) return Promise.resolve(false)
+    const next = (['review', 'accept', 'submit'] as ReferralAction[]).find((a) => nextState(req.status, a, 'professional'))
+    return next ? referralAction(id, next) : Promise.resolve(false)
+  }, [requests, referralAction])
 
-  const cancelReferral = useCallback(async (id: string): Promise<boolean> => {
-    const { cancelReferral: cancelReferralDb } = await loadDb()
-    const req = requests.find((r) => r.id === id)
-    setRequests((prev) => prev.map((r) => {
-      if (r.id !== id) return r
-      return { ...r, status: 'declined' as ReferralStatus, pipelineStage: 'closed' as PipelineStage, progress: 0 }
-    }))
-    const ok = await cancelReferralDb(id).catch(() => false)
-    if (!ok) {
-      toast.error('Could not cancel the request. Please try again.')
-      if (req) {
-        setRequests((prev) => prev.map((r) => {
-          if (r.id !== id) return r
-          return { ...r, status: req.status, pipelineStage: req.pipelineStage, progress: req.progress }
-        }))
-      }
-      return false
-    }
-    return true
-  }, [requests])
+  const submitReferral = useCallback((id: string) => referralAction(id, 'submit'), [referralAction])
 
-  const updateApplicationStatus = useCallback(async (id: string, newStatus: 'application_submitted' | 'closed') => {
-    const { updateApplicationStatus: updateAppStatusDb, formatRelativeTime } = await loadDb()
-    const req = requests.find((r) => r.id === id)
-    setRequests((prev) => prev.map((r) => {
-      if (r.id !== id) return r
-      const progress = newStatus === 'application_submitted' ? 95 : 100
-      return { ...r, status: newStatus as ReferralStatus, pipelineStage: newStatus as PipelineStage, progress }
-    }))
-    updateAppStatusDb(id, newStatus).catch(() => {
-      toast.error('Something went wrong. Please try again.')
-      if (req) {
-        setRequests((prev) => prev.map((r) => {
-          if (r.id !== id) return r
-          return { ...r, status: req.status, pipelineStage: req.pipelineStage, progress: req.progress }
-        }))
-      }
-    })
-    if (req?.professionalId) {
-      const appStatusType = newStatus === 'application_submitted' ? 'application_submitted' : 'referral_closed'
-      const appStatusTitle = newStatus === 'application_submitted' ? 'Application Submitted' : 'Referral Closed'
-      const appStatusDesc = newStatus === 'application_submitted'
-        ? `${req.student} has applied for ${req.role}`
-        : `The referral process for ${req.role} has been closed`
-      notifyUser({
-        userId: req.professionalId,
-        type: appStatusType,
-        title: appStatusTitle,
-        description: appStatusDesc,
-        entityType: 'referral',
-        entityId: id,
-      }).then(({ id: notifId, error }) => {
-        if (error) {
-          console.error('[notifications] application status delivery failed:', error)
-          logClientError(`notify_user ${appStatusType} (referral ${id}) failed: ${error}`, 'notifications', 'error')
-          toast.warning('Referral updated — but the notification to the professional could not be delivered')
-          return
-        }
-        if (notifId) {
-          setNotifications((prev) => [{
-            id: notifId,
-            type: mapNotificationType(appStatusType),
-            title: appStatusTitle,
-            description: appStatusDesc,
-            time: formatRelativeTime(new Date().toISOString()),
-            read: false,
-          }, ...prev])
-        }
-      })
-    }
-  }, [requests])
+  const cancelReferral = useCallback((id: string) => referralAction(id, 'cancel'), [referralAction])
+
+  const updateApplicationStatus = useCallback(
+    (id: string, newStatus: 'application_submitted' | 'closed') => referralAction(id, newStatus === 'application_submitted' ? 'mark_applied' : 'close'),
+    [referralAction],
+  )
 
   const sendMessage = useCallback(async (conversationId: string, text: string, kind: 'text' | 'file' = 'text', fileUrl?: string, fileName?: string) => {
     const { sendMessage: sendMessageDb } = await loadDb()
@@ -1591,8 +1438,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return null
     }
     // Refresh conversations list so the new conversation appears
-    const updatedConvs = await fetchConversations(user.id)
-    setConversations(updatedConvs)
+    const updatedConvs = await fetchConversations(user.id).catch(() => null)
+    if (updatedConvs) setConversations(updatedConvs)
     return convId
   }, [user])
 
@@ -1797,6 +1644,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     requests,
     addRequest,
+    referralAction,
     setRequestStatus,
     advancePipelineStage,
     submitReferral,
@@ -1844,7 +1692,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     role, roleLoaded, roleUnknown, authed, loading, logout, isAdmin, viewingAs, setViewingAs, professionals, updateProfessional, updateRecruiter,
     student, updateStudent, addStudentCertification, removeStudentCertification, addStudentAchievement, removeStudentAchievement, addStudentProject, removeStudentProject, replaceStudentProject, addStudentSkill, removeStudentSkill, addStudentExperience, removeStudentExperience, addStudentEducation, removeStudentEducation, setStudentResume, removeStudentResume,
     bookmarks, toggleBookmark, savedCandidates, toggleCandidate,
-    requests, addRequest, setRequestStatus, advancePipelineStage, submitReferral, cancelReferral, updateApplicationStatus, referralsSentToday, canSendReferral, nextReferralReset,
+    requests, addRequest, referralAction, setRequestStatus, advancePipelineStage, submitReferral, cancelReferral, updateApplicationStatus, referralsSentToday, canSendReferral, nextReferralReset,
     conversations, setConversations, sendMessage, markConversationRead, startConversation,
     notifications, markNotificationRead, markAllNotificationsRead, unreadNotificationCount,
     jobs, setJobs, updateJob, candidates, refreshCandidates,

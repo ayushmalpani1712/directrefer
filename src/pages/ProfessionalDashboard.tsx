@@ -286,10 +286,10 @@ export default function ProfessionalDashboard() {
                         {r.note && <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">"{r.note}"</p>}
                       </div>
                       <div className="flex gap-2 shrink-0">
-                        <Button size="sm" className="rounded-lg bg-emerald-600 hover:bg-emerald-700" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setRequestStatus(r.id, 'accepted'); toast.success(`Accepted ${r.student}'s request`) }}>
+                        <Button size="sm" className="rounded-lg bg-emerald-600 hover:bg-emerald-700" onClick={async (e) => { e.preventDefault(); e.stopPropagation(); if (await setRequestStatus(r.id, 'accepted')) toast.success(`Accepted ${r.student}'s request`) }}>
                           <CheckCheck className="mr-1 h-3.5 w-3.5" /> Accept
                         </Button>
-                        <Button size="sm" variant="outline" className="rounded-lg" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setRequestStatus(r.id, 'declined'); toast('Request declined') }}>
+                        <Button size="sm" variant="outline" className="rounded-lg" onClick={async (e) => { e.preventDefault(); e.stopPropagation(); if (await setRequestStatus(r.id, 'declined')) toast('Request declined') }}>
                           <XCircle className="mr-1 h-3.5 w-3.5" /> Decline
                         </Button>
                       </div>

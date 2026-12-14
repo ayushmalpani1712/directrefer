@@ -1,0 +1,27 @@
+import type { ReferralAction } from './referralFlow'
+
+export interface ReferralNotice {
+  type: string
+  title: string
+  description: string
+}
+
+export function referralNotice(action: ReferralAction, ctx: { role: string; student: string; proName: string }): ReferralNotice | null {
+  const role = ctx.role || 'the role'
+  switch (action) {
+    case 'review':
+      return { type: 'referral_under_review', title: 'Your request is being reviewed', description: `${ctx.proName} is looking at your request for ${role}.` }
+    case 'accept':
+      return { type: 'referral_accepted', title: 'Referral request accepted', description: `${ctx.proName} agreed to refer you for ${role}.` }
+    case 'decline':
+      return { type: 'referral_declined', title: 'Referral request declined', description: `${ctx.proName} can’t refer you for ${role} this time. Try another professional at the company.` }
+    case 'submit':
+      return { type: 'referral_submitted', title: 'Referral submitted', description: `${ctx.proName} submitted your referral for ${role}. Apply on the company site, then mark it as applied.` }
+    case 'cancel':
+      return { type: 'referral_withdrawn', title: 'Request withdrawn', description: `${ctx.student} withdrew their request for ${role}.` }
+    case 'mark_applied':
+      return { type: 'application_submitted', title: 'Candidate applied', description: `${ctx.student} applied for ${role} after your referral.` }
+    case 'close':
+      return { type: 'referral_closed', title: 'Referral closed', description: `${ctx.student} closed the referral for ${role}.` }
+  }
+}

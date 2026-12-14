@@ -46,11 +46,9 @@ function InlinePipeline({ stage, requestId }: { stage: PipelineStage; requestId:
   const currentIdx = PIPELINE_STAGES.findIndex((s) => s.key === stage)
   const isLast = currentIdx >= PIPELINE_STAGES.length - 1
 
-  const handleAdvance = () => {
-    if (!isLast) {
-      advancePipelineStage(requestId)
-      const nextStage = PIPELINE_STAGES[currentIdx + 1]
-      toast.success(`Advanced to "${nextStage.label}" — candidate notified`)
+  const handleAdvance = async () => {
+    if (!isLast && (await advancePipelineStage(requestId))) {
+      toast.success('Moved to the next step. The candidate was notified.')
     }
   }
 
@@ -321,8 +319,8 @@ export default function ReferralInbox() {
   const counts = (s: ReferralStatus) => inbox.filter((r) => r.status === s).length
 
   const handleAcceptWithScreening = useCallback(async (requestId: string, studentName: string, requesterId?: string) => {
-    setRequestStatus(requestId, 'accepted')
-    toast.success(`Accepted ${studentName} — they'll be notified`)
+    if (!(await setRequestStatus(requestId, 'accepted'))) return
+    toast.success(`Accepted ${studentName}. They'll be notified.`)
     if (ME.id) {
       onReferralAccepted(ME.id).catch(() => {})
     }
@@ -408,7 +406,7 @@ export default function ReferralInbox() {
                   screeningResult={screeningResults[r.id]}
                   onAccept={() => handleAcceptWithScreening(r.id, r.student, r.requesterId)}
                   onDecline={() => setPassDialog({ requestId: r.id, studentName: r.student })}
-                  onSubmitReferral={() => { submitReferral(r.id); toast.success(`Referral submitted for ${r.student}`) }}
+                  onSubmitReferral={async () => { if (await submitReferral(r.id)) toast.success(`Referral submitted for ${r.student}`) }}
                   onMessage={async () => { if (!r.requesterId) return; const convId = await startConversation(r.requesterId); if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`) }}
                   onResume={() => r.studentResumeUrl && setViewingResume({ url: r.studentResumeUrl, name: `${r.student}_Resume.pdf` })}
                 />
@@ -435,9 +433,9 @@ export default function ReferralInbox() {
             </div>
             <div className="flex justify-end gap-2 mt-4">
               <Button variant="outline" onClick={() => { setPassDialog(null); setPassReason('') }}>Cancel</Button>
-              <Button variant="destructive" onClick={() => {
+              <Button variant="destructive" onClick={async () => {
                 if (passDialog) {
-                  setRequestStatus(passDialog.requestId, 'declined', passReason || undefined)
+                  if (!(await setRequestStatus(passDialog.requestId, 'declined', passReason || undefined))) return
                   toast.success(`Declined ${passDialog.studentName}${passReason ? ` — ${DECLINE_REASONS.find((r) => r.value === passReason)?.label || passReason}` : ''}`)
                   if (ME.id) {
                     onReferralRejected(ME.id).catch(() => {})
@@ -569,7 +567,7 @@ export default function ReferralInbox() {
                         </>
                       ) : r.status === 'accepted' ? (
                         <>
-                          <Button size="sm" className="rounded-lg bg-violet-600 hover:bg-violet-700" onClick={() => { submitReferral(r.id); toast.success(`Referral submitted for ${r.student}`) }}>
+                          <Button size="sm" className="rounded-lg bg-violet-600 hover:bg-violet-700" onClick={async () => { if (await submitReferral(r.id)) toast.success(`Referral submitted for ${r.student}`) }}>
                             <FileCheck className="mr-1.5 h-3.5 w-3.5" /> Submit Referral
                           </Button>
                           <Button size="sm" variant="outline" className="rounded-lg" disabled={!r.requesterId} onClick={async () => { if (!r.requesterId) return; const convId = await startConversation(r.requesterId); if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`) }}>
@@ -615,9 +613,9 @@ export default function ReferralInbox() {
           </div>
           <div className="flex justify-end gap-2 mt-4">
             <Button variant="outline" onClick={() => { setPassDialog(null); setPassReason('') }}>Cancel</Button>
-            <Button variant="destructive" onClick={() => {
+            <Button variant="destructive" onClick={async () => {
               if (passDialog) {
-                setRequestStatus(passDialog.requestId, 'declined', passReason || undefined)
+                if (!(await setRequestStatus(passDialog.requestId, 'declined', passReason || undefined))) return
                 toast.success(`Declined ${passDialog.studentName}${passReason ? ` — ${DECLINE_REASONS.find((r) => r.value === passReason)?.label || passReason}` : ''}`)
                 if (ME.id) {
                   onReferralRejected(ME.id).catch(() => {})

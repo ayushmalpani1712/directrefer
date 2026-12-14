@@ -386,7 +386,8 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
       .or(`requester_id.eq.${userId},professional_id.eq.${userId}`)
       .order('created_at', { ascending: false })
 
-    if (error || !data) return []
+    if (error) throw error
+    if (!data) return []
 
     const allUserIds = [...new Set(data.flatMap(r => [r.requester_id, r.professional_id]).filter(Boolean))]
     const { data: userRows } = allUserIds.length > 0
@@ -453,7 +454,7 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
     })
   } catch (err) {
     console.error('fetchReferrals failed:', err)
-    return []
+    throw err
   }
 }
 
@@ -559,115 +560,6 @@ export async function transitionReferral(
   }
 }
 
-export async function updateReferralStatus(
-  referralId: string,
-  status: 'accepted' | 'rejected' | 'under_review',
-  passReason?: string
-): Promise<boolean> {
-  try {
-    const update: Record<string, unknown> = {}
-    if (status === 'accepted') {
-      update.status = 'accepted'
-      update.pipeline_stage = 'accepted'
-      update.progress = 75
-    } else if (status === 'rejected') {
-      update.status = 'rejected'
-      if (passReason) update.pass_reason = passReason
-    } else if (status === 'under_review') {
-      update.status = 'pending'
-      update.pipeline_stage = 'under_review'
-      update.progress = 35
-    }
-    const { error } = await supabase
-      .from('referrals')
-      .update(update)
-      .eq('id', referralId)
-
-    return !error
-  } catch (err) {
-    console.error('updateReferralStatus failed:', err)
-    return false
-  }
-}
-
-export async function submitReferral(
-  referralId: string
-): Promise<boolean> {
-  try {
-    const { error } = await supabase
-      .from('referrals')
-      .update({
-        status: 'referral_submitted',
-        pipeline_stage: 'referral_submitted',
-        progress: 85,
-      })
-      .eq('id', referralId)
-    return !error
-  } catch (err) {
-    console.error('submitReferral failed:', err)
-    return false
-  }
-}
-
-export async function cancelReferral(
-  referralId: string
-): Promise<boolean> {
-  try {
-    const { data, error } = await supabase
-      .from('referrals')
-      .update({
-        status: 'expired',
-        pipeline_stage: 'closed',
-        progress: 0,
-      })
-      .eq('id', referralId)
-      .select('id')
-    if (error) {
-      console.error('cancelReferral failed:', error)
-      return false
-    }
-    // A 0-row UPDATE (e.g. RLS filtering the row out) is NOT a Postgres error —
-    // treat it as failure so callers roll back instead of false-succeeding.
-    return (data?.length ?? 0) > 0
-  } catch (err) {
-    console.error('cancelReferral failed:', err)
-    return false
-  }
-}
-
-export async function updateApplicationStatus(
-  referralId: string,
-  status: 'application_submitted' | 'closed'
-): Promise<boolean> {
-  try {
-    const update: Record<string, unknown> = { status }
-    if (status === 'application_submitted') {
-      update.pipeline_stage = 'application_submitted'
-      update.progress = 95
-    } else if (status === 'closed') {
-      update.pipeline_stage = 'closed'
-      update.progress = 100
-    }
-    const { error } = await supabase
-      .from('referrals')
-      .update(update)
-      .eq('id', referralId)
-
-    if (!error && (status === 'closed' || status === 'application_submitted')) {
-      supabase.rpc('mark_referral_proven', { p_referral: referralId })
-        .then(({ error: rpcErr }) => {
-          if (rpcErr && rpcErr.code !== '42883') {
-            console.warn('mark_referral_proven failed:', rpcErr.message)
-          }
-        })
-    }
-    return !error
-  } catch (err) {
-    console.error('updateApplicationStatus failed:', err)
-    return false
-  }
-}
-
 export type VouchError =
   | 'sign_in_required' | 'no_self_vouch' | 'already_vouched'
   | 'no_interaction' | 'rate_limited' | 'not_professional'
@@ -725,7 +617,8 @@ export async function fetchConversations(userId: string): Promise<Conversation[]
 
     const { data: convRows, error: convError } = await query
 
-    if (convError || !convRows) return []
+    if (convError) throw convError
+    if (!convRows) return []
 
     const allUserIds = [...new Set(convRows.flatMap(c => [c.user_a_id, c.user_b_id]).filter(Boolean))]
     const { data: userRows } = allUserIds.length > 0
@@ -807,7 +700,7 @@ export async function fetchConversations(userId: string): Promise<Conversation[]
     return conversations
   } catch (err) {
     console.error('fetchConversations failed:', err)
-    return []
+    throw err
   }
 }
 

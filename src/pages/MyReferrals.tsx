@@ -227,12 +227,12 @@ export default function MyReferrals() {
                           <LinkedInShareButton role={r.role} company={proCompany} professionalName={proName} size="sm" showCopy={false} />
                         )}
                         {r.status === 'referral_submitted' && (
-                          <Button size="sm" className="rounded-full bg-cyan-600 hover:bg-cyan-700" onClick={() => { updateApplicationStatus(r.id, 'application_submitted'); toast.success('Marked as applied') }}>
+                          <Button size="sm" className="rounded-full bg-cyan-600 hover:bg-cyan-700" onClick={async () => { if (await updateApplicationStatus(r.id, 'application_submitted')) toast.success('Marked as applied') }}>
                             <Send className="mr-1.5 h-3.5 w-3.5" /> Applied
                           </Button>
                         )}
                         {(r.status === 'requested' || r.status === 'under_review') && (
-                          <Button variant="outline" size="sm" className="rounded-full text-rose-500 hover:text-rose-600 hover:bg-rose-500/10" onClick={async () => { if (await cancelReferral(r.id)) toast.success('Request cancelled') }}>
+                          <Button variant="outline" size="sm" className="rounded-full text-rose-500 hover:text-rose-600 hover:bg-rose-500/10" onClick={async () => { if (await cancelReferral(r.id)) toast.success('Request withdrawn') }}>
                             <Ban className="mr-1.5 h-3.5 w-3.5" /> Cancel
                           </Button>
                         )}

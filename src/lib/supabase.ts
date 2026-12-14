@@ -50,14 +50,3 @@ export const supabase = createClient(
   }
 )
 
-export async function advanceReferralPipeline(
-  referralId: string,
-  pipelineStage: string
-) {
-  const { error } = await supabase
-    .from('referrals')
-    .update({ pipeline_stage: pipelineStage })
-    .eq('id', referralId)
-
-  return { error: error?.message }
-}
