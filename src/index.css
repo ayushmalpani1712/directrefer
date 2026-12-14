@@ -31,6 +31,8 @@
     --ring: 227 79% 61%;
     --radius: 0.625rem;
     --primary-strong: 227 70% 54%;
+    --primary-fill: 227 70% 54%;
+    --primary-ink: 227 79% 68%;
     --info: 213 94% 68%;
     --success: 152 60% 48%;
     --warning: 38 92% 56%;
@@ -156,6 +158,8 @@
     --input: 240 6% 90%;
     --ring: 227 77% 56%;
     --primary-strong: 227 77% 48%;
+    --primary-fill: var(--primary);
+    --primary-ink: var(--primary);
     --error: 0 72% 45%;
     --surface: 240 10% 4% / 0.02;
     --surface-hover: 240 10% 4% / 0.04;
@@ -790,4 +794,9 @@ img[loading="lazy"]:not([data-src]) {
     transform: scale(0.99);
     transition: transform 0.1s ease;
   }
+}
+
+html[data-route="login"] {
+  --primary-fill: var(--primary);
+  --primary-ink: var(--primary);
 }

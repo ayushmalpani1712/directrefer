@@ -173,7 +173,7 @@ export function AdminVideoReview({
                   </div>
                 ))}
                 {timestampNotes.length === 0 && (
-                  <p className="text-xs text-muted-foreground/50">No timestamp notes yet</p>
+                  <p className="text-xs text-muted-foreground">No timestamp notes yet</p>
                 )}
               </div>
             </div>

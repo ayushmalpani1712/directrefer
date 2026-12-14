@@ -75,7 +75,7 @@ function SampleStepper({ reached }: { reached: number }) {
       {SAMPLE_STEPS.map((step, i) => (
         <div key={step} className="flex-1 text-center">
           <div className={`mb-1.5 h-1.5 rounded-full ${i <= reached ? 'bg-primary' : 'bg-[rgba(255,255,255,0.07)]'}`} />
-          <span className={`text-[10px] ${i <= reached ? 'text-primary' : 'text-muted-foreground/60'}`}>{step}</span>
+          <span className={`text-[10px] ${i <= reached ? 'text-primary' : 'text-muted-foreground'}`}>{step}</span>
         </div>
       ))}
     </div>
@@ -110,8 +110,8 @@ function ProfessionalsTab() {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2 rounded-lg bg-[rgba(255,255,255,0.05)] px-3 py-2">
-        <Search className="h-3.5 w-3.5 text-muted-foreground/60" aria-hidden />
-        <span className="text-xs text-muted-foreground/70">Search by company, skill or role</span>
+        <Search className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+        <span className="text-xs text-muted-foreground">Search by company, skill or role</span>
       </div>
       {pros.map((p) => (
         <div key={p.role} className="flex items-center gap-3 rounded-xl bg-[rgba(255,255,255,0.05)] p-3">
@@ -165,8 +165,8 @@ function InteractiveMock() {
         </div>
         <div className="flex border-b border-[rgba(255,255,255,0.05)] bg-[rgba(255,255,255,0.01)] px-2 gap-1">
           {MOCK_TABS.map(tab => (
-            <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-[11px] font-medium transition-all ${activeTab === tab.id ? 'bg-[rgba(255,255,255,0.05)] text-white border-t border-x border-[rgba(255,255,255,0.06)]' : 'text-muted-foreground/50 hover:text-muted-foreground'}`}>
-              <tab.icon className="h-3 w-3" />
+            <button key={tab.id} type="button" aria-label={tab.label} aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)} className={`flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-[11px] font-medium transition-all ${activeTab === tab.id ? 'bg-[rgba(255,255,255,0.05)] text-white border-t border-x border-[rgba(255,255,255,0.06)]' : 'text-muted-foreground hover:text-foreground'}`}>
+              <tab.icon className="h-3 w-3" aria-hidden="true" />
               <span className="hidden sm:inline">{tab.label}</span>
             </button>
           ))}
@@ -292,7 +292,7 @@ export default function Landing() {
         {/* ── 2. Social Proof Bar ── */}
         <section className="border-t border-border/50 px-4 py-6 sm:py-8">
           <div className="mx-auto max-w-4xl">
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-muted-foreground/70">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-muted-foreground">
               <span className="flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-primary/70" /> Direct connections</span>
               <span className="hidden sm:inline text-border">{'\u2022'}</span>
               <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary/70" /> Verified profiles</span>
@@ -573,8 +573,8 @@ export default function Landing() {
             </div>
           </div>
           <div className="mt-10 border-t border-border/50 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="text-[11px] text-muted-foreground/50">&copy; {new Date().getFullYear()} DirectRefer</p>
-            <p className="text-[11px] text-muted-foreground/50">Made with care in India</p>
+            <p className="text-[11px] text-muted-foreground">&copy; {new Date().getFullYear()} DirectRefer</p>
+            <p className="text-[11px] text-muted-foreground">Made with care in India</p>
           </div>
         </div>
       </footer>

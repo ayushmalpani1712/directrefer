@@ -575,11 +575,11 @@ export default function AdminUsers() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Full Name</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Full Name</label>
                 <input value={masterEditName} onChange={(e) => setMasterEditName(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Role</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Role</label>
                 <select value={masterEditRole} onChange={(e) => setMasterEditRole(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
                   <option value="student">Student</option>
                   <option value="professional">Professional</option>
@@ -590,17 +590,17 @@ export default function AdminUsers() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Bio / Headline</label>
+              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Bio / Headline</label>
               <textarea value={masterEditBio} onChange={(e) => setMasterEditBio(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none" />
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">City</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">City</label>
                 <input value={masterEditCity} onChange={(e) => setMasterEditCity(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">LinkedIn</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">LinkedIn</label>
                 <input value={masterEditLinkedin} onChange={(e) => setMasterEditLinkedin(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
             </div>
@@ -611,7 +611,7 @@ export default function AdminUsers() {
                 <span className="text-sm font-medium"><BadgeCheck className="mr-1 inline h-3.5 w-3.5 text-sky-500" />Verified</span>
               </label>
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Status</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Status</label>
                 <select value={masterEditStatus} onChange={(e) => setMasterEditStatus(e.target.value)} className="mt-1 rounded-lg border border-border bg-background px-3 py-2 text-sm">
                   <option value="active">Active</option>
                   <option value="suspended">Suspended</option>

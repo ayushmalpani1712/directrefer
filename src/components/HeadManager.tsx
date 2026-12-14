@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useApp } from '@/context/AppContext'
 import { supabase } from '@/lib/supabase'
 import { routeMeta } from '@/lib/seo'
+import { markRoute } from '@/lib/routeAttr'
 
 const APP_TITLES: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -31,6 +32,10 @@ export function HeadManager() {
   const { visibleProfessionals = [] } = useApp()
   const [companyMeta, setCompanyMeta] = useState<{ title: string; description: string } | null>(null)
   const [personMeta, setPersonMeta] = useState<{ title: string; description: string } | null>(null)
+
+  useLayoutEffect(() => {
+    markRoute(pathname)
+  }, [pathname])
 
   useEffect(() => {
     const m = pathname.match(/^\/professionals\/([^/]+)$/)

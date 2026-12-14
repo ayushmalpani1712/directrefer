@@ -208,7 +208,7 @@ function ResumeStep({
   return (
     <div className="space-y-4">
       <div className="rounded-lg border-2 border-dashed border-border p-8 text-center">
-        <FileText className="mx-auto size-10 text-muted-foreground/40" />
+        <FileText className="mx-auto size-10 text-muted-foreground" />
         {fileName ? (
           <p className="mt-2 text-sm text-foreground">{fileName}</p>
         ) : (
@@ -216,7 +216,7 @@ function ResumeStep({
             <p className="mt-2 text-sm text-muted-foreground">
               Drag & drop your resume or click to browse
             </p>
-            <p className="mt-1 text-xs text-muted-foreground/60">
+            <p className="mt-1 text-xs text-muted-foreground">
               PDF, DOC up to 5MB
             </p>
           </>

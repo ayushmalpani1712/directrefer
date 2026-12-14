@@ -371,7 +371,7 @@ export default function ScreeningQueue() {
                             <p className="text-xs text-muted-foreground mt-0.5">
                               {attempt.criteria_name} &middot; {attempt.job_title}
                             </p>
-                            <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground/70">
+                            <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
                               <span>Score: {attempt.score}/{attempt.max_score}</span>
                               <span>{new Date(attempt.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                             </div>

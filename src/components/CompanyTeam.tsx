@@ -156,7 +156,7 @@ export function CompanyTeam({ companyId, currentUserId }: CompanyTeamProps) {
         </div>
       ) : members.length === 0 ? (
         <div className="rounded-lg border border-dashed p-8 text-center">
-          <Users className="mx-auto h-10 w-10 text-muted-foreground/50" />
+          <Users className="mx-auto h-10 w-10 text-muted-foreground" />
           <p className="mt-2 text-sm text-muted-foreground">No team members yet</p>
         </div>
       ) : (

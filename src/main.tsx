@@ -14,6 +14,7 @@ import App from './App.tsx'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { reportWebVitals } from '@/lib/vitals'
 import { captureInstallPrompt } from '@/lib/install'
+import { markRoute } from '@/lib/routeAttr'
 
 captureInstallPrompt()
 
@@ -42,6 +43,8 @@ const queryClient = new QueryClient({
 })
 
 // ── Render ──────────────────────────────────────────────────
+markRoute(window.location.pathname)
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary fullScreen>

@@ -365,7 +365,7 @@ export default function ReviewerScoring() {
                           </Badge>
                           <span className="font-mono">{h.score}/100</span>
                           <span className="text-muted-foreground">by {h.reviewer_name}</span>
-                          <span className="text-muted-foreground/70 ml-auto">{new Date(h.reviewed_at).toLocaleDateString()}</span>
+                          <span className="text-muted-foreground ml-auto">{new Date(h.reviewed_at).toLocaleDateString()}</span>
                         </div>
                       ))}
                     </div>

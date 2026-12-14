@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { initials, avatarColor, type ReferralStatus } from '@/data/constants'
+import { readableInk } from '@/lib/contrast'
 
 // ── Avatar (initials-based, solid color from official palette) ─────────
 export function GAvatar({ name, userId, color, className, ring }: { name: string; userId?: string; color?: string; className?: string; ring?: boolean }) {
@@ -16,7 +17,7 @@ export function GAvatar({ name, userId, color, className, ring }: { name: string
         ring && 'ring-2 ring-background',
         className ?? 'h-10 w-10 text-sm',
       )}
-      style={{ backgroundColor: bg, color: '#F2F2F5' }}
+      style={{ backgroundColor: bg, color: readableInk(bg) }}
     >
       {initials(name)}
     </div>
@@ -89,7 +90,7 @@ export function StatCard({
             </div>
           </div>
           <div className="mt-3 truncate text-[34px] font-bold leading-none tracking-tight text-foreground">{value}</div>
-          <div className="mt-1.5 truncate text-[14px] text-muted-foreground">{label}{deltaLabel ? <span className="text-muted-foreground/50"> · {deltaLabel}</span> : null}</div>
+          <div className="mt-1.5 truncate text-[14px] text-muted-foreground">{label}{deltaLabel ? <span className="text-muted-foreground"> · {deltaLabel}</span> : null}</div>
           {spark && <div className="mt-3">{spark}</div>}
         </CardContent>
       </Card>

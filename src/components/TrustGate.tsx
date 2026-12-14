@@ -52,7 +52,7 @@ export function TrustGate({ requiredTier, children, fallback, userId }: TrustGat
             'flex flex-col items-center justify-center gap-3 text-center select-none',
             'cursor-not-allowed opacity-60',
           )}>
-            <Lock className="h-8 w-8 text-muted-foreground/50" />
+            <Lock className="h-8 w-8 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
               Requires {TIER_LABELS[requiredTier]} trust level
             </p>

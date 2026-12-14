@@ -327,7 +327,7 @@ export default function RequestReferral() {
                   ))}
                   {filtered.length === 0 && (
                     <div className="flex flex-col items-center py-12 text-center">
-                      <UserX className="h-8 w-8 text-muted-foreground/40" />
+                      <UserX className="h-8 w-8 text-muted-foreground" />
                       <p className="mt-3 text-sm font-medium">No professionals found</p>
                       <p className="mt-1 text-xs text-muted-foreground">Try a different search term</p>
                     </div>

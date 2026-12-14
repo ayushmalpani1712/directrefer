@@ -30,7 +30,7 @@ function TheProblemScene({ active }: { active: boolean }) {
   return (
     <div className="flex flex-col items-center gap-6 px-4 py-6 sm:py-10">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 10 }} transition={{ delay: 0.2 }} className="text-center">
-        <p className="text-xs sm:text-sm text-muted-foreground/70 font-medium uppercase tracking-wider">Applying cold</p>
+        <p className="text-xs sm:text-sm text-muted-foreground font-medium uppercase tracking-wider">Applying cold</p>
       </motion.div>
       <div className="w-full max-w-sm space-y-2">
         {rows.map((label, i) => (
@@ -59,7 +59,7 @@ function DiscoverScene({ active }: { active: boolean }) {
   return (
     <div className="flex flex-col gap-4 px-2 sm:px-4 py-4 sm:py-8">
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 8 }} transition={{ delay: 0.2 }} className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5">
-        <Search className="h-4 w-4 text-muted-foreground/60 shrink-0" />
+        <Search className="h-4 w-4 text-muted-foreground shrink-0" />
         <span className="text-sm text-foreground">{typed}<span className="animate-pulse text-primary">|</span></span>
         <Badge className="ml-auto shrink-0 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs"><ShieldCheck className="mr-1 h-3 w-3" /> Verified</Badge>
       </motion.div>
@@ -152,7 +152,7 @@ function TrackScene({ active }: { active: boolean }) {
           {PIPELINE_STEPS.map((label, i) => (
             <div key={label} className="flex-1 text-center">
               <motion.div className={`h-2 rounded-full mb-2 ${i < step ? 'bg-emerald-400' : 'bg-muted/30'}`} initial={{ scaleX: 0 }} animate={{ scaleX: i < step ? 1 : 0.3 }} transition={{ delay: 0.3 + i * 0.3, duration: 0.4, ease: 'easeOut' }} style={{ transformOrigin: 'left' }} />
-              <span className={`text-[9px] sm:text-xs ${i < step ? 'text-emerald-400 font-medium' : 'text-muted-foreground/50'}`}>{label}</span>
+              <span className={`text-[9px] sm:text-xs ${i < step ? 'text-emerald-400 font-medium' : 'text-muted-foreground'}`}>{label}</span>
               {i < step && (
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.5 + i * 0.3, type: 'spring' }}>
                   <CheckCircle2 className="mx-auto mt-1 h-3 w-3 text-emerald-400" />
@@ -167,7 +167,7 @@ function TrackScene({ active }: { active: boolean }) {
           <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
           <div>
             <p className="text-xs font-semibold text-emerald-400">Referral submitted!</p>
-            <p className="text-xs text-muted-foreground/60">Your professional submitted the referral</p>
+            <p className="text-xs text-muted-foreground">Your professional submitted the referral</p>
           </div>
         </motion.div>
       )}
@@ -235,7 +235,7 @@ export default function SceneCarousel() {
           </div>
         </div>
         <div className="flex items-center justify-between border-b border-border/30 bg-muted/10 px-3 sm:px-4 py-2">
-          <span className="text-xs sm:text-xs font-medium text-muted-foreground/70">{SCENES[idx].label}</span>
+          <span className="text-xs sm:text-xs font-medium text-muted-foreground">{SCENES[idx].label}</span>
           <div className="flex items-center gap-1">
             {SCENES.map((_, i) => (
               <button key={i} onClick={() => setIdx(i)} className={`h-2.5 min-w-[10px] rounded-full transition-all duration-300 ${i === idx ? 'w-7 bg-primary' : i < idx ? 'w-2.5 bg-primary/40' : 'w-2.5 bg-muted-foreground/20'}`} aria-label={`Go to scene ${i + 1}`} />
@@ -250,9 +250,9 @@ export default function SceneCarousel() {
           </AnimatePresence>
         </div>
         <div className="flex items-center justify-between border-t border-border/30 bg-muted/10 px-3 sm:px-4 py-2.5">
-          <Button variant="ghost" size="sm" className="h-11 w-11 p-0 text-muted-foreground hover:text-foreground" onClick={prev} disabled={idx === 0}><SkipBack className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="sm" className="h-11 w-11 p-0 text-muted-foreground hover:text-foreground" onClick={() => setPlaying(p => !p)}>{playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</Button>
-          <Button variant="ghost" size="sm" className="h-11 w-11 p-0 text-muted-foreground hover:text-foreground" onClick={next} disabled={idx === SCENE_COUNT - 1}><SkipForward className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="sm" className="h-11 w-11 p-0 text-muted-foreground hover:text-foreground" onClick={prev} disabled={idx === 0} aria-label="Previous step"><SkipBack className="h-4 w-4" aria-hidden="true" /></Button>
+          <Button variant="ghost" size="sm" className="h-11 w-11 p-0 text-muted-foreground hover:text-foreground" onClick={() => setPlaying(p => !p)} aria-label={playing ? 'Pause' : 'Play'}>{playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</Button>
+          <Button variant="ghost" size="sm" className="h-11 w-11 p-0 text-muted-foreground hover:text-foreground" onClick={next} disabled={idx === SCENE_COUNT - 1} aria-label="Next step"><SkipForward className="h-4 w-4" aria-hidden="true" /></Button>
         </div>
       </div>
     </div>

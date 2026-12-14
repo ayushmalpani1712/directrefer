@@ -244,11 +244,11 @@ export function VerificationModal({ open, onOpenChange, defaultTab = 'email_otp'
                     </div>
                   ) : (
                     <>
-                      <Upload className="h-8 w-8 text-muted-foreground/50" />
+                      <Upload className="h-8 w-8 text-muted-foreground" />
                       <p className="mt-2 text-sm text-muted-foreground">
                         Click to upload or drag and drop
                       </p>
-                      <p className="mt-1 text-xs text-muted-foreground/60">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         PNG, JPG, or PDF — Max 10MB
                       </p>
                     </>

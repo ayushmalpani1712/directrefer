@@ -264,16 +264,16 @@ export default function ProfessionalPublic() {
                   {pro.linkedinUrl ? (
                     <a href={pro.linkedinUrl.startsWith('http') ? pro.linkedinUrl : `https://linkedin.com/in/${pro.linkedinUrl}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-primary hover:underline transition-colors"><Linkedin className="h-4 w-4" /> LinkedIn</a>
                   ) : (
-                    <span className="flex items-center gap-1.5 text-muted-foreground/50"><Linkedin className="h-4 w-4" /> LinkedIn</span>
+                    <span className="flex items-center gap-1.5 text-muted-foreground"><Linkedin className="h-4 w-4" /> LinkedIn</span>
                   )}
                   {pro.githubUrl ? (
                     <a href={pro.githubUrl.startsWith('http') ? pro.githubUrl : `https://github.com/${pro.githubUrl}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-primary hover:underline transition-colors"><Globe className="h-4 w-4" /> Portfolio</a>
                   ) : (
-                    <span className="flex items-center gap-1.5 text-muted-foreground/50"><Globe className="h-4 w-4" /> Portfolio</span>
+                    <span className="flex items-center gap-1.5 text-muted-foreground"><Globe className="h-4 w-4" /> Portfolio</span>
                   )}
                 </>
               ) : (
-                <span className="flex items-center gap-1.5 text-muted-foreground/50"><Linkedin className="h-4 w-4" /> <Globe className="h-4 w-4" /> Profile links hidden until you're accepted</span>
+                <span className="flex items-center gap-1.5 text-muted-foreground"><Linkedin className="h-4 w-4" /> <Globe className="h-4 w-4" /> Profile links hidden until you're accepted</span>
               )}
             </div>
           </CardContent>
@@ -470,7 +470,7 @@ export default function ProfessionalPublic() {
                         <div className="text-xs text-muted-foreground">{item.label}</div>
                         <div className="text-sm font-medium text-muted-foreground">••••••••</div>
                       </div>
-                      <svg className="h-4 w-4 text-muted-foreground/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <svg className="h-4 w-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
                       </svg>
                     </div>

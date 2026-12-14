@@ -145,7 +145,7 @@ export function UserMenuList({ onAction }: { onAction?: () => void }) {
         >
           <item.icon className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
           <span className="flex-1">{item.label}</span>
-          <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
+          <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </button>
       ))}
       <button

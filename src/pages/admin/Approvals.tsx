@@ -131,7 +131,7 @@ export default function AdminApprovals() {
         <Card className="">
           <CardContent className="flex items-center justify-center p-12">
             <div className="text-center">
-              <BadgeCheck className="mx-auto h-12 w-12 text-muted-foreground/50" />
+              <BadgeCheck className="mx-auto h-12 w-12 text-muted-foreground" />
               <h3 className="mt-4 text-lg font-semibold">No Requests</h3>
               <p className="mt-2 text-sm text-muted-foreground">No verification requests to review.</p>
             </div>
@@ -349,7 +349,7 @@ function RoleChangeRequestsSection() {
         <Card className="">
           <CardContent className="flex items-center justify-center p-8">
             <div className="text-center">
-              <Shield className="mx-auto h-10 w-10 text-muted-foreground/50" />
+              <Shield className="mx-auto h-10 w-10 text-muted-foreground" />
               <p className="mt-3 text-sm text-muted-foreground">No role change requests yet.</p>
             </div>
           </CardContent>

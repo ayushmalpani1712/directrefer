@@ -61,7 +61,7 @@ function ProfileStrengthCard(props: ProfileSidebarProps) {
                   onClick={() => props.onGo(item.section)}
                   className="focus-ring flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm text-muted-foreground transition-colors duration-fast hover:bg-muted hover:text-foreground"
                 >
-                  <Circle className="h-4 w-4 shrink-0 text-muted-foreground/50" aria-hidden />
+                  <Circle className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                   <span>{item.label}</span>
                   <ChevronRight className="ml-auto h-3.5 w-3.5 opacity-60" aria-hidden />
                 </button>

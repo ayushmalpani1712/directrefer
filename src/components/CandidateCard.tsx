@@ -43,7 +43,7 @@ export default function CandidateCard({ request }: { request: ReferralRequest })
     return (
       <div className="mt-3 rounded-xl border border-border bg-muted/20 p-3.5 text-xs text-muted-foreground">
         <p className="flex items-center gap-1.5"><User className="h-3.5 w-3.5" /> This candidate hasn't completed a structured profile yet.</p>
-        <p className="mt-1 text-muted-foreground/70">Their message and resume (if attached) below are the best signal.</p>
+        <p className="mt-1 text-muted-foreground">Their message and resume (if attached) below are the best signal.</p>
       </div>
     )
   }
@@ -111,7 +111,7 @@ export default function CandidateCard({ request }: { request: ReferralRequest })
         <AffinityBadge candidate={c} />
       </div>
 
-      <div className="mt-3 flex items-center gap-1.5 text-[11px] text-muted-foreground/70">
+      <div className="mt-3 flex items-center gap-1.5 text-[11px] text-muted-foreground">
         <MapPin className="h-3 w-3" /> This snapshot is shown so you can decide quickly — contacts stay private until you accept.
       </div>
 

@@ -180,14 +180,14 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
 
       {!selectedJobId ? (
         <div className="rounded-xl border border-dashed border-border py-12 text-center">
-          <Eye className="mx-auto h-10 w-10 text-muted-foreground/40" />
+          <Eye className="mx-auto h-10 w-10 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">Select a job to view its applications</p>
         </div>
       ) : loading ? (
         <div className="space-y-3"><ListSkeleton count={3} /></div>
       ) : applications.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border py-12 text-center">
-          <Users className="mx-auto h-10 w-10 text-muted-foreground/40" />
+          <Users className="mx-auto h-10 w-10 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">No applications yet for this job</p>
         </div>
       ) : (
@@ -512,8 +512,8 @@ function RecruiterJobsManager() {
       <div className="bg-background">
         {postingPaused && <PausedNotice action="jobPostings" className="mt-3" />}
         <div className="flex justify-end pt-3">
-          <Button size="icon" className="h-11 w-11 rounded-full" onClick={() => handlePostJob()}>
-            <Plus className="h-5 w-5" />
+          <Button size="icon" className="h-11 w-11 rounded-full" onClick={() => handlePostJob()} aria-label="Post job" title="Post job">
+            <Plus className="h-5 w-5" aria-hidden="true" />
           </Button>
         </div>
 
@@ -535,7 +535,7 @@ function RecruiterJobsManager() {
               return j.title.toLowerCase().includes(q.toLowerCase())
             }).length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border py-12 text-center">
-                <Briefcase className="mx-auto h-10 w-10 text-muted-foreground/40" />
+                <Briefcase className="mx-auto h-10 w-10 text-muted-foreground" />
                 <p className="mt-3 text-sm text-muted-foreground">No job postings yet</p>
                 <Button className="mt-4 rounded-full min-h-11" onClick={() => handlePostJob()}>
                   <Plus className="mr-1.5 h-4 w-4" /> Post a job
@@ -709,14 +709,14 @@ function RecruiterJobsManager() {
 
             {!mobileAppJobId ? (
               <div className="rounded-2xl border border-dashed border-border py-12 text-center">
-                <Eye className="mx-auto h-10 w-10 text-muted-foreground/40" />
+                <Eye className="mx-auto h-10 w-10 text-muted-foreground" />
                 <p className="mt-3 text-sm text-muted-foreground">Select a job to view applications</p>
               </div>
             ) : mobileAppsLoading ? (
               <div className="space-y-3"><ListSkeleton count={3} /></div>
             ) : mobileApps.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border py-12 text-center">
-                <Users className="mx-auto h-10 w-10 text-muted-foreground/40" />
+                <Users className="mx-auto h-10 w-10 text-muted-foreground" />
                 <p className="mt-3 text-sm text-muted-foreground">No applications yet</p>
               </div>
             ) : (

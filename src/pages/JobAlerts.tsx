@@ -205,7 +205,7 @@ export default function JobAlerts() {
           {alerts.length === 0 && !showForm ? (
             <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
               <div className="flex h-20 w-20 items-center justify-center rounded-full bg-muted">
-                <BellOff className="h-10 w-10 text-muted-foreground/50" />
+                <BellOff className="h-10 w-10 text-muted-foreground" />
               </div>
               <div>
                 <p className="text-sm font-semibold">No job alerts yet</p>
@@ -305,7 +305,7 @@ export default function JobAlerts() {
 
       {alerts.length === 0 && !showForm ? (
         <EmptyState
-          illustration={<BellOff className="h-12 w-12 text-muted-foreground/50" />}
+          illustration={<BellOff className="h-12 w-12 text-muted-foreground" />}
           title="No job alerts yet"
           description="Create an alert to get notified when new jobs matching your criteria are posted."
           primaryCtaLabel="Create an alert"

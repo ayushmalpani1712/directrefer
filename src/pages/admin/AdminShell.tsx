@@ -26,7 +26,7 @@ function GroupCards({ onOpen }: { onOpen: (g: AdminNavGroup) => void }) {
               <div className="text-[15px] font-semibold text-foreground">{group.label}</div>
               <div className="mt-0.5 truncate text-[13px] text-muted-foreground">{group.description}</div>
             </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
           </button>
         )
       })}
@@ -65,7 +65,7 @@ function GroupDrawer({ group, onClose }: { group: AdminNavGroup; onClose: () => 
               >
                 <Icon className="h-5 w-5 shrink-0" />
                 <span className="flex-1">{item.label}</span>
-                <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
               </Link>
             )
           })}

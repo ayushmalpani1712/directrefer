@@ -96,7 +96,7 @@ export function ProfileHeader({
               </div>
               {editing ? (
                 <input
-                  className="mt-0.5 w-full bg-transparent border-b border-muted-foreground/30 outline-none text-sm text-muted-foreground placeholder:text-muted-foreground/40"
+                  className="mt-0.5 w-full bg-transparent border-b border-muted-foreground/30 outline-none text-sm text-muted-foreground placeholder:text-muted-foreground"
                   placeholder="e.g. Software Engineer | React & Node.js"
                   value={editHeadline}
                   onChange={(e) => setEditHeadline(e.target.value)}
@@ -107,7 +107,7 @@ export function ProfileHeader({
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted-foreground min-w-0">
                 {editing ? (
                   <input
-                    className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground/40"
+                    className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground"
                     placeholder="e.g. Pune, India"
                     value={editLocation}
                     onChange={(e) => setEditLocation(e.target.value)}
@@ -146,7 +146,7 @@ export function ProfileHeader({
                   <div className="flex items-center gap-2 min-w-0">
                     <Linkedin className="h-3.5 w-3.5 text-[#0A66C2] shrink-0" />
                     <input
-                      className="w-full bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground/40"
+                      className="w-full bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground"
                       placeholder="e.g. linkedin.com/in/yourname"
                       value={editLinkedin}
                       onChange={(e) => setEditLinkedin(e.target.value)}
@@ -155,7 +155,7 @@ export function ProfileHeader({
                   <div className="flex items-center gap-2 min-w-0">
                     <Github className="h-3.5 w-3.5 shrink-0" />
                     <input
-                      className="w-full bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground/40"
+                      className="w-full bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground"
                       placeholder="e.g. github.com/yourname"
                       value={editGithub}
                       onChange={(e) => setEditGithub(e.target.value)}

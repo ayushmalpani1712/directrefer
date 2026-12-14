@@ -59,7 +59,7 @@ export function MigrationReadiness() {
                 {ready ? (
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
                 ) : (
-                  <XCircle className="h-4 w-4 shrink-0 text-muted-foreground/40" />
+                  <XCircle className="h-4 w-4 shrink-0 text-muted-foreground" />
                 )}
                 <span className={cn('flex-1 truncate font-mono text-sm', ready ? 'font-medium' : 'text-muted-foreground')}>
                   {table}

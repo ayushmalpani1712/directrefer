@@ -66,7 +66,7 @@ export function OnboardingChecklist({ role, data, className }: { role: Role; dat
             >
               {item.done
                 ? <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />
-                : <Circle className="size-5 shrink-0 text-muted-foreground/60" aria-hidden />}
+                : <Circle className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
               <span className="min-w-0 flex-1">
                 <span className={cn('block text-sm font-medium', item.done && 'text-muted-foreground line-through decoration-muted-foreground/40')}>
                   {item.label}

@@ -183,42 +183,45 @@ function FileAttachment({ fileInfo, isMe }: { fileInfo: FileInfo; isMe: boolean 
 
   return (
     <>
-      <button
-        type="button"
-        onClick={handlePreviewClick}
+      <div
         className={cn(
-          'flex items-center gap-3 rounded-2xl border p-3 text-left transition-all max-w-[85vw] sm:max-w-[300px]',
-          hasUrl ? 'hover:scale-[1.01] hover:shadow-md cursor-pointer' : 'cursor-default opacity-80',
+          'flex items-center gap-1 rounded-2xl border p-1.5 transition-all max-w-[85vw] sm:max-w-[300px]',
+          hasUrl ? 'hover:scale-[1.01] hover:shadow-md' : 'opacity-80',
           isMe ? 'border-primary/30 bg-primary/10 hover:bg-primary/15' : 'border-border bg-muted/60 hover:bg-muted/80'
         )}
       >
-        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg', colorClass)}>
-          <Icon className="h-5 w-5" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="text-sm font-medium truncate">{name}</div>
-          <div className="text-[11px] text-muted-foreground">
-            {hasUrl ? (
-              <span className="flex items-center gap-1">
-                {isPdfFile(name) ? 'Click to preview' : 'Click to open'}
-                <span className="text-muted-foreground/60">· {getFileExtension(name).toUpperCase()}</span>
-              </span>
-            ) : 'Shared without file data'}
+        <button
+          type="button"
+          onClick={handlePreviewClick}
+          className={cn('flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1.5 text-left focus-ring', hasUrl ? 'cursor-pointer' : 'cursor-default')}
+        >
+          <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg', colorClass)}>
+            <Icon className="h-5 w-5" aria-hidden="true" />
           </div>
-        </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-medium truncate">{name}</div>
+            <div className="text-[11px] text-muted-foreground">
+              {hasUrl ? (
+                <span className="flex items-center gap-1">
+                  {isPdfFile(name) ? 'Click to preview' : 'Click to open'}
+                  <span>· {getFileExtension(name).toUpperCase()}</span>
+                </span>
+              ) : 'Shared without file data'}
+            </div>
+          </div>
+        </button>
         {hasUrl && (
-          <div
-            role="button"
-            tabIndex={0}
+          <button
+            type="button"
             onClick={handleDownload}
-            onKeyDown={(e) => { if (e.key === 'Enter') handleDownload(e as unknown as React.MouseEvent) }}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-primary/15 transition-colors"
+            aria-label={`Download ${name}`}
             title="Download"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-primary/15 transition-colors focus-ring"
           >
-            <Download className="h-4 w-4 text-muted-foreground" />
-          </div>
+            <Download className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          </button>
         )}
-      </button>
+      </div>
       {isPdfFile(name) && hasUrl && (
         <ResumePreview url={url} fileName={name} open={previewOpen} onOpenChange={setPreviewOpen} />
       )}
@@ -514,7 +517,7 @@ export default function Messages() {
                   aria-label="Message"
                   className="h-10 min-w-0 flex-1 rounded-full bg-muted px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                 />
-                <button type="button" onClick={() => send()} disabled={!draft.trim() || uploading} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50 active:scale-95 transition-transform">
+                <button type="button" onClick={() => send()} disabled={!draft.trim() || uploading} aria-label="Send message" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50 active:scale-95 transition-transform">
                   <Send className="h-4 w-4" />
                 </button>
               </div></fieldset>
@@ -594,7 +597,7 @@ export default function Messages() {
               {active.online ? <><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online · {active.subtitle}</> : `Away · ${active.subtitle}`}
             </div>
           </div>
-          <Button variant="ghost" size="icon" className="h-11 w-11" onClick={copyChat}><MoreVertical className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" className="h-11 w-11" onClick={copyChat} aria-label="Copy conversation" title="Copy conversation"><MoreVertical className="h-4 w-4" aria-hidden="true" /></Button>
         </div>
 
         {/* Messages */}
@@ -646,7 +649,7 @@ export default function Messages() {
           {messagingPaused && <PausedNotice action="messaging" className="mb-2" />}
               <fieldset disabled={messagingPaused} className="m-0 min-w-0 border-0 p-0"><div className="flex items-center gap-2">
             <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept={CHAT_FILE_ACCEPT} />
-            <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={() => fileInputRef.current?.click()} disabled={uploading} title="Send file">
+            <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={() => fileInputRef.current?.click()} disabled={uploading} title="Send file" aria-label="Send file">
               {uploading ? (
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
               ) : (
@@ -658,6 +661,7 @@ export default function Messages() {
               size="icon"
               className="h-11 w-11 shrink-0"
               title={student?.resumeFile?.url ? 'Share your resume' : 'No resume attached'}
+              aria-label={student?.resumeFile?.url ? 'Share your resume' : 'No resume attached'}
               disabled={!student?.resumeFile?.url || uploading}
               onClick={() => {
                 if (student?.resumeFile?.url) {
@@ -675,10 +679,11 @@ export default function Messages() {
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()}
               placeholder={`Message ${active.name.split(' ')[0]}…`}
+              aria-label="Message"
               className="h-10 rounded-full"
             />
-            <Button size="icon" className="h-11 w-11 shrink-0 rounded-full bg-primary " onClick={() => send()} disabled={!draft.trim() || uploading}>
-              <Send className="h-4 w-4" />
+            <Button size="icon" className="h-11 w-11 shrink-0 rounded-full" onClick={() => send()} disabled={!draft.trim() || uploading} aria-label="Send message">
+              <Send className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div></fieldset>
         </div>

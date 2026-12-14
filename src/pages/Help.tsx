@@ -48,7 +48,7 @@ export default function Help() {
               </div>
               <div>
                 <h2 className="font-display text-xl font-bold">Email support</h2>
-                <p className="mt-1 text-sm text-white/70">support@directrefer.in · replies on business days</p>
+                <p className="mt-1 text-sm text-white/90">support@directrefer.in · replies on business days</p>
               </div>
             </div>
             <Button

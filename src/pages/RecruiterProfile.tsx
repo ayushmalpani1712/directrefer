@@ -194,7 +194,7 @@ export default function RecruiterProfile() {
                       <input
                         value={editIndustry}
                         onChange={(e) => setEditIndustry(e.target.value)}
-                        className="bg-transparent border-b border-muted-foreground/30 outline-none w-full text-sm placeholder:text-muted-foreground/40"
+                        className="bg-transparent border-b border-muted-foreground/30 outline-none w-full text-sm placeholder:text-muted-foreground"
                         placeholder="e.g. Technology"
                       />
                     </div>
@@ -224,7 +224,7 @@ export default function RecruiterProfile() {
                         <input
                           value={editWebsite}
                           onChange={(e) => setEditWebsite(e.target.value)}
-                          className="bg-transparent border-b border-primary/50 outline-none w-full sm:w-36 text-xs text-primary placeholder:text-muted-foreground/40"
+                          className="bg-transparent border-b border-primary/50 outline-none w-full sm:w-36 text-xs text-primary placeholder:text-muted-foreground"
                           placeholder="e.g. acme.com"
                         />
                       </span>
@@ -233,7 +233,7 @@ export default function RecruiterProfile() {
                         <input
                           value={editLinkedin}
                           onChange={(e) => setEditLinkedin(e.target.value)}
-                          className="bg-transparent border-b border-[#0A66C2]/50 outline-none w-full sm:w-44 text-xs text-[#0A66C2] placeholder:text-muted-foreground/40"
+                          className="bg-transparent border-b border-[#0A66C2]/50 outline-none w-full sm:w-44 text-xs text-[#0A66C2] placeholder:text-muted-foreground"
                           placeholder="e.g. linkedin.com/company/acme"
                         />
                       </span>
@@ -329,7 +329,7 @@ export default function RecruiterProfile() {
               {editingCard === 'about' ? (
                 <div className="space-y-4">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Company overview</label>
+                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">Company overview</label>
                     <textarea
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
@@ -339,7 +339,7 @@ export default function RecruiterProfile() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Highlights</label>
+                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">Highlights</label>
                     <input
                       value={editHighlights}
                       onChange={(e) => setEditHighlights(e.target.value)}

@@ -81,9 +81,9 @@ export function FileUpload({ accept = '*/*', maxSize = 10 * 1024 * 1024, onUploa
           onDrop={onDrop}
           onClick={() => inputRef.current?.click()}
         >
-          <Upload className="h-8 w-8 text-muted-foreground/50" />
+          <Upload className="h-8 w-8 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="text-xs text-muted-foreground/70">Drag & drop or click to browse</p>
+          <p className="text-xs text-muted-foreground">Drag & drop or click to browse</p>
         </div>
       )}
       {error && <p className="mt-1.5 text-xs text-destructive">{error}</p>}

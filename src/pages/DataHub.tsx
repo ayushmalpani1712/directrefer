@@ -626,26 +626,26 @@ export default function DataHub() {
               <p className="max-w-xs text-center text-xs text-muted-foreground sm:text-left">A preview of market views with sample data. Part of DirectRefer.</p>
             </div>
             <div className="flex flex-col items-center gap-2 sm:items-start">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">Planned data sources</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Planned data sources</p>
               <a href="https://www.bls.gov/" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">Bureau of Labor Statistics <ExternalLink className="h-3 w-3" /></a>
               <a href="https://www.alphavantage.co/" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">Alpha Vantage <ExternalLink className="h-3 w-3" /></a>
               <a href="https://www.onetonline.org/" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">O*NET OnLine <ExternalLink className="h-3 w-3" /></a>
             </div>
             <div className="flex flex-col items-center gap-2 sm:items-start">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">Platform</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Platform</p>
               <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">DirectRefer Home</Link>
               <Link to="/referral-jobs" className="text-sm text-muted-foreground hover:text-foreground">Referral Jobs</Link>
               <Link to="/guides" className="text-sm text-muted-foreground hover:text-foreground">Guides</Link>
               <Link to="/data-hub" className="text-sm text-muted-foreground hover:text-foreground">Data Hub</Link>
             </div>
             <div className="flex flex-col items-center gap-2 sm:items-start">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">Legal</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Legal</p>
               <Link to="/privacy" className="text-sm text-muted-foreground hover:text-foreground">Privacy Policy</Link>
               <Link to="/terms" className="text-sm text-muted-foreground hover:text-foreground">Terms of Service</Link>
-              <p className="text-xs text-muted-foreground/60 mt-2">Data is for informational purposes only. Not financial advice.</p>
+              <p className="text-xs text-muted-foreground mt-2">Data is for informational purposes only. Not financial advice.</p>
             </div>
           </div>
-          <div className="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted-foreground/70 sm:justify-start sm:border-t sm:border-border/50 sm:pt-6">
+          <div className="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted-foreground sm:justify-start sm:border-t sm:border-border/50 sm:pt-6">
             <FileText className="h-3.5 w-3.5" /> © {new Date().getFullYear()} DirectRefer Data Hub. Data sourced from public APIs.
           </div>
         </div>

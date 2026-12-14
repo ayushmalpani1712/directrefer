@@ -132,7 +132,7 @@ function AppSidebar() {
         {groups ? (
           groups.map((group) => (
             <SidebarGroup key={group.label}>
-              <SidebarGroupLabel className="text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground/70">{group.label}</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{group.label}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {group.items.map((item) => <SidebarLink key={item.href} item={item} active={isNavActive(item, pathname)} />)}

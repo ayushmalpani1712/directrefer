@@ -253,9 +253,9 @@ export default function ProfessionalProfile() {
                   </h1>
                   {editingHeader ? (
                     <div className="mt-0.5 flex flex-col gap-1 text-sm text-muted-foreground sm:flex-row sm:items-center sm:gap-2">
-                      <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-sm text-muted-foreground placeholder:text-muted-foreground/40" placeholder="Professional title" value={editDesignation} onChange={(e) => setEditDesignation(e.target.value)} />
+                      <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-sm text-muted-foreground placeholder:text-muted-foreground" placeholder="Professional title" value={editDesignation} onChange={(e) => setEditDesignation(e.target.value)} />
                       <span className="hidden sm:inline">at</span>
-                      <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-sm text-muted-foreground placeholder:text-muted-foreground/40" placeholder="Company" value={editCompany} onChange={(e) => setEditCompany(e.target.value)} />
+                      <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-sm text-muted-foreground placeholder:text-muted-foreground" placeholder="Company" value={editCompany} onChange={(e) => setEditCompany(e.target.value)} />
                     </div>
                   ) : (
                     <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground"><span className="truncate">{p.designation}{p.company ? " at" : ""}</span>{p.company && <><CompanyChip name={p.company} className="h-5 w-5 shrink-0 text-[8px]" /><span className="truncate">{p.company}</span></>}</p>
@@ -263,9 +263,9 @@ export default function ProfessionalProfile() {
                   <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     {editingHeader ? (
                       <>
-                        <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground/40" placeholder="e.g. Pune, India" value={editLocation} onChange={(e) => setEditLocation(e.target.value)} /></span>
-                        <span className="flex items-center gap-1"><Building2 className="h-3.5 w-3.5" /> <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground/40" placeholder="e.g. Engineering, Product, Design" value={editIndustry} onChange={(e) => setEditIndustry(e.target.value)} /></span>
-                        <span className="flex items-center gap-1"><GraduationCap className="h-3.5 w-3.5" /> <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground/40" placeholder="College (for affinity matching)" value={editCollege} onChange={(e) => setEditCollege(e.target.value)} /></span>
+                        <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground" placeholder="e.g. Pune, India" value={editLocation} onChange={(e) => setEditLocation(e.target.value)} /></span>
+                        <span className="flex items-center gap-1"><Building2 className="h-3.5 w-3.5" /> <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground" placeholder="e.g. Engineering, Product, Design" value={editIndustry} onChange={(e) => setEditIndustry(e.target.value)} /></span>
+                        <span className="flex items-center gap-1"><GraduationCap className="h-3.5 w-3.5" /> <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground" placeholder="College (for affinity matching)" value={editCollege} onChange={(e) => setEditCollege(e.target.value)} /></span>
                       </>
                     ) : (
                       <>
@@ -279,11 +279,11 @@ export default function ProfessionalProfile() {
                     <div className="mt-2 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                       <div className="flex items-center gap-2">
                         <Linkedin className="h-3.5 w-3.5 text-[#0A66C2] shrink-0" />
-                        <input className="w-full sm:w-56 bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground/40" placeholder="linkedin.com/in/yourname" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} />
+                        <input className="w-full sm:w-56 bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground" placeholder="linkedin.com/in/yourname" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} />
                       </div>
                       <div className="flex items-center gap-2">
                         <Github className="h-3.5 w-3.5 shrink-0" />
-                        <input className="w-full sm:w-56 bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground/40" placeholder="github.com/yourname" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} />
+                        <input className="w-full sm:w-56 bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground" placeholder="github.com/yourname" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} />
                       </div>
                     </div>
                   )}

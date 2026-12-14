@@ -331,7 +331,7 @@ export default function JobDetailPage() {
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <Briefcase className="h-8 w-8 text-muted-foreground/30 mb-2" />
               <p className="text-sm text-muted-foreground">No detailed description available.</p>
-              <p className="text-xs text-muted-foreground/70 mt-1">Contact the recruiter for more info.</p>
+              <p className="text-xs text-muted-foreground mt-1">Contact the recruiter for more info.</p>
             </div>
           )}
 
@@ -522,7 +522,7 @@ export default function JobDetailPage() {
               <CardContent className="flex flex-col items-center justify-center py-12 text-center">
                 <Briefcase className="h-10 w-10 text-muted-foreground/30 mb-3" />
                 <p className="text-sm text-muted-foreground">No detailed description available for this position.</p>
-                <p className="text-xs text-muted-foreground/70 mt-1">Contact the recruiter for more information.</p>
+                <p className="text-xs text-muted-foreground mt-1">Contact the recruiter for more information.</p>
               </CardContent>
             </Card>
           )}

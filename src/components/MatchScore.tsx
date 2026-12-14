@@ -30,7 +30,7 @@ export function MatchScore({ score, confidence, className, showLabel = true }: M
       {showLabel && <span>{score}%</span>}
       {!showLabel && <span>{score}</span>}
       {confidence && (
-        <span className="ml-0.5 opacity-70">({confidence})</span>
+        <span className="ml-0.5">({confidence})</span>
       )}
     </div>
   )

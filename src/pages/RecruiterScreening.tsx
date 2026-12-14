@@ -323,7 +323,7 @@ export default function RecruiterScreening() {
                           <p className="text-xs text-muted-foreground mt-0.5">
                             {attempt.criteria_name}
                           </p>
-                          <p className="text-xs text-muted-foreground/70 mt-1">
+                          <p className="text-xs text-muted-foreground mt-1">
                             {new Date(attempt.created_at).toLocaleString()}
                           </p>
                         </div>

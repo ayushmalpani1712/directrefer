@@ -56,7 +56,7 @@ export function TrustBadge({ tier, score, className, showScore = false }: TrustB
       <Icon className="h-3 w-3" />
       <span>{config.label}</span>
       {showScore && score !== undefined && (
-        <span className="ml-0.5 opacity-70">({score})</span>
+        <span className="ml-0.5">({score})</span>
       )}
     </div>
   )

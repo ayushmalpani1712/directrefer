@@ -80,7 +80,7 @@ export function ProjectsTab({ projects, onAdd, onEdit, onDelete }: ProjectsTabPr
         {projects.length === 0 && !showForm && (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted">
-              <Sparkles className="h-5 w-5 text-muted-foreground/60" />
+              <Sparkles className="h-5 w-5 text-muted-foreground" />
             </div>
             <p className="mt-3 text-sm text-muted-foreground">No projects added yet.</p>
             <Button variant="link" size="sm" className="mt-1 h-auto p-0 text-xs text-primary" onClick={() => setShowForm(true)}>

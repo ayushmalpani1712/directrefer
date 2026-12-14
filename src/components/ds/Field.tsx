@@ -2,7 +2,7 @@ import * as React from 'react'
 import { cn } from '@/lib/utils'
 
 export const fieldControlClass =
-  'w-full rounded-field border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-3.5 text-[15px] text-foreground placeholder:text-muted-foreground/70 transition-[border-color,box-shadow] duration-fast ease-out outline-none hover:border-foreground/15 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-error/60 aria-[invalid=true]:focus:ring-error/20 md:text-sm'
+  'w-full rounded-field border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-3.5 text-[15px] text-foreground placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-fast ease-out outline-none hover:border-foreground/15 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-error/60 aria-[invalid=true]:focus:ring-error/20 md:text-sm'
 
 interface FieldProps {
   label: React.ReactNode

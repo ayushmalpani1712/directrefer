@@ -4,6 +4,12 @@ module.exports = {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      backgroundColor: {
+        primary: { DEFAULT: "hsl(var(--primary-fill))" },
+      },
+      textColor: {
+        primary: { DEFAULT: "hsl(var(--primary-ink))" },
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

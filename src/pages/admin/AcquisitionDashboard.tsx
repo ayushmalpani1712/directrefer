@@ -356,7 +356,7 @@ export default function AcquisitionDashboard() {
             ) : (
               <div className="text-center py-6">
                 <p className="text-sm text-muted-foreground">Not yet tracked</p>
-                <p className="text-xs text-muted-foreground/70 mt-1">Acquisition source tracking requires UTM parameters or a signup survey to be implemented.</p>
+                <p className="text-xs text-muted-foreground mt-1">Acquisition source tracking requires UTM parameters or a signup survey to be implemented.</p>
               </div>
             )}
           </CardContent>

@@ -214,22 +214,22 @@ export default function CompanyReferral() {
               <p className="max-w-xs text-center text-xs text-muted-foreground sm:text-left">The referral platform that connects job seekers with professionals.</p>
             </div>
             <div className="flex flex-col items-center gap-2 sm:items-start">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">Product</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Product</p>
               <Link to="/about" className="text-sm text-muted-foreground hover:text-foreground">About</Link>
               <Link to="/help" className="text-sm text-muted-foreground hover:text-foreground">Help & Support</Link>
             </div>
             <div className="flex flex-col items-center gap-2 sm:items-start">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">Legal</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Legal</p>
               <Link to="/privacy" className="text-sm text-muted-foreground hover:text-foreground">Privacy Policy</Link>
               <Link to="/terms" className="text-sm text-muted-foreground hover:text-foreground">Terms of Service</Link>
             </div>
             <div className="flex flex-col items-center gap-2 sm:items-start">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">Account</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Account</p>
               <Link to="/login" className="text-sm text-muted-foreground hover:text-foreground">Sign in</Link>
               <Link to="/contact" className="text-sm text-muted-foreground hover:text-foreground">Contact Us</Link>
             </div>
           </div>
-          <div className="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted-foreground/70 sm:justify-start sm:border-t sm:border-border/50 sm:pt-6">
+          <div className="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted-foreground sm:justify-start sm:border-t sm:border-border/50 sm:pt-6">
             <FileText className="h-3.5 w-3.5" /> © {new Date().getFullYear()} DirectRefer
           </div>
         </div>

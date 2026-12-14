@@ -211,7 +211,7 @@ export function NotificationsPage() {
                           {!n.read && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />}
                         </div>
                         <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground line-clamp-2">{n.description}</p>
-                        <span className="mt-1 block text-[12px] text-muted-foreground/60">{getRelativeTime(n.time)}</span>
+                        <span className="mt-1 block text-[12px] text-muted-foreground">{getRelativeTime(n.time)}</span>
                       </div>
                     </motion.button>
                   )
@@ -292,7 +292,7 @@ export function NotificationsPage() {
                         {!n.read && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
                       </div>
                       <p className="mt-0.5 text-sm text-muted-foreground">{n.description}</p>
-                      <span className="mt-1 block text-xs text-muted-foreground/70">{getRelativeTime(n.time)}</span>
+                      <span className="mt-1 block text-xs text-muted-foreground">{getRelativeTime(n.time)}</span>
                     </div>
                     {deepLink && (
                       <span className="shrink-0 self-center text-xs text-primary/60 hover:text-primary">Go →</span>

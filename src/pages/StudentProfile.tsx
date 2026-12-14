@@ -398,7 +398,7 @@ export default function StudentProfile() {
               </div>
               {editing ? (
                 <input
-                  className="mt-0.5 w-full bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground/40"
+                  className="mt-0.5 w-full bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground"
                   placeholder="e.g. Software Engineer | React & Node.js"
                   value={editHeadline}
                   onChange={(e) => setEditHeadline(e.target.value)}
@@ -409,7 +409,7 @@ export default function StudentProfile() {
               <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
                 {editing ? (
                   <input
-                    className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground/40"
+                    className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground"
                     placeholder="e.g. Pune, India"
                     value={editLocation}
                     onChange={(e) => setEditLocation(e.target.value)}
@@ -456,7 +456,7 @@ export default function StudentProfile() {
                 <div className="flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs shrink-0">
                   <Linkedin className="h-3.5 w-3.5 text-[#0A66C2] shrink-0" />
                   <input
-                    className="bg-transparent outline-none text-xs text-muted-foreground placeholder:text-muted-foreground/40 w-32"
+                    className="bg-transparent outline-none text-xs text-muted-foreground placeholder:text-muted-foreground w-32"
                     placeholder="LinkedIn URL"
                     value={editLinkedin}
                     onChange={(e) => setEditLinkedin(e.target.value)}
@@ -465,7 +465,7 @@ export default function StudentProfile() {
                 <div className="flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs shrink-0">
                   <Github className="h-3.5 w-3.5 shrink-0" />
                   <input
-                    className="bg-transparent outline-none text-xs text-muted-foreground placeholder:text-muted-foreground/40 w-32"
+                    className="bg-transparent outline-none text-xs text-muted-foreground placeholder:text-muted-foreground w-32"
                     placeholder="GitHub URL"
                     value={editGithub}
                     onChange={(e) => setEditGithub(e.target.value)}
@@ -650,7 +650,7 @@ export default function StudentProfile() {
                   {item.done ? (
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
                   ) : (
-                    <Circle className="h-4 w-4 shrink-0 text-muted-foreground/40" />
+                    <Circle className="h-4 w-4 shrink-0 text-muted-foreground" />
                   )}
                   <span className={cn('text-sm', item.done ? 'text-foreground' : 'text-muted-foreground')}>
                     {item.label}

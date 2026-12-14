@@ -331,9 +331,9 @@ function VerificationModal({
                     </div>
                   ) : (
                     <>
-                      <Upload className="h-8 w-8 text-muted-foreground/50" />
+                      <Upload className="h-8 w-8 text-muted-foreground" />
                       <p className="mt-2 text-sm text-muted-foreground">Click to upload or drag and drop</p>
-                      <p className="mt-1 text-xs text-muted-foreground/60">PNG, JPG, or PDF — Max 10MB</p>
+                      <p className="mt-1 text-xs text-muted-foreground">PNG, JPG, or PDF — Max 10MB</p>
                     </>
                   )}
                 </div>
@@ -634,7 +634,7 @@ export default function Settings() {
           <TabsTrigger value="privacy"><Lock className="mr-1.5 h-4 w-4" /> Privacy</TabsTrigger>
           <TabsTrigger value="security"><ShieldCheck className="mr-1.5 h-4 w-4" /> Security</TabsTrigger>
           <TabsTrigger value="appearance"><Palette className="mr-1.5 h-4 w-4" /> Appearance</TabsTrigger>
-          <TabsTrigger value="billing" className="opacity-50 pointer-events-none"><CreditCard className="mr-1.5 h-4 w-4" /> Billing <Lock className="ml-1 h-3 w-3" /></TabsTrigger>
+          <TabsTrigger value="billing" disabled title="Billing is not available yet"><CreditCard className="mr-1.5 h-4 w-4" aria-hidden="true" /> Billing <Lock className="ml-1 h-3 w-3" aria-hidden="true" /></TabsTrigger>
         </TabsList>
 
         <TabsContent value="workspace" className="mt-5 space-y-5">
