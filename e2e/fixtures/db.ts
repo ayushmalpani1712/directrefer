@@ -5,7 +5,14 @@ import { expect } from '@playwright/test';
  * Supabase so a UI action can be proven to have reached the database.
  */
 
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://ecdqnysmosxmojhvxbdu.supabase.co';
+import { config } from 'dotenv';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '..', '.env.test.local') });
+
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
+if (!SUPABASE_URL) throw new Error('Missing VITE_SUPABASE_URL. Add it to e2e/.env.test.local.');
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
 const serviceHeaders = {

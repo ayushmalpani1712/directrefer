@@ -538,10 +538,10 @@ ORDER BY p.cmd, p.policyname;
 SET role authenticated;
 SET request.jwt.claims = '{"sub":"3945d42f-bdd3-4ae6-9792-51a3e4b14754","role":"authenticated"}';
 
-SELECT public.record_password_history('TestPass123!') AS T1_recorded;
+SELECT public.record_password_history('<redacted-test-password>') AS T1_recorded;
 
 SELECT 'T1' AS probe,
-       public.check_password_reuse('TestPass123!') AS reuse_same_pass_is_true,
+       public.check_password_reuse('<redacted-test-password>') AS reuse_same_pass_is_true,
        public.check_password_reuse('SomeOtherPass!') AS reuse_other_pass_is_false;
 
 -- T2. suspicious activity as e2e-recruiter: report + count inside the window

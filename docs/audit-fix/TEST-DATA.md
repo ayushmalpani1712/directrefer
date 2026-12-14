@@ -35,7 +35,7 @@
 
 | Fixture | Ids / markers |
 |---|---|
-| e2e accounts | student `824be535â€¦` (e2e-student@directrefer.test), recruiter `3945d42fâ€¦`, professional `cd01ca31â€¦` â€” password `TestPass123!` |
+| e2e accounts | student `824be535â€¦` (e2e-student@directrefer.test), recruiter `3945d42fâ€¦`, professional `cd01ca31â€¦` â€” password `<redacted-test-password>` |
 | Owner admin | `df5f77ffâ€¦` (ayushmalpani479@gmail.com) |
 | Fixture content | QA Audit Test Role job `738b696aâ€¦`, e2e referral `dc301e81â€¦`, 1 application, 8 referrals, e2e conversation/messages, CompanyTeam roster row |
 

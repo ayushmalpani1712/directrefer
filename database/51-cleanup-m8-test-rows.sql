@@ -4,7 +4,7 @@
 -- WHY: file 50's controlled test section (T1-T3) plus the browser verification
 -- round left deliberately identifiable test rows behind:
 --   1. password_history — 2 bcrypt rows created during verification:
---        T1  'TestPass123!'      (SQL test record)
+--        T1  '<redacted-test-password>'      (SQL test record)
 --        T2  'ReuseDemoPass!42'  (browser reuse-block demo record via
 --                                 record_password_history REST probe)
 --      Both are test artifacts; the table returns to its pre-phase empty

@@ -7,7 +7,14 @@ import type { Page } from '@playwright/test';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 config({ path: resolve(__dirname, '..', '.env.test.local') });
 
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://ecdqnysmosxmojhvxbdu.supabase.co';
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Missing ${name}. Add it to e2e/.env.test.local (see e2e/README section in README.md).`);
+  return value;
+}
+
+const SUPABASE_URL = requireEnv('VITE_SUPABASE_URL');
+const AUTH_STORAGE_KEY = `sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`;
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || '';
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
@@ -21,19 +28,19 @@ export interface TestUser {
 const TEST_USERS: Record<string, TestUser> = {
   student: {
     email: process.env.E2E_STUDENT_EMAIL || 'e2e-student@directrefer.test',
-    password: process.env.E2E_STUDENT_PASSWORD || 'TestPass123!',
+    password: requireEnv('E2E_STUDENT_PASSWORD'),
     role: 'student',
     fullName: 'E2E Test Student',
   },
   professional: {
     email: process.env.E2E_PROFESSIONAL_EMAIL || 'e2e-professional@directrefer.test',
-    password: process.env.E2E_PROFESSIONAL_PASSWORD || 'TestPass123!',
+    password: requireEnv('E2E_PROFESSIONAL_PASSWORD'),
     role: 'professional',
     fullName: 'E2E Test Professional',
   },
   recruiter: {
     email: process.env.E2E_RECRUITER_EMAIL || 'e2e-recruiter@directrefer.test',
-    password: process.env.E2E_RECRUITER_PASSWORD || 'TestPass123!',
+    password: requireEnv('E2E_RECRUITER_PASSWORD'),
     role: 'recruiter',
     fullName: 'E2E Test Recruiter',
   },
@@ -147,7 +154,7 @@ export async function signInViaAPI(
 
   // Sign in via REST API and inject session + skip onboarding
   const result = await page.evaluate(
-    async ({ supabaseUrl, anonKey, email, password }) => {
+    async ({ supabaseUrl, anonKey, email, password, storageKey }) => {
       const resp = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
         method: 'POST',
         headers: { apikey: anonKey, 'Content-Type': 'application/json' },
@@ -165,11 +172,11 @@ export async function signInViaAPI(
         token_type: data.token_type || 'bearer',
         user: data.user,
       };
-      localStorage.setItem('sb-ecdqnysmosxmojhvxbdu-auth-token', JSON.stringify(session));
+      localStorage.setItem(storageKey, JSON.stringify(session));
       localStorage.setItem('onboarding_dismissed', 'true');
       return { error: null, userId: data.user?.id };
     },
-    { supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, email: user.email, password: user.password }
+    { supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, email: user.email, password: user.password, storageKey: AUTH_STORAGE_KEY }
   );
 
   if (result.error) throw new Error(`Sign-in failed for ${user.email}: ${result.error}`);
