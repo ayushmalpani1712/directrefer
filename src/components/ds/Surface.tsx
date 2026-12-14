@@ -1,0 +1,41 @@
+import * as React from 'react'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { cn } from '@/lib/utils'
+
+const surfaceVariants = cva('rounded-card', {
+  variants: {
+    tone: {
+      default: 'surface',
+      raised: 'surface-raised',
+      plain: 'border border-[hsl(var(--surface-border))]',
+    },
+    padding: {
+      none: '',
+      sm: 'p-4',
+      md: 'p-5 md:p-6',
+      lg: 'p-6 md:p-8',
+    },
+    interactive: { true: 'surface-interactive focus-ring cursor-pointer' },
+  },
+  defaultVariants: { tone: 'default', padding: 'md' },
+})
+
+export interface SurfaceProps extends React.HTMLAttributes<HTMLElement>, VariantProps<typeof surfaceVariants> {
+  as?: 'div' | 'section' | 'article' | 'li'
+}
+
+export function Surface({ as = 'div', tone, padding, interactive, className, ...props }: SurfaceProps) {
+  return React.createElement(as, { className: cn(surfaceVariants({ tone, padding, interactive }), className), ...props })
+}
+
+export function SectionHeading({ title, description, action, className }: { title: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn('mb-4 flex items-end justify-between gap-4', className)}>
+      <div className="min-w-0">
+        <h2 className="font-display text-base font-semibold tracking-tight text-foreground">{title}</h2>
+        {description && <p className="mt-0.5 text-body-sm text-muted-foreground">{description}</p>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
+  )
+}
