@@ -1,12 +1,15 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { ChevronLeft, Bell } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useApp } from '@/context/AppContext'
 import { GAvatar } from '@/components/ui-kit'
 import { MobileSheet } from '@/components/mobile/MobileSheet'
 import { UserMenuHeader, UserMenuList } from '@/components/UserMenuItems'
-import { getRoleFromPath } from '@/data/constants'
+import { ROLE_ROUTE } from '@/data/constants'
+import { navFor, isNavActive } from '@/data/nav'
+import { shellRole } from '@/lib/shellRole'
+import { LogoMark } from '@/components/Logo'
 
 const ROOT_PATHS = ['/', '/login', '/signup', '/auth']
 
@@ -84,26 +87,28 @@ function titleFor(pathname: string): string {
 export function MobileHeader() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const { unreadNotificationCount, role, student } = useApp()
+  const { unreadNotificationCount, role, viewingAs, student } = useApp()
   const [menuOpen, setMenuOpen] = useState(false)
   const isRoot = ROOT_PATHS.some((p) => pathname === p)
   const isDashboard = pathname.endsWith('/dashboard')
   const isBranded = isRoot || isDashboard
-  const urlRole = getRoleFromPath(pathname) || role
+  const navRole = shellRole(role, viewingAs, pathname)
+  const moreItems = navFor(navRole, { pendingRequests: 0, unreadMessages: 0 }).more
 
   return (
     <>
       <header
         className={cn(
-          'sticky top-0 z-20 flex h-12 items-center justify-between px-3',
-          'border-b border-border/40 bg-background/90 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75'
+          'sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between px-2 pt-[env(safe-area-inset-top)]',
+          'border-b border-[hsl(var(--surface-border))] bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70'
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
           {isBranded ? (
-            <>
-              <span className="text-base font-semibold tracking-tight text-foreground">DirectRefer</span>
-            </>
+            <Link to={ROLE_ROUTE[navRole]} className="focus-ring flex items-center gap-2 rounded-lg px-2 py-1" aria-label="Direct Refer home">
+              <LogoMark className="h-7" />
+              <span className="font-display text-base font-bold tracking-tight text-foreground">DirectRefer</span>
+            </Link>
           ) : (
             <>
               <button
@@ -122,7 +127,7 @@ export function MobileHeader() {
 
         <div className="flex items-center gap-0.5">
           <button
-            onClick={() => navigate(`/${urlRole === 'student' ? 'job-seeker' : urlRole}/notifications`)}
+            onClick={() => navigate(`${ROLE_ROUTE[navRole]}/notifications`)}
             className="relative flex h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors active:bg-muted"
             aria-label="Notifications"
           >
@@ -146,6 +151,23 @@ export function MobileHeader() {
       <MobileSheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Account">
         <div className="px-4 pb-4">
           <UserMenuHeader />
+          <div className="my-2 border-t border-border/50" />
+          {moreItems.length > 0 && (
+            <nav aria-label="More pages" className="grid grid-cols-2 gap-2 py-2">
+              {moreItems.map((item) => (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={isNavActive(item, pathname) ? 'page' : undefined}
+                  className="surface surface-interactive focus-ring flex min-h-[52px] items-center gap-2.5 px-3 text-sm font-medium"
+                >
+                  <item.icon className="size-4 text-muted-foreground" aria-hidden />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              ))}
+            </nav>
+          )}
           <div className="my-2 border-t border-border/50" />
           <UserMenuList onAction={() => setMenuOpen(false)} />
         </div>

@@ -2,10 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 
 import {
-  Bell, Bookmark, Briefcase, ChevronDown, ChevronRight, CircleHelp,
-  ClipboardList, FileText, Home, LayoutDashboard, MessageSquare, MoreHorizontal,
-  Settings, Shield, User, Users, Zap, Inbox, LineChart, Activity,
-  type LucideIcon,
+  Bell, ChevronDown, CircleHelp, MessageSquare, MoreHorizontal, Search,
+  Settings, Shield, type LucideIcon,
 } from 'lucide-react'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -20,102 +18,18 @@ import { GAvatar } from '@/components/ui-kit'
 import { AnnouncementBanner } from '@/components/AnnouncementBanner'
 import { IsThisYouCard } from '@/components/IsThisYouCard'
 import { useApp } from '@/context/AppContext'
-import {
-  ROLE_META,
-  ROLE_ROUTE,
-  RECRUITER_VISIBLE,
-  getRoleFromPath,
-  getMessagesPath,
-  type Role,
-} from '@/data/constants'
+import { ROLE_META, ROLE_ROUTE, getMessagesPath } from '@/data/constants'
+import { navFor, isNavActive, type NavItem } from '@/data/nav'
+import { shellRole } from '@/lib/shellRole'
+import { Logo, LogoMark } from '@/components/Logo'
 import { cn } from '@/lib/utils'
 import { MobileBottomNav } from '@/components/MobileBottomNav'
 import { useMobile } from '@/hooks/use-mobile'
 import { MobileHeader } from '@/components/mobile/MobileHeader'
 import { SkipToContent } from '@/components/SkipToContent'
 import { UserMenuHeader, UserMenuList } from '@/components/UserMenuItems'
-import { ADMIN_GROUPS } from '@/data/admin-nav'
 
-// ── Logo ────────────────────────────────────────────────────
-export function Logo({ compact }: { compact?: boolean }) {
-  const handleClick = (e: React.MouseEvent) => {
-    e.preventDefault()
-    window.location.assign('/')
-  }
-  return (
-    <a href="/" onClick={handleClick} className="flex items-center gap-3" aria-label="Direct Refer — Go to homepage">
-      <svg viewBox="0 0 512 385" className="h-10 w-auto shrink-0" aria-hidden="true">
-        <image href="/logo-emblem.webp" width="512" height="385" />
-      </svg>
-      {!compact && (
-        <span className="font-display text-[21px] font-bold tracking-tight text-primary">
-          DirectRefer
-        </span>
-      )}
-    </a>
-  )
-}
-
-// ── Nav config ──────────────────────────────────────────────
-interface NavItem { label: string; href: string; icon: LucideIcon; badge?: string }
-interface NavGroup { label: string; items: NavItem[] }
-
-function navFor(role: Role, pendingCount: number, prefix: string): { primary: NavItem[]; more: NavItem[]; groups?: NavGroup[] } {
-  const primary: NavItem[] = []
-  const more: NavItem[] = []
-
-  if (role === 'admin') {
-    return {
-      primary: [],
-      more: [],
-      groups: ADMIN_GROUPS.map((g) => ({
-        label: g.label,
-        items: g.items.map((i) => ({ label: i.label, href: i.to, icon: i.icon })),
-      })),
-    }
-  } else if (role === 'student') {
-    primary.push(
-      { label: 'Dashboard', href: '/job-seeker/dashboard', icon: LayoutDashboard },
-      { label: 'Profile', href: '/job-seeker/profile', icon: User },
-      { label: 'Browse Jobs', href: '/job-seeker/browse-jobs', icon: Briefcase },
-    )
-    more.push(
-      { label: 'Applications', href: '/job-seeker/applications', icon: FileText, badge: pendingCount > 0 ? String(pendingCount) : undefined },
-      { label: 'Referrals', href: '/job-seeker/professionals', icon: Users },
-      { label: 'Job Alerts', href: '/job-seeker/job-alerts', icon: Bell },
-      { label: 'Bookmarks', href: `${prefix}/bookmarks`, icon: Bookmark },
-      { label: 'Activity', href: `${prefix}/activity`, icon: Activity },
-      { label: 'Analytics', href: `${prefix}/analytics`, icon: LineChart },
-    )
-  } else if (role === 'professional') {
-    primary.push(
-      { label: 'Dashboard', href: '/professional/dashboard', icon: LayoutDashboard },
-      { label: 'Profile', href: '/professional/profile', icon: User },
-      { label: 'Find Candidates', href: '/professional/talent', icon: Users },
-    )
-    more.push(
-      { label: 'Referrals', href: '/professional/referrals', icon: Inbox, badge: pendingCount > 0 ? String(pendingCount) : undefined },
-      { label: 'Browse Jobs', href: '/professional/browse-jobs', icon: Briefcase },
-      { label: 'Activity', href: `${prefix}/activity`, icon: Activity },
-      { label: 'Analytics', href: `${prefix}/analytics`, icon: LineChart },
-    )
-  } else if (role === 'recruiter' && RECRUITER_VISIBLE) {
-    primary.push(
-      { label: 'Dashboard', href: '/recruiter/dashboard', icon: LayoutDashboard },
-      { label: 'Profile', href: '/recruiter/profile', icon: Home },
-      { label: 'Jobs', href: '/recruiter/jobs', icon: Briefcase },
-      { label: 'Screening', href: '/recruiter/screening', icon: ClipboardList },
-    )
-    more.push(
-      { label: 'Talent', href: '/recruiter/talent', icon: Users },
-      { label: 'Applications', href: '/recruiter/jobs', icon: FileText },
-      { label: 'Activity', href: `${prefix}/activity`, icon: Activity },
-      { label: 'Analytics', href: `${prefix}/analytics`, icon: LineChart },
-    )
-  }
-
-  return { primary, more }
-}
+export { Logo }
 
 // ── Workspace switcher (inlined) ────────────────────────────
 function WorkspaceSwitcher() {
@@ -152,365 +66,180 @@ function LazyCommandPalette() {
 }
 
 // ── Sidebar ─────────────────────────────────────────────────
-function AppSidebar() {
-  const { role, viewingAs, student, requests } = useApp()
-  const { state, setOpenMobile } = useSidebar()
+function useShellNav() {
+  const { role, viewingAs, requests, conversations } = useApp()
   const { pathname } = useLocation()
+  const navRole = shellRole(role, viewingAs, pathname)
+  const counts = {
+    pendingRequests: requests.filter((r) => r.status === 'requested' || r.status === 'under_review').length,
+    unreadMessages: conversations.reduce((a, c) => a + c.unread, 0),
+  }
+  return { navRole, counts, pathname, role, viewingAs }
+}
+
+function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild tooltip={item.label} isActive={active}>
+        <Link
+          to={item.href}
+          aria-current={active ? 'page' : undefined}
+          className={cn(
+            'relative flex min-h-[40px] items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-fast',
+            active
+              ? 'bg-foreground/[0.06] text-foreground before:absolute before:left-0 before:top-2 before:h-[calc(100%-1rem)] before:w-[3px] before:rounded-r-full before:bg-primary'
+              : 'text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground',
+          )}
+        >
+          <item.icon className={cn('size-[18px] shrink-0', active && 'text-primary')} aria-hidden />
+          <span className="truncate">{item.label}</span>
+        </Link>
+      </SidebarMenuButton>
+      {item.badge ? (
+        <SidebarMenuBadge className="tabular rounded-full bg-primary/15 px-1.5 text-2xs font-semibold text-primary" aria-label={`${item.badge} new`}>
+          {item.badge > 99 ? '99+' : item.badge}
+        </SidebarMenuBadge>
+      ) : null}
+    </SidebarMenuItem>
+  )
+}
+
+function AppSidebar() {
+  const { student } = useApp()
+  const { state, setOpenMobile } = useSidebar()
+  const { navRole, counts, pathname, role, viewingAs } = useShellNav()
   const [moreOpen, setMoreOpen] = useState(false)
-  const pendingCount = requests.filter((r) => r.status === 'requested' || r.status === 'under_review').length
-  const urlRole = getRoleFromPath(pathname) || role
-  const prefix = ROLE_ROUTE[urlRole]
-  const { primary, more, groups } = navFor(urlRole, pendingCount, prefix)
-  const user = student
+  const prefix = ROLE_ROUTE[navRole]
+  const { primary, more, groups } = navFor(navRole, counts)
+  const moreActive = more.some((i) => isNavActive(i, pathname))
 
   useEffect(() => { setOpenMobile(false) }, [setOpenMobile])
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(href + '?') || pathname.startsWith(href + '/')
-
-  const renderNavItem = (item: NavItem, indent = false) => {
-    const active = isActive(item.href)
-    return (
-      <SidebarMenuItem key={item.href}>
-        <SidebarMenuButton asChild tooltip={item.label} isActive={active}>
-          <Link
-            to={item.href}
-            className={cn(
-              'flex items-center gap-3 rounded-xl px-3 text-[14px] font-medium transition-all duration-200 min-h-[40px] relative active:scale-[0.98]',
-              indent ? 'pl-9 text-[13px]' : 'py-2.5',
-              active
-                ? 'bg-primary/10 text-primary font-semibold'
-                : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground',
-            )}
-          >
-            <item.icon className={cn('h-[18px] w-[18px] shrink-0 transition-transform duration-200', active && 'scale-110', indent && 'h-4 w-4')} />
-            <span className="truncate">{item.label}</span>
-          </Link>
-        </SidebarMenuButton>
-        {item.badge && (
-          <SidebarMenuBadge className="rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary" aria-label={`${item.badge} pending`}>
-            {item.badge}
-          </SidebarMenuBadge>
-        )}
-      </SidebarMenuItem>
-    )
-  }
-
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
-      <div className="flex-none">
-        <SidebarHeader className="h-16 justify-center border-b border-sidebar-border px-4">
-          {state === 'collapsed' ? (
-            <Link to="/" className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground" aria-label="Direct Refer — Go to homepage">
-              <Zap className="h-4.5 w-4.5 fill-white text-white" />
-            </Link>
-          ) : (
-            <Logo />
-          )}
-        </SidebarHeader>
-      </div>
-      <SidebarContent className="flex-1 overflow-y-auto px-2">
+      <SidebarHeader className="h-16 justify-center border-b border-sidebar-border px-4">
+        {state === 'collapsed' ? (
+          <Link to="/" className="focus-ring flex size-8 items-center justify-center rounded-lg" aria-label="Direct Refer — Go to homepage">
+            <LogoMark className="h-6" />
+          </Link>
+        ) : (
+          <Logo />
+        )}
+      </SidebarHeader>
+      <SidebarContent className="px-2 py-2">
         {groups ? (
           groups.map((group) => (
             <SidebarGroup key={group.label}>
-              <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-                {group.label}
-              </SidebarGroupLabel>
+              <SidebarGroupLabel className="text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground/70">{group.label}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {group.items.map((item) => renderNavItem(item))}
+                  {group.items.map((item) => <SidebarLink key={item.href} item={item} active={isNavActive(item, pathname)} />)}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
           ))
         ) : (
-          <>
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-            Menu
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {primary.map((item) => {
-                const active = isActive(item.href)
-                return (
-                  <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton asChild tooltip={item.label} isActive={active}>
-                      <Link
-                        to={item.href}
-                        className={cn(
-                          'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition-all duration-200 min-h-[44px] relative active:scale-[0.98]',
-                          active
-                            ? 'bg-accent text-accent-foreground font-semibold border-l-2 border-primary pl-[10px]'
-                            : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
-                        )}
-                      >
-                        <item.icon className={cn('h-[18px] w-[18px] shrink-0 transition-transform duration-200', active && 'scale-110')} />
-                        <span className="truncate">{item.label}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                    {item.badge && (
-                      <SidebarMenuBadge className="rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary" aria-label={`${item.badge} pending`}>
-                        {item.badge}
-                      </SidebarMenuBadge>
-                    )}
-                  </SidebarMenuItem>
-                )
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {more.length > 0 && (
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu>
-                <SidebarMenuItem>
-                  <button
-                    onClick={() => setMoreOpen(!moreOpen)}
-                    className={cn(
-                      'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition-all duration-200 min-h-[44px]',
-                      moreOpen
-                        ? 'text-foreground bg-accent/50'
-                        : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
-                    )}
-                  >
-                    <MoreHorizontal className="h-[18px] w-[18px] shrink-0" />
-                    <span className="truncate">More</span>
-                    <ChevronDown className={cn('h-4 w-4 ml-auto transition-transform duration-200', moreOpen && 'rotate-180')} />
-                  </button>
-                </SidebarMenuItem>
-                {moreOpen && more.map((item) => {
-                  const active = isActive(item.href)
-                  return (
-                    <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton asChild tooltip={item.label} isActive={active}>
-                        <Link
-                          to={item.href}
-                          className={cn(
-                            'flex items-center gap-3 rounded-xl px-3 py-2.5 pl-9 text-[13px] font-medium transition-all duration-200 min-h-[40px] relative active:scale-[0.98]',
-                            active
-                              ? 'bg-accent text-accent-foreground font-semibold border-l-2 border-primary'
-                              : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
-                          )}
-                        >
-                          <item.icon className={cn('h-[16px] w-[16px] shrink-0 transition-transform duration-200', active && 'scale-110')} />
-                          <span className="truncate">{item.label}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                      {item.badge && (
-                        <SidebarMenuBadge className="rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary" aria-label={`${item.badge} pending`}>
-                          {item.badge}
-                        </SidebarMenuBadge>
-                      )}
-                    </SidebarMenuItem>
-                  )
-                })}
+                {primary.map((item) => <SidebarLink key={item.href} item={item} active={isNavActive(item, pathname)} />)}
               </SidebarMenu>
             </SidebarGroupContent>
+            {more.length > 0 && (
+              <SidebarGroupContent className="mt-4">
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      onClick={() => setMoreOpen((v) => !v)}
+                      aria-expanded={moreOpen || moreActive}
+                      tooltip="More"
+                      className="flex min-h-[40px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-fast hover:bg-foreground/[0.04] hover:text-foreground"
+                    >
+                      <MoreHorizontal className="size-[18px] shrink-0" aria-hidden />
+                      <span className="truncate">More</span>
+                      <ChevronDown className={cn('ml-auto size-4 transition-transform duration-base', (moreOpen || moreActive) && 'rotate-180')} aria-hidden />
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  {(moreOpen || moreActive) && more.map((item) => <SidebarLink key={item.href} item={item} active={isNavActive(item, pathname)} />)}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            )}
           </SidebarGroup>
         )}
-          </>
-        )}
       </SidebarContent>
-      <div className="flex-none">
-        <SidebarFooter className="border-t border-sidebar-border p-2">
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Settings">
-                <Link to={`${prefix}/settings`} className={cn('flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-medium text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors duration-200', (pathname === `${prefix}/settings` || pathname === '/settings') && 'bg-primary/10 text-primary')}>
-                  <Settings className="h-[18px] w-[18px]" /> <span>Settings</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            {role === 'admin' && viewingAs === 'admin' && (
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Admin Panel">
-                <Link to="/admin/overview" className={cn('flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-medium text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors duration-200', pathname.startsWith('/admin') && 'bg-primary/10 text-primary')}>
-                  <Shield className="h-[18px] w-[18px]" /> <span>Admin</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            )}
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Help & Support">
-                <Link to={`${prefix}/help`} className={cn('flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-medium text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors duration-200', (pathname === `${prefix}/help` || pathname === '/help') && 'bg-primary/10 text-primary')}>
-                  <CircleHelp className="h-[18px] w-[18px]" /> <span>Help & Support</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-          {state !== 'collapsed' && (
-            <div className="mt-2 rounded-xl bg-muted/50 p-3 border border-border/50">
-              <div className="flex items-center gap-2.5">
-                <GAvatar name={user.name} color={user.gradient} className="h-9 w-9 text-xs ring-2 ring-background" />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[13px] font-semibold">{user.name}</div>
-                  <div className="truncate text-[11px] text-muted-foreground">{ROLE_META[urlRole].label}</div>
-                </div>
-              </div>
-            </div>
+      <SidebarFooter className="border-t border-sidebar-border p-2">
+        <SidebarMenu>
+          <SidebarLink item={{ label: 'Settings', href: `${prefix}/settings`, icon: Settings, match: ['/settings'] }} active={pathname === `${prefix}/settings` || pathname === '/settings'} />
+          {role === 'admin' && viewingAs === 'admin' && navRole !== 'admin' && (
+            <SidebarLink item={{ label: 'Admin', href: '/admin/overview', icon: Shield }} active={false} />
           )}
-        </SidebarFooter>
-      </div>
+          <SidebarLink item={{ label: 'Help', href: `${prefix}/help`, icon: CircleHelp }} active={pathname === `${prefix}/help` || pathname === '/help'} />
+        </SidebarMenu>
+        {state !== 'collapsed' && (
+          <div className="mt-2 flex items-center gap-2.5 rounded-lg px-2 py-2">
+            <GAvatar name={student.name} color={student.gradient} className="size-8 text-xs" />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-body-sm font-medium">{student.name}</div>
+              <div className="truncate text-2xs text-muted-foreground">{ROLE_META[navRole].label}</div>
+            </div>
+          </div>
+        )}
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )
 }
 
-// ── Breadcrumbs ─────────────────────────────────────────────
-const CRUMB_LABELS: Record<string, string> = {
-  'job-seeker': 'Job Seeker', dashboard: 'Dashboard', professionals: 'Find Professionals', applications: 'My Referrals',
-  referrals: 'Referral Requests', profile: 'Profile', overview: 'Overview',
-  jobs: 'Jobs', talent: 'Talent Search', messages: 'Messages', notifications: 'Notifications',
-  bookmarks: 'Bookmarks', activity: 'Activity', analytics: 'Analytics', settings: 'Settings',
-  help: 'Help & Support', 'request-referral': 'Request Referral', company: 'Company Profile',
-  users: 'Users', flagged: 'Flagged', verification: 'Verification', announcements: 'Announcements',
-  flags: 'Feature Flags', audit: 'Audit Log', professional: 'Professional',
-  admin: 'Admin', 'browse-jobs': 'Browse Jobs', workspaces: 'Workspaces',
-  'job-alerts': 'Job Alerts',
-}
-if (RECRUITER_VISIBLE) CRUMB_LABELS.recruiter = 'Recruiter'
-
-const UUID_SEGMENT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-function segmentLabel(segment: string): string {
-  if (UUID_SEGMENT.test(segment)) return segment
-  return segment
-    .split('-')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ')
-}
-
-interface BreadcrumbsProps {
-  title?: string
-  description?: string
-}
-
-function Breadcrumbs({ title, description }: BreadcrumbsProps) {
-  const { pathname } = useLocation()
-  const { visibleProfessionals, role } = useApp()
-  const urlRole = getRoleFromPath(pathname) ?? role
-  const segs = pathname.split('/').filter(Boolean)
-
-  const lastSeg = segs[segs.length - 1]
-  const fallbackTitle = lastSeg ? CRUMB_LABELS[lastSeg] ?? segmentLabel(lastSeg) : 'Page'
-  const pageTitle = title ?? fallbackTitle
-  const pageDescription = description ?? ''
-
-  return (
-    <div className="mb-6">
-      <nav className="mb-3 flex items-center gap-1 overflow-x-auto text-sm text-muted-foreground [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <Link to={ROLE_ROUTE[urlRole]} className="shrink-0 hover:text-foreground"><Home className="h-3.5 w-3.5" /></Link>
-        {segs.map((s, i) => {
-          const href = '/' + segs.slice(0, i + 1).join('/')
-          const label = CRUMB_LABELS[s] ?? visibleProfessionals.find((p) => p.id === s)?.name ?? segmentLabel(s)
-          const last = i === segs.length - 1
-          return (
-            <span key={href} className="flex shrink-0 items-center gap-1">
-              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
-              {last ? (
-                <span className="whitespace-nowrap font-medium text-foreground">{label}</span>
-              ) : (
-                <Link to={href} className="whitespace-nowrap hover:text-foreground">{label}</Link>
-              )}
-            </span>
-          )
-        })}
-      </nav>
-      {(pageTitle || pageDescription) && (
-        <div className="border-b border-border/50 pb-4">
-          {pageTitle && (
-            <h1 className="text-xl md:text-[24px] font-semibold leading-tight text-foreground">{pageTitle}</h1>
-          )}
-          {pageDescription && (
-            <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{pageDescription}</p>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
 // ── Topbar ──────────────────────────────────────────────────
+function openCommandPalette() {
+  document.dispatchEvent(new CustomEvent('toggle-command-palette'))
+}
+
 function Topbar() {
-  const { pathname } = useLocation()
-  const { conversations, notifications, student, role } = useApp()
-  const urlRole = getRoleFromPath(pathname) ?? role
-  const messagesPath = getMessagesPath(urlRole)
-  const prefix = ROLE_ROUTE[urlRole]
-  const unreadMessages = conversations.reduce((a, c) => a + c.unread, 0)
+  const { notifications } = useApp()
+  const { navRole, counts } = useShellNav()
+  const prefix = ROLE_ROUTE[navRole]
   const unreadNotifs = notifications.filter((n) => !n.read).length
   const navigate = useNavigate()
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
   return (
-    <header className="glass-nav sticky top-0 z-20 flex h-16 items-center gap-1.5 border-b border-border/50 px-2 sm:px-4 bg-background shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
-      <SidebarTrigger className="md:hidden h-11 w-11 shrink-0 touch-target" aria-label="Toggle navigation menu" />
-      <a href="/" onClick={(e) => { e.preventDefault(); navigate('/') }} className="flex items-center shrink-0 md:hidden" aria-label="Direct Refer — Go to homepage">
-        <svg viewBox="0 0 512 385" className="h-8 w-auto shrink-0" aria-hidden="true">
-          <image href="/logo-emblem.webp" width="512" height="385" />
-        </svg>
-      </a>
-      <input
-        type="text"
-        placeholder="Search jobs, professionals, companies..."
-        onFocus={() => {
-          const e = new KeyboardEvent('keydown', { key: 'k', bubbles: true, cancelable: true })
-          Object.defineProperty(e, 'metaKey', { value: true })
-          Object.defineProperty(e, 'ctrlKey', { value: true })
-          document.dispatchEvent(e)
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            const ke = new KeyboardEvent('keydown', { key: 'k', bubbles: true, cancelable: true })
-            Object.defineProperty(ke, 'metaKey', { value: true })
-            Object.defineProperty(ke, 'ctrlKey', { value: true })
-            document.dispatchEvent(ke)
-          }
-        }}
-        className="hidden sm:flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-border/60 bg-muted/50 px-4 text-[14px] text-muted-foreground placeholder:text-muted-foreground/60 transition-[border-color] duration-300 hover:border-primary/30 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 sm:max-w-md dark:bg-white/[0.04] dark:border-white/[0.08] dark:hover:border-primary/30 dark:focus:border-primary/40"
-        aria-label="Search (Ctrl+K)"
-      />
-      <div className="flex-1 sm:hidden" />
-      <div className="ml-auto flex items-center gap-1.5">
-        <button
-          onClick={() => document.dispatchEvent(new CustomEvent('toggle-command-palette'))}
-          className="relative flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label="Quick actions"
-        >
-          <Zap className="h-[18px] w-[18px]" />
-        </button>
-        <button
-          onClick={() => navigate(messagesPath)}
-          className="relative flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label={`Messages${unreadMessages > 0 ? ` (${unreadMessages} unread)` : ''}`}
-        >
-          <MessageSquare className="h-[18px] w-[18px]" />
-          {unreadMessages > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground badge-pulse" aria-hidden="true">
-              {unreadMessages}
-            </span>
-          )}
-        </button>
-        <button
-          onClick={() => navigate(`${prefix}/notifications`)}
-          className="relative flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label={`Notifications${unreadNotifs > 0 ? ` (${unreadNotifs} unread)` : ''}`}
-        >
-          <Bell className="h-[18px] w-[18px]" />
-          {unreadNotifs > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white badge-pulse" aria-hidden="true">
-              {unreadNotifs > 9 ? '9+' : unreadNotifs}
-            </span>
-          )}
-        </button>
-        <div className="hidden sm:flex items-center gap-1.5 ml-1">
-          <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-            <GAvatar name={student?.name ?? 'U'} color={student?.gradient} className="h-4 w-4 text-[8px]" />
-            <span>{ROLE_META[urlRole].label}</span>
-          </div>
-        </div>
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-[hsl(var(--surface-border))] bg-background/80 px-4 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70 lg:px-8">
+      <SidebarTrigger className="focus-ring -ml-1 size-10 text-muted-foreground hover:text-foreground" aria-label="Toggle sidebar" />
+      <button
+        type="button"
+        onClick={openCommandPalette}
+        className="focus-ring group flex h-10 min-w-0 max-w-md flex-1 items-center gap-2.5 rounded-field border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-3.5 text-left text-sm text-muted-foreground transition-colors duration-fast hover:border-foreground/15 hover:text-foreground"
+        aria-label="Search or jump to a page"
+        aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
+      >
+        <Search className="size-4 shrink-0" aria-hidden />
+        <span className="flex-1 truncate">Search or jump to…</span>
+        <kbd className="hidden rounded border border-[hsl(var(--surface-border))] px-1.5 py-0.5 font-mono text-2xs text-muted-foreground sm:inline">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+      </button>
+      <div className="ml-auto flex items-center gap-1">
+        <IconLink onClick={() => navigate(getMessagesPath(navRole))} label="Messages" count={counts.unreadMessages} icon={MessageSquare} />
+        <IconLink onClick={() => navigate(`${prefix}/notifications`)} label="Notifications" count={unreadNotifs} icon={Bell} tone="alert" />
         <WorkspaceSwitcher />
       </div>
     </header>
+  )
+}
+
+function IconLink({ onClick, label, count, icon: Icon, tone = 'primary' }: { onClick: () => void; label: string; count: number; icon: LucideIcon; tone?: 'primary' | 'alert' }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="focus-ring relative flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-fast hover:bg-foreground/[0.05] hover:text-foreground"
+      aria-label={count > 0 ? `${label} (${count} unread)` : label}
+    >
+      <Icon className="size-[18px]" aria-hidden />
+      {count > 0 && (
+        <span className={cn('tabular absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-background', tone === 'alert' ? 'bg-rose-500' : 'bg-primary-strong')} aria-hidden>
+          {count > 9 ? '9+' : count}
+        </span>
+      )}
+    </button>
   )
 }
 
@@ -528,7 +257,7 @@ export default function AppShell() {
       <div className="flex flex-col min-h-dvh bg-background">
         <SkipToContent />
         <MobileHeader />
-        <main id="main-content" className="mx-auto w-full min-w-0 flex-1 overflow-x-clip overflow-y-auto px-4 pb-[calc(64px+env(safe-area-inset-bottom,0px))]">
+        <main id="main-content" className="mx-auto w-full min-w-0 flex-1 overflow-x-clip px-4 pb-[calc(88px+env(safe-area-inset-bottom,0px))] pt-4">
           <IsThisYouCard />
           <AnimatedOutlet />
         </main>
@@ -544,8 +273,7 @@ export default function AppShell() {
       <SidebarInset className="bg-background flex flex-col min-w-0 min-h-0 overflow-y-auto overflow-x-hidden">
         <AnnouncementBanner />
         <Topbar />
-        <main id="main-content" role="main" className="mx-auto w-full min-w-0 max-w-6xl min-h-0 px-4 py-6 sm:px-6 lg:px-8 overflow-x-clip overflow-y-auto">
-          <Breadcrumbs />
+        <main id="main-content" className="mx-auto w-full min-w-0 max-w-[1240px] min-h-0 overflow-x-clip px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pt-8">
           <IsThisYouCard />
           <AnimatedOutlet />
         </main>

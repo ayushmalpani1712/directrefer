@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Logo } from '@/components/layout'
+import { Logo } from '@/components/Logo'
 import { FadeIn } from '@/components/FadeIn'
 import { toast } from 'sonner'
 import {

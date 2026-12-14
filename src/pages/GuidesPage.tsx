@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useParams, useNavigate } from 'react-router'
 import { ArrowLeft, ArrowRight, BookOpen, Clock, Users } from 'lucide-react'
-import { Logo } from '@/components/layout'
+import { Logo } from '@/components/Logo'
 
 interface Guide {
   slug: string

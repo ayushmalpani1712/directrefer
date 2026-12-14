@@ -5,7 +5,7 @@ import { CheckCircle2, Eye, EyeOff, KeyRound, Loader2, AlertCircle, ArrowLeft } 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Logo } from '@/components/layout'
+import { Logo } from '@/components/Logo'
 import { toast } from 'sonner'
 import { isPwnedPassword } from '@/lib/hibp'
 

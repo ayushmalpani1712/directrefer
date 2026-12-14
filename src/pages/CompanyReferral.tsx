@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { Link, useParams, useNavigate } from 'react-router'
 import { ArrowLeft, ArrowRight, ChevronRight, FileText } from 'lucide-react'
-import { Logo } from '@/components/layout'
+import { Logo } from '@/components/Logo'
 import { getCompanyBySlug, getRoleBySlug, getLocationBySlug, COMPANIES } from '@/data/referral-seo'
 
 function generateStructuredData(company: string, role?: string, location?: string) {

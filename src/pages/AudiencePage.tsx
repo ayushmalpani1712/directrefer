@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, Briefcase, Building2, GraduationCap, Users } from 'lucide-react'
-import { Logo } from '@/components/layout'
+import { Logo } from '@/components/Logo'
 
 const HIRED_13X = { value: '13\u00d7', label: 'More likely to be hired', source: 'Jobvite' }
 const FASTER_FILL = { value: '55%', label: 'Faster time-to-fill', source: 'SHRM' }

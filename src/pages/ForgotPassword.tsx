@@ -5,7 +5,7 @@ import { ArrowLeft, Loader2, Mail, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Logo } from '@/components/layout'
+import { Logo } from '@/components/Logo'
 import { toast } from 'sonner'
 
 export default function ForgotPassword() {
