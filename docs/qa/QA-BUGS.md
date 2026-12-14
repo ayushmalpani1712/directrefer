@@ -23,6 +23,7 @@
 - **Evidence:** p1d2-results.json R4 (5 attempt texts, counter=null, outcome) + p1d C2 (attempt-1 text lacks countdown; POST /auth/v1/token 400 ×5); screenshot `docs/qa/shots/P1D2-BUG002-evidence.png` (390px, plain error with no countdown).
 - **Severity:** HIGH — advertised security control (per-email lockout + attempts warning) never activates; users also never see attempts remaining.
 - **Suspected file:** `src/context/AuthContext.tsx:30` (`cleanError` rewrites "Invalid login credentials" → "Invalid email or password"), so none of the substrings checked at `src/pages/Login.tsx:208` (`invalid login` / `invalid credentials` / `wrong password`) can match → the error branches at `Login.tsx:215/218` and `setLoginAttempts` never run.
+- **Fix status:** **FIXED (uncommitted)** — `Login.tsx:208` now also matches the rewritten `invalid email or password` message, so the countdown/lockout branches engage. Proven by `e2e/tests/login-lockout.spec.ts` (countdown → decrement → 15-min lockout → submit disabled → counter persisted); lint OK, 124/124 unit green.
 
 ---
 
@@ -56,6 +57,7 @@
 - **Evidence:** p2b2-results.json P2 steps (`project edit in DB: true` → `project delete in DB: false projects=[…]`), p2b3-results.json P2E (`DB after edit settle (both racing writes landed): []`, `edit-race anomaly (duplicate/lost/stale entry): true`) + P2F cleanup; screenshots `docs/qa/shots/P2B-P2-390.png`, `P2B3-P2E-editrace.png`.
 - **Severity:** HIGH — silent user-data loss / delete no-op behind success toasts; reproduces on the happy path with no special timing.
 - **Suspected file:** `src/pages/StudentProfile.tsx:236-245` (`handleEditProject` = `removeStudentProject(oldName); addStudentProject(proj)` — no await, no rollback; `handleDeleteProject` same fire-and-forget pattern).
+- **Fix status:** **FIXED (uncommitted)** — `AppContext` serializes all project-column writes through `queueProjectWrite()` (new `replaceStudentProject` is a single atomic update); `StudentProfile.handleEditProject` now awaits it, so add/edit/delete can no longer race and drop rows. Proven by `e2e/tests/profile-projects.spec.ts` (add → edit → delete persist exactly); lint OK, 124/124 unit green.
 
 ---
 
@@ -111,6 +113,7 @@
 - **Evidence:** p2e-results.json E4 steps (`cancel toast: "Request cancelled"`, optimistic `["All 2","Requested 1",…,"Closed 1"]`, `DB after cancel: status=pending stage=requested … persisted=false`, `tab badges after reload: ["All 2","Requested 2",…]`, `cancelled row still on Requested tab after reload: true`); network: no PATCH to `/rest/v1/referrals` recorded for the cancel; screenshot `docs/qa/shots/P2E-E4-390.png` (390px).
 - **Severity:** HIGH — destructive-looking action silently no-ops; user believes a request was withdrawn when it is still live (also inflates the other party's pending inbox; no way to truly cancel from UI).
 - **Suspected file:** `src/context/AppContext.tsx:1420` (`cancelReferral` optimistic update + `db.ts:563` (`cancelReferral` → `UPDATE referrals SET status='expired', pipeline_stage='closed' …` with no error/0-rows check) — check RLS policies on `referrals` for the requester role.
+- **Fix status:** **CLIENT FIXED / DB POLICY PENDING (uncommitted)** — client half: `db.ts cancelReferral` now `.select('id')`s and treats 0 rows as failure; `AppContext.cancelReferral` returns `Promise<boolean>`, awaits, rolls back + error toast on false; `MyReferrals.tsx:235` toasts success only on `true` (root cause proven: student JWT PATCH → `200 []`). DB half: `database/61-referral-requester-cancel.sql` (requester-cancel RLS policy, idempotent) — **still not applied** (probe reports `POLICY NOT ACTIVE`); `e2e/tests/referral-cancel.spec.ts` stays red until it runs.
 
 ---
 
@@ -169,6 +172,7 @@
 - **Evidence:** p2f-results.json F2 (`fetchConversations filters by the viewing user's role… professional's Messages list is empty`) + shot `docs/qa/shots/P2F-F2-pro-empty-list.png`; p2f2-results.json (`after Message click: url=/professional/referrals`, `pro composer present=0`, `RESP 409 POST /rest/v1/conversations`); p2f3-results.json (`SILENT NO-OP EVIDENCE=true`, `toasts after click: ""`, console `Failed to create conversation: {code: 23505, … "conversations_user_a_id_user_b_id_key"}`, deep-link `list=[]; composer=0`); screenshots `docs/qa/shots/P2F3-message-noop-1280.png`, `P2F3-message-noop-390.png`, `P2F3-deeplink-1280.png`.
 - **Severity:** HIGH — core cross-role communication is dead for one side of every pair, and it fails with zero user feedback (button appears broken; no error, no retry path in UI).
 - **Suspected file:** `src/lib/db.ts:762-795` (`findOrCreateConversation` filters and inserts by `role_context` while the table has `unique(user_a_id, user_b_id)` — schema/app mismatch) + `src/lib/db.ts:664-671` (`fetchConversations` role filter) + `src/pages/ReferralInbox.tsx:412, 575, 580` (`if (convId) navigate(...)` — null result unhandled, nothing surfaced to the user).
+- **Fix status:** **FIXED (uncommitted)** — `fetchConversations(userId)` and both `findOrCreateConversation` lookups are now pair-only (role filter dropped from SELECT/lookup; `role_context` still written on insert; 4 `AppContext` call sites updated). Proven by `e2e/tests/cross-role-messaging.spec.ts`: both filed directions render the thread, ReferralInbox Message navigates, replies round-trip, zero pair-key 409s; lint OK, 124/124 unit green.
 
 ---
 
@@ -224,6 +228,7 @@
 - **Evidence:** p2j-results.json J5 (`0 in-app links to /screening/` across browse-jobs + job-detail + applications); grep `src` for `screening/` → `App.tsx:351,372,373` (routes), `MobileHeader.tsx:71` (title only), `ScreeningResults.tsx:306` (only link); grep `entity_type: 'screening'` → none; `src/lib/notifications.ts:163-185` (no entity fields written).
 - **Severity:** HIGH — an entire V2 pipeline stage (candidate screening + recruiter review queue) can never be reached by normal navigation for either role; applications in `screening` status stall with no action path.
 - **Suspected file:** `src/pages/Applications.tsx` (card CTA missing), `src/lib/notifications.ts:163-185` (screening notification lacks `entity_type`/`entity_id`), `src/pages/ScreeningResults.tsx:306` (only in-app entry, self-referencing).
+- **Fix status:** **FIXED (uncommitted)** — (1) Applications cards (mobile + desktop) gain a **Take Screening** link → `/job-seeker/screening/:jobId` when status is `screening`; (2) desktop recruiter sidebar gains **Screening** → `/recruiter/screening` (mobile bottom nav already had it); (3) `notifyScreeningUpdate` now writes `entity_type='screening'` + `entity_id=<jobId>` (callers pass `attempt.job_id`); (4) post-submit navigation goes to `/job-seeker/screening-results/:jobId` instead of browse-jobs. Proven by `e2e/tests/screening-entry.spec.ts` (2 tests) + `src/lib/notifications.test.ts` (2 tests); lint OK, 124/124 unit green. **Related gaps left for triage (out of this bug's fix):** BUG-016 nulls entity fields on read, so the notification deep-link only works after that fix; `sa_select_own` RLS hides `screening_attempts` from recruiters, so the queue renders empty; `notify_user()` permits cross-user delivery only for `entity_type='referral'`, so screening notifications are written to the reviewer's own feed.
 
 ---
 
@@ -279,3 +284,14 @@
 - **Evidence:** p2l-results.json L4 — `[pro] RESP 406 GET …/rest/v1/profiles_job_seeker?select=*&user_id=eq.1630e8e0-35c6-49d7-b492-fe62f4fc723b` ×2, recorded only during the pro session (the only session that rendered FindProfessionals; student/recruiter were redirected from it); service-key read: `profiles_job_seeker` contains a row only for the student id; source `src/pages/FindProfessionals.tsx:416-424`, `src/lib/v2/matching.ts:187-193` (`.single()` + throw).
 - **Severity:** LOW — page renders and lists professionals normally; only the additive match-score display is absent for pros/recruiters, plus console/network noise on every mount.
 - **Suspected file:** `src/lib/v2/matching.ts:187-193` (use `maybeSingle()` and treat a missing profile as "no matches") + `src/pages/FindProfessionals.tsx:416-424`.
+
+---
+
+## BUG-026 | Area 14 (p2l2 shared-route probes) — app shell impersonates the URL's role on shared routes (student sees the professional sidebar and a "Referrer" chip)
+
+- **Steps:** sign in as the student → manually open a shared utility route under a foreign prefix, e.g. `/professional/help` (same for `/professional/settings`, `/professional/messages`, `/professional/analytics`, `/professional/activity`, `/professional/notifications`; mirror cases: professional at `/job-seeker/*` shared routes, recruiter at `/job-seeker/settings` etc.) → compare sidebar, topbar role chip, avatar card and breadcrumb against the signed-in account.
+- **Expected:** the shell (sidebar menu, role chip, avatar role label, breadcrumb) always reflects the signed-in user's own role; only the page content is shared across roles.
+- **Actual:** `layout.tsx:160` — `const urlRole = getRoleFromPath(pathname) || role` (same pattern at :391 topbar and :437) — derives the navigation from the URL segment **first**, so at `/professional/help` a **student** gets the professional sidebar ("Dashboard / Profile / Find Candidates / More"), the topbar chip **"Referrer"** (the professional's label, `constants.ts:15`) and the avatar card line "E2E Test Student / **Referrer**", plus breadcrumb "Professional > Help & Support". Page content itself stays the viewer's own (no data leak — content and fetches are viewer-scoped), but every impersonated menu item then bounces via RequireRole, so the chrome misstates both the user's role and where the links lead. The viewer's own nav marker (`a[href="/job-seeker/dashboard"]`) was absent on **all 11** shared-route probes.
+- **Evidence:** screenshot `docs/qa/shots/P2L2-L1-stu-1280.png` (student at `/professional/help`: pro sidebar, "Referrer" chip, "E2E Test Student / Referrer" card, "Professional" breadcrumb); p2l2-results.json L1/L2/L3 shared steps (`stayed=true ownNavMarker=false` ×11, content lengths 391–1065 = pages render); source `src/components/layout.tsx:160, 391, 437`, `src/data/constants.ts:14-15`.
+- **Severity:** LOW — no data exposure (shared routes serve the viewer's own data); misleading identity/nav chrome only on manually entered foreign-prefixed shared URLs (all in-app links use the viewer's own prefix, and guarded routes redirect before rendering).
+- **Suspected file:** `src/components/layout.tsx:160` (sidebar), `:391` (topbar), `:437` — should prefer the viewer's `role` and use URL-role only for admin viewing-as.
