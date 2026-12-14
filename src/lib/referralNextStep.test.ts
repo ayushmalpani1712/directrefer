@@ -1,23 +1,32 @@
 import { describe, it, expect } from 'vitest'
 import { referralNextStep } from './referralNextStep'
 
+const ctx = { name: 'Priya', company: 'Acme' }
+
 describe('referralNextStep', () => {
-  it('tells the requester what happens next at each stage', () => {
-    expect(referralNextStep('requested', 'requester')).toMatch(/waiting/i)
-    expect(referralNextStep('accepted', 'requester')).toMatch(/submit/i)
-    expect(referralNextStep('referral_submitted', 'requester')).toMatch(/apply/i)
-    expect(referralNextStep('application_submitted', 'requester')).toMatch(/close/i)
-    expect(referralNextStep('declined', 'requester')).toMatch(/another/i)
+  it('uses the brief copy for the requester, with names filled in', () => {
+    expect(referralNextStep('requested', 'requester', ctx)).toBe('Waiting for Priya to review.')
+    expect(referralNextStep('accepted', 'requester', ctx)).toBe('Priya will submit your referral. You’ll get a notification.')
+    expect(referralNextStep('referral_submitted', 'requester', ctx)).toBe('Apply on the company site, then tap Mark as applied.')
+    expect(referralNextStep('application_submitted', 'requester', ctx)).toBe('Good luck. Close this when you hear back.')
+    expect(referralNextStep('declined', 'requester', ctx)).toBe('Try another professional at Acme.')
+    expect(referralNextStep('withdrawn', 'requester', ctx)).toBe('Try another professional at Acme.')
+  })
+
+  it('falls back to generic words when name or company is missing', () => {
+    expect(referralNextStep('requested', 'requester')).toBe('Waiting for the professional to review.')
+    expect(referralNextStep('declined', 'requester')).toBe('Try another professional at the company.')
   })
 
   it('tells the professional what they need to do', () => {
-    expect(referralNextStep('requested', 'professional')).toMatch(/review/i)
-    expect(referralNextStep('accepted', 'professional')).toMatch(/submit/i)
-    expect(referralNextStep('referral_submitted', 'professional')).toMatch(/candidate/i)
+    expect(referralNextStep('requested', 'professional', ctx)).toBe('Review Priya’s request and accept or decline.')
+    expect(referralNextStep('accepted', 'professional', ctx)).toBe('Submit Priya’s referral at Acme, then mark it submitted.')
+    expect(referralNextStep('referral_submitted', 'professional', ctx)).toBe('Done on your side. Priya applies next.')
   })
 
   it('returns null when nothing is left to do', () => {
-    expect(referralNextStep('closed', 'requester')).toBeNull()
-    expect(referralNextStep('withdrawn', 'professional')).toBeNull()
+    expect(referralNextStep('closed', 'requester', ctx)).toBeNull()
+    expect(referralNextStep('withdrawn', 'professional', ctx)).toBeNull()
+    expect(referralNextStep('declined', 'professional', ctx)).toBeNull()
   })
 })

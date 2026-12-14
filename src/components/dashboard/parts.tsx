@@ -19,9 +19,9 @@ export function firstName(name: string | undefined | null): string {
 }
 
 export function ReferralRow({
-  r, actor, otherName, otherId, href,
-}: { r: ReferralRequest; actor: ReferralActor; otherName: string; otherId?: string; href: string }) {
-  const next = referralNextStep(r.status, actor)
+  r, actor, otherName, otherId, href, company,
+}: { r: ReferralRequest; actor: ReferralActor; otherName: string; otherId?: string; href: string; company?: string }) {
+  const next = referralNextStep(r.status, actor, { name: firstName(otherName), company })
   return (
     <li>
       <Link
