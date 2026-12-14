@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'framer-motion'
 import {
-  Briefcase, ChevronRight, Clock, MapPin, Pause, Play, Plus, Search, Star, Trash2, Pencil, Users, X, AlertTriangle, FileText, CalendarClock, CheckSquare, Square, Eye,
+  Briefcase, ChevronRight, Clock, MapPin, Pause, Play, Plus, Search, Star, Trash2, Pencil, Users, X, AlertTriangle, FileText, CheckSquare, Square, Eye,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
@@ -23,6 +23,7 @@ import { ListSkeleton } from '@/components/ui/skeleton'
 import { supabase } from '@/lib/supabase'
 import { jobTemplates, type JobTemplate } from '@/data/jobTemplates'
 import BrowseJobs from '@/pages/BrowseJobs'
+import { JobEditModal } from '@/components/jobs/JobEditModal'
 
 const STAGE_COLORS: Record<string, string> = {
   Applied: 'border-t-slate-400',
@@ -359,11 +360,7 @@ function RecruiterJobsManager() {
     })
   }, [candidates])
 
-  const [editingJobId, setEditingJobId] = useState<string | null>(null)
-  const [editTitle, setEditTitle] = useState('')
-  const [editSalary, setEditSalary] = useState('')
-  const [editLocation, setEditLocation] = useState('')
-  const [editDeadline, setEditDeadline] = useState('')
+  const [editJobId, setEditJobId] = useState<string | null>(null)
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null)
   const [pauseTargetId, setPauseTargetId] = useState<string | null>(null)
   const [addingToStage, setAddingToStage] = useState<string | null>(null)
@@ -426,31 +423,7 @@ function RecruiterJobsManager() {
     toast(`${pro.name} added to ${stage}`)
   }
 
-  const startEdit = (jobId: string) => {
-    const job = jobs.find((j) => j.id === jobId)
-    if (!job) return
-    setEditingJobId(jobId)
-    setEditTitle(job.title)
-    setEditSalary(job.salary)
-    setEditLocation(job.location)
-    setEditDeadline(job.expires_at ? job.expires_at.split('T')[0] : '')
-  }
-
-  const saveEdit = () => {
-    if (!editingJobId) return
-    updateJob(editingJobId, {
-      title: editTitle,
-      salary: editSalary,
-      location: editLocation,
-      expires_at: editDeadline ? new Date(editDeadline).toISOString() : undefined,
-    })
-    toast.success('Job updated')
-    setEditingJobId(null)
-  }
-
-  const cancelEdit = () => {
-    setEditingJobId(null)
-  }
+  const startEdit = (jobId: string) => setEditJobId(jobId)
 
   const handleDelete = async () => {
     if (!deleteTargetId) return
@@ -567,12 +540,12 @@ function RecruiterJobsManager() {
                 if (j.expires_at && new Date(j.expires_at) < new Date()) return false
                 return j.title.toLowerCase().includes(q.toLowerCase())
               }).map((j) => (
-                <Link key={j.id} to={`/jobs/${j.id}`} className="block">
+                <div key={j.id} className="relative">
                   <div className="rounded-2xl border border-border/60 bg-card p-4 active:bg-muted/50 transition-colors">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <h3 className="font-semibold truncate">{j.title}</h3>
+                          <h3 className="font-semibold truncate"><Link to={`/jobs/${j.id}`} className="after:absolute after:inset-0 after:rounded-2xl">{j.title}</Link></h3>
                           <Badge variant="outline" className={cn(
                             'shrink-0 text-xs',
                             j.stage === 'Active' && 'border-emerald-500/25 bg-emerald-500/10 text-emerald-500',
@@ -586,27 +559,36 @@ function RecruiterJobsManager() {
                         </div>
                       </div>
                     </div>
-                    <div className="mt-3 flex items-center gap-2">
+                    <div className="relative z-10 mt-3 flex items-center gap-2">
                       <Button
                         variant="ghost"
                         size="sm"
                         className="h-9 flex-1 text-xs min-h-11"
-                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePauseResume(j.id) }}
+                        onClick={() => startEdit(j.id)}
+                      >
+                        <Pencil className="mr-1 h-3.5 w-3.5" /> Edit
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-9 flex-1 text-xs min-h-11"
+                        onClick={() => handlePauseResume(j.id)}
                       >
                         {j.stage === 'Active' ? <Pause className="mr-1 h-3.5 w-3.5 text-amber-500" /> : <Play className="mr-1 h-3.5 w-3.5 text-emerald-500" />}
-                        {j.stage === 'Active' ? 'Pause' : j.stage === 'Closed' ? 'Reopen' : 'Resume'}
+                        {j.stage === 'Active' ? 'Pause' : j.stage === 'Closed' ? 'Reopen' : j.stage === 'Draft' ? 'Publish' : 'Resume'}
                       </Button>
                       <Button
                         variant="ghost"
                         size="sm"
                         className="h-9 flex-1 text-xs text-destructive min-h-11"
-                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setDeleteTargetId(j.id) }}
+                        onClick={() => setDeleteTargetId(j.id)}
+                        disabled={j.stage === 'Closed'}
                       >
                         <X className="mr-1 h-3.5 w-3.5" /> Close
                       </Button>
                     </div>
                   </div>
-                </Link>
+                </div>
               ))
             )}
           </div>
@@ -772,6 +754,16 @@ function RecruiterJobsManager() {
           confirmLabel="Close job"
           onConfirm={handleDelete}
         />
+        <JobEditModal
+          job={jobs.find((j) => j.id === editJobId) ?? null}
+          onClose={() => setEditJobId(null)}
+          onSave={async (patch) => {
+            if (!editJobId) return false
+            const ok = await updateJob(editJobId, patch)
+            if (ok) toast.success('Job saved')
+            return ok
+          }}
+        />
 
         <ConfirmDialog
           open={pauseTargetId !== null}
@@ -891,15 +883,7 @@ function RecruiterJobsManager() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        {editingJobId === j.id ? (
-                          <Input
-                            value={editTitle}
-                            onChange={(e) => setEditTitle(e.target.value)}
-                            className="h-7 w-full max-w-xs text-sm font-semibold"
-                          />
-                        ) : (
-                          <span className="font-semibold">{j.title}</span>
-                        )}
+<span className="font-semibold">{j.title}</span>
                         <Badge variant="outline" className={cn(
                           j.stage === 'Active' && 'border-emerald-500/25 bg-emerald-500/10 text-emerald-500',
                           j.stage === 'Paused' && 'border-amber-500/25 bg-amber-500/10 text-amber-500',
@@ -918,34 +902,8 @@ function RecruiterJobsManager() {
                         })()}
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                        {editingJobId === j.id ? (
-                          <>
-                            <Input
-                              value={editLocation}
-                              onChange={(e) => setEditLocation(e.target.value)}
-                              className="h-6 w-40 text-xs"
-                            />
-                            <Input
-                              value={editSalary}
-                              onChange={(e) => setEditSalary(e.target.value)}
-                              className="h-6 w-40 text-xs"
-                            />
-                            <div className="flex items-center gap-1">
-                              <CalendarClock className="h-3 w-3 text-muted-foreground" />
-                              <input
-                                type="date"
-                                value={editDeadline}
-                                onChange={(e) => setEditDeadline(e.target.value)}
-                                className="h-6 w-36 rounded border border-border bg-background px-1.5 text-xs"
-                              />
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {j.location}</span>
-                            <span>{j.type}</span><span>{j.salary}</span>
-                          </>
-                        )}
+<span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {j.location}</span>
+                        <span>{j.type}</span><span>{j.salary}</span>
                         <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> posted {j.postedDaysAgo}d ago</span>
                       </div>
                     </div>
@@ -953,12 +911,7 @@ function RecruiterJobsManager() {
                       <div className="text-center"><div className="text-lg font-bold">{j.applicants}</div><div className="text-[11px] text-muted-foreground">applicants</div></div>
                       <div className="text-center"><div className="text-lg font-bold text-primary">{j.referrals}</div><div className="text-[11px] text-muted-foreground">referrals</div></div>
                       <div className="flex items-center gap-1">
-                        {editingJobId === j.id ? (
-                          <>
-                            <Button variant="ghost" size="sm" onClick={saveEdit} className="text-emerald-600">Save</Button>
-                            <Button variant="ghost" size="sm" onClick={cancelEdit}>Cancel</Button>
-                          </>
-                        ) : (
+                        {(
                           <>
                             <Button variant="ghost" size="icon" onClick={() => startEdit(j.id)} title="Edit job" aria-label={`Edit job ${j.title}`}>
                               <Pencil className="h-4 w-4" />
@@ -1194,6 +1147,16 @@ function RecruiterJobsManager() {
         confirmLabel="Close job"
         onConfirm={handleDelete}
       />
+        <JobEditModal
+          job={jobs.find((j) => j.id === editJobId) ?? null}
+          onClose={() => setEditJobId(null)}
+          onSave={async (patch) => {
+            if (!editJobId) return false
+            const ok = await updateJob(editJobId, patch)
+            if (ok) toast.success('Job saved')
+            return ok
+          }}
+        />
 
       <ConfirmDialog
         open={pauseTargetId !== null}

@@ -1499,6 +1499,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     if (patch.salary !== undefined) dbPatch.salary_range = patch.salary
     if (patch.expires_at !== undefined) dbPatch.expires_at = patch.expires_at
+    if (patch.type !== undefined) dbPatch.type = patch.type
+    if (patch.description !== undefined) dbPatch.description = patch.description
+    if (patch.application_url !== undefined) dbPatch.application_url = patch.application_url || null
     if (Object.keys(dbPatch).length === 0) return true
     const ok = await updateJobDb(id, dbPatch).catch(() => false)
     if (!ok) {

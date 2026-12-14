@@ -817,6 +817,8 @@ export async function fetchJobs(recruiterId?: string): Promise<Job[]> {
                 ? 'Closed'
                 : 'Draft',
         expires_at: row.expires_at ?? undefined,
+        description: row.description ?? '',
+        application_url: row.application_url ?? '',
         postedDaysAgo: daysSince(row.posted_at),
         pipeline: Object.entries(counts).map(([stage, count]) => ({ stage, count })),
         recruiterId: row.recruiter_id,
@@ -839,15 +841,18 @@ export async function updateJob(
     salary_range?: string
     status?: 'active' | 'paused' | 'draft' | 'closed'
     expires_at?: string | null
+    description?: string
+    application_url?: string | null
   }
 ): Promise<boolean> {
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('jobs')
       .update(updates)
       .eq('id', jobId)
+      .select('id')
 
-    return !error
+    return !error && Array.isArray(data) && data.length > 0
   } catch (err) {
     console.error('updateJob failed:', err)
     return false

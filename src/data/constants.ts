@@ -326,6 +326,8 @@ export interface Job {
   recruiterId?: string
   recruiterSlug?: string
   expires_at?: string
+  description?: string
+  application_url?: string
 }
 
 export interface Message { id: string; from: 'me' | 'them'; text: string; time: string; is_read: boolean; read_at?: string; kind?: 'text' | 'file'; createdAt?: string }
