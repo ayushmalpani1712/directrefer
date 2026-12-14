@@ -1,0 +1,98 @@
+import type { ReferralStatus, PipelineStage } from '@/data/constants'
+
+export type ReferralAction = 'review' | 'accept' | 'decline' | 'submit' | 'mark_applied' | 'close' | 'cancel'
+export type ReferralActor = 'requester' | 'professional'
+
+export interface FlowState {
+  status: ReferralStatus
+  pipelineStage: PipelineStage
+  progress: number
+}
+
+interface Rule {
+  actor: ReferralActor
+  from: ReferralStatus[]
+  to: FlowState
+}
+
+const RULES: Record<ReferralAction, Rule> = {
+  review: { actor: 'professional', from: ['requested'], to: { status: 'under_review', pipelineStage: 'under_review', progress: 35 } },
+  accept: { actor: 'professional', from: ['requested', 'under_review'], to: { status: 'accepted', pipelineStage: 'accepted', progress: 75 } },
+  decline: { actor: 'professional', from: ['requested', 'under_review'], to: { status: 'declined', pipelineStage: 'closed', progress: 0 } },
+  submit: { actor: 'professional', from: ['accepted'], to: { status: 'referral_submitted', pipelineStage: 'referral_submitted', progress: 85 } },
+  cancel: { actor: 'requester', from: ['requested', 'under_review'], to: { status: 'withdrawn', pipelineStage: 'closed', progress: 0 } },
+  mark_applied: { actor: 'requester', from: ['referral_submitted'], to: { status: 'application_submitted', pipelineStage: 'application_submitted', progress: 95 } },
+  close: { actor: 'requester', from: ['application_submitted'], to: { status: 'closed', pipelineStage: 'closed', progress: 100 } },
+}
+
+export const REFERRAL_STEPS: { status: ReferralStatus; label: string }[] = [
+  { status: 'requested', label: 'Requested' },
+  { status: 'under_review', label: 'Under review' },
+  { status: 'accepted', label: 'Accepted' },
+  { status: 'referral_submitted', label: 'Referral submitted' },
+  { status: 'application_submitted', label: 'Applied' },
+  { status: 'closed', label: 'Closed' },
+]
+
+export function nextState(current: ReferralStatus, action: ReferralAction, actor: ReferralActor): FlowState | null {
+  const rule = RULES[action]
+  if (rule.actor !== actor || !rule.from.includes(current)) return null
+  return { ...rule.to }
+}
+
+export function allowedActions(current: ReferralStatus, actor: ReferralActor): ReferralAction[] {
+  return (Object.keys(RULES) as ReferralAction[]).filter((a) => nextState(current, a, actor) !== null)
+}
+
+export function fromDb(status: string, pipelineStage: string | null | undefined): ReferralStatus {
+  switch (status) {
+    case 'pending':
+    case 'requested':
+      return pipelineStage === 'under_review' ? 'under_review' : 'requested'
+    case 'under_review':
+      return 'under_review'
+    case 'accepted':
+      return 'accepted'
+    case 'rejected':
+    case 'declined':
+      return 'declined'
+    case 'expired':
+      return 'withdrawn'
+    case 'referral_submitted':
+      return 'referral_submitted'
+    case 'application_submitted':
+      return pipelineStage === 'closed' ? 'closed' : 'application_submitted'
+    case 'closed':
+    case 'hired':
+      return 'closed'
+    default:
+      return 'requested'
+  }
+}
+
+const TO_DB: Record<ReferralStatus, string> = {
+  requested: 'pending',
+  under_review: 'pending',
+  accepted: 'accepted',
+  declined: 'rejected',
+  withdrawn: 'expired',
+  referral_submitted: 'referral_submitted',
+  application_submitted: 'application_submitted',
+  closed: 'application_submitted',
+}
+
+export function toDb(status: ReferralStatus): string {
+  return TO_DB[status]
+}
+
+export function dbFromStatuses(action: ReferralAction): string[] {
+  return [...new Set(RULES[action].from.map(toDb))]
+}
+
+export function targetState(action: ReferralAction): FlowState {
+  return { ...RULES[action].to }
+}
+
+export function actionActor(action: ReferralAction): ReferralActor {
+  return RULES[action].actor
+}

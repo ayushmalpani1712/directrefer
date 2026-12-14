@@ -5,6 +5,7 @@
 // All functions return empty arrays / null on error.
 // ============================================================================
 
+import { fromDb, toDb, dbFromStatuses, targetState, type ReferralAction, type FlowState } from '@/lib/referralFlow'
 import { supabase } from '@/lib/supabase'
 import {
   GRADIENTS,
@@ -424,7 +425,7 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
         studentResumeUrl: (sp?.resume_url as string) || undefined,
         professionalId: row.professional_id,
         role: row.job_title,
-        status: mapReferralStatus(row.status),
+        status: fromDb(row.status, row.pipeline_stage),
         pipelineStage: mapPipelineStage(row.pipeline_stage ?? row.status),
         date: new Date(row.created_at).toLocaleDateString('en-US', {
           month: 'short',
@@ -507,6 +508,54 @@ export async function createReferral(params: {
   } catch (err) {
     console.error('createReferral failed:', err)
     return null
+  }
+}
+
+export type TransitionResult =
+  | { ok: true; state: FlowState }
+  | { ok: false; error: 'conflict' | 'network' }
+
+export async function transitionReferral(
+  referralId: string,
+  action: ReferralAction,
+  reason?: string,
+): Promise<TransitionResult> {
+  const target = targetState(action)
+  const update: Record<string, unknown> = {
+    status: toDb(target.status),
+    pipeline_stage: target.pipelineStage,
+    progress: target.progress,
+  }
+  if (action === 'decline' && reason) update.pass_reason = reason
+  try {
+    const { data, error } = await supabase
+      .from('referrals')
+      .update(update)
+      .eq('id', referralId)
+      .in('status', dbFromStatuses(action))
+      .select('id, status, pipeline_stage, progress')
+    if (error) {
+      console.error('transitionReferral failed:', error)
+      return { ok: false, error: 'network' }
+    }
+    const row = (data as { status: string; pipeline_stage: string | null; progress: number | null }[] | null)?.[0]
+    if (!row) return { ok: false, error: 'conflict' }
+    if (action === 'mark_applied' || action === 'close') {
+      supabase.rpc('mark_referral_proven', { p_referral: referralId }).then(({ error: rpcErr }) => {
+        if (rpcErr && rpcErr.code !== '42883') console.warn('mark_referral_proven failed:', rpcErr.message)
+      })
+    }
+    return {
+      ok: true,
+      state: {
+        status: fromDb(row.status, row.pipeline_stage),
+        pipelineStage: mapPipelineStage(row.pipeline_stage ?? row.status),
+        progress: row.progress ?? target.progress,
+      },
+    }
+  } catch (err) {
+    console.error('transitionReferral failed:', err)
+    return { ok: false, error: 'network' }
   }
 }
 

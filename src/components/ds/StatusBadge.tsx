@@ -1,10 +1,10 @@
 import { cn } from '@/lib/utils'
-import type { ReferralStatus } from '@/types/domain'
+import type { ReferralStatus } from '@/data/constants'
 import type { ApplicationStatus } from '@/lib/v2/applications'
 
 type Tone = 'neutral' | 'info' | 'progress' | 'success' | 'warning' | 'danger'
 
-export type BadgeStatus = ReferralStatus | ApplicationStatus | 'withdrawn' | 'active' | 'paused' | 'draft' | 'pending' | 'approved' | 'suspended'
+export type BadgeStatus = ReferralStatus | ApplicationStatus | 'active' | 'paused' | 'draft' | 'pending' | 'approved' | 'suspended'
 
 const STATUS: Record<string, { label: string; tone: Tone }> = {
   requested: { label: 'Requested', tone: 'info' },
