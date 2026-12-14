@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css,json}\"",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:pwa": "npm run build && playwright test -c playwright.pwa.config.ts"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

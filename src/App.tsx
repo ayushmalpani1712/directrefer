@@ -16,6 +16,7 @@ import { isImpersonating } from '@/lib/impersonation'
 
 import { usePlatformFlags } from '@/hooks/usePlatformFlags'
 import { MaintenanceScreen } from '@/components/system/MaintenanceScreen'
+import { UpdatePrompt } from '@/components/system/UpdatePrompt'
 const AppShell = lazyWithRetry(() => import('@/components/layout'))
 const NPSSurveyModal = lazyWithRetry(() => import('@/components/NPSSurveyModal').then(m => ({ default: m.NPSSurveyModal })))
 const CookieConsentBanner = lazyWithRetry(() => import('@/components/CookieConsentBanner').then(m => ({ default: m.CookieConsentBanner })))
@@ -427,6 +428,7 @@ export default function App() {
               </LazyErrorBoundary>
             </ErrorBoundary>
             <Toaster richColors position="bottom-right" />
+            <UpdatePrompt />
             <NPSModal />
             <SessionTimeout />
             <ScrollToTop />

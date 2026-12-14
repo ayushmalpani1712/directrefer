@@ -1,96 +1,113 @@
-const ASSET_CACHE = 'directrefer-assets-v4'
-const IMAGE_CACHE = 'directrefer-images-v1'
-const FONT_CACHE = 'directrefer-fonts-v1'
+const BUILD = 'dr-build-__BUILD_ID__'
+const SHELL_CACHE = `dr-shell-${BUILD}`
+const ASSET_CACHE = `dr-assets-${BUILD}`
+const MEDIA_CACHE = 'dr-media-v1'
+const OFFLINE_URL = '/offline.html'
+const SHELL = [OFFLINE_URL, '/pwa-icon-192.png']
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting()
+  event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL)))
+  if (!self.registration.active) self.skipWaiting()
 })
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting()
-  }
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting()
 })
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((k) => k !== ASSET_CACHE && k !== IMAGE_CACHE && k !== FONT_CACHE)
-          .map((k) => caches.delete(k))
-      )
-    )
-  )
-  self.clients.claim()
+  event.waitUntil((async () => {
+    const keys = await caches.keys()
+    const assetCaches = keys.filter((k) => k.startsWith('dr-assets-') && k !== ASSET_CACHE)
+    const keepPrevious = assetCaches.slice(-1)
+    await Promise.all(keys.filter((k) => {
+      if (k === SHELL_CACHE || k === ASSET_CACHE || k === MEDIA_CACHE) return false
+      if (keepPrevious.includes(k)) return false
+      return true
+    }).map((k) => caches.delete(k)))
+    if (self.registration.navigationPreload) await self.registration.navigationPreload.enable()
+    await self.clients.claim()
+  })())
 })
 
+function isBypassed(url) {
+  if (url.origin !== self.location.origin) return true
+  if (url.pathname.startsWith('/api/')) return true
+  if (url.pathname === '/sw.js' || url.pathname === '/sw-register.js') return true
+  return false
+}
+
+async function cacheFirst(request, cacheName) {
+  const cached = await caches.match(request)
+  if (cached) return cached
+  const response = await fetch(request)
+  if (response && response.ok) {
+    const copy = response.clone()
+    caches.open(cacheName).then((cache) => cache.put(request, copy))
+  }
+  return response
+}
+
+async function networkFirstPage(event) {
+  try {
+    const preloaded = await event.preloadResponse
+    if (preloaded) return preloaded
+    return await fetch(event.request)
+  } catch {
+    const offline = await caches.match(OFFLINE_URL)
+    return offline || new Response('You’re offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+  }
+}
+
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return
-  if (event.request.url.includes('supabase')) return
-  if (event.request.url.includes('googleapis')) return
-  if (event.request.url.includes('gstatic')) return
+  const { request } = event
+  if (request.method !== 'GET') return
+  const url = new URL(request.url)
+  if (isBypassed(url)) return
 
-  const url = new URL(event.request.url)
+  if (request.mode === 'navigate') {
+    event.respondWith(networkFirstPage(event))
+    return
+  }
 
-  // Hashed assets (Vite content-hashed): stale-while-revalidate
   if (url.pathname.startsWith('/assets/')) {
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        const networkFetch = fetch(event.request).then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone()
-            caches.open(ASSET_CACHE).then((cache) => cache.put(event.request, clone))
-          }
-          return response
-        }).catch(() => cached)
-        return cached || networkFetch
-      })
-    )
+    event.respondWith(cacheFirst(request, ASSET_CACHE))
     return
   }
 
-  // Images: cache-first with network fallback
-  if (event.request.destination === 'image' || /\.(png|jpg|jpeg|gif|webp|svg|ico)$/.test(url.pathname)) {
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        if (cached) return cached
-        return fetch(event.request).then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone()
-            caches.open(IMAGE_CACHE).then((cache) => cache.put(event.request, clone))
-          }
-          return response
-        }).catch(() => new Response('', { status: 408 }))
-      })
-    )
-    return
+  if (request.destination === 'image' || request.destination === 'font' || /\.(png|jpe?g|gif|webp|svg|ico|woff2?)$/.test(url.pathname)) {
+    event.respondWith(cacheFirst(request, MEDIA_CACHE).catch(() => new Response('', { status: 504 })))
   }
+})
 
-  // Fonts: cache-first
-  if (event.request.destination === 'font' || url.pathname.includes('/fonts/')) {
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        if (cached) return cached
-        return fetch(event.request).then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone()
-            caches.open(FONT_CACHE).then((cache) => cache.put(event.request, clone))
-          }
-          return response
-        })
-      })
-    )
-    return
+self.addEventListener('push', (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch {
+    data = { body: event.data ? event.data.text() : '' }
   }
+  const title = data.title || 'DirectRefer'
+  event.waitUntil(self.registration.showNotification(title, {
+    body: data.body || '',
+    icon: '/pwa-icon-192.png',
+    badge: '/pwa-icon-192.png',
+    tag: data.tag || undefined,
+    data: { url: typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/notifications' },
+  }))
+})
 
-  // HTML navigation: network-first with offline fallback
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request).catch(() => caches.match('/'))
-    )
-    return
-  }
-
-  // Everything else: network
-  event.respondWith(fetch(event.request))
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const target = (event.notification.data && event.notification.data.url) || '/'
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    for (const client of windows) {
+      if (new URL(client.url).origin === self.location.origin && 'focus' in client) {
+        await client.focus()
+        if ('navigate' in client) await client.navigate(target)
+        return
+      }
+    }
+    await self.clients.openWindow(target)
+  })())
 })

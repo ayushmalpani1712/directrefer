@@ -1,11 +1,29 @@
 /// <reference types="vitest/config" />
 import path from "path"
 import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
+import { defineConfig, type Plugin } from "vite"
+import { readFileSync, writeFileSync, existsSync } from "fs"
+
+function serviceWorkerBuildId(): Plugin {
+  let outDir = "dist"
+  const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+  return {
+    name: "sw-build-id",
+    apply: "build",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    closeBundle() {
+      const file = path.join(outDir, "sw.js")
+      if (!existsSync(file)) return
+      writeFileSync(file, readFileSync(file, "utf8").replaceAll("__BUILD_ID__", id))
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig(() => {
-  const plugins = [react()]
+  const plugins = [react(), serviceWorkerBuildId()]
 
   return {
     plugins,

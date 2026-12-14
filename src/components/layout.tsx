@@ -257,7 +257,7 @@ export default function AppShell() {
       <div className="flex flex-col min-h-dvh bg-background">
         <SkipToContent />
         <MobileHeader />
-        <main id="main-content" className="mx-auto w-full min-w-0 flex-1 overflow-x-clip px-4 pb-[calc(88px+env(safe-area-inset-bottom,0px))] pt-4">
+        <main id="main-content" className="mx-auto w-full min-w-0 flex-1 overflow-x-clip pb-[calc(88px+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-4">
           <IsThisYouCard />
           <AnimatedOutlet />
         </main>
