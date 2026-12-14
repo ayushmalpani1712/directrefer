@@ -6,6 +6,9 @@ import {
   MessageSquare, PartyPopper, Save, Search, Send, ShieldCheck, Sparkles, User, UserX, Users, Handshake,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { usePlatformFlags } from '@/hooks/usePlatformFlags'
+import { actionBlocked, PAUSED_COPY } from '@/lib/platformFlags'
+import { PausedNotice } from '@/components/system/PausedNotice'
 import { checkRateLimit, checkServerRateLimit } from '@/lib/rateLimit'
 import { logAndCheckActivity } from '@/lib/suspiciousActivity'
 import { Button } from '@/components/ui/button'
@@ -60,7 +63,8 @@ export default function RequestReferral() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const isMobile = useMobile()
-  const { addRequest, visibleProfessionals: professionals, student, requests, canSendReferral, nextReferralReset } = useApp()
+  const { addRequest, visibleProfessionals: professionals, student, requests, canSendReferral, nextReferralReset, role } = useApp()
+  const requestsPaused = actionBlocked(usePlatformFlags(), 'referralRequests', role)
   const { user } = useAuth()
   const loading = usePageLoading(350)
   const [step, setStep] = useState(1)
@@ -154,6 +158,7 @@ export default function RequestReferral() {
   }
 
   const submit = async () => {
+    if (requestsPaused) { toast.error(PAUSED_COPY.referralRequests); return }
     if (submittingRef.current) return
     submittingRef.current = true
     setSending(true)
@@ -221,6 +226,7 @@ export default function RequestReferral() {
   if (isMobile) {
     return (
       <div className="bg-background pb-24">
+        {requestsPaused && <PausedNotice action="referralRequests" className="mt-3" />}
         <div className="sticky top-0 z-20 -mx-4 border-b border-border/40 bg-background/80 px-4 backdrop-blur-xl">
           {savedAt && step < 7 && (
             <div className="flex items-center justify-end pt-3">
@@ -635,7 +641,7 @@ export default function RequestReferral() {
                   Continue <ArrowRight className="ml-1.5 h-4 w-4" />
                 </Button>
               ) : (
-                <Button onClick={submit} disabled={sending} className="w-full h-13 rounded-xl text-sm font-semibold">
+                <Button onClick={submit} disabled={sending || requestsPaused} className="w-full h-13 rounded-xl text-sm font-semibold">
                   {sending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-4 w-4" />}
                   {sending ? 'Sending…' : 'Send referral request'}
                 </Button>
@@ -649,6 +655,7 @@ export default function RequestReferral() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      {requestsPaused && <PausedNotice action="referralRequests" />}
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" className="-ml-2 text-muted-foreground" onClick={() => (step > 1 && step < 7 ? setStep(step - 1) : navigate(-1))}>
           <ArrowLeft className="mr-1.5 h-4 w-4" /> {step > 1 && step < 7 ? 'Previous step' : 'Back'}
@@ -1062,7 +1069,7 @@ export default function RequestReferral() {
                 Continue <ArrowRight className="ml-1.5 h-4 w-4" />
               </Button>
             ) : (
-              <Button onClick={submit} disabled={sending} className="h-12 rounded-xl px-6">
+              <Button onClick={submit} disabled={sending || requestsPaused} className="h-12 rounded-xl px-6">
                 {sending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-4 w-4" />}
                 {sending ? 'Sending…' : 'Send referral request'}
               </Button>

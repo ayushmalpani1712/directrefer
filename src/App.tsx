@@ -14,6 +14,8 @@ import { ScrollToTop } from '@/components/ScrollToTop'
 import { ImpersonationBanner } from '@/components/ImpersonationBanner'
 import { isImpersonating } from '@/lib/impersonation'
 
+import { usePlatformFlags } from '@/hooks/usePlatformFlags'
+import { MaintenanceScreen } from '@/components/system/MaintenanceScreen'
 const AppShell = lazyWithRetry(() => import('@/components/layout'))
 const NPSSurveyModal = lazyWithRetry(() => import('@/components/NPSSurveyModal').then(m => ({ default: m.NPSSurveyModal })))
 const CookieConsentBanner = lazyWithRetry(() => import('@/components/CookieConsentBanner').then(m => ({ default: m.CookieConsentBanner })))
@@ -183,7 +185,8 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading, emailVerified } = useAuth()
-  const { authed } = useApp()
+  const { authed, role, roleLoaded } = useApp()
+  const flags = usePlatformFlags()
 
   if (loading) {
     return (
@@ -198,6 +201,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
     return null
   }
   if (!emailVerified) return <Navigate to="/verify-email" replace />
+  if (flags.maintenance && roleLoaded && role !== 'admin') return <MaintenanceScreen message={flags.maintenanceMessage} />
   return <>{children}</>
 }
 

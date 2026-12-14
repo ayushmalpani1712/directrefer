@@ -11,6 +11,9 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { EmptyState, GAvatar } from '@/components/ui-kit'
 import { MessageIllustration } from '@/components/illustrations'
 import { toast } from 'sonner'
+import { usePlatformFlags } from '@/hooks/usePlatformFlags'
+import { actionBlocked, PAUSED_COPY } from '@/lib/platformFlags'
+import { PausedNotice } from '@/components/system/PausedNotice'
 import { useApp } from '@/context/AppContext'
 import { checkRateLimit, checkServerRateLimit } from '@/lib/rateLimit'
 import { usePageLoading } from '@/hooks/usePageLoading'
@@ -226,6 +229,7 @@ function FileAttachment({ fileInfo, isMe }: { fileInfo: FileInfo; isMe: boolean 
 export default function Messages() {
   const loading = usePageLoading(400)
   const { sendMessage, markConversationRead, loadThread, student, conversations, role } = useApp()
+  const messagingPaused = actionBlocked(usePlatformFlags(), 'messaging', role)
   const { pathname } = useLocation()
   const urlRole: Role = getRoleFromPath(pathname) ?? role
   const isMobile = useIsMobile()
@@ -317,6 +321,7 @@ export default function Messages() {
   if (loading) return <MessagesSkeleton />
 
   const send = async (kind: 'text' | 'file' = 'text', _text?: string, fileUrl?: string, fileName?: string) => {
+    if (messagingPaused) { toast.error(PAUSED_COPY.messaging); return }
     if (!activeId || sendingRef.current) return
     const body = kind === 'file' ? (fileName ?? 'File') : draft.trim()
     if (!body) return
@@ -344,6 +349,7 @@ export default function Messages() {
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
+    if (messagingPaused) { toast.error(PAUSED_COPY.messaging); return }
     e.target.value = ''
     const invalid = validateChatFile(file)
     if (invalid) {
@@ -479,7 +485,8 @@ export default function Messages() {
             </div>
 
             <div className="border-t border-border bg-background p-3">
-              <div className="flex items-center gap-2">
+              {messagingPaused && <PausedNotice action="messaging" className="mb-2" />}
+              <fieldset disabled={messagingPaused} className="m-0 min-w-0 border-0 p-0"><div className="flex items-center gap-2">
                 <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept={CHAT_FILE_ACCEPT} />
                 <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading} aria-label="Attach a file" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-muted">
                   {uploading ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" /> : <Paperclip className="h-4.5 w-4.5" />}
@@ -510,7 +517,7 @@ export default function Messages() {
                 <button type="button" onClick={() => send()} disabled={!draft.trim() || uploading} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50 active:scale-95 transition-transform">
                   <Send className="h-4 w-4" />
                 </button>
-              </div>
+              </div></fieldset>
             </div>
           </div>
         )}
@@ -636,7 +643,8 @@ export default function Messages() {
 
         {/* Composer */}
         <div className="shrink-0 border-t border-border p-3.5">
-          <div className="flex items-center gap-2">
+          {messagingPaused && <PausedNotice action="messaging" className="mb-2" />}
+              <fieldset disabled={messagingPaused} className="m-0 min-w-0 border-0 p-0"><div className="flex items-center gap-2">
             <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept={CHAT_FILE_ACCEPT} />
             <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={() => fileInputRef.current?.click()} disabled={uploading} title="Send file">
               {uploading ? (
@@ -672,7 +680,7 @@ export default function Messages() {
             <Button size="icon" className="h-11 w-11 shrink-0 rounded-full bg-primary " onClick={() => send()} disabled={!draft.trim() || uploading}>
               <Send className="h-4 w-4" />
             </Button>
-          </div>
+          </div></fieldset>
         </div>
         </>)}
       </div>

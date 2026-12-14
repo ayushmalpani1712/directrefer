@@ -5,6 +5,9 @@ import {
   Briefcase, ChevronRight, Clock, MapPin, Pause, Play, Plus, Search, Star, Trash2, Pencil, Users, X, AlertTriangle, FileText, CheckSquare, Square, Eye,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { usePlatformFlags } from '@/hooks/usePlatformFlags'
+import { actionBlocked, PAUSED_COPY } from '@/lib/platformFlags'
+import { PausedNotice } from '@/components/system/PausedNotice'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -277,6 +280,7 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
 
 function RecruiterJobsManager() {
   const { jobs: allJobs, setJobs, candidates, updateJob, professionals, loading, role } = useApp()
+  const postingPaused = actionBlocked(usePlatformFlags(), 'jobPostings', role)
   const { user } = useAuth()
   const jobs = useMemo(() => (role === 'admin' ? allJobs : allJobs.filter((j) => j.recruiterId === user?.id)), [allJobs, role, user?.id])
   const autoClosedRef = useRef(new Set<string>())
@@ -465,6 +469,7 @@ function RecruiterJobsManager() {
   }
 
   const handlePostJob = async (template?: JobTemplate) => {
+    if (postingPaused) { toast.error(PAUSED_COPY.jobPostings); return }
     try {
       const { data, error } = await supabase.from('jobs').insert({
         recruiter_id: user?.id,
@@ -505,6 +510,7 @@ function RecruiterJobsManager() {
   if (isMobile) {
     return (
       <div className="bg-background">
+        {postingPaused && <PausedNotice action="jobPostings" className="mt-3" />}
         <div className="flex justify-end pt-3">
           <Button size="icon" className="h-11 w-11 rounded-full" onClick={() => handlePostJob()}>
             <Plus className="h-5 w-5" />
@@ -783,6 +789,7 @@ function RecruiterJobsManager() {
 
   return (
     <div className="space-y-6">
+      {postingPaused && <PausedNotice action="jobPostings" />}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <SectionHeader title="Jobs & pipeline" subtitle="Manage postings and move candidates through the funnel" />
         <div className="flex gap-2 relative" ref={templateMenuRef}>
