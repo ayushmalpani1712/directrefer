@@ -247,7 +247,7 @@ export default function Login() {
   }
 
   return (
-    <div className="grid min-h-screen md:grid-cols-2">
+    <div className="legacy-mobile grid min-h-screen md:grid-cols-2">
       <h1 className="sr-only">Sign in to Direct Refer</h1>
 
       <div className="relative hidden md:flex flex-col justify-between overflow-hidden bg-black p-10 lg:p-14">

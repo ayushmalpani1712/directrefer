@@ -13,7 +13,11 @@ module.exports = {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
+          strong: "hsl(var(--primary-strong) / <alpha-value>)",
         },
+        success: "hsl(var(--success) / <alpha-value>)",
+        warning: "hsl(var(--warning) / <alpha-value>)",
+        info: "hsl(var(--info) / <alpha-value>)",
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",
@@ -23,7 +27,7 @@ module.exports = {
           foreground: "hsl(var(--destructive-foreground) / <alpha-value>)",
         },
         error: {
-          DEFAULT: "hsl(var(--error))",
+          DEFAULT: "hsl(var(--error) / <alpha-value>)",
         },
         muted: {
           DEFAULT: "hsl(var(--muted))",
@@ -52,7 +56,21 @@ module.exports = {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
+      fontSize: {
+        "2xs": ["0.6875rem", { lineHeight: "1rem" }],
+        "body-sm": ["0.8125rem", { lineHeight: "1.25rem" }],
+      },
+      transitionDuration: {
+        fast: "150ms",
+        base: "200ms",
+        slow: "250ms",
+      },
+      transitionTimingFunction: {
+        out: "cubic-bezier(0.16, 1, 0.3, 1)",
+      },
       borderRadius: {
+        card: "1rem",
+        field: "0.75rem",
         xl: "calc(var(--radius) + 4px)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
