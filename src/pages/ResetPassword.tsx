@@ -37,9 +37,9 @@ export default function ResetPassword() {
 
   useEffect(() => {
     const handleRecovery = async () => {
-      const code = searchParams.get('code')
-      if (code) {
-        setResetToken(code)
+      const token = searchParams.get('token')
+      if (token) {
+        setResetToken(token)
         tokenValid.current = true
         setVerifying(false)
         window.history.replaceState({}, '', '/reset-password')
@@ -71,6 +71,10 @@ export default function ResetPassword() {
     }
     if (password.length < 8) {
       toast.error('Password must be at least 8 characters')
+      return
+    }
+    if (password.length > 72) {
+      toast.error('Password must be 72 characters or fewer')
       return
     }
     if (password !== confirmPassword) {

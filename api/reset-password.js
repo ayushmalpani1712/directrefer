@@ -28,14 +28,11 @@ export default async function handler(req, res) {
 
   try {
     const { token, password } = req.body;
-    if (!token || !password) {
+    if (typeof token !== 'string' || !token || typeof password !== 'string' || !password) {
       return res.status(400).json({ error: 'Token and password are required' });
     }
-    if (password.length < 8) {
-      return res.status(400).json({ error: 'Password must be at least 8 characters' });
-    }
-    if (await isPwnedPassword(password)) {
-      return res.status(400).json({ error: 'This password has appeared in a data breach. Please choose a different one.' });
+    if (password.length < 8 || password.length > 72) {
+      return res.status(400).json({ error: 'Password must be between 8 and 72 characters' });
     }
 
     const ip = getClientIp(req);
@@ -48,6 +45,10 @@ export default async function handler(req, res) {
       });
     }
 
+    if (await isPwnedPassword(password)) {
+      return res.status(400).json({ error: 'This password has appeared in a data breach. Please choose a different one.' });
+    }
+
     const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -55,38 +56,30 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Server configuration error' });
     }
 
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const supabase = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
 
-    const { data: requests, error: queryError } = await supabase
-      .from('verification_requests')
-      .select('*')
-      .eq('type', 'password_reset')
-      .eq('otp_code', token)
-      .eq('status', 'pending')
-      .gt('otp_expires_at', new Date().toISOString())
-      .order('created_at', { ascending: false })
-      .limit(1);
+    const { data: verified, error: verifyError } = await supabase.auth.verifyOtp({
+      type: 'recovery',
+      token_hash: token,
+    });
+    const userId = verified?.user?.id;
 
-    if (queryError || !requests?.length) {
+    if (verifyError || !userId) {
       return res.status(400).json({ error: 'Invalid or expired reset link. Please request a new one.' });
     }
 
-    const request = requests[0];
-
-    const { error: updateError } = await supabase.auth.admin.updateUserById(
-      request.user_id,
-      { password }
-    );
+    const { error: updateError } = await supabase.auth.admin.updateUserById(userId, { password });
 
     if (updateError) {
       console.error('Password update error:', updateError);
       return res.status(500).json({ error: 'Failed to update password. Please try again.' });
     }
 
-    await supabase
-      .from('verification_requests')
-      .update({ status: 'approved', reviewed_at: new Date().toISOString() })
-      .eq('id', request.id);
+    if (verified.session?.access_token) {
+      await supabase.auth.admin.signOut(verified.session.access_token, 'global').catch(() => {});
+    }
 
     return res.status(200).json({ success: true, message: 'Password updated successfully.' });
 

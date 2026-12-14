@@ -1,5 +1,4 @@
 import { createClient } from '@supabase/supabase-js';
-import crypto from 'crypto';
 import { handleCors, checkRateLimit, getClientIp } from './_lib.js';
 
 export default async function handler(req, res) {
@@ -31,35 +30,29 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Server configuration error' });
     }
 
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const supabase = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
     const normalizedEmail = email.toLowerCase().trim();
 
-    // Use listUsers without filter (safe from injection), then match in code
-    const { data: users, error: userError } = await supabase.auth.admin.listUsers();
-    const matchedUser = users?.users?.find((u) => u.email === normalizedEmail);
+    const { data: linkData, error: linkError } = await supabase.auth.admin.generateLink({
+      type: 'recovery',
+      email: normalizedEmail,
+    });
+    const tokenHash = linkData?.properties?.hashed_token;
 
-    if (userError || !matchedUser) {
+    if (linkError || !tokenHash) {
+      if (linkError && linkError.status !== 404 && !/not found/i.test(linkError.message || '')) {
+        console.error('Recovery link error:', linkError.status, linkError.message);
+      }
       return res.status(200).json({
         success: true,
         message: 'If an account exists with that email, a reset link has been sent.'
       });
     }
 
-    const user = matchedUser;
-
-    const token = crypto.randomBytes(32).toString('hex');
-    const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-
-    await supabase.from('verification_requests').upsert({
-      user_id: user.id,
-      type: 'password_reset',
-      otp_code: token,
-      otp_expires_at: expiresAt,
-      status: 'pending',
-      work_email: normalizedEmail,
-    }, { onConflict: 'user_id,type,status' });
-
-    const resetLink = `https://directrefer.in/reset-password?code=${token}`;
+    const appUrl = (process.env.APP_URL || 'https://www.directrefer.in').replace(/\/$/, '');
+    const resetLink = `${appUrl}/reset-password?token=${encodeURIComponent(tokenHash)}`;
 
     const emailResponse = await fetch('https://api.resend.com/emails', {
       method: 'POST',

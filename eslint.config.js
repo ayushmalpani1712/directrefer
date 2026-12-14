@@ -59,7 +59,7 @@ export default tseslint.config(
 
   // ---- Config files (Node / CJS) ----
   {
-    files: ['*.config.js', '*.config.ts', 'eslint.config.js', 'api/**/*.js', 'api/**/*.mjs', 'scripts/**/*.js', 'scripts/**/*.mjs', 'check-env.mjs', 'chrome-extension/**/*.js', 'reseed*.mjs'],
+    files: ['*.config.js', '*.config.ts', 'eslint.config.js', 'api/**/*.js', 'api/**/*.mjs', 'tests/**/*.js', 'scripts/**/*.js', 'scripts/**/*.mjs', 'check-env.mjs', 'chrome-extension/**/*.js', 'reseed*.mjs'],
     languageOptions: {
       sourceType: 'module',
       globals: { ...globals.node },
