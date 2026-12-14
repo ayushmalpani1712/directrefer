@@ -117,11 +117,6 @@ export default function AdminModeration() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-[22px] font-semibold tracking-tight">Reported Content</h2>
-        <p className="mt-0.5 text-[14px] text-muted-foreground">Review and moderate user reports</p>
-      </div>
-
       <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/50 p-1">
         {tabs.map(t => (
           <button

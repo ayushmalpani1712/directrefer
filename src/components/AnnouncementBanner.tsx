@@ -3,6 +3,8 @@ import { X, Info, AlertTriangle, Wrench } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { supabase } from '@/lib/supabase'
 import type { Announcement } from '@/lib/db'
+import { visibleAnnouncements } from '@/lib/announcements'
+import { useApp } from '@/context/AppContext'
 
 const typeStyles: Record<string, { bg: string; border: string; icon: typeof Info }> = {
   info: { bg: 'bg-primary/5', border: 'border-primary/20', icon: Info },
@@ -11,6 +13,7 @@ const typeStyles: Record<string, { bg: string; border: string; icon: typeof Info
 }
 
 export function AnnouncementBanner() {
+  const { role } = useApp()
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
   const [dismissed, setDismissed] = useState<Set<string>>(() => {
     try {
@@ -28,7 +31,7 @@ export function AnnouncementBanner() {
     const load = async () => {
       const { data, error } = await supabase
         .from('announcements')
-        .select('id, title, content, type, is_active, created_at, expires_at, created_by')
+        .select('*')
         .eq('is_active', true)
         .order('created_at', { ascending: false })
       if (error) {
@@ -36,16 +39,10 @@ export function AnnouncementBanner() {
         return
       }
       if (!data) return
-      const now = new Date()
-      const active = data.filter((a) => {
-        if (dismissed.has(a.id)) return false
-        if (a.expires_at && new Date(a.expires_at) < now) return false
-        return true
-      })
-      setAnnouncements(active)
+      setAnnouncements(visibleAnnouncements(data as unknown as Announcement[], role, dismissed))
     }
     load()
-  }, [dismissed])
+  }, [dismissed, role])
 
   const dismiss = (id: string) => {
     const next = new Set(dismissed)

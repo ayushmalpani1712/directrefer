@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
+import { FilterBar } from '@/components/ds'
 import { motion } from 'framer-motion'
 import {
-  Ban, CheckCircle2, Trash2, Search, Download, RefreshCw, Pencil, LogOut,
+  Ban, CheckCircle2, Trash2, Download, RefreshCw, Pencil, LogOut,
   Users, Eye, Loader2, BadgeCheck, UserSquare,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -292,11 +293,6 @@ export default function AdminUsers() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">User Management</h1>
-        <p className="text-sm text-muted-foreground">Manage all platform users, roles, and access</p>
-      </div>
-
       <div className="flex items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted/50 p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {ROLE_TABS.map(({ key, label, icon: Icon, role }) => (
           <button
@@ -318,26 +314,22 @@ export default function AdminUsers() {
         ))}
       </div>
 
+      <FilterBar
+        sticky={false}
+        search={userSearch}
+        onSearch={setUserSearch}
+        placeholder="Search by name or email"
+        count={filteredUsers.length}
+        noun={['user', 'users']}
+        chips={(['active', 'suspended'] as const).map((st) => ({
+          key: st,
+          label: st === 'active' ? 'Active' : 'Suspended',
+          active: userStatusFilter === st,
+          onToggle: () => setUserStatusFilter(userStatusFilter === st ? 'all' : st),
+        }))}
+        onClear={userSearch || userStatusFilter !== 'all' ? () => { setUserSearch(''); setUserStatusFilter('all') } : undefined}
+      />
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-0 sm:min-w-[200px] max-w-md">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search by name or email..."
-            value={userSearch}
-            onChange={(e) => setUserSearch(e.target.value)}
-            className="w-full rounded-lg border border-border bg-background pl-9 pr-3 py-2 text-sm"
-          />
-        </div>
-        <select
-          value={userStatusFilter}
-          onChange={(e) => setUserStatusFilter(e.target.value)}
-          className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
-        >
-          <option value="all">All statuses</option>
-          <option value="active">Active</option>
-          <option value="suspended">Suspended</option>
-        </select>
         <Button variant="ghost" size="sm" onClick={loadUsers}>
           <RefreshCw className="mr-1 h-3.5 w-3.5" />Refresh
         </Button>

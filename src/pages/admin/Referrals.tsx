@@ -1,148 +1,97 @@
-import { useState, useEffect } from 'react'
-import { Badge } from '@/components/ui/badge'
-import { Input } from '@/components/ui/input'
-import { Search } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '@/lib/supabase'
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '@/components/ui/select'
+import { DataTable, EmptyState, ErrorState, FilterBar, SkeletonRows, StatusBadge } from '@/components/ds'
+import { REFERRAL_STEPS } from '@/lib/referralFlow'
+import { filterAdminReferrals, toAdminReferral, type AdminReferral, type RawReferral } from '@/lib/adminReferrals'
+import { Send } from 'lucide-react'
 
-interface AdminReferral {
-  id: string
-  job_title: string
-  status: string
-  created_at: string
-  requester_name: string
-  professional_name: string
-}
-
-const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-amber-500/10 text-amber-600 border-amber-500/25',
-  accepted: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/25',
-  rejected: 'bg-rose-500/10 text-rose-600 border-rose-500/25',
-  expired: 'bg-muted text-muted-foreground border-border',
-  hired: 'bg-blue-500/10 text-blue-600 border-blue-500/25',
-}
+const STATUS_CHIPS = [
+  ...REFERRAL_STEPS,
+  { status: 'declined', label: 'Declined' },
+  { status: 'withdrawn', label: 'Withdrawn' },
+] as const
 
 export default function AdminReferrals() {
   const [referrals, setReferrals] = useState<AdminReferral[]>([])
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [reload, setReload] = useState(0)
 
   useEffect(() => {
-    const fetch = async () => {
+    let cancelled = false
+    const load = async () => {
       setLoading(true)
+      setFailed(false)
       const { data, error } = await supabase
         .from('referrals')
-        .select('id, job_title, status, created_at, requester_id, professional_id')
+        .select('id, job_title, status, pipeline_stage, created_at, requester_id, professional_id')
         .order('created_at', { ascending: false })
-
-      if (error || !data || data.length === 0) {
-        setReferrals([])
-        setLoading(false)
-        return
+        .limit(1000)
+      if (cancelled) return
+      if (error) { setFailed(true); setLoading(false); return }
+      const rows = (data ?? []) as RawReferral[]
+      const ids = [...new Set(rows.flatMap((r) => [r.requester_id, r.professional_id]).filter((x): x is string => !!x))]
+      const names = new Map<string, string>()
+      if (ids.length) {
+        const { data: users } = await supabase.from('users').select('id, full_name').in('id', ids)
+        for (const u of users ?? []) names.set(u.id, u.full_name ?? 'Unknown')
       }
-
-      const allIds = [...new Set([
-        ...data.map(r => r.requester_id).filter(Boolean),
-        ...data.map(r => r.professional_id).filter(Boolean),
-      ])]
-
-      const { data: users } = await supabase
-        .from('users')
-        .select('id, full_name')
-        .in('id', allIds)
-
-      const userMap = new Map<string, string>()
-      for (const u of users ?? []) userMap.set(u.id, u.full_name ?? 'Unknown')
-
-      setReferrals(data.map(r => ({
-        id: r.id,
-        job_title: r.job_title ?? '',
-        status: r.status ?? 'pending',
-        created_at: r.created_at,
-        requester_name: userMap.get(r.requester_id) ?? 'Unknown',
-        professional_name: userMap.get(r.professional_id) ?? 'Unknown',
-      })))
+      if (cancelled) return
+      setReferrals(rows.map((r) => toAdminReferral(r, names)))
       setLoading(false)
     }
-    fetch()
-  }, [])
+    void load()
+    return () => { cancelled = true }
+  }, [reload])
 
-  const filtered = referrals.filter(r => {
-    if (statusFilter !== 'all' && r.status !== statusFilter) return false
-    if (!search) return true
-    const q = search.toLowerCase()
-    return [r.requester_name, r.professional_name, r.job_title].join(' ').toLowerCase().includes(q)
-  })
+  const counts = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const r of referrals) m.set(r.status, (m.get(r.status) ?? 0) + 1)
+    return m
+  }, [referrals])
+  const filtered = useMemo(() => filterAdminReferrals(referrals, statusFilter, search), [referrals, statusFilter, search])
+
+  const chips = STATUS_CHIPS.map((c) => ({
+    key: c.status,
+    label: c.label,
+    count: counts.get(c.status) ?? 0,
+    active: statusFilter === c.status,
+    onToggle: () => setStatusFilter(statusFilter === c.status ? 'all' : c.status),
+  }))
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h2 className="text-lg font-semibold">All Referrals</h2>
-          <p className="text-xs text-muted-foreground">{referrals.length} total &middot; {filtered.length} showing</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-9 w-36 text-sm">
-              <SelectValue placeholder="All statuses" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              <SelectItem value="requested">Requested</SelectItem>
-              <SelectItem value="under_review">Under Review</SelectItem>
-              <SelectItem value="accepted">Accepted</SelectItem>
-              <SelectItem value="declined">Declined</SelectItem>
-              <SelectItem value="referral_submitted">Referral Submitted</SelectItem>
-              <SelectItem value="closed">Closed</SelectItem>
-            </SelectContent>
-          </Select>
-          <div className="relative w-64">
-            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search..."
-              className="h-9 pl-8 text-sm"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="rounded-lg border border-border overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border bg-muted/50">
-              <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">From</th>
-              <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">To</th>
-              <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Role</th>
-              <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Status</th>
-              <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr><td colSpan={5} className="px-4 py-8 text-center text-muted-foreground text-sm">Loading...</td></tr>
-            ) : filtered.length === 0 ? (
-              <tr><td colSpan={5} className="px-4 py-8 text-center text-muted-foreground text-sm">No referrals found</td></tr>
-            ) : filtered.map(r => (
-              <tr key={r.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
-                <td className="px-4 py-2.5 font-medium whitespace-nowrap">{r.requester_name}</td>
-                <td className="px-4 py-2.5 font-medium whitespace-nowrap">{r.professional_name}</td>
-                <td className="px-4 py-2.5 text-muted-foreground whitespace-nowrap">{r.job_title || '—'}</td>
-                <td className="px-4 py-2.5">
-                  <Badge variant="outline" className={`text-xs capitalize ${STATUS_STYLES[r.status] ?? ''}`}>{r.status}</Badge>
-                </td>
-                <td className="px-4 py-2.5 text-right text-xs text-muted-foreground whitespace-nowrap">
-                  {new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <FilterBar
+        sticky={false}
+        search={search}
+        onSearch={setSearch}
+        placeholder="Search by name or role"
+        chips={chips}
+        count={loading ? undefined : filtered.length}
+        noun={['referral', 'referrals']}
+        onClear={search || statusFilter !== 'all' ? () => { setSearch(''); setStatusFilter('all') } : undefined}
+      />
+      {loading ? (
+        <SkeletonRows rows={6} />
+      ) : failed ? (
+        <ErrorState title="Couldn’t load referrals" onRetry={() => setReload((n) => n + 1)} />
+      ) : (
+        <DataTable
+          rows={filtered}
+          rowKey={(r) => r.id}
+          caption="All referrals"
+          empty={<EmptyState icon={Send} title={referrals.length ? 'No referrals match these filters' : 'No referrals yet'} compact />}
+          columns={[
+            { key: 'from', header: 'From', primary: true, cell: (r) => <span className="font-medium">{r.requester_name}</span> },
+            { key: 'to', header: 'To', cell: (r) => r.professional_name },
+            { key: 'role', header: 'Role', cell: (r) => <span className="text-muted-foreground">{r.job_title || '—'}</span> },
+            { key: 'status', header: 'Status', cell: (r) => <StatusBadge status={r.status} size="sm" /> },
+            { key: 'date', header: 'Date', className: 'text-right tabular whitespace-nowrap', cell: (r) => new Date(r.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) },
+          ]}
+        />
+      )}
     </div>
   )
 }

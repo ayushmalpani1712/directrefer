@@ -9,6 +9,7 @@ export { logClientError, logAdminAction } from '@/lib/log'
 
 import { fromDb, toDb, dbFromStatuses, targetState, type ReferralAction, type FlowState } from '@/lib/referralFlow'
 import { supabase } from '@/lib/supabase'
+import { referralFunnel } from '@/lib/admin/funnel'
 import {
   GRADIENTS,
   avatarColor,
@@ -1499,6 +1500,7 @@ export interface PlatformAnalytics {
   activeUsersThisWeek: number
   referralsThisWeek: number
   conversionRate: number
+  acceptedReferrals: number
   usersByRole: { role: string; count: number }[]
   weeklySignups: { week: string; count: number }[]
   referralStatusBreakdown: { status: string; count: number }[]
@@ -1507,7 +1509,7 @@ export interface PlatformAnalytics {
 export async function fetchPlatformAnalytics(): Promise<PlatformAnalytics> {
   const fallback: PlatformAnalytics = {
     totalUsers: 0, totalReferrals: 0, totalMessages: 0, totalJobs: 0,
-    activeUsersThisWeek: 0, referralsThisWeek: 0, conversionRate: 0,
+    activeUsersThisWeek: 0, referralsThisWeek: 0, conversionRate: 0, acceptedReferrals: 0,
     usersByRole: [], weeklySignups: [], referralStatusBreakdown: [],
   }
 
@@ -1528,8 +1530,7 @@ export async function fetchPlatformAnalytics(): Promise<PlatformAnalytics> {
     const activeThisWeek = users.filter((u) => u.created_at && u.created_at >= weekAgo).length
     const refsThisWeek = refs.filter((r) => r.created_at >= weekAgo).length
 
-    const accepted = refs.filter((r) => r.status === 'accepted').length
-    const conversionRate = refs.length > 0 ? Math.round((accepted / refs.length) * 100) : 0
+    const { accepted, conversionRate } = referralFunnel(refs)
 
     const roleCounts: Record<string, number> = {}
     users.forEach((u) => {
@@ -1579,6 +1580,7 @@ export async function fetchPlatformAnalytics(): Promise<PlatformAnalytics> {
       activeUsersThisWeek: activeThisWeek,
       referralsThisWeek: refsThisWeek,
       conversionRate,
+      acceptedReferrals: accepted,
       usersByRole,
       weeklySignups: weeks,
       referralStatusBreakdown,
@@ -1672,6 +1674,11 @@ export interface Announcement {
   created_by: string | null
   created_at: string
   expires_at: string | null
+  target_role?: string | null
+}
+
+export function announcementTargetSupported(): Promise<boolean> {
+  return columnProbe('announcements', 'target_role')
 }
 
 export async function fetchAnnouncements(): Promise<Announcement[]> {
@@ -1687,9 +1694,11 @@ export async function fetchAnnouncements(): Promise<Announcement[]> {
   }
 }
 
-export async function createAnnouncement(title: string, content: string, type: string, expiresAt?: string): Promise<boolean> {
+export async function createAnnouncement(title: string, content: string, type: string, expiresAt?: string, targetRole = 'all'): Promise<boolean> {
   try {
     const { data: { user } } = await supabase.auth.getUser()
+    const targeted = targetRole !== 'all'
+    if (targeted && !(await announcementTargetSupported())) return false
     const { error } = await supabase
       .from('announcements')
       .insert({
@@ -1698,6 +1707,7 @@ export async function createAnnouncement(title: string, content: string, type: s
         type,
         created_by: user?.id || null,
         expires_at: expiresAt || null,
+        ...(targeted ? { target_role: targetRole } : {}),
       })
     return !error
   } catch {

@@ -111,10 +111,6 @@ export default function AdminApprovals() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div>
-          <h2 className="text-[22px] font-semibold tracking-tight">Verification Approvals</h2>
-          <p className="mt-0.5 text-[14px] text-muted-foreground">Review and manage user verification requests</p>
-        </div>
         <ListSkeleton count={5} />
       </div>
     )
@@ -123,12 +119,9 @@ export default function AdminApprovals() {
   return (
     <div className="space-y-6">
       <div className="flex items-end justify-between gap-4">
-        <div>
-          <h2 className="text-[22px] font-semibold tracking-tight">Verification Approvals</h2>
-          <p className="mt-0.5 text-[14px] text-muted-foreground">
-            {pendingCount} pending, {reviewedCount} reviewed
-          </p>
-        </div>
+        <p className="text-body-sm text-muted-foreground tabular">
+          {pendingCount} pending, {reviewedCount} reviewed
+        </p>
         <Button variant="ghost" size="sm" onClick={loadRequests}>
           <Loader2 className="mr-1 h-3.5 w-3.5" /> Refresh
         </Button>

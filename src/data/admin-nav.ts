@@ -8,6 +8,7 @@ export interface AdminNavItem {
   to: string
   label: string
   icon: LucideIcon
+  summary?: string
 }
 
 export interface AdminNavGroup {
@@ -24,7 +25,7 @@ export const ADMIN_GROUPS: AdminNavGroup[] = [
     label: 'Overview',
     description: 'Platform health and urgent actions',
     icon: LayoutDashboard,
-    items: [{ to: '/admin/overview', label: 'Dashboard', icon: LayoutDashboard }],
+    items: [{ to: '/admin/overview', label: 'Dashboard', icon: LayoutDashboard, summary: 'Platform health and what needs you now.' }],
   },
   {
     id: 'people',
@@ -32,9 +33,9 @@ export const ADMIN_GROUPS: AdminNavGroup[] = [
     description: 'Users, referrals and incentives',
     icon: Users,
     items: [
-      { to: '/admin/users', label: 'Users', icon: Users },
-      { to: '/admin/referrals', label: 'Referrals', icon: Send },
-      { to: '/admin/incentives', label: 'Incentives', icon: Coins },
+      { to: '/admin/users', label: 'Users', icon: Users, summary: 'Find, verify, suspend and restore accounts.' },
+      { to: '/admin/referrals', label: 'Referrals', icon: Send, summary: 'Every referral request and where it stands.' },
+      { to: '/admin/incentives', label: 'Incentives', icon: Coins, summary: 'Approve or reject referral rewards. Each decision is logged.' },
     ],
   },
   {
@@ -43,10 +44,10 @@ export const ADMIN_GROUPS: AdminNavGroup[] = [
     description: 'Screening, scoring, approvals, moderation',
     icon: BadgeCheck,
     items: [
-      { to: '/admin/screening', label: 'Screening', icon: ClipboardList },
-      { to: '/admin/scoring', label: 'Scoring', icon: Star },
-      { to: '/admin/approvals', label: 'Approvals', icon: BadgeCheck },
-      { to: '/admin/moderation', label: 'Moderation', icon: Flag },
+      { to: '/admin/screening', label: 'Screening', icon: ClipboardList, summary: 'Screening attempts waiting for review.' },
+      { to: '/admin/scoring', label: 'Scoring', icon: Star, summary: 'Score candidate answers against each rubric.' },
+      { to: '/admin/approvals', label: 'Approvals', icon: BadgeCheck, summary: 'Work-identity verifications waiting for a decision.' },
+      { to: '/admin/moderation', label: 'Moderation', icon: Flag, summary: 'Reports from users and what was done about them.' },
     ],
   },
   {
@@ -55,8 +56,8 @@ export const ADMIN_GROUPS: AdminNavGroup[] = [
     description: 'Analytics and acquisition',
     icon: TrendingUp,
     items: [
-      { to: '/admin/analytics', label: 'Analytics', icon: LineChart },
-      { to: '/admin/acquisition', label: 'Acquisition', icon: TrendingUp },
+      { to: '/admin/analytics', label: 'Analytics', icon: LineChart, summary: 'Sign-ups, referrals and activity over time.' },
+      { to: '/admin/acquisition', label: 'Acquisition', icon: TrendingUp, summary: 'Where new users come from.' },
     ],
   },
   {
@@ -65,11 +66,19 @@ export const ADMIN_GROUPS: AdminNavGroup[] = [
     description: 'Settings and audit log',
     icon: Settings,
     items: [
-      { to: '/admin/settings', label: 'Settings', icon: Settings },
-      { to: '/admin/audit-log', label: 'Audit Log', icon: History },
+      { to: '/admin/settings', label: 'Settings', icon: Settings, summary: 'Kill switches, limits, announcements and data retention.' },
+      { to: '/admin/audit-log', label: 'Audit Log', icon: History, summary: 'Every admin action, newest first.' },
     ],
   },
 ]
+
+export function adminItemForPath(pathname: string): AdminNavItem | undefined {
+  for (const g of ADMIN_GROUPS) {
+    const item = g.items.find((i) => pathname === i.to || pathname.startsWith(i.to + '/'))
+    if (item) return item
+  }
+  return undefined
+}
 
 export function adminGroupForPath(pathname: string): AdminNavGroup | undefined {
   return ADMIN_GROUPS.find((g) => g.items.some((i) => pathname === i.to || pathname.startsWith(i.to + '/')))

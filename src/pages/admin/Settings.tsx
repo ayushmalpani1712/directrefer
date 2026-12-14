@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import {
-  fetchPlatformSettings, updatePlatformSetting,
+  fetchPlatformSettings, updatePlatformSetting, announcementTargetSupported,
   fetchAnnouncements, createAnnouncement, deleteAnnouncement, toggleAnnouncement,
   logAdminAction,
   type Announcement,
@@ -53,6 +53,8 @@ export default function AdminSettings() {
   const [newAnnBody, setNewAnnBody] = useState('')
   const [newAnnType, setNewAnnType] = useState('info')
   const [newAnnTarget, setNewAnnTarget] = useState('all')
+  const [targetSupported, setTargetSupported] = useState(false)
+  useEffect(() => { void announcementTargetSupported().then(setTargetSupported) }, [])
   const [deleteAnnId, setDeleteAnnId] = useState<string | null>(null)
   const [professionals, setProfessionals] = useState<Array<{ user_id: string; full_name: string; trust_score: number; trust_tier: string; version: number }>>([])
   const [overrideUserId, setOverrideUserId] = useState<string | null>(null)
@@ -283,7 +285,7 @@ export default function AdminSettings() {
       toast.error('Title and body are required')
       return
     }
-    const ok = await createAnnouncement(newAnnTitle, newAnnBody, newAnnType)
+    const ok = await createAnnouncement(newAnnTitle, newAnnBody, newAnnType, undefined, newAnnTarget)
     if (ok) {
       toast.success('Announcement created')
       logAdminAction('created_announcement', undefined, { title: newAnnTitle, target: newAnnTarget })
@@ -371,13 +373,13 @@ export default function AdminSettings() {
         <div className="space-y-4">
           <h3 className="text-sm font-semibold">Kill Switches — Toggle platform features on/off</h3>
           {[
-            { key: 'maintenance_mode', label: 'Maintenance Mode', desc: 'Show maintenance page to non-admin users.', icon: Wrench, destructive: true },
-            { key: 'referral_requests_enabled', label: 'Referral Requests', desc: 'Allow users to send referral requests globally.', icon: FileText },
-            { key: 'job_postings_enabled', label: 'Job Postings', desc: 'Allow recruiters to post jobs.', icon: Briefcase },
-            { key: 'messaging_enabled', label: 'Messaging', desc: 'Enable direct messaging between users.', icon: MessageSquare },
-            { key: 'google_oauth_enabled', label: 'Google OAuth', desc: 'Allow users to sign in with Google.', icon: Globe },
-            { key: 'linkedin_oauth_enabled', label: 'LinkedIn OAuth', desc: 'Allow users to sign in with LinkedIn.', icon: ExternalLink },
-            { key: 'email_auth_enabled', label: 'Email/Password Auth', desc: 'Allow email and password sign in.', icon: Mail },
+            { key: 'maintenance_mode', label: 'Maintenance Mode', desc: 'Signed-in users who aren’t admins see a maintenance screen. Public pages stay up.', icon: Wrench, destructive: true },
+            { key: 'referral_requests_enabled', label: 'Referral Requests', desc: 'When off, the request form shows a notice and can’t be sent.', icon: FileText },
+            { key: 'job_postings_enabled', label: 'Job Postings', desc: 'When off, recruiters see a notice and can’t post new jobs.', icon: Briefcase },
+            { key: 'messaging_enabled', label: 'Messaging', desc: 'When off, conversations are read-only.', icon: MessageSquare },
+            { key: 'google_oauth_enabled', label: 'Google OAuth', desc: 'Not applied yet: the sign-in page is frozen. Turn the provider off in Supabase Auth instead.', icon: Globe },
+            { key: 'linkedin_oauth_enabled', label: 'LinkedIn OAuth', desc: 'Not applied yet: the sign-in page is frozen. Turn the provider off in Supabase Auth instead.', icon: ExternalLink },
+            { key: 'email_auth_enabled', label: 'Email/Password Auth', desc: 'Not applied yet: the sign-in page is frozen. Turn the provider off in Supabase Auth instead.', icon: Mail },
           ].map((f) => (
             <Card key={f.key} className={`${f.destructive && settings[f.key] === true ? 'border-rose-500/40 bg-rose-500/5' : ''}`}>
               <CardContent className="flex items-center gap-4 p-4">
@@ -492,10 +494,11 @@ export default function AdminSettings() {
                   </select>
                   <select value={newAnnTarget} onChange={(e) => setNewAnnTarget(e.target.value)} className="rounded-lg border border-border bg-background px-3 py-2 text-sm">
                     <option value="all">All users</option>
-                    <option value="student">Students only</option>
-                    <option value="professional">Professionals only</option>
-                    <option value="recruiter">Recruiters only</option>
+                    <option value="student" disabled={!targetSupported}>Job seekers only</option>
+                    <option value="professional" disabled={!targetSupported}>Professionals only</option>
+                    <option value="recruiter" disabled={!targetSupported}>Recruiters only</option>
                   </select>
+                  {!targetSupported && <span className="text-xs text-muted-foreground">Role targeting needs database migration 62.</span>}
                   <Button size="sm" onClick={handleCreateAnnouncement}><Send className="mr-1 h-3.5 w-3.5" />Publish</Button>
                   <Button variant="ghost" size="sm" onClick={() => setShowNewAnnouncement(false)}>Cancel</Button>
                 </div>

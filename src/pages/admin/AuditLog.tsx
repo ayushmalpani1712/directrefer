@@ -1,113 +1,104 @@
-import { useState, useEffect, useCallback } from 'react'
-import { RefreshCw } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { toast } from 'sonner'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { History, RefreshCw } from 'lucide-react'
+import { Button, DataTable, EmptyState, ErrorState, FilterBar, SkeletonRows } from '@/components/ds'
 import { fetchAuditLogs, type AuditLogEntry } from '@/lib/db'
+import { cn } from '@/lib/utils'
+
+type Kind = 'removal' | 'change' | 'review' | 'other'
+
+function actionKind(action: string): Kind {
+  if (/deleted|suspended|banned|rejected/.test(action)) return 'removal'
+  if (/updated|created|reactivated|approved|toggled|setting/.test(action)) return 'change'
+  if (/dismissed|reviewed|viewed/.test(action)) return 'review'
+  return 'other'
+}
+
+const KIND_TONE: Record<Kind, string> = {
+  removal: 'bg-error/10 text-error ring-error/25',
+  change: 'bg-success/10 text-success ring-success/25',
+  review: 'bg-warning/10 text-warning ring-warning/25',
+  other: 'bg-primary/10 text-primary ring-primary/25',
+}
+const KIND_LABEL: Record<Kind, string> = { removal: 'Removals', change: 'Changes', review: 'Reviews', other: 'Other' }
+
+function details(log: AuditLogEntry): string {
+  if (!log.details) return '—'
+  return Object.entries(log.details).map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`).join(' · ')
+}
 
 export default function AdminAuditLog() {
-  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([])
-  const [loading, setLoading] = useState(false)
+  const [logs, setLogs] = useState<AuditLogEntry[]>([])
+  const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const [search, setSearch] = useState('')
+  const [kind, setKind] = useState<Kind | 'all'>('all')
 
-  const loadAuditLogs = useCallback(async () => {
+  const load = useCallback(async () => {
     setLoading(true)
+    setFailed(false)
     try {
-      const logs = await fetchAuditLogs(100)
-      setAuditLogs(logs)
+      setLogs(await fetchAuditLogs(200))
     } catch {
-      toast.error('Failed to load audit logs')
+      setFailed(true)
     } finally {
       setLoading(false)
     }
   }, [])
 
-  useEffect(() => { loadAuditLogs() }, [loadAuditLogs])
+  useEffect(() => { void load() }, [load])
 
-  const getActionBadgeColor = (action: string) => {
-    if (action.includes('deleted') || action.includes('suspended') || action.includes('banned')) return 'bg-rose-500/10 text-rose-600 border-rose-500/25'
-    if (action.includes('updated') || action.includes('created') || action.includes('reactivated')) return 'bg-emerald-500/10 text-emerald-600 border-emerald-500/25'
-    if (action.includes('dismissed')) return 'bg-amber-500/10 text-amber-600 border-amber-500/25'
-    return 'bg-blue-500/10 text-blue-600 border-blue-500/25'
-  }
+  const filtered = useMemo(() => {
+    const term = search.trim().toLowerCase()
+    return logs.filter((l) => {
+      if (kind !== 'all' && actionKind(l.action) !== kind) return false
+      if (!term) return true
+      return [l.admin_name, l.action, l.target_name ?? '', details(l)].join(' ').toLowerCase().includes(term)
+    })
+  }, [logs, search, kind])
+
+  const chips = (Object.keys(KIND_LABEL) as Kind[]).map((k) => ({
+    key: k,
+    label: KIND_LABEL[k],
+    count: logs.filter((l) => actionKind(l.action) === k).length,
+    active: kind === k,
+    onToggle: () => setKind(kind === k ? 'all' : k),
+  }))
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Recent admin actions</h3>
-        <Button variant="ghost" size="sm" onClick={loadAuditLogs} disabled={loading}>
-          <RefreshCw className={`mr-1 h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
-        </Button>
-      </div>
-
-      {auditLogs.length === 0 ? (
-        <Card className="">
-          <CardContent className="flex items-center justify-center p-8">
-            <p className="text-sm text-muted-foreground">{loading ? 'Loading audit logs...' : 'No audit logs yet'}</p>
-          </CardContent>
-        </Card>
+      <FilterBar
+        sticky={false}
+        search={search}
+        onSearch={setSearch}
+        placeholder="Search admin, action or target"
+        chips={chips}
+        count={loading ? undefined : filtered.length}
+        noun={['entry', 'entries']}
+        onClear={search || kind !== 'all' ? () => { setSearch(''); setKind('all') } : undefined}
+        trailing={
+          <Button variant="ghost" size="sm" onClick={() => void load()} loading={loading}>
+            <RefreshCw className="mr-1 h-3.5 w-3.5" aria-hidden /> Refresh
+          </Button>
+        }
+      />
+      {loading && logs.length === 0 ? (
+        <SkeletonRows rows={6} />
+      ) : failed ? (
+        <ErrorState title="Couldn’t load the audit log" onRetry={() => void load()} />
       ) : (
-        <>
-          {/* Mobile: card view */}
-          <div className="space-y-3 md:hidden">
-            {auditLogs.map((log) => (
-              <Card key={log.id} className="">
-                <CardContent className="p-4 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">{log.admin_name}</span>
-                    <span className="text-[11px] text-muted-foreground">{new Date(log.created_at).toLocaleString()}</span>
-                  </div>
-                  <Badge variant="outline" className={`text-xs ${getActionBadgeColor(log.action)}`}>
-                    {log.action.replace(/_/g, ' ')}
-                  </Badge>
-                  {log.target_name && (
-                    <div className="text-xs text-muted-foreground">Target: {log.target_name}</div>
-                  )}
-                  {log.details && (
-                    <div className="truncate text-[11px] text-muted-foreground">{JSON.stringify(log.details)}</div>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          {/* Desktop: table view */}
-          <Card className="hidden md:block">
-            <CardContent className="p-0">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                      <th className="p-4">Admin</th>
-                      <th className="p-4">Action</th>
-                      <th className="p-4">Target</th>
-                      <th className="p-4">Details</th>
-                      <th className="p-4">Time</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {auditLogs.map((log) => (
-                      <tr key={log.id} className="border-b border-border/50 hover:bg-muted/30">
-                        <td className="p-4 font-medium">{log.admin_name}</td>
-                        <td className="p-4">
-                          <Badge variant="outline" className={`text-xs ${getActionBadgeColor(log.action)}`}>
-                            {log.action.replace(/_/g, ' ')}
-                          </Badge>
-                        </td>
-                        <td className="p-4 text-muted-foreground">{log.target_name || '—'}</td>
-                        <td className="p-4 text-xs text-muted-foreground">
-                          {log.details ? JSON.stringify(log.details) : '—'}
-                        </td>
-                        <td className="p-4 text-xs text-muted-foreground">{new Date(log.created_at).toLocaleString()}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </CardContent>
-          </Card>
-        </>
+        <DataTable
+          rows={filtered}
+          rowKey={(l) => l.id}
+          caption="Admin actions, newest first"
+          empty={<EmptyState icon={History} title={logs.length ? 'No entries match these filters' : 'No admin actions yet'} compact />}
+          columns={[
+            { key: 'admin', header: 'Admin', primary: true, cell: (l) => <span className="font-medium">{l.admin_name}</span> },
+            { key: 'action', header: 'Action', cell: (l) => <span className={cn('inline-flex rounded-full px-2 py-0.5 text-2xs font-medium ring-1 ring-inset', KIND_TONE[actionKind(l.action)])}>{l.action.replace(/_/g, ' ')}</span> },
+            { key: 'target', header: 'Target', cell: (l) => <span className="text-muted-foreground">{l.target_name || '—'}</span> },
+            { key: 'details', header: 'Details', hideOnMobile: true, className: 'max-w-xs', cell: (l) => <span className="line-clamp-2 text-xs text-muted-foreground">{details(l)}</span> },
+            { key: 'time', header: 'Time', className: 'whitespace-nowrap tabular text-xs text-muted-foreground', cell: (l) => new Date(l.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) },
+          ]}
+        />
       )}
     </div>
   )

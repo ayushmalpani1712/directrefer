@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
+import { FilterBar } from '@/components/ds'
 import { onScreeningPassed } from '@/lib/v2/behaviorScore'
 import { motion } from 'framer-motion'
 import {
-  Search, CheckCircle2, XCircle, Eye, Loader2, FileText,
+  CheckCircle2, XCircle, Eye, Loader2, FileText,
   Calendar, SlidersHorizontal, ExternalLink,
 } from 'lucide-react'
 import { Link } from 'react-router'
@@ -262,23 +263,14 @@ export default function ScreeningQueue() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h2 className="text-[22px] font-semibold tracking-tight">Screening Queue</h2>
-          <p className="mt-0.5 text-[14px] text-muted-foreground">
-            Review candidate screening submissions across all jobs
-          </p>
-        </div>
+      <div className="flex items-end justify-end gap-4">
         <Button variant="ghost" size="sm" onClick={loadAttempts}>
           <Loader2 className="mr-1 h-3.5 w-3.5" /> Refresh
         </Button>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1 sm:max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search by candidate, job, or criteria..." className="pl-9" />
-        </div>
+        <FilterBar sticky={false} className="flex-1" search={q} onSearch={setQ} placeholder="Search by candidate, job or criteria" count={filtered.length} noun={['attempt', 'attempts']} />
         <div className="flex items-center gap-2">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[130px]">

@@ -6,6 +6,7 @@
 // ============================================================================
 
 import { supabase } from '@/lib/supabase'
+import { logAdminAction } from '@/lib/log'
 
 export type IncentiveType = 'points' | 'badge' | 'monetary'
 export type IncentiveStatus = 'pending' | 'approved' | 'paid'
@@ -147,4 +148,17 @@ export async function autoAwardOnAcceptance(
     console.error('Failed to auto-award incentive:', err)
     return null
   }
+}
+
+export type IncentiveDecision = 'approved' | 'rejected'
+
+export async function decideIncentive(id: string, status: IncentiveDecision): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('referral_incentives')
+    .update({ status })
+    .eq('id', id)
+    .select('id')
+  if (error || !Array.isArray(data) || data.length === 0) return false
+  await logAdminAction(`incentive_${status}`, id, { status })
+  return true
 }

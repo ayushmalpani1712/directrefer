@@ -4,7 +4,8 @@ import { ShieldCheck, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { cn } from '@/lib/utils'
 import AdminNotifications from '@/components/AdminNotifications'
-import { ADMIN_GROUPS, adminGroupForPath, type AdminNavGroup } from '@/data/admin-nav'
+import { ADMIN_GROUPS, adminGroupForPath, adminItemForPath, type AdminNavGroup } from '@/data/admin-nav'
+import { PageHeader } from '@/components/ds'
 import { useMobile } from '@/hooks/use-mobile'
 
 function GroupCards({ onOpen }: { onOpen: (g: AdminNavGroup) => void }) {
@@ -81,6 +82,8 @@ export default function AdminShell() {
   const isMobile = useMobile()
   const [openGroup, setOpenGroup] = useState<AdminNavGroup | null>(null)
   const currentGroup = adminGroupForPath(pathname)
+  const currentItem = adminItemForPath(pathname)
+  const header = <PageHeader eyebrow={currentGroup && currentGroup.id !== 'overview' ? currentGroup.label : 'Admin'} title={currentItem?.label === 'Dashboard' || !currentItem ? 'Admin overview' : currentItem.label} description={currentItem?.summary ?? 'Platform health and what needs you now.'} className="mb-2 md:mb-4" />
   const isOverview = pathname === '/admin/overview' || pathname === '/admin'
 
   if (role !== 'admin') {
@@ -126,6 +129,7 @@ export default function AdminShell() {
             })}
           </div>
         )}
+        {header}
         {isOverview && <GroupCards onOpen={setOpenGroup} />}
         <Outlet />
         {openGroup && <GroupDrawer group={openGroup} onClose={() => setOpenGroup(null)} />}
@@ -136,6 +140,7 @@ export default function AdminShell() {
   return (
     <div className="space-y-4">
       <AdminNotifications />
+      {header}
       <Outlet />
     </div>
   )

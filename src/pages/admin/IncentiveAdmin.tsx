@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { DataTable } from '@/components/ui/data-table'
 
 import { toast } from 'sonner'
+import type { IncentiveDecision } from '@/lib/incentives'
 import { CheckCircle, XCircle, Clock, Coins, Trophy, CreditCard } from 'lucide-react'
 import {
   Select,
@@ -106,47 +107,25 @@ export default function IncentiveAdmin() {
     }
   }
 
-  async function handleApprove(id: string) {
+  async function decide(id: string, status: IncentiveDecision) {
     if (!user) return
     setUpdatingId(id)
     try {
-      const { error } = await supabase
-        .from('referral_incentives')
-        .update({ status: 'approved' })
-        .eq('id', id)
-
-      if (error) throw error
-
-      toast.success('Incentive approved')
-      fetchIncentives()
-    } catch (err) {
-      console.error('Failed to approve:', err)
-      toast.error('Failed to approve incentive')
+      const { decideIncentive } = await import('@/lib/incentives')
+      if (await decideIncentive(id, status)) {
+        toast.success(status === 'approved' ? 'Incentive approved' : 'Incentive rejected')
+        fetchIncentives()
+      } else {
+        toast.error('Couldn’t save that decision. Check your admin access and try again.')
+      }
     } finally {
       setUpdatingId(null)
     }
   }
 
-  async function handleReject(id: string) {
-    if (!user) return
-    setUpdatingId(id)
-    try {
-      const { error } = await supabase
-        .from('referral_incentives')
-        .update({ status: 'rejected' })
-        .eq('id', id)
+  const handleApprove = (id: string) => decide(id, 'approved')
+  const handleReject = (id: string) => decide(id, 'rejected')
 
-      if (error) throw error
-
-      toast.success('Incentive rejected')
-      fetchIncentives()
-    } catch (err) {
-      console.error('Failed to reject:', err)
-      toast.error('Failed to reject incentive')
-    } finally {
-      setUpdatingId(null)
-    }
-  }
 
   function getStatusBadge(status: string) {
     switch (status) {
@@ -279,11 +258,6 @@ export default function IncentiveAdmin() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Incentive Management</h1>
-        <p className="text-muted-foreground">Review and manage user incentives</p>
-      </div>
-
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border bg-card p-4">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">

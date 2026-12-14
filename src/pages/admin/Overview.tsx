@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { barPercent } from '@/lib/admin/funnel'
 import { useNavigate } from 'react-router'
 import {
   Users,
@@ -71,7 +72,7 @@ function MiniBarChart({ data, maxVal }: { data: number[]; maxVal: number }) {
 }
 
 function HorizontalFunnelBar({ label, value, total, color }: { label: string; value: number; total: number; color: string }) {
-  const pct = total > 0 ? (value / total) * 100 : 0
+  const pct = barPercent(value, total)
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
@@ -127,8 +128,8 @@ export default function AdminOverview() {
   const activeAnnouncements = announcements.filter(a => a.is_active)
 
   const referralsSent = analytics?.totalReferrals ?? 0
-  const referralsAccepted = analytics?.conversionRate ?? 0
-  const conversionRate = referralsSent > 0 ? Math.round((referralsAccepted / referralsSent) * 100) : 0
+  const referralsAccepted = analytics?.acceptedReferrals ?? 0
+  const conversionRate = analytics?.conversionRate ?? 0
 
   const healthScore = systemHealth
     ? systemHealth.criticalErrors24h > 0

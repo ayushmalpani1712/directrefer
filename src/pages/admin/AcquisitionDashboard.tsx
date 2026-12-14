@@ -190,11 +190,6 @@ export default function AcquisitionDashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">Acquisition Dashboard</h2>
-        <p className="text-sm text-muted-foreground">Phase 6 — Validation & Optimization metrics</p>
-      </div>
-
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <motion.div {...fadeUp} transition={{ delay: 0 }}>
           <Link to="/admin/users">

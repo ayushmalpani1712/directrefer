@@ -1,15 +1,15 @@
 import { useState, useEffect, useCallback } from 'react'
+import { FilterBar } from '@/components/ds'
 import { onScreeningPassed } from '@/lib/v2/behaviorScore'
 import { motion } from 'framer-motion'
 import {
-  Search, CheckCircle2, XCircle, Loader2, FileText, Clock,
+  CheckCircle2, XCircle, Loader2, FileText, Clock,
   Star, ChevronLeft, History,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Slider } from '@/components/ui/slider'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -230,19 +230,10 @@ export default function ReviewerScoring() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-[22px] font-semibold tracking-tight">Reviewer Scoring</h2>
-        <p className="mt-0.5 text-[14px] text-muted-foreground">
-          Score and review screening attempts awaiting evaluation
-        </p>
-      </div>
 
       <div className="flex flex-col gap-4 lg:flex-row">
         <div className={cn('space-y-3', selectedAttempt ? 'lg:w-[380px] lg:flex-none' : 'flex-1')}>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search candidates..." className="pl-9" />
-          </div>
+          <FilterBar sticky={false} search={q} onSearch={setQ} placeholder="Search candidates" count={filtered.length} noun={['attempt', 'attempts']} />
 
           {filtered.length === 0 ? (
             <Card>
