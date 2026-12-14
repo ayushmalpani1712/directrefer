@@ -1,8 +1,9 @@
 /// <reference types="vitest/config" />
 import path from "path"
 import react from "@vitejs/plugin-react"
-import { defineConfig, type Plugin } from "vite"
+import { defineConfig, loadEnv, type Plugin } from "vite"
 import { readFileSync, writeFileSync, existsSync } from "fs"
+import { buildSitemap, sitemapEntries, type ProfileRow } from "./src/lib/sitemap"
 
 function serviceWorkerBuildId(): Plugin {
   let outDir = "dist"
@@ -22,8 +23,46 @@ function serviceWorkerBuildId(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig(() => {
-  const plugins = [react(), serviceWorkerBuildId()]
+async function fetchPublicProfessionals(url: string, key: string): Promise<ProfileRow[]> {
+  const headers = { apikey: key, Authorization: `Bearer ${key}` }
+  const get = async <T,>(path: string): Promise<T> => {
+    const res = await fetch(`${url}/rest/v1/${path}`, { headers, signal: AbortSignal.timeout(8000) })
+    if (!res.ok) throw new Error(`${res.status} ${path.split("?")[0]}`)
+    return (await res.json()) as T
+  }
+  const pros = await get<{ user_id: string }[]>("profiles_professional?select=user_id&show_on_find=eq.true")
+  if (pros.length === 0) return []
+  const ids = pros.map((p) => p.user_id).join(",")
+  return get<ProfileRow[]>(`public_profiles?select=id,slug,full_name&id=in.(${ids})`)
+}
+
+function sitemap(mode: string): Plugin {
+  let outDir = "dist"
+  return {
+    name: "sitemap",
+    apply: "build",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    async closeBundle() {
+      const env = loadEnv(mode, process.cwd(), "VITE_")
+      let profiles: ProfileRow[] = []
+      if (env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY) {
+        try {
+          profiles = await fetchPublicProfessionals(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY)
+        } catch (err) {
+          this.warn(`sitemap: profiles skipped (${err instanceof Error ? err.message : String(err)})`)
+        }
+      }
+      const entries = sitemapEntries(profiles)
+      writeFileSync(path.join(outDir, "sitemap.xml"), buildSitemap(entries, "https://www.directrefer.in"))
+      this.info?.(`sitemap: ${entries.length} URLs`)
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => {
+  const plugins = [react(), serviceWorkerBuildId(), sitemap(mode)]
 
   return {
     plugins,

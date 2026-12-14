@@ -2,36 +2,27 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useApp } from '@/context/AppContext'
 import { supabase } from '@/lib/supabase'
+import { routeMeta } from '@/lib/seo'
 
-const PAGE_META: Record<string, { title: string; description: string }> = {
-  '/': { title: 'Direct Refer — Get Referred by Verified Professionals', description: 'Find the right opportunity and request a referral from a professional at the company you want to join. Track your referral pipeline instead of cold-applying.' },
-  '/login': { title: 'Sign In', description: 'Sign in to your Direct Refer account. Access referrals, messaging, and analytics.' },
-  '/dashboard': { title: 'Dashboard', description: 'Your referral dashboard. Track applications, messages, and analytics.' },
-  '/job-seeker/profile': { title: 'My Profile', description: 'Manage your professional profile, resume, and referral preferences on Direct Refer.' },
-  '/job-seeker/professionals': { title: 'Find Professionals', description: 'Find professionals open to referrals at the companies you want to join. Filter by company, skills, location, and referral availability.' },
-  '/job-seeker/applications': { title: 'My Referrals', description: 'Track your referral requests from submission to interview.' },
-  '/job-seeker/job-alerts': { title: 'Job Alerts', description: 'Save job searches and get notified when new matching positions are posted.' },
-  '/professional/referrals': { title: 'Referral Requests', description: 'Review and manage incoming referral requests.' },
-  '/job-seeker/messages': { title: 'Messages', description: 'Chat with professionals and recruiters.' },
-  '/professional/messages': { title: 'Messages', description: 'Chat with candidates and professionals in real-time.' },
-  '/recruiter/messages': { title: 'Messages', description: 'Chat with candidates and professionals in real-time.' },
-  '/admin/messages': { title: 'Messages', description: 'Chat with team members in real-time.' },
-  '/analytics': { title: 'Analytics', description: 'Deep insights into your referral performance, conversion rates, and pipeline.' },
-  '/admin': { title: 'Admin Panel', description: 'Platform management, user oversight, and system health.' },
-  '/settings': { title: 'Settings', description: 'Manage your account, preferences, and security settings.' },
-  '/help': { title: 'Help & Support', description: 'Answers, guides, and support for using Direct Refer.' },
-  '/referral-jobs': { title: 'Referral Jobs', description: 'Browse open roles where a verified professional can refer you. Filter by company, role, location, and skills, then request a referral instead of cold-applying.' },
-  '/verify-email': { title: 'Verify Email', description: 'Verify your email address to access your account.' },
-  '/forgot-password': { title: 'Forgot Password', description: 'Reset your Direct Refer password.' },
-  '/privacy': { title: 'Privacy Policy', description: 'How Direct Refer collects, uses, and protects your personal information. Read our privacy practices.' },
-  '/terms': { title: 'Terms of Service', description: 'The rules and guidelines governing your use of the Direct Refer platform.' },
-  '/cookies': { title: 'Cookie Policy', description: 'How Direct Refer uses cookies to provide and improve our service.' },
-  '/about': { title: 'About Us', description: 'Learn about Direct Refer — our mission to make job referrals accessible, fair, and transparent for everyone.' },
-  '/contact': { title: 'Contact Us', description: 'Get in touch with the Direct Refer team for support, partnerships, or feedback.' },
+const APP_TITLES: Record<string, string> = {
+  '/dashboard': 'Dashboard',
+  '/job-seeker/profile': 'My Profile',
+  '/job-seeker/professionals': 'Find Professionals',
+  '/job-seeker/applications': 'My Referrals',
+  '/job-seeker/job-alerts': 'Job Alerts',
+  '/professional/referrals': 'Referral Requests',
+  '/job-seeker/messages': 'Messages',
+  '/professional/messages': 'Messages',
+  '/recruiter/messages': 'Messages',
+  '/admin/messages': 'Messages',
+  '/analytics': 'Analytics',
+  '/admin': 'Admin Panel',
+  '/settings': 'Settings',
+  '/verify-email': 'Verify Email',
+  '/forgot-password': 'Forgot Password',
 }
 
 const SITE_NAME = 'Direct Refer'
-const DEFAULT_DESCRIPTION = 'Ask professionals at the companies you want to join for a referral, and track every request from sent to applied.'
 const OG_IMAGE = 'https://www.directrefer.in/og-image.png'
 const BASE_URL = 'https://www.directrefer.in'
 
@@ -39,6 +30,21 @@ export function HeadManager() {
   const { pathname } = useLocation()
   const { visibleProfessionals = [] } = useApp()
   const [companyMeta, setCompanyMeta] = useState<{ title: string; description: string } | null>(null)
+  const [personMeta, setPersonMeta] = useState<{ title: string; description: string } | null>(null)
+
+  useEffect(() => {
+    const m = pathname.match(/^\/professionals\/([^/]+)$/)
+    if (!m) { setPersonMeta(null); return }
+    let alive = true
+    const param = decodeURIComponent(m[1])
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+    const q = supabase.from('public_profiles').select('full_name')
+    void (UUID_RE.test(param) ? q.eq('id', param) : q.eq('slug', param)).maybeSingle().then(({ data }) => {
+      if (!alive || !data?.full_name) return
+      setPersonMeta({ title: `${data.full_name} — Professional`, description: `${data.full_name} is a professional on Direct Refer. See their role, skills and whether they are open to referral requests.`.slice(0, 160) })
+    })
+    return () => { alive = false }
+  }, [pathname])
 
   // Fetch company data for /company/:id routes
   useEffect(() => {
@@ -88,23 +94,19 @@ export function HeadManager() {
     if (proMatch) {
       const param = proMatch[1]
       const pro = visibleProfessionals.find((p) => p.id === param || p.slug === param)
-      if (pro) return { title: `${pro.name} — ${pro.designation} at ${pro.company}`, description: `${pro.name} is a verified ${pro.designation} at ${pro.company} with ${pro.yearsExp}+ years of experience. Request a referral, view skills, and connect on Direct Refer.` }
+      if (pro) return { title: `${pro.name} — ${pro.designation} at ${pro.company}`, description: `${pro.name} is a ${pro.designation} at ${pro.company} on Direct Refer. See their skills and whether they are open to referral requests.`.slice(0, 160) }
+      if (personMeta) return personMeta
     }
     const companyMatch = pathname.match(/^\/company\/(.+)$/)
     if (companyMatch && companyMeta) return companyMeta
     return null
   })()
 
-  const meta = dynamicMeta || PAGE_META[pathname] || { title: SITE_NAME, description: DEFAULT_DESCRIPTION }
+  const base = routeMeta(pathname)
+  const appTitle = APP_TITLES[pathname]
+  const meta = dynamicMeta || (appTitle ? { title: appTitle, description: base.description } : base)
   const fullTitle = pathname === '/' ? meta.title : `${meta.title} | ${SITE_NAME}`
-
-  // Private/app routes must not be indexed
-  const NOINDEX_PATTERNS = [
-    /^\/(dashboard|admin|settings|job-seeker|professional|recruiter|auth)/,
-    /^\/(forgot-password|reset-password|verify-email)/,
-  ]
-  const noindex = NOINDEX_PATTERNS.some((re) => re.test(pathname))
-  const robotsValue = noindex ? 'noindex, nofollow' : 'index, follow'
+  const robotsValue = base.noindex ? 'noindex, nofollow' : 'index, follow'
 
   useEffect(() => {
     document.title = fullTitle
@@ -152,7 +154,7 @@ export function HeadManager() {
       document.head.appendChild(canonical)
     }
     canonical.setAttribute('href', `${BASE_URL}${pathname}`)
-  }, [pathname, fullTitle, meta.description, robotsValue, companyMeta])
+  }, [pathname, fullTitle, meta.description, robotsValue])
 
   return null
 }
