@@ -431,7 +431,7 @@ export default function Messages() {
           </div>
         ) : (
           /* Mobile chat thread */
-          <div className="flex flex-col h-[calc(100dvh-48px-64px-env(safe-area-inset-bottom,0px))]">
+          <div className="flex flex-col h-[calc(100dvh-48px-var(--dock-space,calc(64px+env(safe-area-inset-bottom,0px))))]">
             <div className="sticky top-0 z-20 -mx-4 flex items-center gap-3 bg-background/95 px-4 backdrop-blur border-b border-border py-2">
               <button type="button" onClick={() => setActiveId('')} className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground active:bg-muted" aria-label="Back">
                 <ArrowLeft className="h-5 w-5" />

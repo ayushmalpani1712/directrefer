@@ -634,7 +634,7 @@ export default function RequestReferral() {
         </AnimatePresence>
 
         {step < 7 && (
-          <div className="fixed bottom-[calc(64px+env(safe-area-inset-bottom,0px))] inset-x-0 z-30 border-t border-border/40 bg-background/90 backdrop-blur-xl">
+          <div className="fixed bottom-[var(--dock-space,calc(64px+env(safe-area-inset-bottom,0px)))] inset-x-0 z-30 border-t border-border/40 bg-background/90 backdrop-blur-xl">
             <div className="px-4 py-4">
               {step < 6 ? (
                 <Button onClick={next} disabled={!canNext} className="w-full h-13 rounded-xl text-sm font-semibold">

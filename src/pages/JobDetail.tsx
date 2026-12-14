@@ -371,7 +371,7 @@ export default function JobDetailPage() {
           )}
         </div>
 
-        <div className="fixed bottom-[calc(64px+env(safe-area-inset-bottom,0px))] left-0 right-0 z-30 border-t border-border/40 bg-background/95 backdrop-blur-lg">
+        <div className="fixed bottom-[var(--dock-space,calc(64px+env(safe-area-inset-bottom,0px)))] left-0 right-0 z-30 border-t border-border/40 bg-background/95 backdrop-blur-lg">
           <div className="flex flex-col gap-2 p-4">
             {role === 'student' && (
               <>

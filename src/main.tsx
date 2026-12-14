@@ -13,6 +13,9 @@ import './index.css'
 import App from './App.tsx'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { reportWebVitals } from '@/lib/vitals'
+import { captureInstallPrompt } from '@/lib/install'
+
+captureInstallPrompt()
 
 // ── Global error handlers (catch errors outside React tree) ─
 window.addEventListener('error', (event) => {

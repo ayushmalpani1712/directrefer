@@ -25,6 +25,8 @@ import { Logo, LogoMark } from '@/components/Logo'
 import { cn } from '@/lib/utils'
 import { MobileBottomNav } from '@/components/MobileBottomNav'
 import { useMobile } from '@/hooks/use-mobile'
+import { useKeyboardInset } from '@/hooks/useKeyboardInset'
+import { isStandalone } from '@/lib/install'
 import { MobileHeader } from '@/components/mobile/MobileHeader'
 import { SkipToContent } from '@/components/SkipToContent'
 import { UserMenuHeader, UserMenuList } from '@/components/UserMenuItems'
@@ -245,23 +247,35 @@ function IconLink({ onClick, label, count, icon: Icon, tone = 'primary' }: { onC
 
 // ── Animated Outlet ─────────────────────────────────────────
 function AnimatedOutlet() {
-  return <div className="flex flex-col min-w-0 min-h-0"><Outlet /></div>
+  const { pathname } = useLocation()
+  const fade = useStandaloneFade()
+  return (
+    <div key={fade ? pathname : undefined} className={cn('flex flex-col min-w-0 min-h-0', fade && 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200')}>
+      <Outlet />
+    </div>
+  )
+}
+
+function useStandaloneFade(): boolean {
+  const [standalone] = useState(() => isStandalone())
+  return standalone
 }
 
 // ── Shell ───────────────────────────────────────────────────
 export default function AppShell() {
   const isMobile = useMobile()
+  const keyboard = useKeyboardInset()
 
   if (isMobile) {
     return (
       <div className="flex flex-col min-h-dvh bg-background">
         <SkipToContent />
         <MobileHeader />
-        <main id="main-content" className="mx-auto w-full min-w-0 flex-1 overflow-x-clip pb-[calc(88px+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-4">
+        <main id="main-content" className={cn('mx-auto w-full min-w-0 flex-1 overflow-x-clip pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-4', keyboard.open ? 'pb-[calc(var(--keyboard-inset,0px)+1rem)]' : 'pb-[calc(88px+env(safe-area-inset-bottom,0px))]')}>
           <IsThisYouCard />
           <AnimatedOutlet />
         </main>
-        <MobileBottomNav />
+        {!keyboard.open && <MobileBottomNav />}
       </div>
     )
   }
