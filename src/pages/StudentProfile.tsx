@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useMemo, useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'framer-motion'
 import {
@@ -20,14 +20,15 @@ import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
-import { useProfileDraft } from '@/hooks/useProfileDraft'
+import { useProfileDraft, draftDiffers } from '@/hooks/useProfileDraft'
 import { useMobile } from '@/hooks/use-mobile'
 import { uploadResume, deleteResume } from '@/lib/db'
 import { TrustBadge, TrustScoreBar } from '@/components/TrustBadge'
 import { cn } from '@/lib/utils'
 
 import { ProfileHeader } from '@/components/profile/ProfileHeader'
-import { ProfileSidebar } from '@/components/profile/ProfileSidebar'
+import { scrollBehavior } from '@/lib/motion'
+import { ProfileSidebar, type ProfileSection } from '@/components/profile/ProfileSidebar'
 import { AboutTab } from '@/components/profile/AboutTab'
 import { ExperienceTab } from '@/components/profile/ExperienceTab'
 import { EducationTab } from '@/components/profile/EducationTab'
@@ -47,6 +48,13 @@ export default function StudentProfile() {
     toggleStudentOpenToWork,
   } = useApp()
   const { user } = useAuth()
+  const [profileTab, setProfileTab] = useState('about')
+  const goToSection = (section: ProfileSection) => {
+    if (section === 'top') { window.scrollTo({ top: 0, behavior: scrollBehavior() }); return }
+    if (section === 'resume') { document.getElementById('profile-resume')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }); return }
+    setProfileTab(section)
+    document.getElementById('profile-tabs')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+  }
   const loading = usePageLoading(450)
   const s = student
   const isMobile = useMobile()
@@ -77,14 +85,20 @@ export default function StudentProfile() {
     setEditGithub((prev) => (prev === s.links.github ? prev : s.links.github))
   }, [s.name, s.headline, s.location, s.links.linkedin, s.links.github])
 
-  const { loadDraft, markSaved } = useProfileDraft(user?.id, {
+  const draftFields = useMemo(() => ({
     name: editName, headline: editHeadline, location: editLocation,
     linkedin: editLinkedin, github: editGithub,
-  })
+  }), [editGithub, editHeadline, editLinkedin, editLocation, editName])
+  const { loadDraft, markSaved, clearDraft } = useProfileDraft(user?.id, draftFields, editing)
 
+  const draftCheckedRef = useRef(false)
+  const draftReady = !loading
   useEffect(() => {
-    if (!user?.id || editing) return
+    if (!user?.id || !draftReady || draftCheckedRef.current || editing) return
+    draftCheckedRef.current = true
+    const savedFields: Record<string, unknown> = { name: s.name, headline: s.headline, location: s.location, linkedin: s.links.linkedin, github: s.links.github }
     loadDraft().then((draft) => {
+      if (draft && typeof draft === 'object' && !draftDiffers(draft, savedFields)) { void clearDraft(); return }
       if (draft && typeof draft === 'object') {
         if (draft.name) setEditName(String(draft.name))
         if (draft.headline) setEditHeadline(String(draft.headline))
@@ -94,7 +108,7 @@ export default function StudentProfile() {
         setEditing(true)
       }
     })
-  }, [user?.id])
+  }, [user?.id, draftReady])
 
   const resumeInputRef = useRef<HTMLInputElement>(null)
   const myRequests = requests.filter((r) => r.requesterId === user?.id)
@@ -966,7 +980,7 @@ export default function StudentProfile() {
       <div className="grid gap-6 lg:grid-cols-3 items-start">
         {/* Left column — 66% */}
         <div className="lg:col-span-2">
-          <Tabs defaultValue="about" className="w-full">
+          <Tabs id="profile-tabs" value={profileTab} onValueChange={setProfileTab} className="w-full scroll-mt-24">
             <TabsList className="w-full justify-start gap-0 bg-transparent border-b border-border rounded-none p-0 h-auto overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <TabsTrigger
                 value="about"
@@ -1250,7 +1264,7 @@ export default function StudentProfile() {
           </Card>
 
           {/* Resume */}
-          <Card className="w-full overflow-hidden mt-6">
+          <Card id="profile-resume" className="w-full overflow-hidden mt-6 scroll-mt-24">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="flex items-center gap-2 text-base min-w-0">
                 <FileText className="h-4 w-4 shrink-0 text-primary" />
@@ -1337,6 +1351,10 @@ export default function StudentProfile() {
         {/* Right column — 33%, sticky */}
         <div className="lg:col-span-1">
           <ProfileSidebar
+            userId={user?.id}
+            publicHref={user?.id ? `/job-seekers/${user.id}` : undefined}
+            skillsCount={s.skills.length}
+            onGo={goToSection}
             profileCompletion={s.profileCompletion}
             resumeFile={s.resumeFile}
             hasExperience={s.experience.length > 0}

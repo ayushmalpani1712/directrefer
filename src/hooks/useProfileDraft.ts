@@ -16,7 +16,11 @@ async function checkTable(): Promise<boolean> {
   return tableExists
 }
 
-export function useProfileDraft(userId: string | undefined, formData: Record<string, unknown>) {
+export function draftDiffers(draft: Record<string, unknown>, current: Record<string, unknown>): boolean {
+  return Object.entries(draft).some(([k, v]) => String(v ?? '') !== String(current[k] ?? ''))
+}
+
+export function useProfileDraft(userId: string | undefined, formData: Record<string, unknown>, editing = false) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const savedRef = useRef(false)
 
@@ -47,7 +51,11 @@ export function useProfileDraft(userId: string | undefined, formData: Record<str
   }, [userId])
 
   useEffect(() => {
-    if (savedRef.current) return
+    if (editing) savedRef.current = false
+  }, [editing])
+
+  useEffect(() => {
+    if (!editing || savedRef.current) return
     if (timerRef.current) clearTimeout(timerRef.current)
     timerRef.current = setTimeout(() => {
       saveDraft(formData)
@@ -55,7 +63,7 @@ export function useProfileDraft(userId: string | undefined, formData: Record<str
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
     }
-  }, [formData, saveDraft])
+  }, [formData, saveDraft, editing])
 
   const loadDraft = useCallback(async (): Promise<Record<string, unknown> | null> => {
     if (!userId) return null
