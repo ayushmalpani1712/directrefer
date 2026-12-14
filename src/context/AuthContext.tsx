@@ -20,7 +20,7 @@ interface AuthState {
   signInWithGoogle: () => Promise<{ error?: string }>
   signInWithGoogleIdToken: (idToken: string, nonce?: string) => Promise<{ error?: string }>
   signInWithLinkedIn: () => Promise<{ error?: string }>
-  signOut: () => Promise<void>
+  signOut: (opts?: { scope?: 'local' | 'global' | 'others' }) => Promise<void>
   refreshWorkspaceStatus: () => Promise<void>
 }
 
@@ -312,9 +312,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return {}
   }, [])
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (opts?: { scope?: 'local' | 'global' | 'others' }) => {
     try {
-      await supabase.auth.signOut()
+      await supabase.auth.signOut(opts?.scope ? { scope: opts.scope } : undefined)
     } catch (err) {
       console.error('Sign out error:', err)
     }
