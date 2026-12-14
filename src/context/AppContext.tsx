@@ -1274,10 +1274,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
             })
           }
         }
-        if ((act === 'accept' || act === 'decline') && req.studentEmail) {
-          const email = req.studentEmail
+        if (actor === 'professional' && (act === 'accept' || act === 'decline' || act === 'submit')) {
           import('@/lib/email')
-            .then(({ sendReferralStatusEmail }) => sendReferralStatusEmail(email, req.student, proName, req.role, act === 'accept' ? 'accepted' : 'rejected'))
+            .then(({ sendReferralEmail }) => sendReferralEmail('referral_status', r.id))
+            .then((result) => { if (result === 'failed') logClientError(`referral_status email failed for referral ${r.id}`, 'email', 'warning') })
             .catch(() => {})
         }
       },
@@ -1289,50 +1289,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return action ? referralAction(id, action, passReason) : Promise.resolve(false)
   }, [referralAction])
 
-  // Auto-reminder: send reminder emails for pending referrals older than 3 days (once per session)
   const reminderSentRef = useRef(false)
   const currentConvsRef = useRef<Conversation[]>([])
   currentConvsRef.current = conversations
   useEffect(() => {
     if (!user || requests.length === 0 || reminderSentRef.current) return
     reminderSentRef.current = true
-    const now = Date.now()
-    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000
-    const remindedKey = `reminded_${user.id}`
-    let reminded: Set<string>
-    try {
-      reminded = new Set<string>(JSON.parse(localStorage.getItem(remindedKey) || '[]'))
-    } catch {
-      reminded = new Set<string>()
-    }
-    const save = () => {
-      try {
-        localStorage.setItem(remindedKey, JSON.stringify([...reminded]))
-      } catch {
-        return
-      }
-    }
-    requests
-      .filter((r) => r.requesterId === user.id && (r.status === 'requested' || r.status === 'under_review'))
-      .forEach((r) => {
-        if (reminded.has(r.id)) return
-        const requestDate = new Date(r.date).getTime()
-        if (now - requestDate < THREE_DAYS_MS) return
-        const pro = professionals.find((p) => p.id === r.professionalId)
-        const email = pro?.email
-        if (!pro || !email) return
-        const daysPending = Math.floor((now - requestDate) / (24 * 60 * 60 * 1000))
-        reminded.add(r.id)
-        save()
-        import('@/lib/email')
-          .then(({ sendReminderEmail }) => sendReminderEmail(email, pro.name, r.student, r.role, daysPending))
-          .catch((err) => {
-            reminded.delete(r.id)
-            save()
-            logClientError(`Reminder email failed for referral ${r.id}: ${err}`, 'email', 'warning')
-          })
+    const cutoff = Date.now() - 3 * 86_400_000
+    const due = requests.filter((r) => r.requesterId === user.id
+      && (r.status === 'requested' || r.status === 'under_review')
+      && new Date(r.date).getTime() <= cutoff)
+    if (due.length === 0) return
+    import('@/lib/email')
+      .then(async ({ sendReferralEmail }) => {
+        for (const r of due.slice(0, 5)) {
+          const result = await sendReferralEmail('referral_reminder', r.id)
+          if (result === 'failed') logClientError(`referral_reminder email failed for referral ${r.id}`, 'email', 'warning')
+        }
       })
-  }, [requests, professionals, user])
+      .catch(() => {})
+  }, [requests, user])
 
   const advancePipelineStage = useCallback((id: string) => {
     const req = requests.find((r) => r.id === id)

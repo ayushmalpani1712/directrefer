@@ -392,6 +392,7 @@ export default function Settings() {
   const [notifPrefs, setNotifPrefs] = useState({
     referral_updates: true, new_messages: true, profile_views: true,
     completion_reminders: true, product_announcements: false, weekly_digest: false, email_opt_out: false,
+    referral_emails: true, reminder_emails: true,
     notification_sound: true,
   })
 
@@ -415,6 +416,8 @@ export default function Settings() {
           if (row.type === 'product_announcement') map.product_announcements = row.enabled
           if (row.type === 'weekly_digest') map.weekly_digest = row.enabled
           if (row.type === 'all_email') map.email_opt_out = !row.enabled
+          if (row.type === 'referral_update') map.referral_emails = row.enabled
+          if (row.type === 'referral_reminder') map.reminder_emails = row.enabled
         }
       }
       setNotifPrefs((prev) => ({ ...prev, ...map }))
@@ -517,6 +520,8 @@ export default function Settings() {
       product_announcements: { type: 'product_announcement', channel: 'email' },
       weekly_digest: { type: 'weekly_digest', channel: 'email' },
       email_opt_out: { type: 'all_email', channel: 'email' },
+      referral_emails: { type: 'referral_update', channel: 'email' },
+      reminder_emails: { type: 'referral_reminder', channel: 'email' },
     }
     const mapping = typeMap[key]
     if (!mapping) return
@@ -652,6 +657,8 @@ export default function Settings() {
                 { key: 'completion_reminders' as const, t: 'Profile completion reminders', d: 'Weekly nudge until you hit 90%', icon: Bell },
                 { key: 'product_announcements' as const, t: 'Product announcements', d: 'New features and improvements', icon: Monitor },
                 { key: 'weekly_digest' as const, t: 'Weekly digest email', d: 'A Sunday summary of your pipeline', icon: Mail },
+                { key: 'referral_emails' as const, t: 'Referral status emails', d: 'An email when a professional accepts, declines or submits your request', icon: Mail },
+                { key: 'reminder_emails' as const, t: 'Reminder emails', d: 'An email when a request to you has waited more than 3 days', icon: Mail },
               ]).map((n) => (
                 <Row key={n.key} title={n.t} desc={n.d}>
                   <Switch checked={notifPrefs[n.key]} onCheckedChange={(v) => handleNotifPrefChange(n.key, v)} className="h-6 w-11 data-[state=checked]:bg-primary" />
