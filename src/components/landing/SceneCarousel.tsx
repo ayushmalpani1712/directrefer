@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CheckCircle2, Pause, Play, Search, Send, ShieldCheck, SkipBack, SkipForward, Star, FileText, X } from 'lucide-react'
+import { CheckCircle2, Pause, Play, Search, Send, ShieldCheck, SkipBack, SkipForward, FileText, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
@@ -21,63 +21,41 @@ function useTypewriter(text: string, speed = 40, active = true) {
 }
 
 // ── Count-up hook ────────────────────────────────────────────
-function useCountUp(target: number, duration = 1500, active = true) {
-  const [value, setValue] = useState(0)
-  useEffect(() => {
-    if (!active) { setValue(0); return }
-    setValue(0)
-    const start = Date.now()
-    const iv = setInterval(() => {
-      const elapsed = Date.now() - start
-      const progress = Math.min(elapsed / duration, 1)
-      setValue(Math.round(progress * target))
-      if (progress >= 1) clearInterval(iv)
-    }, 16)
-    return () => clearInterval(iv)
-  }, [target, duration, active])
-  return value
-}
-
 // ═══════════════════════════════════════════════════════════════
 // Scene components for the interactive carousel
 // ═══════════════════════════════════════════════════════════════
 
 function TheProblemScene({ active }: { active: boolean }) {
-  const apps = useCountUp(200, 1800, active)
-  const responses = useCountUp(12, 1200, active)
-  const referrals = useCountUp(0, 600, active)
+  const rows = ['Application sent', 'Application sent', 'Application sent']
   return (
     <div className="flex flex-col items-center gap-6 px-4 py-6 sm:py-10">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 10 }} transition={{ delay: 0.2 }} className="text-center">
-        <p className="text-xs sm:text-sm text-muted-foreground/70 font-medium uppercase tracking-wider">Meanwhile on LinkedIn</p>
+        <p className="text-xs sm:text-sm text-muted-foreground/70 font-medium uppercase tracking-wider">Applying cold</p>
       </motion.div>
-      <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8">
-        {[{ label: 'Applications', value: apps, color: 'text-foreground' }, { label: 'Responses', value: responses, color: 'text-amber-400' }, { label: 'Referrals', value: referrals, color: 'text-rose-400' }].map((s, i) => (
-          <motion.div key={s.label} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 0.8 }} transition={{ delay: 0.3 + i * 0.15 }} className="text-center">
-            <div className={`font-display text-3xl sm:text-5xl font-extrabold ${s.color}`}>{s.value}</div>
-            <div className="mt-1 text-xs sm:text-xs text-muted-foreground/60">{s.label}</div>
+      <div className="w-full max-w-sm space-y-2">
+        {rows.map((label, i) => (
+          <motion.div key={i} initial={{ opacity: 0, x: -12 }} animate={{ opacity: active ? 1 : 0, x: active ? 0 : -12 }} transition={{ delay: 0.3 + i * 0.15 }} className="flex items-center justify-between rounded-lg border border-border/40 bg-card px-3 py-2 text-xs">
+            <span className="text-foreground">{label}</span>
+            <span className="text-muted-foreground">No reply yet</span>
           </motion.div>
         ))}
       </div>
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 10 }} transition={{ delay: 1.2 }} className="rounded-xl border border-rose-500/20 bg-rose-500/5 px-5 py-3 text-center">
-        <p className="text-sm sm:text-base font-semibold text-rose-400">Cold applications have a 2% callback rate.</p>
-      </motion.div>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: active ? 1 : 0 }} transition={{ delay: 2 }} className="mt-2 flex items-center gap-2 text-xs text-muted-foreground/50">
-        <X className="h-3.5 w-3.5 text-rose-400" />
-        <span>No referral. No pipeline. No visibility.</span>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: active ? 1 : 0 }} transition={{ delay: 1.2 }} className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+        <X className="h-3.5 w-3.5 text-rose-400" aria-hidden />
+        <span>No referral. No status. No idea who read it.</span>
       </motion.div>
     </div>
   )
 }
 
 const MOCK_PROS = [
-  { name: 'Priya Sharma', role: 'SDE-2', company: 'Google', rating: 4.9, referrals: 47, gradient: 'from-[var(--logo)] to-[var(--logo-fallback)]' },
-  { name: 'Arjun Patel', role: 'Senior SWE', company: 'Google', rating: 4.8, referrals: 32, gradient: 'from-sky-500 to-cyan-400' },
-  { name: 'Neha Gupta', role: 'Product Manager', company: 'Google', rating: 4.7, referrals: 28, gradient: 'from-emerald-500 to-teal-400' },
+  { initials: 'VP', role: 'Software engineer', verified: true },
+  { initials: 'VP', role: 'Engineering manager', verified: true },
+  { initials: 'P', role: 'Product manager', verified: false },
 ]
 
 function DiscoverScene({ active }: { active: boolean }) {
-  const typed = useTypewriter('Google', 80, active)
+  const typed = useTypewriter('Your target company', 60, active)
   return (
     <div className="flex flex-col gap-4 px-2 sm:px-4 py-4 sm:py-8">
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 8 }} transition={{ delay: 0.2 }} className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5">
@@ -87,15 +65,11 @@ function DiscoverScene({ active }: { active: boolean }) {
       </motion.div>
       <div className="space-y-2.5">
         {MOCK_PROS.map((p, i) => (
-          <motion.div key={p.name} initial={{ opacity: 0, x: 30 }} animate={{ opacity: active ? 1 : 0, x: active ? 0 : 30 }} transition={{ delay: 0.6 + i * 0.2, type: 'spring', stiffness: 120 }} className="flex items-center gap-3 rounded-xl border border-border/40 bg-card p-3">
-            <div className={`flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br text-white text-xs font-bold shrink-0 ${p.gradient}`}>{p.name.split(' ').map(n => n[0]).join('')}</div>
+          <motion.div key={p.role} initial={{ opacity: 0, x: 30 }} animate={{ opacity: active ? 1 : 0, x: active ? 0 : 30 }} transition={{ delay: 0.6 + i * 0.2, type: 'spring', stiffness: 120 }} className="flex items-center gap-3 rounded-xl border border-border/40 bg-card p-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">{p.initials}</div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-foreground">{p.name} <ShieldCheck className="h-3 w-3 text-emerald-400 shrink-0" /></div>
-              <div className="text-xs sm:text-xs text-muted-foreground">{p.role} {'\u2022'} {p.company}</div>
-            </div>
-            <div className="flex items-center gap-2.5 text-xs sm:text-xs text-muted-foreground shrink-0">
-              <span className="flex items-center gap-0.5"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{p.rating}</span>
-              <span>{p.referrals}</span>
+              <div className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-foreground">{p.role} {p.verified && <ShieldCheck className="h-3 w-3 text-emerald-400 shrink-0" aria-label="Verified" />}</div>
+              <div className="text-xs sm:text-xs text-muted-foreground">Open to referrals</div>
             </div>
             <Button size="sm" variant="outline" className="shrink-0 rounded-full text-xs sm:text-xs h-7 sm:h-8">Request</Button>
           </motion.div>
@@ -103,14 +77,14 @@ function DiscoverScene({ active }: { active: boolean }) {
       </div>
       <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 6 }} transition={{ delay: 1.5 }} className="flex items-center justify-center gap-2 text-xs sm:text-xs text-muted-foreground">
         <ShieldCheck className="h-3 w-3 text-emerald-400" />
-        <span>Google {'\u2022'} Microsoft {'\u2022'} Amazon {'\u2022'} 50+ companies</span>
+        <span>The badge shows only after a professional verifies their employer</span>
       </motion.div>
     </div>
   )
 }
 
 function RequestScene({ active }: { active: boolean }) {
-  const typed = useTypewriter("Hi Priya, I'm interested in the SDE-2 role at Google. I have 3 years of experience in React and Node.js.", 25, active)
+  const typed = useTypewriter("Hi, I'm applying for the frontend role on your team. I've built React and Node.js apps for three years.", 25, active)
   const [showResume, setShowResume] = useState(false)
   const [showSend, setShowSend] = useState(false)
   const [elapsed, setElapsed] = useState(0)
@@ -129,8 +103,8 @@ function RequestScene({ active }: { active: boolean }) {
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white text-xs font-bold">PS</div>
           <div>
-            <div className="text-xs font-semibold text-foreground">Priya Sharma <ShieldCheck className="inline h-3 w-3 text-emerald-400" /></div>
-            <div className="text-xs text-muted-foreground">SDE-2 {'\u2022'} Google</div>
+            <div className="text-xs font-semibold text-foreground">Software engineer <ShieldCheck className="inline h-3 w-3 text-emerald-400" aria-label="Verified" /></div>
+            <div className="text-xs text-muted-foreground">Sample professional</div>
           </div>
         </div>
         <div className="rounded-lg bg-muted/30 p-3 min-h-[60px]">
@@ -139,7 +113,7 @@ function RequestScene({ active }: { active: boolean }) {
         {showResume && (
           <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 rounded-lg border border-border/40 bg-muted/20 px-3 py-2">
             <FileText className="h-3.5 w-3.5 text-primary" />
-            <span className="text-xs sm:text-xs text-muted-foreground">resume_alex.pdf</span>
+            <span className="text-xs sm:text-xs text-muted-foreground">resume.pdf</span>
             <CheckCircle2 className="ml-auto h-3.5 w-3.5 text-emerald-400" />
           </motion.div>
         )}
@@ -153,7 +127,7 @@ function RequestScene({ active }: { active: boolean }) {
         )}
       </motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: active ? 1 : 0 }} transition={{ delay: 1 }} className="text-center">
-        <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary text-xs">60 seconds. Not 60 minutes.</Badge>
+        <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary text-xs">Note and resume in one request</Badge>
       </motion.div>
     </div>
   )
@@ -193,7 +167,7 @@ function TrackScene({ active }: { active: boolean }) {
           <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
           <div>
             <p className="text-xs font-semibold text-emerald-400">Referral submitted!</p>
-            <p className="text-xs text-muted-foreground/60">Priya submitted your referral to Google hiring team</p>
+            <p className="text-xs text-muted-foreground/60">Your professional submitted the referral</p>
           </div>
         </motion.div>
       )}
@@ -214,7 +188,7 @@ function GetReferredScene({ active }: { active: boolean }) {
         <Button size="lg" className="rounded-full bg-primary px-8  text-sm">Find a professional {'\u2014'} it&rsquo;s free</Button>
       </motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: active ? 1 : 0 }} transition={{ delay: 1.5 }}>
-        <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary text-xs">Pre-launch {'\u2022'} Early access</Badge>
+        <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary text-xs">Free for job seekers</Badge>
       </motion.div>
     </div>
   )

@@ -66,8 +66,8 @@ export default function Contact() {
             <div className="flex items-center gap-3">
               <Clock className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-sm font-medium text-foreground">We typically respond within 24-48 hours</p>
-                <p className="text-xs text-muted-foreground">Support emails are prioritized on business days (Mon-Fri, IST).</p>
+                <p className="text-sm font-medium text-foreground">We read every message</p>
+                <p className="text-xs text-muted-foreground">We reply by email on business days (Mon–Fri, IST).</p>
               </div>
             </div>
           </div>

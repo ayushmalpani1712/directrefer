@@ -13,7 +13,7 @@ export default function About() {
         <div className="space-y-4">
           <h1 className="text-3xl font-bold tracking-tight">About Direct Refer</h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            We believe getting referred should be as easy as sending a message. Direct Refer connects job seekers with verified professionals who can refer them at top companies — making the hiring process fairer, faster, and more transparent.
+            We believe getting referred should be as easy as sending a message. DirectRefer connects job seekers with professionals who can refer them at the companies they want to join — making the hiring process fairer, faster, and more transparent.
           </p>
         </div>
 
@@ -37,7 +37,7 @@ export default function About() {
             <div className="rounded-xl border border-border p-4 space-y-2">
               <Shield className="h-5 w-5 text-primary" />
               <h3 className="font-medium text-foreground">Trust & Verification</h3>
-              <p className="text-sm text-muted-foreground">Every professional is verified through work email or ID confirmation. No fake profiles, no guesswork.</p>
+              <p className="text-sm text-muted-foreground">Professionals can verify their employer by work email or ID review. The verified badge appears only after they do.</p>
             </div>
             <div className="rounded-xl border border-border p-4 space-y-2">
               <Users className="h-5 w-5 text-primary" />
@@ -72,14 +72,14 @@ export default function About() {
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">2</span>
               <div>
                 <p className="font-medium text-foreground">Find or get found</p>
-                <p className="text-sm text-muted-foreground">Job seekers browse verified professionals at target companies. Professionals can also discover open-to-work candidates.</p>
+                <p className="text-sm text-muted-foreground">Job seekers search for professionals at the companies they want to join. Professionals can also discover open-to-work candidates.</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">3</span>
               <div>
                 <p className="font-medium text-foreground">Request & manage referrals</p>
-                <p className="text-sm text-muted-foreground">Send referral requests, track pipeline stages, message directly, and get hired — all in one place.</p>
+                <p className="text-sm text-muted-foreground">Send referral requests, track pipeline stages, and message each other, all in one place.</p>
               </div>
             </div>
           </div>

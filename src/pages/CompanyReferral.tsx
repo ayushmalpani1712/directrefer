@@ -18,8 +18,8 @@ function generateStructuredData(company: string, role?: string, location?: strin
     : `Get Referred at ${companyData?.name || company}`
 
   const description = companyData
-    ? `Connect with ${companyData.name} employees who can refer you for ${roleData?.label || 'open positions'}${locationData ? ` in ${locationData.label}` : ''}.`
-    : `Connect with professionals who can refer you at top companies.`
+    ? `Looking for a referral at ${companyData.name}${roleData ? ` as ${roleData.label}` : ''}${locationData ? ` in ${locationData.label}` : ''}? Search DirectRefer for ${companyData.name} professionals who are open to referrals.`
+    : `Connect with professionals who can refer you at the companies you want to join.`
 
   return {
     '@context': 'https://schema.org',
@@ -53,7 +53,7 @@ export default function CompanyReferral() {
 
   const description = useMemo(() => {
     if (!companyData) return ''
-    return `Connect with ${companyData.name} employees who can refer you for ${roleData?.label || 'open positions'}${locationData ? ` in ${locationData.label}` : ''}.`
+    return `Looking for a referral at ${companyData.name}${roleData ? ` as ${roleData.label}` : ''}${locationData ? ` in ${locationData.label}` : ''}? Search DirectRefer for ${companyData.name} professionals who are open to referrals.`
   }, [companyData, roleData, locationData])
 
   useEffect(() => {
@@ -104,9 +104,7 @@ export default function CompanyReferral() {
       {/* Header */}
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-sm sticky top-0 z-20">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-2">
-            <Logo />
-          </Link>
+          <Logo />
           <div className="flex items-center gap-3">
             <Link to="/login" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Sign in
@@ -176,7 +174,8 @@ export default function CompanyReferral() {
         {/* CTA */}
         <section className="mb-12 rounded-xl border border-border bg-muted/30 p-8 text-center space-y-4">
           <h2 className="text-2xl font-bold tracking-tight">Ready to Get Referred at {companyData.name}?</h2>
-          <p className="text-muted-foreground max-w-lg mx-auto">Sign up on Direct Refer and connect with {companyData.name} employees.</p>
+          <p className="text-muted-foreground max-w-lg mx-auto">Sign up free and search for {companyData.name} professionals who are open to referrals.</p>
+          <p className="text-xs text-muted-foreground">DirectRefer is not affiliated with {companyData.name}. Company names belong to their owners.</p>
           <Link
             to="/login"
             className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
@@ -231,7 +230,7 @@ export default function CompanyReferral() {
             </div>
           </div>
           <div className="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted-foreground/70 sm:justify-start sm:border-t sm:border-border/50 sm:pt-6">
-            <FileText className="h-3.5 w-3.5" /> © {new Date().getFullYear()} Direct Refer, Inc. All rights reserved.
+            <FileText className="h-3.5 w-3.5" /> © {new Date().getFullYear()} DirectRefer
           </div>
         </div>
       </footer>

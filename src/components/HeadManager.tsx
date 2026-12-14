@@ -4,15 +4,15 @@ import { useApp } from '@/context/AppContext'
 import { supabase } from '@/lib/supabase'
 
 const PAGE_META: Record<string, { title: string; description: string }> = {
-  '/': { title: 'Direct Refer — Get Referred by Verified Professionals', description: 'Find the right opportunity and request a referral from a verified professional at top companies. Track your referral pipeline instead of cold-applying.' },
+  '/': { title: 'Direct Refer — Get Referred by Verified Professionals', description: 'Find the right opportunity and request a referral from a professional at the company you want to join. Track your referral pipeline instead of cold-applying.' },
   '/login': { title: 'Sign In', description: 'Sign in to your Direct Refer account. Access referrals, messaging, and analytics.' },
   '/dashboard': { title: 'Dashboard', description: 'Your referral dashboard. Track applications, messages, and analytics.' },
   '/job-seeker/profile': { title: 'My Profile', description: 'Manage your professional profile, resume, and referral preferences on Direct Refer.' },
-  '/job-seeker/professionals': { title: 'Browse Verified Professionals', description: 'Find verified professionals at top companies who can refer you. Filter by company, skills, location, and referral availability.' },
+  '/job-seeker/professionals': { title: 'Find Professionals', description: 'Find professionals open to referrals at the companies you want to join. Filter by company, skills, location, and referral availability.' },
   '/job-seeker/applications': { title: 'My Referrals', description: 'Track your referral requests from submission to interview.' },
   '/job-seeker/job-alerts': { title: 'Job Alerts', description: 'Save job searches and get notified when new matching positions are posted.' },
   '/professional/referrals': { title: 'Referral Requests', description: 'Review and manage incoming referral requests.' },
-  '/job-seeker/messages': { title: 'Messages', description: 'Chat with verified professionals in real-time.' },
+  '/job-seeker/messages': { title: 'Messages', description: 'Chat with professionals and recruiters.' },
   '/professional/messages': { title: 'Messages', description: 'Chat with candidates and professionals in real-time.' },
   '/recruiter/messages': { title: 'Messages', description: 'Chat with candidates and professionals in real-time.' },
   '/admin/messages': { title: 'Messages', description: 'Chat with team members in real-time.' },
@@ -20,7 +20,7 @@ const PAGE_META: Record<string, { title: string; description: string }> = {
   '/admin': { title: 'Admin Panel', description: 'Platform management, user oversight, and system health.' },
   '/settings': { title: 'Settings', description: 'Manage your account, preferences, and security settings.' },
   '/help': { title: 'Help & Support', description: 'Answers, guides, and support for using Direct Refer.' },
-  '/referral-jobs': { title: 'Referral Jobs', description: 'Browse open roles at companies with verified referrers available. Filter by company, role, location, and skills, then request a referral instead of cold-applying.' },
+  '/referral-jobs': { title: 'Referral Jobs', description: 'Browse open roles where a verified professional can refer you. Filter by company, role, location, and skills, then request a referral instead of cold-applying.' },
   '/verify-email': { title: 'Verify Email', description: 'Verify your email address to access your account.' },
   '/forgot-password': { title: 'Forgot Password', description: 'Reset your Direct Refer password.' },
   '/privacy': { title: 'Privacy Policy', description: 'How Direct Refer collects, uses, and protects your personal information. Read our privacy practices.' },
@@ -31,7 +31,7 @@ const PAGE_META: Record<string, { title: string; description: string }> = {
 }
 
 const SITE_NAME = 'Direct Refer'
-const DEFAULT_DESCRIPTION = 'Get referred into top companies. Connect with verified professionals, track your referral pipeline, and land your dream role.'
+const DEFAULT_DESCRIPTION = 'Ask professionals at the companies you want to join for a referral, and track every request from sent to applied.'
 const OG_IMAGE = 'https://www.directrefer.in/og-image.png'
 const BASE_URL = 'https://www.directrefer.in'
 

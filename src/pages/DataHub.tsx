@@ -107,15 +107,6 @@ function Sparkline({ data, color = '#3B5FE5' }: { data: Array<{ m: string; v: nu
 
 // ── Hooks ────────────────────────────────────────────────────────────────────
 
-function useLiveIndicator() {
-  const [active, setActive] = useState(true)
-  useEffect(() => {
-    const interval = setInterval(() => setActive((p) => p), 5000)
-    return () => clearInterval(interval)
-  }, [])
-  return active
-}
-
 function useStatTicker(end: number, duration = 2000) {
   const [value, setValue] = useState(0)
   useEffect(() => {
@@ -134,11 +125,9 @@ function useStatTicker(end: number, duration = 2000) {
 // ── Components ───────────────────────────────────────────────────────────────
 
 function LiveBadge() {
-  const active = useLiveIndicator()
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-      <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-emerald-500 animate-pulse' : 'bg-muted-foreground'}`} />
-      Live Sync Active
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+      Sample data
     </span>
   )
 }
@@ -314,14 +303,14 @@ export default function DataHub() {
           <div className="mx-auto max-w-4xl text-center">
             <FadeIn>
               <Badge variant="outline" className="gap-1.5 rounded-full border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary mb-4">
-                <Zap className="h-3 w-3" /> Powered by Public Data Feeds
+                <Zap className="h-3 w-3" /> Preview · sample data
               </Badge>
               <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
                 Market Intelligence<br />
                 <span className="text-primary">for Smarter Career Decisions</span>
               </h1>
               <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-                Real-time job market data, financial insights, and public API Directory — all in one interactive workspace. Make data-driven career moves.
+                A preview of job market, salary and finance views. Every figure on this page is sample data, not a live feed.
               </p>
             </FadeIn>
             <FadeIn delay={0.1}>
@@ -356,7 +345,7 @@ export default function DataHub() {
                 <FadeIn>
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <h2 className="font-display text-2xl font-bold tracking-tight">Job Market Trends</h2>
+                      <h2 className="font-display flex flex-wrap items-center gap-2 text-2xl font-bold tracking-tight">Job Market Trends <LiveBadge /></h2>
                       <p className="text-sm text-muted-foreground">Salary benchmarks, growth rates, and hiring volume across top tech roles.</p>
                     </div>
                     <div className="flex gap-2">
@@ -454,7 +443,7 @@ export default function DataHub() {
                 <FadeIn>
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <h2 className="font-display text-2xl font-bold tracking-tight">Market Data & Finance</h2>
+                      <h2 className="font-display flex flex-wrap items-center gap-2 text-2xl font-bold tracking-tight">Market Data & Finance <LiveBadge /></h2>
                       <p className="text-sm text-muted-foreground">Live stock quotes, market caps, and P/E ratios for companies hiring through DirectRefer.</p>
                     </div>
                     <div className="flex gap-2">
@@ -576,8 +565,8 @@ export default function DataHub() {
             </FadeIn>
             <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
               {[
-                { icon: Activity, title: 'Real-Time Data Feeds', desc: 'Live API sync with auto-refresh. Every data point reflects the latest available information.' },
-                { icon: ShieldCheck, title: 'Verified & Attributed', desc: 'Every data source is linked and attributed. No phantom numbers — full transparency on origins.' },
+                { icon: Activity, title: 'Planned data feeds', desc: 'Live feeds are not connected yet. Until they are, this page shows sample data.' },
+                { icon: ShieldCheck, title: 'Clearly labelled', desc: 'Sample figures are marked as sample data wherever they appear.' },
                 { icon: BarChart3, title: 'Interactive Visualizations', desc: 'Dynamic charts, sortable tables, and filter controls. Explore data your way.' },
                 { icon: Download, title: 'Export Anywhere', desc: 'One-click CSV export for any dataset. Take the data to Excel, Google Sheets, or your BI tool.' },
                 { icon: Search, title: 'Global Search', desc: 'Instant search across all categories. Find roles, stocks, or APIs in milliseconds.' },
@@ -603,14 +592,14 @@ export default function DataHub() {
         <section className="border-t border-border/50 px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
           <div className="mx-auto max-w-4xl">
             <FadeIn className="text-center">
-              <h2 className="font-display text-2xl font-bold tracking-tight">Data You Can Trust</h2>
-              <p className="mt-3 text-muted-foreground">Every metric is sourced, attributed, and kept current.</p>
+              <h2 className="font-display text-2xl font-bold tracking-tight">About this data</h2>
+              <p className="mt-3 text-muted-foreground">The figures here are samples for a preview. The sources below are where live data will come from.</p>
             </FadeIn>
             <div className="mt-10 grid gap-5 sm:grid-cols-2 items-stretch">
               {[
-                { icon: CheckCircle2, title: 'Source Attribution', desc: 'Every data point links back to its origin — BLS, Yahoo Finance, GitHub, or community contributions.' },
-                { icon: RefreshCw, title: 'Auto-Refresh', desc: 'Live sync indicators show when data was last updated. Stale data is flagged automatically.' },
-                { icon: ShieldCheck, title: 'No Fabrication', desc: 'If a data source is unavailable, we show a clear fallback — never fabricated numbers.' },
+                { icon: CheckCircle2, title: 'Named sources', desc: 'Planned sources are listed at the bottom of this page.' },
+                { icon: RefreshCw, title: 'Sample until live', desc: 'Each view keeps its Sample data label until a live source replaces it.' },
+                { icon: ShieldCheck, title: 'Not advice', desc: 'Use these views to explore, not to make financial decisions.' },
                 { icon: FileText, title: 'API Documentation', desc: 'Each public API entry links to official docs so you can build on top of the same data.' },
               ].map((t, i) => (
                 <FadeIn key={t.title} delay={i * 0.08}>
@@ -634,10 +623,10 @@ export default function DataHub() {
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex flex-col items-center gap-3 sm:items-start">
               <Logo />
-              <p className="max-w-xs text-center text-xs text-muted-foreground sm:text-left">Market intelligence powered by public data feeds. Part of the DirectRefer platform.</p>
+              <p className="max-w-xs text-center text-xs text-muted-foreground sm:text-left">A preview of market views with sample data. Part of DirectRefer.</p>
             </div>
             <div className="flex flex-col items-center gap-2 sm:items-start">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">Data Sources</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">Planned data sources</p>
               <a href="https://www.bls.gov/" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">Bureau of Labor Statistics <ExternalLink className="h-3 w-3" /></a>
               <a href="https://www.alphavantage.co/" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">Alpha Vantage <ExternalLink className="h-3 w-3" /></a>
               <a href="https://www.onetonline.org/" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">O*NET OnLine <ExternalLink className="h-3 w-3" /></a>

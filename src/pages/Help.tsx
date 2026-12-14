@@ -48,7 +48,7 @@ export default function Help() {
               </div>
               <div>
                 <h2 className="font-display text-xl font-bold">Email support</h2>
-                <p className="mt-1 text-sm text-white/70">support@directrefer.in · we reply within 12 hours</p>
+                <p className="mt-1 text-sm text-white/70">support@directrefer.in · replies on business days</p>
               </div>
             </div>
             <Button
@@ -90,9 +90,9 @@ export default function Help() {
           {sent ? (
             <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="mt-5 flex flex-col items-center rounded-xl bg-emerald-500/5 py-10 text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500"><Zap className="h-6 w-6" /></div>
-              <div className="mt-4 font-semibold">Ticket created</div>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground">Our team will reply within 12 hours. You'll also see updates in Notifications.</p>
-              <Button variant="outline" size="sm" className="mt-4" onClick={() => setSent(false)}>New ticket</Button>
+              <div className="mt-4 font-semibold">Your email is ready to send</div>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">Send it from your email app. We reply by email on business days. If nothing opened, write to support@directrefer.in.</p>
+              <Button variant="outline" size="sm" className="mt-4" onClick={() => setSent(false)}>Write another</Button>
             </motion.div>
           ) : (
             <form
@@ -101,7 +101,7 @@ export default function Help() {
                 e.preventDefault()
                 const body = `Category: ${category}\n\n${message}`
                 setSent(true)
-                toast.success('Opening email client...')
+                toast.success('Opening your email app')
                 window.location.href = `mailto:support@directrefer.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
               }}
             >
@@ -110,7 +110,7 @@ export default function Help() {
                 <div className="space-y-1.5"><Label>Category</Label><Input required placeholder="e.g. Referrals" value={category} onChange={(e) => setCategory(e.target.value)} /></div>
               </div>
               <div className="space-y-1.5"><Label>Describe the issue</Label><Textarea required rows={4} placeholder="Tell us what happened and what you expected…" className="resize-none" value={message} onChange={(e) => setMessage(e.target.value)} /></div>
-              <Button className="w-fit rounded-full bg-primary "><Send className="mr-1.5 h-4 w-4" /> Submit ticket</Button>
+              <Button type="submit" className="w-fit rounded-full bg-primary"><Send className="mr-1.5 h-4 w-4" aria-hidden /> Write email</Button>
             </form>
           )}
         </CardContent>

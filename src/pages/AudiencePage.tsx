@@ -3,9 +3,11 @@ import { Link } from 'react-router'
 import { ArrowRight, Briefcase, Building2, GraduationCap, Users } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 
-const HIRED_13X = { value: '13\u00d7', label: 'More likely to be hired', source: 'Jobvite' }
-const FASTER_FILL = { value: '55%', label: 'Faster time-to-fill', source: 'SHRM' }
-const OFFER_ACCEPT = { value: '2.6\u00d7', label: 'Higher offer acceptance', source: 'Jobvite' }
+const FACTS = [
+  { value: 'Free', label: 'For job seekers' },
+  { value: '5', label: 'Active requests at a time, so professionals aren’t flooded' },
+  { value: 'Private', label: 'Contact details shared only after a request is accepted' },
+]
 
 export interface AudiencePageProps {
   audience: 'freshers' | 'mba-students' | 'career-switchers' | 'experienced'
@@ -14,14 +16,9 @@ export interface AudiencePageProps {
 const AUDIENCE_CONFIG = {
   freshers: {
     title: 'Employee Referrals for Freshers — Get Referred Before You Apply',
-    description: 'Fresh graduates: get referred by verified professionals at top companies. A referral puts your application in front of a person, not a filter.',
+    description: 'Fresh graduates: get referred by professionals at the companies you want to join. A referral puts your application in front of a person, not a filter.',
     hero: 'Get Your First Job Through Employee Referrals',
     subhero: 'Skip the black hole of online applications. With a referral, a person at the company reads your resume.',
-    stats: [
-      HIRED_13X,
-      FASTER_FILL,
-      { value: '0', label: 'Cost to you', source: '' },
-    ],
     benefits: [
       { icon: Building2, title: 'Skip the ATS', text: 'Your resume reaches a human, not an applicant tracking system' },
       { icon: Users, title: 'Trusted introduction', text: 'A current employee vouches for you before the interview' },
@@ -38,14 +35,9 @@ const AUDIENCE_CONFIG = {
   },
   'mba-students': {
     title: 'Employee Referrals for MBA Students — Get Referred to Top Companies',
-    description: 'MBA students: get employee referrals for consulting, product, and finance roles at top companies. Your degree + a referral = interview.',
+    description: 'MBA students: get employee referrals for consulting, product and finance roles. A referral gets your resume read by a person.',
     hero: 'Turn Your MBA Into Interviews With Employee Referrals',
     subhero: 'Your MBA opens doors — but a referral opens them faster. Get referred to consulting, product, and finance roles.',
-    stats: [
-      HIRED_13X,
-      FASTER_FILL,
-      OFFER_ACCEPT,
-    ],
     benefits: [
       { icon: GraduationCap, title: 'MBA-targeted roles', text: 'Find referral opportunities specifically for consulting, PM, and finance roles' },
       { icon: Building2, title: 'Top companies', text: 'Find professionals at the consulting, product and finance employers you are targeting' },
@@ -65,11 +57,6 @@ const AUDIENCE_CONFIG = {
     description: 'Switching careers? Get referred by employees at your target company. Referrals help career switchers bypass resume screening.',
     hero: 'Switch Careers Faster With Employee Referrals',
     subhero: 'Career switchers face the hardest screening. A referral puts your application on top of the pile.',
-    stats: [
-      HIRED_13X,
-      FASTER_FILL,
-      OFFER_ACCEPT,
-    ],
     benefits: [
       { icon: Users, title: 'Insider perspective', text: 'Learn what skills actually matter for the role you want to switch into' },
       { icon: Building2, title: 'Bypass resume filters', text: 'Keyword filters often miss career changers. A referral gets a person to read your application' },
@@ -89,11 +76,6 @@ const AUDIENCE_CONFIG = {
     description: 'Senior professionals: get referred to leadership and specialist roles. A referral gets you in front of the people who make the hiring decision.',
     hero: 'Land Senior Roles Through Employee Referrals',
     subhero: 'Many senior roles are filled through referrals. Get introduced to the people making the decision.',
-    stats: [
-      HIRED_13X,
-      FASTER_FILL,
-      OFFER_ACCEPT,
-    ],
     benefits: [
       { icon: Building2, title: 'Executive access', text: 'Get introduced directly to hiring managers, not HR screening' },
       { icon: Users, title: 'Industry connections', text: 'Connect with senior professionals who understand your expertise' },
@@ -139,9 +121,7 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
       {/* Header */}
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
-          <Link to="/" className="flex items-center gap-2">
-            <Logo />
-          </Link>
+          <Logo />
           <div className="flex items-center gap-3">
             <Link to="/login" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Log in</Link>
             <Link to="/login" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">Sign up free</Link>
@@ -167,12 +147,11 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
 
       {/* Stats */}
       <section className="border-y border-border/50 bg-muted/30 px-4 py-12">
-        <div className="mx-auto grid max-w-3xl grid-cols-3 gap-8 text-center">
-          {config.stats.map((stat) => (
+        <div className="mx-auto grid max-w-3xl gap-8 text-center sm:grid-cols-3">
+          {FACTS.map((stat) => (
             <div key={stat.label}>
               <div className="text-3xl font-bold text-primary">{stat.value}</div>
               <div className="mt-1 text-sm text-muted-foreground">{stat.label}</div>
-              {stat.source && <div className="mt-1 text-xs text-muted-foreground">Source: {stat.source}</div>}
             </div>
           ))}
         </div>
@@ -203,7 +182,7 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
           <div className="mt-10 grid gap-6 sm:grid-cols-3 items-stretch">
             {[
               { step: '1', title: 'Create your profile', text: 'Sign up and complete your profile with skills, experience, and target roles.' },
-              { step: '2', title: 'Find a professional', text: 'Browse verified professionals at your target companies who are open to referrals.' },
+              { step: '2', title: 'Find a professional', text: 'Search professionals at your target companies who are open to referrals.' },
               { step: '3', title: 'Request a referral', text: 'Send a personalized request. Your professional contact reviews and submits an internal referral.' },
             ].map((s) => (
               <div key={s.step}>

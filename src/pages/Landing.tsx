@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react'
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react'
 import { Link } from 'react-router'
 import {
   ArrowRight,
@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   ShieldOff,
   Sparkles,
-  Star,
   TrendingUp,
   Users,
   X,
@@ -68,46 +67,35 @@ const MOCK_TABS = [
   { id: 'referrals', label: 'Referrals', icon: FileText },
 ]
 
+const SAMPLE_STEPS = ['Requested', 'In review', 'Accepted', 'Referred', 'Applied']
+
+function SampleStepper({ reached }: { reached: number }) {
+  return (
+    <div className="flex gap-2">
+      {SAMPLE_STEPS.map((step, i) => (
+        <div key={step} className="flex-1 text-center">
+          <div className={`mb-1.5 h-1.5 rounded-full ${i <= reached ? 'bg-primary' : 'bg-[rgba(255,255,255,0.07)]'}`} />
+          <span className={`text-[10px] ${i <= reached ? 'text-primary' : 'text-muted-foreground/60'}`}>{step}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function DashboardTab() {
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="text-sm text-muted-foreground">Good morning,</div>
-          <div className="font-display text-lg font-bold text-white">Alex</div>
-        </div>
-        <div className="flex gap-4">
-          <div className="text-center">
-            <div className="font-display text-2xl font-bold text-primary">12</div>
-            <div className="text-xs text-muted-foreground">Referrals sent</div>
-          </div>
-          <div className="h-10 w-px bg-[rgba(255,255,255,0.07)]" />
-          <div className="text-center">
-            <div className="font-display text-2xl font-bold text-emerald-500">78</div>
-            <div className="text-xs text-muted-foreground">Profile score</div>
-          </div>
-          <div className="h-10 w-px bg-[rgba(255,255,255,0.07)]" />
-          <div className="text-center">
-            <div className="font-display text-2xl font-bold text-amber-400">3</div>
-            <div className="text-xs text-muted-foreground">Interviews</div>
-          </div>
-        </div>
+      <div>
+        <div className="text-sm text-muted-foreground">Good morning</div>
+        <div className="font-display text-lg font-bold text-white">Your referrals at a glance</div>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Badge className="border border-[rgba(74,222,128,0.2)] bg-[rgba(74,222,128,0.1)] text-emerald-500 text-xs">Accepted {'\u2022'} Flipkart</Badge>
-        <Badge className="border border-primary/20 bg-primary/10 text-primary text-xs">Applied {'\u2022'} Razorpay</Badge>
-        <Badge className="border border-[rgba(232,180,76,0.2)] bg-[rgba(232,180,76,0.1)] text-amber-400 text-xs">Under Review {'\u2022'} Google</Badge>
+      <div className="rounded-xl border border-primary/20 bg-primary/10 p-4">
+        <div className="text-xs font-semibold text-primary">Your move</div>
+        <p className="mt-1 text-sm text-white">You were referred. Apply on the company site, then mark it as applied.</p>
       </div>
       <div className="rounded-xl bg-[rgba(255,255,255,0.05)] p-4">
-        <div className="text-xs font-medium text-muted-foreground mb-3">Pipeline</div>
-        <div className="flex gap-3">
-          {['Request Sent', 'Under Review', 'Accepted', 'Submitted', 'Hired'].map((step, i) => (
-            <div key={step} className="flex-1 text-center">
-              <div className={`h-1.5 rounded-full mb-1.5 ${i <= 2 ? 'bg-primary' : 'bg-[rgba(255,255,255,0.07)]'}`} />
-              <span className={`text-[9px] ${i <= 2 ? 'text-primary' : 'text-muted-foreground/50'}`}>{step}</span>
-            </div>
-          ))}
-        </div>
+        <div className="mb-3 text-xs font-medium text-muted-foreground">Where your request is</div>
+        <SampleStepper reached={3} />
       </div>
     </div>
   )
@@ -115,29 +103,24 @@ function DashboardTab() {
 
 function ProfessionalsTab() {
   const pros = [
-    { name: 'Priya Sharma', role: 'SDE-2', company: 'Google', rating: 4.9, referrals: 47, gradient: 'from-[var(--logo)] to-[var(--logo-fallback)]' },
-    { name: 'Arjun Patel', role: 'Senior SWE', company: 'Microsoft', rating: 4.8, referrals: 32, gradient: 'from-sky-500 to-cyan-400' },
-    { name: 'Neha Gupta', role: 'Product Manager', company: 'Amazon', rating: 4.7, referrals: 28, gradient: 'from-emerald-500 to-teal-400' },
-    { name: 'Rohit Kumar', role: 'ML Engineer', company: 'Flipkart', rating: 4.9, referrals: 19, gradient: 'from-rose-500 to-pink-400' },
+    { initials: 'VP', role: 'Software engineer', area: 'Product company', verified: true },
+    { initials: 'VP', role: 'Product manager', area: 'Fintech', verified: true },
+    { initials: 'P', role: 'Data scientist', area: 'E-commerce', verified: false },
   ]
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2 rounded-lg bg-[rgba(255,255,255,0.05)] px-3 py-2">
-        <Search className="h-3.5 w-3.5 text-muted-foreground/50" />
-        <span className="text-xs text-muted-foreground/50">Search by company, skill, or role...</span>
+        <Search className="h-3.5 w-3.5 text-muted-foreground/60" aria-hidden />
+        <span className="text-xs text-muted-foreground/70">Search by company, skill or role</span>
       </div>
-      {pros.map(p => (
-        <div key={p.name} className="flex items-center gap-3 rounded-xl bg-[rgba(255,255,255,0.05)] p-3">
-          <div className={`flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br text-white text-xs font-bold ${p.gradient}`}>{p.name.split(' ').map(n => n[0]).join('')}</div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-white">{p.name} <ShieldCheck className="h-3 w-3 text-emerald-500" /></div>
-            <div className="text-[11px] text-muted-foreground">{p.role} {'\u2022'} {p.company}</div>
+      {pros.map((p) => (
+        <div key={p.role} className="flex items-center gap-3 rounded-xl bg-[rgba(255,255,255,0.05)] p-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">{p.initials}</div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-white">{p.role} {p.verified && <ShieldCheck className="h-3 w-3 text-emerald-500" aria-label="Verified" />}</div>
+            <div className="text-[11px] text-muted-foreground">{p.area} · open to referrals</div>
           </div>
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="flex items-center gap-0.5"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{p.rating}</span>
-            <span>{p.referrals} referrals</span>
-          </div>
-          <Button size="sm" variant="outline" className="shrink-0 rounded-full border-[rgba(255,255,255,0.06)] text-xs text-white hover:bg-[rgba(255,255,255,0.05)]">Request</Button>
+          <span className="shrink-0 rounded-full border border-[rgba(255,255,255,0.08)] px-3 py-1 text-xs text-white">Request</span>
         </div>
       ))}
     </div>
@@ -145,37 +128,22 @@ function ProfessionalsTab() {
 }
 
 function ReferralsTab() {
-  const jobs = [
-    { company: 'Flipkart', role: 'SDE-2', stage: 'Accepted', color: '#34D399', date: '2 days ago' },
-    { company: 'Razorpay', role: 'Frontend Engineer', stage: 'Applied', color: 'var(--logo)', date: '5 days ago' },
-    { company: 'Google', role: 'L3 SWE', stage: 'Under Review', color: '#E8B44C', date: '1 week ago' },
+  const items = [
+    { role: 'Frontend engineer', stage: 'Accepted', reached: 2 },
+    { role: 'Backend engineer', stage: 'In review', reached: 1 },
   ]
   return (
     <div className="space-y-3">
-      {jobs.map(j => (
-        <div key={j.company + j.role} className="flex items-center gap-3 rounded-xl bg-[rgba(255,255,255,0.05)] p-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[rgba(255,255,255,0.05)]"><Briefcase className="h-4.5 w-4.5 text-muted-foreground" /></div>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-semibold text-white">{j.role}</div>
-            <div className="text-[11px] text-muted-foreground">{j.company}</div>
+      {items.map((j) => (
+        <div key={j.role} className="rounded-xl bg-[rgba(255,255,255,0.05)] p-3">
+          <div className="mb-3 flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[rgba(255,255,255,0.05)]"><Briefcase className="h-4 w-4 text-muted-foreground" aria-hidden /></div>
+            <div className="min-w-0 flex-1 text-xs font-semibold text-white">{j.role}</div>
+            <div className="text-[11px] font-medium text-primary">{j.stage}</div>
           </div>
-          <div className="text-right">
-            <div className="text-[9px] font-medium" style={{ color: j.color }}>{j.stage}</div>
-            <div className="mt-0.5 text-[9px] text-muted-foreground/50">{j.date}</div>
-          </div>
+          <SampleStepper reached={j.reached} />
         </div>
       ))}
-      <div className="rounded-xl bg-[rgba(255,255,255,0.05)] p-3">
-        <div className="text-xs font-medium text-muted-foreground mb-2">Pipeline Progress</div>
-        <div className="flex items-center gap-1">
-          {['Sent', 'Review', 'Accepted', 'Submitted', 'Hired'].map((step, i) => (
-            <div key={step} className="flex-1">
-              <div className={`h-1 rounded-full ${i < 2 ? 'bg-emerald-500' : 'bg-[rgba(255,255,255,0.07)]'}`} />
-              <span className={`text-[8px] mt-1 block ${i < 2 ? 'text-emerald-500' : 'text-muted-foreground/50'}`}>{step}</span>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   )
 }
@@ -208,6 +176,7 @@ function InteractiveMock() {
               <ActiveContent />
           </div>
         </div>
+        <p className="border-t border-[rgba(255,255,255,0.05)] px-4 py-2 text-center text-[11px] text-muted-foreground">Product preview with sample content</p>
       </div>
     </div>
   )
@@ -220,6 +189,7 @@ function InteractiveMock() {
 
 export default function Landing() {
   const { visibleProfessionals: professionals } = useApp()
+  const featured = useMemo(() => professionals.filter((p) => p.openForReferrals).sort((x, y) => Number(y.verified) - Number(x.verified)).slice(0, 4), [professionals])
   const { user } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -296,7 +266,7 @@ export default function Landing() {
               <span className="bg-gradient-to-r from-primary to-[var(--logo-fallback)] bg-clip-text text-transparent">your dream company</span>
             </h1>
             <p className="hero-anim-3 mx-auto mt-5 max-w-xl text-base sm:text-lg text-muted-foreground leading-relaxed">
-              Stop sending resumes into the void. Find verified professionals at real companies, then request a referral in two clicks.
+              Stop sending resumes into the void. Find professionals at the companies you want to join, then send a short referral request.
             </p>
             <div className="hero-anim-4 mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button size="lg" className="rounded-lg bg-primary px-6 sm:px-8 text-white shadow-sm hover:shadow-md transition-all duration-200 text-sm sm:text-base" asChild>
@@ -342,7 +312,7 @@ export default function Landing() {
             <div className="mt-12 grid gap-8 sm:grid-cols-3 items-stretch">
               {[
                 { step: '1', title: 'Find your insider', desc: 'Search verified professionals by company, role, and availability.', icon: Users },
-                { step: '2', title: 'Request in 60 seconds', desc: 'Write a short note, attach your resume \u2014 it goes directly to a real employee.', icon: Send },
+                { step: '2', title: 'Send a short request', desc: 'Write a short note, attach your resume \u2014 it goes directly to a real employee.', icon: Send },
                 { step: '3', title: 'Know where you stand', desc: 'Track your referral from sent to accepted. No more guessing.', icon: TrendingUp },
               ].map((s, i) => (
                 <FadeIn key={s.step} delay={i * 0.12} className="text-center group h-full flex flex-col items-center">
@@ -363,7 +333,7 @@ export default function Landing() {
           <div className="mx-auto max-w-7xl">
             <FadeIn className="mx-auto max-w-2xl text-center">
               <h2 className="font-display text-2xl sm:text-[30px] lg:text-[34px] font-bold tracking-tight">See it in action</h2>
-              <p className="mt-3 text-muted-foreground">60 seconds from signup to referral request. Here&rsquo;s how DirectRefer works.</p>
+              <p className="mt-3 text-muted-foreground">From sign-up to your first referral request.</p>
             </FadeIn>
             <FadeIn delay={0.15} className="mt-10">
               <Suspense fallback={<div className="mx-auto h-[400px] max-w-3xl rounded-2xl border border-border/60 bg-card sm:h-[460px]" />}>
@@ -396,20 +366,6 @@ export default function Landing() {
                 </FadeIn>
               ))}
             </div>
-            <div className="mt-12 grid gap-6 sm:grid-cols-4 text-center items-stretch">
-              {[
-                { stat: '13\u00d7', label: 'More likely to be hired', source: 'Jobvite' },
-                { stat: '55%', label: 'Faster time-to-fill', source: 'SHRM' },
-                { stat: '46%', label: 'Higher retention rate', source: 'Employee Referrals Benchmark' },
-                { stat: '2.6\u00d7', label: 'Higher offer acceptance', source: 'Jobvite' },
-              ].map(item => (
-                <Card key={item.label} className="p-5 bg-card rounded-xl border border-border/60">
-                  <div className="font-display text-3xl sm:text-4xl font-extrabold text-primary">{item.stat}</div>
-                  <div className="mt-2 text-xs sm:text-[13px] text-muted-foreground">{item.label}</div>
-                  <div className="mt-1 text-xs text-muted-foreground/60">Source: {item.source}</div>
-                </Card>
-              ))}
-            </div>
           </div>
         </section>
 
@@ -422,9 +378,9 @@ export default function Landing() {
             </FadeIn>
             <div className="mt-12 grid gap-5 sm:grid-cols-3 items-stretch">
               {[
-                { icon: Search, title: "You don\u2019t know who refers", problem: 'LinkedIn shows 900M+ profiles. Finding someone who can actually refer you at a specific company is a needle-in-a-haystack problem.', solution: "DirectRefer shows you exactly who\u2019s verified, available, and accepting referral requests \u2014 filtered by company and role." },
-                { icon: ShieldOff, title: 'No verification layer', problem: 'Anyone can claim to work anywhere on LinkedIn. You can\u2019t tell real insiders from people who just updated their headline.', solution: 'Every professional on DirectRefer is verified through work email or ID review. You see a verified badge or you don\u2019t.' },
-                { icon: Send, title: 'Cold DMs get ignored', problem: 'The average LinkedIn InMail gets a 10-15% response rate. Most referral asks disappear into the void.', solution: "DirectRefer requests are structured, professional, and include your resume + note. Professionals have capacity limits \u2014 so they actually read them." },
+                { icon: Search, title: "You don\u2019t know who refers", problem: 'Finding someone who can actually refer you at a specific company means scrolling through endless profiles.', solution: "DirectRefer shows you exactly who\u2019s verified, available, and accepting referral requests \u2014 filtered by company and role." },
+                { icon: ShieldOff, title: 'No verification layer', problem: 'Anyone can claim to work anywhere on LinkedIn. You can\u2019t tell real insiders from people who just updated their headline.', solution: 'Professionals can verify their employer by work email or ID review. The verified badge appears only after they do.' },
+                { icon: Send, title: 'Cold DMs get ignored', problem: 'Cold messages are easy to miss, and most referral asks never get a reply.', solution: "DirectRefer requests are structured, professional, and include your resume + note. Professionals have capacity limits \u2014 so they actually read them." },
               ].map((item, i) => (
                 <FadeIn key={item.title} delay={i * 0.1}>
                   <Card className="flex flex-col h-full rounded-xl border border-border/60 bg-card p-5 sm:p-6 transition-[border-color,box-shadow] duration-300 hover:border-border/80 hover:shadow-sm">
@@ -448,19 +404,19 @@ export default function Landing() {
         </section>
 
         {/* ── 7. Featured Professionals ── */}
-        <section className="border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        {featured.length > 0 && <section className="border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <FadeIn className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Your next referral is one click away</h2>
-                <p className="mt-3 max-w-xl text-muted-foreground">Verified insiders from the companies you actually want to work at.</p>
+                <p className="mt-3 max-w-xl text-muted-foreground">Professionals open to referrals right now.</p>
               </div>
               <Button variant="outline" className="rounded-lg border-border/60 hover:border-primary/30 hover:bg-muted/30" asChild>
                 <Link to={user ? '/dashboard' : '/login'}>Browse all professionals <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
               </Button>
             </FadeIn>
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
-              {professionals.slice(0, 4).map((p, i) => (
+              {featured.map((p, i) => (
                 <FadeIn key={p.id} delay={i * 0.08}>
                   <Link to={profileUrl('professional', p.id, p.slug)}>
                     <Card className="h-full rounded-xl border border-border/60 bg-card cursor-pointer transition-[border-color,box-shadow] duration-300 hover:border-border/80 hover:shadow-sm group">
@@ -468,14 +424,13 @@ export default function Landing() {
                         <div className="flex items-center gap-3">
                           <GAvatar name={p.name} color={p.gradient} className="h-12 w-12 text-sm ring-2 ring-background group-hover:ring-primary/30 transition-all" />
                           <div className="min-w-0">
-                            <div className="flex items-center gap-1 truncate text-xs sm:text-[14px] font-semibold text-foreground">{p.name} <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-500" /></div>
+                            <div className="flex items-center gap-1 truncate text-xs sm:text-[14px] font-semibold text-foreground">{p.name} {p.verified && <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-500" aria-label="Verified" />}</div>
                             <div className="truncate text-xs sm:text-[13px] text-muted-foreground">{p.designation}</div>
                           </div>
                         </div>
-                        <div className="mt-3 flex items-center justify-between text-xs sm:text-[13px] text-muted-foreground">
-                          <span className="flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {p.rating}</span>
-                          <span>{p.referralsCompleted} referrals</span>
-                          <span className="text-emerald-500">{p.responseRate}% replies</span>
+                        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-[13px] text-muted-foreground">
+                          {p.company && <span className="truncate">{p.company}</span>}
+                          {p.referralsCompleted > 0 && <span>{p.referralsCompleted} referral{p.referralsCompleted === 1 ? '' : 's'} made</span>}
                         </div>
                       </CardContent>
                     </Card>
@@ -484,7 +439,7 @@ export default function Landing() {
               ))}
             </div>
           </div>
-        </section>
+        </section>}
 
         {/* ── 8. Candidate / Referrer Paths ── */}
         <section id="roles" className="border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
@@ -523,13 +478,13 @@ export default function Landing() {
           <div className="mx-auto max-w-3xl">
             <FadeIn className="text-center">
               <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Frequently asked questions</h2>
-              <p className="mt-3 text-muted-foreground">Everything you need to know about Direct Refer.</p>
+              <p className="mt-3 text-muted-foreground">What people ask before they start.</p>
             </FadeIn>
             <div className="mt-12 space-y-4">
               {[
-                { q: 'Is Direct Refer free for job seekers?', a: 'Yes. Creating an account, browsing professionals, and sending referral requests are completely free.' },
+                { q: 'Is DirectRefer free for job seekers?', a: 'Yes. Creating an account, browsing professionals, and sending referral requests are completely free.' },
                 { q: 'What happens after I send a referral request?', a: 'The professional receives your request with your note and resume. They can accept, pass, or message you back. You get real-time updates as your referral request moves through the pipeline.' },
-                { q: 'How is this different from LinkedIn?', a: 'LinkedIn has 900M+ profiles \u2014 finding a real professional is a needle-in-a-haystack problem. DirectRefer shows only verified, available professionals with structured referral workflows. No cold DMs. No ghosting. Real outcomes.' },
+                { q: 'How is this different from LinkedIn?', a: 'DirectRefer lists professionals who are open to referrals, shows who has verified their employer, and gives every request a clear status. No cold DMs. No ghosting. Real outcomes.' },
                 { q: 'Are referrals guaranteed?', a: 'No. A referral is an opportunity to be considered, not a guarantee of a job or interview. Professionals participate voluntarily and within their employer policies.' },
               ].map((item, i) => (
                 <FadeIn key={item.q} delay={i * 0.06}>
@@ -551,7 +506,7 @@ export default function Landing() {
             <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px] text-foreground">
               Don&rsquo;t just apply.<br /><span className="text-primary">Get referred.</span>
             </h2>
-            <p className="mx-auto mt-4 max-w-md text-muted-foreground">Referred candidates are 13x more likely to be hired. Your next role starts with one intro.</p>
+            <p className="mx-auto mt-4 max-w-md text-muted-foreground">Your next role can start with one introduction.</p>
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <Button size="lg" className="rounded-lg bg-primary px-6 sm:px-8 text-white shadow-sm hover:shadow-md transition-all duration-200 text-sm sm:text-base" asChild>
                 <Link to={user ? '/dashboard' : '/login'}>{user ? 'Go to Dashboard' : 'Find a professional'} <ArrowRight className="ml-2 h-4 w-4" /></Link>
@@ -618,7 +573,7 @@ export default function Landing() {
             </div>
           </div>
           <div className="mt-10 border-t border-border/50 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="text-[11px] text-muted-foreground/50">&copy; {new Date().getFullYear()} Direct Refer, Inc. All rights reserved.</p>
+            <p className="text-[11px] text-muted-foreground/50">&copy; {new Date().getFullYear()} DirectRefer</p>
             <p className="text-[11px] text-muted-foreground/50">Made with care in India</p>
           </div>
         </div>

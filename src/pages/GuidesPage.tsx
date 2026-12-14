@@ -20,7 +20,7 @@ const GUIDES: Guide[] = [
     readTime: '5 min read',
     category: 'Getting Started',
     content: [
-      'Employee referrals are the most effective way to land a job at top tech companies. Studies show that referred candidates are 4-5x more likely to be hired than those who apply through job boards.',
+      'A referral puts your application in front of a person who can speak for you, instead of a queue. Here is how to ask for one well.',
       'Step 1: Complete your profile. Make sure your skills, experience, and target roles are up to date. Professionals want to see a complete profile before deciding to refer you.',
       'Step 2: Find the right professional. Look for someone who works at your target company and role. The more relevant their position, the stronger the referral.',
       'Step 3: Personalize your request. Mention why you want to work at that company, what skills you bring, and how you found them. Generic requests get ignored.',
@@ -45,17 +45,17 @@ const GUIDES: Guide[] = [
   },
   {
     slug: 'employee-referral-vs-job-boards',
-    title: 'Employee Referral vs Job Boards: Which Actually Gets You Hired?',
-    description: 'Data-driven comparison of employee referrals vs online job applications. Spoiler: referrals win by a wide margin.',
-    readTime: '6 min read',
-    category: 'Research',
+    title: 'Employee Referral vs Job Boards: What Changes When Someone Refers You',
+    description: 'What a referral adds that a job board application does not, and how to use both.',
+    readTime: '4 min read',
+    category: 'Strategy',
     content: [
-      'The numbers are clear: employee referrals outperform job boards at every stage of the hiring funnel.',
-      'Application to interview rate: Referrals convert at 40-60%, while job boards convert at 2-5%. That is a 10-20x difference.',
-      'Time to hire: Referred candidates get hired 55% faster than those who apply through job boards. The average is 29 days vs 45 days.',
-      'Retention: Referred employees stay 25% longer than hires from job boards. Companies love this because turnover is expensive.',
-      'Salary: Referred candidates often negotiate from a position of strength. The internal advocate provides context about what the team values.',
-      'The bottom line: If you are applying only through job boards, you are competing against hundreds of applicants with no advocate. A referral puts you at the front of the line.',
+      'A job board puts your resume in a queue. A referral puts it in front of a person who can say why you fit.',
+      'Screening: someone inside the company has already looked at your profile, so your application arrives with context.',
+      'Insight: the person referring you can tell you what the team values, how interviews run and what the role really needs.',
+      'Status: a referrer can often check where your application stands. A job board rarely tells you anything.',
+      'Where job boards still help: they show which roles are open. Use them to find roles, then look for someone who can refer you.',
+      'The bottom line: apply where you fit, and ask for a referral where you can. The two work best together.',
     ],
   },
   {
@@ -75,17 +75,17 @@ const GUIDES: Guide[] = [
   },
   {
     slug: 'tech-job-referral-guide-2024',
-    title: 'Tech Job Referral Guide 2024: Companies, Roles, and What Works',
-    description: 'Which companies are hiring through referrals in 2024? What roles are most referral-friendly? Data from DirectRefer.',
-    readTime: '7 min read',
-    category: 'Research',
+    title: 'Tech Job Referral Guide: Where to Focus Your Requests',
+    description: 'How to choose companies, roles and timing when you ask for referrals.',
+    readTime: '5 min read',
+    category: 'Strategy',
     content: [
-      'The tech job market in 2024 is competitive. Here is what referral data tells us about where to focus.',
-      'Most referral-friendly companies: Startups and mid-size companies (50-500 employees) have the highest referral acceptance rates. They need talent and trust employee judgment.',
-      'In-demand roles: Backend engineers, data engineers, and product managers are the most requested referral roles. Frontend is competitive but still viable.',
-      'Geography matters: Bangalore and Hyderabad account for 60% of all referral requests. Delhi NCR and Pune are growing fast.',
-      'Skills that get referred: Python, TypeScript, React, AWS, and system design are the top skills mentioned in successful referral requests.',
-      'Timing: The best time to request a referral is Monday-Wednesday mornings. Professionals are most responsive early in the week.',
+      'Asking for referrals takes time, for you and for the people you ask. Here is how to spend it well.',
+      'Pick companies where you fit. A short list of companies whose roles match your skills beats a long list of famous names.',
+      'Match the role to the person. Someone on the team you want to join can speak to your fit far better than someone in an unrelated department.',
+      'Lead with skills the role asks for. Name the two or three skills from the job post that you have actually used, with one example each.',
+      'Keep your profile current. Professionals look at your profile before they decide. An up-to-date resume and skills list make the decision easy.',
+      'Be patient, then move on. Give a request about a week. If there is no reply, try another professional at the same company.',
     ],
   },
   {
@@ -132,7 +132,7 @@ export default function GuidesPage() {
       <div className="min-h-screen bg-background">
         <header className="border-b border-border/50 bg-background/80 backdrop-blur-md">
           <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4">
-            <Link to="/" className="flex items-center gap-2"><Logo /></Link>
+            <Logo />
             <Link to="/guides" className="text-sm text-muted-foreground hover:text-foreground">All guides</Link>
           </div>
         </header>
@@ -166,7 +166,7 @@ export default function GuidesPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
-          <Link to="/" className="flex items-center gap-2"><Logo /></Link>
+          <Logo />
           <Link to="/login" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Sign up</Link>
         </div>
       </header>
