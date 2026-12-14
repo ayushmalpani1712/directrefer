@@ -286,14 +286,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [jobs, setJobs] = useState<Job[]>([])
   const [candidates, setCandidates] = useState<{ id: string; slug?: string; name: string; role: string; company: string; stage: string; rating: number; source: string; gradient: string; skills: string[]; location: string; exp: number; profileRole: string }[]>([])
 
+  const userId = user?.id
   const refreshCandidates = useCallback(async () => {
-    if (!user) return
+    if (!userId) return
     try {
       const { fetchCandidates } = await loadDb()
-      const cands = await fetchCandidates(user.id)
+      const cands = await fetchCandidates(userId)
       setCandidates(cands)
     } catch { /* ignore */ }
-  }, [user])
+  }, [userId])
 
   useEffect(() => {
     if (user?.id) setLoading(true)
@@ -387,9 +388,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // All critical data in parallel — profile included based on role
       const profilePromise = (mappedRole === 'student' || mappedRole === 'admin')
         ? (async () => {
-            await supabase
-              .from('profiles_job_seeker')
-              .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true })
             const { candidateFieldsSupported, careerPrefsSupported } = await loadDb()
             const baseSelect = 'headline, is_open_to_work, certifications, achievements, projects, preferred_companies, preferred_role, skills, portfolio_url, github_url, website, experience, education, languages, resume_url, resume_name, resume_size_bytes, resume_uploaded_at, avatar_color'
             const extraSelect = await candidateFieldsSupported()
@@ -398,12 +396,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
             const careerSelect = await careerPrefsSupported()
               ? ', career_interests, expected_salary'
               : ''
-            const { data } = (await supabase
+            const read = async () => ((await supabase
               .from('profiles_job_seeker')
               .select(baseSelect + extraSelect + careerSelect)
               .eq('user_id', userId)
-              .single()) as { data: Record<string, unknown> | null; error: unknown }
-            return data
+              .maybeSingle()) as { data: Record<string, unknown> | null; error: unknown })
+            const first = await read()
+            if (first.data || first.error) return first.data
+            await supabase
+              .from('profiles_job_seeker')
+              .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true })
+            return (await read()).data
           })()
         : mappedRole === 'professional'
           ? (async () => {

@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'framer-motion'
 import {
-  Briefcase, ChevronRight, Clock, MapPin, Pause, Play, Plus, Search, Star, Trash2, Pencil, Users, X, Bookmark, BookmarkCheck, Share2, AlertTriangle, FileText, CalendarClock, CheckSquare, Square, Eye,
+  Briefcase, ChevronRight, Clock, MapPin, Pause, Play, Plus, Search, Star, Trash2, Pencil, Users, X, AlertTriangle, FileText, CalendarClock, CheckSquare, Square, Eye,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
@@ -21,9 +21,8 @@ import { MobileTabs, MobileStatusBadge } from '@/components/mobile'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { supabase } from '@/lib/supabase'
-import { profileUrl } from '@/data/constants'
 import { jobTemplates, type JobTemplate } from '@/data/jobTemplates'
-import { logAndCheckActivity } from '@/lib/suspiciousActivity'
+import BrowseJobs from '@/pages/BrowseJobs'
 
 const STAGE_COLORS: Record<string, string> = {
   Applied: 'border-t-slate-400',
@@ -40,234 +39,11 @@ function nextStage(stage: string): string | null {
   return STAGES[idx + 1]
 }
 
-export function BrowseJobsView() {
-  const { jobs, loading } = useApp()
-  const { user } = useAuth()
-  const [q, setQ] = useState('')
-  const [typeFilter, setTypeFilter] = useState('all')
-  const [recruiterNames, setRecruiterNames] = useState<Record<string, string>>({})
-  const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set())
-  const loadedRef = useRef(false)
-
-  useEffect(() => {
-    const autoCloseExpired = async () => {
-      const now = new Date()
-      const expiredJobs = jobs.filter(j => j.recruiterId === user?.id && j.stage === 'Active' && j.expires_at && new Date(j.expires_at) < now)
-      for (const job of expiredJobs) {
-        const { error } = await supabase.from('jobs').update({ status: 'closed' }).eq('id', job.id)
-        if (error) console.warn('Auto-close of expired job failed:', error.message)
-      }
-    }
-    if (user && jobs.length > 0) autoCloseExpired()
-  }, [jobs, user])
-
-  useEffect(() => {
-    const loadRecruiters = async () => {
-      if (loadedRef.current) return
-      loadedRef.current = true
-      try {
-        const { data } = await supabase
-          .from('profiles_recruiter')
-          .select('user_id, company_name')
-        if (data) {
-          const map: Record<string, string> = {}
-          data.forEach((r: { user_id: string; company_name: string }) => { map[r.user_id] = r.company_name })
-          setRecruiterNames(map)
-        }
-      } catch (err) {
-        console.error('Failed to load recruiter names:', err)
-        toast.error('Failed to load company data')
-      }
-    }
-    loadRecruiters()
-  }, [])
-
-  useEffect(() => {
-    if (!user) return
-    const loadBookmarks = async () => {
-      const { data, error } = await supabase
-        .from('job_bookmarks')
-        .select('job_id')
-        .eq('user_id', user.id)
-      if (error) {
-        console.error('Failed to load job bookmarks:', error)
-        return
-      }
-      if (data) setBookmarkedIds(new Set(data.map((b: { job_id: string }) => b.job_id)))
-    }
-    loadBookmarks()
-  }, [user])
-
-  useEffect(() => {
-    if (!user) return
-    void logAndCheckActivity('data_scraper', { source: 'browse_jobs' })
-      .then(({ blocked }) => {
-        if (blocked) toast.warning('Unusual browsing volume detected. Please slow down.')
-      })
-  }, [user])
-
-  const toggleBookmark = async (jobId: string) => {
-    if (!user) return
-    const wasBookmarked = bookmarkedIds.has(jobId)
-    const { error } = wasBookmarked
-      ? await supabase.from('job_bookmarks').delete().eq('user_id', user.id).eq('job_id', jobId)
-      : await supabase.from('job_bookmarks').insert({ user_id: user.id, job_id: jobId })
-    if (error) {
-      console.error('Failed to update job bookmark:', error)
-      toast.error('Failed to update bookmark')
-      return
-    }
-    setBookmarkedIds(prev => {
-      const next = new Set(prev)
-      if (wasBookmarked) next.delete(jobId)
-      else next.add(jobId)
-      return next
-    })
-    toast.success(wasBookmarked ? 'Bookmark removed' : 'Job bookmarked')
-  }
-
-  const shareJob = (e: React.MouseEvent, jobId: string) => {
-    e.preventDefault()
-    e.stopPropagation()
-    const url = `${window.location.origin}/jobs/${jobId}`
-    navigator.clipboard.writeText(url)
-    toast.success('Link copied to clipboard')
-  }
-
-  const filtered = jobs
-    .filter((j) => j.stage === 'Active')
-    .filter((j) => {
-      if (j.expires_at && new Date(j.expires_at) < new Date()) return false
-      return true
-    })
-    .filter((j) => j.title.toLowerCase().includes(q.toLowerCase()) || j.location.toLowerCase().includes(q.toLowerCase()))
-    .filter((j) => typeFilter === 'all' || j.type.toLowerCase() === typeFilter)
-
-  if (loading) return <ListSkeleton count={4} />
-
-  return (
-    <div className="space-y-6">
-      <SectionHeader title="Browse Jobs" subtitle="Discover open positions and request referrals from professionals" />
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1 sm:max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search jobs by title or location..." className="pl-9" />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {['all', 'full-time', 'part-time', 'contract'].map((t) => (
-            <Button key={t} size="sm" variant={typeFilter === t ? 'default' : 'outline'} className="rounded-full text-xs capitalize" onClick={() => setTypeFilter(t)}>
-              {t === 'all' ? 'All' : t}
-            </Button>
-          ))}
-        </div>
-      </div>
-
-      {filtered.length === 0 ? (
-        <EmptyState
-          illustration={<JobIllustration />}
-          title={q || typeFilter !== 'all' ? "No jobs match your search" : "No active jobs yet"}
-          description={q || typeFilter !== 'all'
-            ? "Try adjusting your search terms or clearing the filters to see more results."
-            : "There are no active job postings right now. Check back later or browse professionals to build your pipeline."}
-          primaryCtaLabel={q || typeFilter !== 'all' ? "Clear filters" : undefined}
-          onPrimaryCtaClick={q || typeFilter !== 'all' ? () => { setQ(''); setTypeFilter('all') } : undefined}
-        />
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((j, i) => (
-            <motion.div key={j.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-              <Link to={`/jobs/${j.id}`} className="block">
-                <Card className="h-full transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-                  <CardContent className="flex flex-col p-5">
-                    <div className="flex items-start gap-3">
-                      {j.recruiterId ? (
-                        <div onClick={(e) => e.preventDefault()}>
-                          <Link to={profileUrl('recruiter', j.recruiterId ?? '', j.recruiterSlug)}>
-                            <CompanyChip name={recruiterNames[j.recruiterId ?? ''] ?? 'Co'} className="h-10 w-10 rounded-xl text-xs hover:ring-2 hover:ring-primary/30 transition-all" />
-                          </Link>
-                        </div>
-                      ) : (
-                        <CompanyChip name={recruiterNames[j.recruiterId ?? ''] ?? 'Co'} className="h-10 w-10 rounded-xl text-xs" />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-semibold group-hover:text-primary transition-colors">{j.title}</h3>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                          <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {j.location}</span>
-                          <span className="flex items-center gap-1"><Briefcase className="h-3.5 w-3.5" /> {j.type}</span>
-                          {j.salary && <span>{j.salary}</span>}
-                          <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {j.postedDaysAgo}d ago</span>
-                        </div>
-                      </div>
-                      <Badge variant="outline" className="border-emerald-500/25 bg-emerald-500/10 text-emerald-500 text-xs">Active</Badge>
-                      {j.expires_at && (() => {
-                        const daysLeft = Math.ceil((new Date(j.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-                        if (daysLeft <= 7 && daysLeft > 0) {
-                          return (
-                            <Badge variant="outline" className="border-amber-500/25 bg-amber-500/10 text-amber-500 text-xs gap-1">
-                              <AlertTriangle className="h-2.5 w-2.5" /> Expiring in {daysLeft}d
-                            </Badge>
-                          )
-                        }
-                        return null
-                      })()}
-                    </div>
-                    {j.expires_at && (() => {
-                      const deadline = new Date(j.expires_at)
-                      const daysLeft = Math.ceil((deadline.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-                      if (daysLeft > 0 && daysLeft <= 14) {
-                        return (
-                          <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-                            <CalendarClock className="h-3 w-3" />
-                            Deadline: {deadline.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                          </div>
-                        )
-                      }
-                      return null
-                    })()}
-                    <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {j.applicants} applicants</span>
-                      <span className="flex items-center gap-1 text-primary"><Star className="h-3.5 w-3.5" /> {j.referrals} referrals</span>
-                    </div>
-                    <div className="mt-auto flex gap-2 pt-4">
-                      <div className="flex-1">
-                        <Button size="sm" className="w-full rounded-full bg-primary text-xs shadow-sm hover:shadow-md transition-all duration-200">
-                          View Details
-                        </Button>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="rounded-full px-3"
-                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleBookmark(j.id) }}
-                      >
-                        {bookmarkedIds.has(j.id) ? <BookmarkCheck className="h-3.5 w-3.5 text-primary fill-primary" /> : <Bookmark className="h-3.5 w-3.5" />}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="rounded-full px-3"
-                        onClick={(e) => shareJob(e, j.id)}
-                      >
-                        <Share2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
 export default function RecruiterJobs() {
   const { role } = useApp()
 
   if (role === 'student' || role === 'professional') {
-    return <BrowseJobsView />
+    return <BrowseJobs />
   }
 
   return <RecruiterJobsManager />
@@ -499,8 +275,20 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
 }
 
 function RecruiterJobsManager() {
-  const { jobs, setJobs, candidates, updateJob, professionals, loading } = useApp()
+  const { jobs: allJobs, setJobs, candidates, updateJob, professionals, loading, role } = useApp()
   const { user } = useAuth()
+  const jobs = useMemo(() => (role === 'admin' ? allJobs : allJobs.filter((j) => j.recruiterId === user?.id)), [allJobs, role, user?.id])
+  const autoClosedRef = useRef(new Set<string>())
+
+  useEffect(() => {
+    if (!user) return
+    const now = Date.now()
+    const expired = jobs.filter((j) => j.recruiterId === user.id && j.stage === 'Active' && j.expires_at && new Date(j.expires_at).getTime() < now && !autoClosedRef.current.has(j.id))
+    for (const j of expired) {
+      autoClosedRef.current.add(j.id)
+      void updateJob(j.id, { stage: 'Closed' }, { silent: true })
+    }
+  }, [jobs, user, updateJob])
   const [recruiterCompany, setRecruiterCompany] = useState({ name: '', tagline: '', industry: '', size: '', website: '', founded: 0, locations: [] as string[], description: '', benefits: [] as string[], hiringStats: { timeToHire: 0, offerAccept: 0, referralShare: 0, activeJobs: jobs.filter((j) => j.stage === 'Active').length }, responseRate: 0, verified: false })
   const profileLoadedRef = useRef(false)
   const isMobile = useIsMobile()

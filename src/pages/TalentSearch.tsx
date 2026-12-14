@@ -1,390 +1,187 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Bookmark, BookmarkCheck, MapPin, MessageSquare, Search, SlidersHorizontal, Target, UserPlus, Users } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
+import { Bookmark, BookmarkCheck, MapPin, MessageSquare, Search, Target, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { SkeletonGrid } from '@/components/ui/skeleton'
-import { Chip, EmptyState, GAvatar, SectionHeader } from '@/components/ui-kit'
+import { Button, EmptyState, FilterBar, NativeSelect, PageHeader, Skeleton, Surface } from '@/components/ds'
+import { GAvatar } from '@/components/ui-kit'
+import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
-import { useIsMobile } from '@/hooks/use-mobile'
-import { usePageLoading } from '@/hooks/usePageLoading'
 import { getMessagesPath, profileUrl } from '@/data/constants'
+import { useUrlFilters } from '@/hooks/useUrlFilters'
+import { searchTalent, TALENT_SORTS } from '@/lib/talentSearch'
 import { findMatchesForProfessional, type MatchResult } from '@/lib/v2/matching'
+import { cn } from '@/lib/utils'
 
-type SortKey = 'match' | 'experience' | 'name'
+const DEFAULTS = { q: '', source: 'all', min: '0', sort: 'match' }
+const MINS = ['0', '20', '40', '60']
 
 export default function TalentSearch() {
-  const loading = usePageLoading(400)
-  const { candidates, savedCandidates, toggleCandidate, startConversation, role, refreshCandidates, student, professionals } = useApp()
+  const { candidates, savedCandidates, toggleCandidate, startConversation, role, refreshCandidates, student, professionals, loading } = useApp()
   const { user } = useAuth()
   const navigate = useNavigate()
-  const isMobile = useIsMobile()
-  const [q, setQ] = useState('')
-  const [source, setSource] = useState('all')
-  const [minMatch, setMinMatch] = useState('0')
-  const [sortBy, setSortBy] = useState<SortKey>('match')
-  const [v2Matches, setV2Matches] = useState<MatchResult[]>([])
+  const { filters: f, setFilters, resetFilters, activeCount } = useUrlFilters(DEFAULTS)
+  const [matches, setMatches] = useState<MatchResult[]>([])
+  const [busy, setBusy] = useState<string | null>(null)
+  const isPro = role === 'professional'
 
   useEffect(() => { refreshCandidates() }, [refreshCandidates])
 
   useEffect(() => {
-    if (role !== 'professional' || !user?.id) return
+    if (!isPro || !user?.id) return
     let cancelled = false
     findMatchesForProfessional(user.id, 50)
-      .then((results) => { if (!cancelled) setV2Matches(results) })
+      .then((r) => { if (!cancelled) setMatches(r) })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [role, user?.id])
+  }, [isPro, user?.id])
 
-  const matchByCandidateId = useMemo(() => {
-    const map = new Map<string, MatchResult>()
-    for (const m of v2Matches) map.set(m.candidate_id, m)
-    return map
-  }, [v2Matches])
-
+  const matchById = useMemo(() => new Map(matches.map((m) => [m.candidate_id, m])), [matches])
   const mySkills = useMemo(() => {
-    if (role === 'professional') {
-      const me = professionals.find((p) => p.id === user?.id)
-      return me?.skills ?? []
-    }
-    return student?.skills ?? []
-  }, [role, professionals, user?.id, student?.skills])
+    const list = isPro ? professionals.find((p) => p.id === user?.id)?.skills ?? [] : student?.skills ?? []
+    return new Set(list.map((s) => s.toLowerCase()))
+  }, [isPro, professionals, user?.id, student?.skills])
 
   const scored = useMemo(() => candidates.map((c) => ({
     ...c,
-    matchScore: matchByCandidateId.get(c.id)?.match_score ?? 0,
-    matchReasons: matchByCandidateId.get(c.id)?.match_reasons ?? [],
-  })), [candidates, matchByCandidateId])
+    matchScore: matchById.get(c.id)?.match_score ?? 0,
+    matchReasons: matchById.get(c.id)?.match_reasons ?? [],
+  })), [candidates, matchById])
+  const results = useMemo(() => searchTalent(scored, f, role), [scored, f, role])
+  const { visible, more, showMore, remaining } = useProgressive(results, 24, JSON.stringify(f))
+  const sources = isPro ? ['Referral', 'Open to work'] : ['Referral', 'Open to work', 'Open for referrals']
 
-  const results = useMemo(() => {
-    const filtered = scored.filter((c) => {
-      if (role === 'professional' && c.profileRole !== 'job-seeker') return false
-      if (q && ![c.name, c.role, c.location, ...c.skills].join(' ').toLowerCase().includes(q.toLowerCase())) return false
-      if (source !== 'all' && c.source !== source) return false
-      if (c.matchScore < Number(minMatch)) return false
-      return true
-    })
-
-    filtered.sort((a, b) => {
-      switch (sortBy) {
-        case 'match': return b.matchScore - a.matchScore
-        case 'experience': return b.exp - a.exp
-        case 'name': return a.name.localeCompare(b.name)
-        default: return 0
+  const contact = async (id: string, name: string) => {
+    setBusy(id)
+    try {
+      const convId = await startConversation(id)
+      if (!convId) return
+      if (isPro) {
+        const text = `Hi ${name.split(' ')[0] || 'there'}, I saw your profile on DirectRefer and I'd be glad to refer you at my company. Send me a referral request with the role you want and I'll take it from there.`
+        navigate(`${getMessagesPath(role)}?conversation=${convId}&draft=${encodeURIComponent(text)}`)
+      } else {
+        navigate(`${getMessagesPath(role)}?conversation=${convId}`)
       }
-    })
-
-    return filtered
-  }, [scored, q, source, minMatch, sortBy, role])
-
-  if (isMobile) {
-    return (
-      <div className="bg-background">
-        <div className="pt-4 pb-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search name, role, skill…"
-              className="h-11 rounded-xl pl-10 text-sm"
-            />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 overflow-x-auto pt-3 pb-2 no-scrollbar">
-          {(['all', 'Referral', 'Open to work'] as const).map((s) => (
-            <button
-              key={s}
-              onClick={() => setSource(s)}
-              className={`inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-xs font-medium transition-colors ${
-                source === s
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border/60 bg-card text-muted-foreground'
-              }`}
-            >
-              {s === 'all' ? 'All' : s}
-            </button>
-          ))}
-          <div className="mx-1 h-5 w-px bg-border/60" />
-          {(['0', '20', '40', '60'] as const).map((v) => (
-            <button
-              key={v}
-              onClick={() => setMinMatch(v)}
-              className={`inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-xs font-medium transition-colors ${
-                minMatch === v
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border/60 bg-card text-muted-foreground'
-              }`}
-            >
-              {v === '0' ? 'Any match' : `${v}%+`}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center justify-between py-2">
-          <span className="text-xs text-muted-foreground">{results.length} candidate{results.length !== 1 ? 's' : ''}</span>
-          <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortKey)}>
-            <SelectTrigger className="h-9 w-auto gap-1 border-0 bg-transparent px-2 text-xs font-medium text-muted-foreground">
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="match">Match score</SelectItem>
-              <SelectItem value="experience">Experience</SelectItem>
-              <SelectItem value="name">Name</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {loading ? (
-          <div className="space-y-3 pt-2">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="rounded-2xl border border-border/60 bg-card p-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-11 w-11 animate-pulse rounded-full bg-muted" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 w-28 animate-pulse rounded bg-muted" />
-                    <div className="h-3 w-44 animate-pulse rounded bg-muted" />
-                  </div>
-                </div>
-                <div className="mt-3 flex gap-2">
-                  <div className="h-8 flex-1 animate-pulse rounded-lg bg-muted" />
-                  <div className="h-8 w-11 animate-pulse rounded-lg bg-muted" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : results.length === 0 ? (
-          <div className="flex flex-col items-center pt-16 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-              <Users className="h-7 w-7 text-muted-foreground" />
-            </div>
-            <h3 className="mt-4 text-sm font-medium">No candidates match</h3>
-            <p className="mt-1 text-xs text-muted-foreground">Try broadening your search or lowering the filter.</p>
-            {(q || source !== 'all' || minMatch !== '0') && (
-              <button
-                onClick={() => { setQ(''); setSource('all'); setMinMatch('0') }}
-                className="mt-4 h-11 rounded-xl border border-border/60 bg-card px-5 text-sm font-medium text-muted-foreground transition-colors active:bg-muted"
-              >
-                Clear filters
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <AnimatePresence mode="popLayout">
-              {results.map((c, i) => {
-                const saved = savedCandidates.includes(c.id)
-                return (
-                  <motion.div
-                    key={c.id}
-                    layout
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.97 }}
-                    transition={{ delay: Math.min(i * 0.04, 0.3) }}
-                  >
-                    <div
-                      className="rounded-2xl border border-border/60 bg-card p-4 transition-colors active:bg-muted/50"
-                      onClick={() => navigate(profileUrl(c.profileRole || 'job-seeker', c.id, c.slug))}
-                    >
-                      <div className="flex items-start gap-3">
-                        <GAvatar name={c.name} color={c.gradient} className="h-11 w-11 text-sm" />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="truncate text-sm font-semibold">{c.name}</span>
-                            <button
-                              onClick={(e) => { e.stopPropagation(); toggleCandidate(c.id); toast(saved ? 'Removed from saved' : 'Candidate saved') }}
-                              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-muted"
-                              aria-label={saved ? 'Remove from saved' : 'Save candidate'}
-                            >
-                              {saved ? <BookmarkCheck className="h-4.5 w-4.5 text-primary" /> : <Bookmark className="h-4.5 w-4.5" />}
-                            </button>
-                          </div>
-                          <div className="mt-0.5 text-xs text-muted-foreground">{c.role} · {c.exp}y exp</div>
-                        </div>
-                      </div>
-
-                      <div className="mt-2.5 flex items-center gap-2 text-xs text-muted-foreground">
-                        <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> {c.location}</span>
-                        {c.matchScore > 0 && (
-                          <Badge
-                            variant="outline"
-                            className={`gap-1 text-[11px] font-semibold ${c.matchScore >= 70 ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/25' : c.matchScore >= 40 ? 'bg-amber-500/10 text-amber-600 border-amber-500/25' : 'bg-muted text-muted-foreground border-border'}`}
-                          >
-                            <Target className="h-3 w-3" /> {c.matchScore}%
-                          </Badge>
-                        )}
-                        <Chip tone={c.source === 'Referral' ? 'primary' : 'default'}>{c.source}</Chip>
-                      </div>
-
-                      {c.matchReasons && c.matchReasons.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {c.matchReasons.map((reason: string) => (
-                            <span key={reason} className="inline-flex items-center rounded-md bg-primary/5 px-2 py-0.5 text-[11px] font-medium text-primary">{reason}</span>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {c.skills.map((s) => (
-                          <Chip key={s} tone={mySkills.some((ms) => ms.toLowerCase() === s.toLowerCase()) ? 'primary' : 'default'}>{s}</Chip>
-                        ))}
-                      </div>
-
-                      <div className="mt-3.5 flex gap-2">
-                        <Button
-                          size="sm"
-                          className="h-11 flex-1 rounded-xl bg-primary text-sm"
-                          disabled={c.id === user?.id}
-                          onClick={async (e) => {
-                            e.stopPropagation()
-                            const convId = await startConversation(c.id)
-                            if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
-                          }}
-                        >
-                          <UserPlus className="mr-1.5 h-4 w-4" /> {c.id === user?.id ? 'You' : 'Invite'}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-11 w-11 rounded-xl p-0"
-                          disabled={c.id === user?.id}
-                          onClick={async (e) => {
-                            e.stopPropagation()
-                            const convId = await startConversation(c.id)
-                            if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
-                          }}
-                          aria-label="Message"
-                        >
-                          <MessageSquare className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </motion.div>
-                )
-              })}
-            </AnimatePresence>
-          </div>
-        )}
-      </div>
-    )
+    } finally {
+      setBusy(null)
+    }
   }
+
+  const chips = [
+    ...sources.map((s) => ({ key: `src:${s}`, label: s, active: f.source === s, onToggle: () => setFilters({ source: f.source === s ? 'all' : s }) })),
+    ...(matches.length > 0 ? MINS.slice(1).map((m) => ({ key: `min:${m}`, label: `${m}%+ match`, active: f.min === m, onToggle: () => setFilters({ min: f.min === m ? '0' : m }) })) : []),
+  ]
 
   return (
     <div className="space-y-6">
-      <SectionHeader title={role === 'professional' ? 'Find job seekers' : 'Discover talent'} subtitle={role === 'professional' ? 'Open-to-work candidates ranked by skill match' : 'Open-to-work candidates and referral-warmed talent — ranked by fit'} />
+      <PageHeader
+        title={isPro ? 'Find people to refer' : 'Find talent'}
+        description={isPro ? 'Job seekers open to work, ranked by how well they match your skills.' : 'Candidates open to work and people referred by professionals.'}
+      />
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, role, skill or location…" className="h-12 rounded-xl pl-11 text-[15px] " />
-        </div>
-        <Select value={source} onValueChange={setSource}>
-          <SelectTrigger className="h-12 sm:w-44"><SelectValue placeholder="Source" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All sources</SelectItem>
-            <SelectItem value="Referral">Referral</SelectItem>
-            <SelectItem value="Open to work">Open to work</SelectItem>
-            {role !== 'professional' && <SelectItem value="Open for referrals">Open for referrals</SelectItem>}
-          </SelectContent>
-        </Select>
-        <Select value={minMatch} onValueChange={setMinMatch}>
-          <SelectTrigger className="h-12 sm:w-44"><SelectValue placeholder="Min match" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="0">Any match</SelectItem>
-            <SelectItem value="20">20%+</SelectItem>
-            <SelectItem value="40">40%+</SelectItem>
-            <SelectItem value="60">60%+</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortKey)}>
-          <SelectTrigger className="h-12 sm:w-44"><SelectValue placeholder="Sort by" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="match"><SlidersHorizontal className="mr-1.5 inline h-3.5 w-3.5" />Match score</SelectItem>
-            <SelectItem value="experience"><SlidersHorizontal className="mr-1.5 inline h-3.5 w-3.5" />Experience</SelectItem>
-            <SelectItem value="name"><SlidersHorizontal className="mr-1.5 inline h-3.5 w-3.5" />Name</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <FilterBar
+        search={f.q}
+        onSearch={(q) => setFilters({ q })}
+        placeholder="Search by name, role, skill or location"
+        chips={chips}
+        count={loading ? undefined : results.length}
+        noun={['candidate', 'candidates']}
+        onClear={resetFilters}
+        trailing={
+          <>
+            <label className="sr-only" htmlFor="talent-sort">Sort by</label>
+            <NativeSelect id="talent-sort" value={f.sort} onChange={(e) => setFilters({ sort: e.target.value })} className="w-auto min-w-[10rem]">
+              {TALENT_SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+            </NativeSelect>
+          </>
+        }
+      />
 
       {loading ? (
-        <SkeletonGrid count={6} />
+        <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]" aria-hidden>
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="surface space-y-3 p-5"><div className="flex gap-3"><Skeleton className="size-11 rounded-full" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-1/2" /><Skeleton className="h-3 w-2/3" /></div></div><Skeleton className="h-3 w-1/3" /><Skeleton className="h-9" /></div>
+          ))}
+        </div>
       ) : results.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          title="No candidates match"
-          description="Try broadening your search or lowering the match filter."
-          action={
-            (q || source !== 'all' || minMatch !== '0') ? (
-              <Button variant="ghost" size="sm" onClick={() => { setQ(''); setSource('all'); setMinMatch('0') }}>Clear filters</Button>
-            ) : undefined
-          }
-        />
+        <Surface>
+          <EmptyState
+            icon={Search}
+            title={candidates.length === 0 ? 'No candidates yet' : 'No one matches these filters'}
+            description={candidates.length === 0 ? 'Job seekers who are open to work will show up here.' : 'Try fewer filters or a broader search.'}
+            action={activeCount > 0 ? <Button variant="secondary" size="sm" onClick={resetFilters}><X className="size-3.5" aria-hidden /> Clear filters</Button> : undefined}
+          />
+        </Surface>
       ) : (
-        <motion.div layout className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <AnimatePresence mode="popLayout">
-            {results.map((c, i) => {
+        <>
+          <ul className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]">
+            {visible.map((c) => {
               const saved = savedCandidates.includes(c.id)
+              const self = c.id === user?.id
               return (
-                <motion.div key={c.id} layout className="h-full" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ delay: Math.min(i * 0.04, 0.3) }}>
-                  <Card className="h-full cursor-pointer transition-all duration-200 hover:border-border/80" onClick={() => navigate(profileUrl(c.profileRole || 'job-seeker', c.id, c.slug))}>
-                    <CardContent className="flex min-h-0 flex-1 flex-col p-5">
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-center gap-3">
-                          <GAvatar name={c.name} color={c.gradient} className="h-11 w-11 text-sm" />
-                          <div>
-                            <div className="text-sm font-semibold">{c.name}</div>
-                            <div className="text-xs text-muted-foreground">{c.role} · {c.exp}y exp</div>
-                          </div>
-                        </div>
-                        <button onClick={(e) => { e.stopPropagation(); toggleCandidate(c.id); toast(saved ? 'Removed from saved' : 'Candidate saved') }} className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-primary">
-                          {saved ? <BookmarkCheck className="h-5 w-5 text-primary" /> : <Bookmark className="h-5 w-5" />}
-                        </button>
+                <li key={c.id}>
+                  <article className="surface surface-interactive relative flex h-full flex-col p-5">
+                    <div className="flex items-start gap-3">
+                      <GAvatar name={c.name} userId={c.id} className="size-11 text-sm" />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate text-sm font-semibold">
+                          <Link to={profileUrl(c.profileRole || 'job-seeker', c.id, c.slug)} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none">{c.name}</Link>
+                        </h3>
+                        <p className="truncate text-sm text-muted-foreground">{[c.role, c.exp ? `${c.exp} yrs` : ''].filter(Boolean).join(' · ')}</p>
                       </div>
-                      <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
-                        <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {c.location}</span>
-                        {c.matchScore > 0 && (
-                          <Badge variant="outline" className={`gap-1 text-xs font-semibold ${c.matchScore >= 70 ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/25' : c.matchScore >= 40 ? 'bg-amber-500/10 text-amber-600 border-amber-500/25' : 'bg-muted text-muted-foreground border-border'}`}>
-                            <Target className="h-3 w-3" /> {c.matchScore}% match
-                          </Badge>
-                        )}
-                        <Chip tone={c.source === 'Referral' ? 'primary' : 'default'}>{c.source}</Chip>
-                      </div>
-                      {c.matchReasons && c.matchReasons.length > 0 && (
-                        <div className="mt-2 flex max-h-20 flex-wrap gap-1.5 overflow-y-auto">
-                          {c.matchReasons.map((reason: string) => (
-                            <span key={reason} className="inline-flex items-center rounded-md bg-primary/5 px-2 py-0.5 text-xs font-medium text-primary">{reason}</span>
-                          ))}
-                        </div>
+                      <button
+                        type="button"
+                        onClick={() => { toggleCandidate(c.id); toast(saved ? 'Removed from saved' : 'Saved', { duration: 1500 }) }}
+                        aria-pressed={saved}
+                        aria-label={saved ? `Remove ${c.name} from saved` : `Save ${c.name}`}
+                        className="focus-ring relative z-10 -m-1 flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-[hsl(var(--surface-hover))] hover:text-foreground"
+                      >
+                        {saved ? <BookmarkCheck className="size-4 text-primary" /> : <Bookmark className="size-4" />}
+                      </button>
+                    </div>
+
+                    <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+                      {c.location && <span className="inline-flex items-center gap-1"><MapPin className="size-3" aria-hidden />{c.location}</span>}
+                      <span className={cn('rounded-full px-2 py-0.5', c.source === 'Referral' ? 'bg-primary/10 text-primary' : 'bg-muted')}>{c.source}</span>
+                      {c.matchScore > 0 && (
+                        <span className={cn('inline-flex items-center gap-1 font-medium', c.matchScore >= 70 ? 'text-success' : c.matchScore >= 40 ? 'text-warning' : '')}>
+                          <Target className="size-3" aria-hidden />{c.matchScore}% match
+                        </span>
                       )}
-                      <div className="mt-3 flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">{c.skills.map((s) => <Chip key={s} tone={mySkills.some((ms) => ms.toLowerCase() === s.toLowerCase()) ? 'primary' : 'default'}>{s}</Chip>)}</div>
-                      <div className="mt-auto flex gap-2 pt-4">
-                        <Button size="sm" className="flex-1 rounded-lg bg-primary" disabled={c.id === user?.id} onClick={async (e) => {
-                          e.stopPropagation()
-                          const convId = await startConversation(c.id)
-                          if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
-                        }}>
-                          <UserPlus className="mr-1.5 h-3.5 w-3.5" /> {c.id === user?.id ? 'You' : 'Invite'}
-                        </Button>
-                        <Button size="sm" variant="outline" className="rounded-lg" disabled={c.id === user?.id} onClick={async (e) => { e.stopPropagation(); const convId = await startConversation(c.id); if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`) }}>
-                          <MessageSquare className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
+                    </p>
+
+                    {c.matchReasons.length > 0 && (
+                      <p className="mt-2 text-xs text-muted-foreground">{c.matchReasons.slice(0, 2).join(' · ')}</p>
+                    )}
+
+                    {c.skills.length > 0 && (
+                      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Skills">
+                        {c.skills.slice(0, 6).map((s) => (
+                          <li key={s} className={cn('rounded-md px-2 py-0.5 text-xs', mySkills.has(s.toLowerCase()) ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground')}>{s}</li>
+                        ))}
+                        {c.skills.length > 6 && <li className="px-1 py-0.5 text-xs text-muted-foreground">+{c.skills.length - 6}</li>}
+                      </ul>
+                    )}
+
+                    <div className="flex-1" />
+                    {!self && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="relative z-10 mt-4"
+                        loading={busy === c.id}
+                        onClick={() => contact(c.id, c.name)}
+                      >
+                        <MessageSquare className="size-3.5" aria-hidden /> {isPro ? 'Offer a referral' : 'Message'}
+                      </Button>
+                    )}
+                  </article>
+                </li>
               )
             })}
-          </AnimatePresence>
-        </motion.div>
+          </ul>
+          <LoadMore more={more} onMore={showMore} remaining={remaining} />
+        </>
       )}
     </div>
   )

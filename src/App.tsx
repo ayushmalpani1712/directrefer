@@ -36,7 +36,7 @@ const RequestReferral = lazyWithRetry(() => import('@/pages/RequestReferral'))
 const ReferralInbox = lazyWithRetry(() => import('@/pages/ReferralInbox'))
 
 const RecruiterJobs = lazyWithRetry(() => import('@/pages/RecruiterJobs'))
-const BrowseJobs = lazyWithRetry(() => import('@/pages/RecruiterJobs').then((m) => ({ default: m.BrowseJobsView })))
+const BrowseJobs = lazyWithRetry(() => import('@/pages/BrowseJobs'))
 const TalentSearch = lazyWithRetry(() => import('@/pages/TalentSearch'))
 const Messages = lazyWithRetry(() => import('@/pages/Messages'))
 const Analytics = lazyWithRetry(() => import('@/pages/Analytics'))

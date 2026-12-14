@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useUrlFilters } from '@/hooks/useUrlFilters'
+
+const RJ_DEFAULTS = { q: '', type: 'all' }
 import { Link, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import {
@@ -193,8 +196,11 @@ export default function ReferralJobs() {
   const [jobs, setJobs] = useState<JobRow[]>([])
   const [referrers, setReferrers] = useState<ReferrerRow[]>([])
   const [loading, setLoading] = useState(true)
-  const [q, setQ] = useState('')
-  const [typeFilter, setTypeFilter] = useState('all')
+  const { filters: f, setFilters, resetFilters, activeCount } = useUrlFilters(RJ_DEFAULTS)
+  const q = f.q
+  const setQ = (v: string) => setFilters({ q: v })
+  const typeFilter = f.type.toLowerCase()
+  const setTypeFilter = (t: string) => setFilters({ type: t })
   const [matchingJobId, setMatchingJobId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -402,8 +408,9 @@ export default function ReferralJobs() {
           {filtered.length === 0 ? (
             <EmptyState
               icon={Briefcase}
-              title="No matching roles right now"
-              description="Try a different search, or check back soon — recruiters post new roles regularly."
+              title={activeCount > 0 ? 'No roles match these filters' : 'No open roles right now'}
+              description={activeCount > 0 ? 'Try fewer filters or a broader search.' : 'Check back soon.'}
+              action={activeCount > 0 ? <Button variant="outline" size="sm" onClick={resetFilters}>Clear filters</Button> : undefined}
             />
           ) : (
             filtered.map((job) => {
@@ -552,8 +559,9 @@ export default function ReferralJobs() {
           <div className="lg:col-span-2">
             <EmptyState
               icon={Briefcase}
-              title="No matching roles right now"
-              description="Try a different search, or check back soon — recruiters post new roles regularly."
+              title={activeCount > 0 ? 'No roles match these filters' : 'No open roles right now'}
+              description={activeCount > 0 ? 'Try fewer filters or a broader search.' : 'Check back soon.'}
+              action={activeCount > 0 ? <Button variant="outline" size="sm" onClick={resetFilters}>Clear filters</Button> : undefined}
             />
           </div>
         ) : (
