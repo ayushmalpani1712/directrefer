@@ -1,7 +1,7 @@
 import { Component, type ReactNode, useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, Copy, Home, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { logClientError } from '@/lib/db'
+import { logClientError } from '@/lib/log'
 
 // ── Sentry safe integration ─────────────────────────────────
 // Checks if Sentry is available on the global scope (initialized elsewhere)

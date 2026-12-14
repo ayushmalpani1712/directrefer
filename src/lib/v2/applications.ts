@@ -7,7 +7,7 @@
 
 import { supabase } from '@/lib/supabase'
 import { toast } from 'sonner'
-import { logClientError } from '@/lib/db'
+import { logClientError } from '@/lib/log'
 import { recordStateTransition } from './state-history'
 
 export type ApplicationStatus = 'submitted' | 'screening' | 'shortlisted' | 'interview' | 'offered' | 'accepted' | 'rejected' | 'withdrawn'

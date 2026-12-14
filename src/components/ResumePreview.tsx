@@ -3,13 +3,16 @@ import { Download, ExternalLink, FileText, Loader2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { getViewableFileUrl } from '@/lib/fileUrl'
-import * as pdfjsLib from 'pdfjs-dist'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-  'pdfjs-dist/build/pdf.worker.min.mjs',
-  import.meta.url,
-).href
+let pdfjsPromise: Promise<typeof import('pdfjs-dist')> | null = null
+function loadPdfjs() {
+  pdfjsPromise ??= import('pdfjs-dist').then((lib) => {
+    lib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href
+    return lib
+  })
+  return pdfjsPromise
+}
 
 interface ResumePreviewProps {
   url: string
@@ -114,6 +117,7 @@ export default function ResumePreview({ url, fileName, open, onOpenChange }: Res
 
       let pdf: PDFDocumentProxy | null = null
       try {
+        const pdfjsLib = await loadPdfjs()
         pdf = await pdfjsLib.getDocument({ data: pdfData.slice(0) }).promise
       } catch {
         if (!cancelled) {

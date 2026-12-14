@@ -8,7 +8,7 @@ import { GRADIENTS } from '@/data/constants'
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 import { ListSkeleton } from '@/components/ui/skeleton'
-import { logAdminAction } from '@/lib/db'
+import { logAdminAction } from '@/lib/log'
 
 interface VerificationRequest {
   id: string

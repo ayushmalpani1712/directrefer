@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
 import { Link } from 'react-router'
 import { supabase } from '@/lib/supabase'
-import { logAdminAction } from '@/lib/db'
+import { logAdminAction } from '@/lib/log'
 import { useViewableFileUrl } from '@/hooks/useViewableFileUrl'
 
 

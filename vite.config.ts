@@ -22,16 +22,6 @@ export default defineConfig(() => {
           manualChunks: {
             'vendor-react': ['react', 'react-dom', 'react-router'],
             'vendor-supabase': ['@supabase/supabase-js'],
-            'vendor-ui': [
-              '@radix-ui/react-dialog',
-              '@radix-ui/react-dropdown-menu',
-              '@radix-ui/react-scroll-area',
-              '@radix-ui/react-slot',
-              '@radix-ui/react-tooltip',
-              'class-variance-authority', 'clsx', 'tailwind-merge', 'sonner', 'next-themes', 'cmdk',
-            ],
-            'vendor-charts': ['recharts'],
-            'vendor-motion': ['framer-motion'],
           },
         },
       },

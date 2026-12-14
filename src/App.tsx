@@ -2,7 +2,6 @@ import { Suspense, useEffect, useState } from 'react'
 import { Route, Routes, Navigate, useNavigate, useLocation } from 'react-router'
 import { ThemeProvider } from 'next-themes'
 import { Toaster } from '@/components/ui/sonner'
-import { TooltipProvider } from '@/components/ui/tooltip'
 import { AuthProvider, useAuth } from '@/context/AuthContext'
 import { AppProvider, useApp } from '@/context/AppContext'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
@@ -273,7 +272,7 @@ function ImpersonationWrapper() {
 export default function App() {
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
-      <TooltipProvider>
+      <>
         <AuthProvider>
           <AppProvider>
             <ErrorBoundary>
@@ -432,7 +431,7 @@ export default function App() {
             <Suspense fallback={null}><CookieConsentBanner /></Suspense>
           </AppProvider>
         </AuthProvider>
-      </TooltipProvider>
+      </>
     </ThemeProvider>
   )
 }

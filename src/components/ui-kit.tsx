@@ -249,7 +249,6 @@ import {
 } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
-import { createReport } from '@/lib/db'
 import { checkRateLimit, checkServerRateLimit } from '@/lib/rateLimit'
 
 const REPORT_REASONS = [
@@ -282,6 +281,7 @@ export function ReportDialog({ targetUserId, targetUserName }: { targetUserId: s
     }
     setLoading(true)
     try {
+      const { createReport } = await import('@/lib/db')
       const ok = await createReport(targetUserId, reason, description)
       if (ok) {
         toast.success('Report submitted. Our team will review it.')

@@ -16,10 +16,9 @@ import { nextState, type ReferralAction, type ReferralActor } from '@/lib/referr
 import { runReferralAction } from '@/lib/referralActions'
 import { referralNotice } from '@/lib/referralNotice'
 import { shouldAskNps } from '@/lib/nps'
-import { sendReferralStatusEmail, sendReminderEmail } from '@/lib/email'
 import { notifyNewMessage, notifyReferralUpdate, notifyUser, requestNotificationPermission } from '@/lib/notifications'
 import { setWorkspaceCookie, getWorkspaceCookie, clearWorkspaceCookie } from '@/lib/utils'
-import { logClientError } from '@/lib/db'
+import { logClientError } from '@/lib/log'
 import { recordStateTransition } from '@/lib/v2/state-history'
 import { autoAwardOnAcceptance } from '@/lib/incentives'
 
@@ -1283,7 +1282,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           }
         }
         if ((act === 'accept' || act === 'decline') && req.studentEmail) {
-          sendReferralStatusEmail(req.studentEmail, req.student, proName, req.role, act === 'accept' ? 'accepted' : 'rejected').catch(() => {})
+          const email = req.studentEmail
+          import('@/lib/email')
+            .then(({ sendReferralStatusEmail }) => sendReferralStatusEmail(email, req.student, proName, req.role, act === 'accept' ? 'accepted' : 'rejected'))
+            .catch(() => {})
         }
       },
     }, reason)
@@ -1304,24 +1306,39 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const now = Date.now()
     const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000
     const remindedKey = `reminded_${user.id}`
-    const reminded = new Set<string>(JSON.parse(localStorage.getItem(remindedKey) || '[]'))
-    let changed = false
+    let reminded: Set<string>
+    try {
+      reminded = new Set<string>(JSON.parse(localStorage.getItem(remindedKey) || '[]'))
+    } catch {
+      reminded = new Set<string>()
+    }
+    const save = () => {
+      try {
+        localStorage.setItem(remindedKey, JSON.stringify([...reminded]))
+      } catch {
+        return
+      }
+    }
     requests
-      .filter((r) => r.status === 'requested' || r.status === 'under_review')
+      .filter((r) => r.requesterId === user.id && (r.status === 'requested' || r.status === 'under_review'))
       .forEach((r) => {
         if (reminded.has(r.id)) return
         const requestDate = new Date(r.date).getTime()
-        if (now - requestDate >= THREE_DAYS_MS) {
-          const pro = professionals.find((p) => p.id === r.professionalId)
-          if (pro?.email) {
-            const daysPending = Math.floor((now - requestDate) / (24 * 60 * 60 * 1000))
-            sendReminderEmail(pro.email, pro.name, r.student, r.role, daysPending)
-              .then(() => { reminded.add(r.id); changed = true })
-              .catch(() => { toast.error('Failed to send reminder email') })
-          }
-        }
+        if (now - requestDate < THREE_DAYS_MS) return
+        const pro = professionals.find((p) => p.id === r.professionalId)
+        const email = pro?.email
+        if (!pro || !email) return
+        const daysPending = Math.floor((now - requestDate) / (24 * 60 * 60 * 1000))
+        reminded.add(r.id)
+        save()
+        import('@/lib/email')
+          .then(({ sendReminderEmail }) => sendReminderEmail(email, pro.name, r.student, r.role, daysPending))
+          .catch((err) => {
+            reminded.delete(r.id)
+            save()
+            logClientError(`Reminder email failed for referral ${r.id}: ${err}`, 'email', 'warning')
+          })
       })
-    if (changed) localStorage.setItem(remindedKey, JSON.stringify([...reminded]))
   }, [requests, professionals, user])
 
   const advancePipelineStage = useCallback((id: string) => {

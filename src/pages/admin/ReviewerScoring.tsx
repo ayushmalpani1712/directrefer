@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
-import { logAdminAction } from '@/lib/db'
+import { logAdminAction } from '@/lib/log'
 import { VideoPlayer } from '@/components/VideoPlayer'
 import { useViewableFileUrl } from '@/hooks/useViewableFileUrl'
 

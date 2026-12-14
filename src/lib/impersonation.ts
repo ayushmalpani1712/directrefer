@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase'
-import { logAdminAction } from '@/lib/db'
+import { logAdminAction } from '@/lib/log'
 
 const IMPERSONATION_KEY = 'dr_impersonation'
 const IMPERSONATION_USER_KEY = 'dr_impersonation_user'

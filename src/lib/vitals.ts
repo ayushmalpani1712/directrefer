@@ -2,7 +2,7 @@
 // DirectRefer — Core Web Vitals Monitoring
 // ============================================================================
 
-import { logClientError } from '@/lib/db'
+import { logClientError } from '@/lib/log'
 
 interface WebVital {
   name: string
