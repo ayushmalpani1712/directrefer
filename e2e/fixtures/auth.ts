@@ -52,8 +52,17 @@ const ROLE_TABLE_MAP = {
   recruiter: 'profiles_recruiter',
 } as const;
 
+const LIVE_PROJECT_REF = 'ecdqnysmosxmojhvxbdu';
+
+export function assertNotLive(): void {
+  const ref = new URL(SUPABASE_URL).hostname.split('.')[0];
+  if (ref === LIVE_PROJECT_REF && process.env.E2E_ALLOW_LIVE !== '1') {
+    throw new Error('E2E tests write data. Point e2e/.env.test.local at the staging project, or set E2E_ALLOW_LIVE=1 to override.');
+  }
+}
+
 /**
- * Delete + recreate a test user (clean state) and create their profile row.
+ * Create a test user, or update an existing one in place (never deletes), and upsert their profile row.
  */
 export async function ensureTestUser(user: TestUser): Promise<string | null> {
   if (!SUPABASE_SERVICE_KEY) {
@@ -63,36 +72,45 @@ export async function ensureTestUser(user: TestUser): Promise<string | null> {
 
   const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 
-  // Find and delete existing user (clean slate)
-  const { data: existing } = await admin.auth.admin.listUsers();
-  const found = existing?.users?.find((u) => u.email === user.email);
-
-  if (found) {
-    await admin.auth.admin.deleteUser(found.id);
-    console.log(`[auth-setup] Deleted existing user ${user.email}`);
-  }
-
-  // Create user
-  const { data: created, error: createErr } = await admin.auth.admin.createUser({
-    email: user.email,
+  const attrs = {
     password: user.password,
     email_confirm: true,
     user_metadata: {
       full_name: user.fullName,
       role: user.role === 'student' ? 'job_seeker' : user.role,
     },
-  });
+  };
 
-  if (createErr || !created?.user) {
-    console.error(`[auth-setup] Failed to create ${user.email}:`, createErr?.message);
-    return null;
+  let found: { id: string } | undefined;
+  for (let page = 1; !found; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+    found = data.users.find((u) => u.email === user.email);
+    if (data.users.length < 1000) break;
   }
 
-  console.log(`[auth-setup] Created ${user.email} (${user.role}) id=${created.user.id}`);
+  let userId: string;
+  if (found) {
+    const { error } = await admin.auth.admin.updateUserById(found.id, attrs);
+    if (error) {
+      console.error(`[auth-setup] Failed to update ${user.email}:`, error.message);
+      return null;
+    }
+    userId = found.id;
+    console.log(`[auth-setup] Updated ${user.email} (${user.role}) id=${userId}`);
+  } else {
+    const { data: created, error: createErr } = await admin.auth.admin.createUser({ email: user.email, ...attrs });
+    if (createErr || !created?.user) {
+      console.error(`[auth-setup] Failed to create ${user.email}:`, createErr?.message);
+      return null;
+    }
+    userId = created.user.id;
+    console.log(`[auth-setup] Created ${user.email} (${user.role}) id=${userId}`);
+  }
 
   // Upsert into users table (syncAuthState does this, but we do it early)
   await admin.from('users').upsert({
-    id: created.user.id,
+    id: userId,
     email: user.email,
     full_name: user.fullName,
     role: user.role === 'student' ? 'job_seeker' : user.role,
@@ -103,7 +121,7 @@ export async function ensureTestUser(user: TestUser): Promise<string | null> {
 
   // Create role-specific profile row
   const table = ROLE_TABLE_MAP[user.role];
-  const profileData: Record<string, unknown> = { user_id: created.user.id };
+  const profileData: Record<string, unknown> = { user_id: userId };
 
   // Provide required columns for non-student profiles
   if (user.role === 'professional') {
@@ -129,7 +147,7 @@ export async function ensureTestUser(user: TestUser): Promise<string | null> {
     console.log(`[auth-setup] Profile row created in ${table}`);
   }
 
-  return created.user.id;
+  return userId;
 }
 
 /**
