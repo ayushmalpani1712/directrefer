@@ -137,9 +137,9 @@ export default function ScreeningResults() {
         <p className="text-sm text-muted-foreground text-center max-w-sm">
           You haven&apos;t completed the screening for this position yet.
         </p>
-        <Link to="/job-seeker/browse-jobs">
-          <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200">Browse Jobs</Button>
-        </Link>
+        <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
+          <Link to="/job-seeker/browse-jobs">Browse Jobs</Link>
+        </Button>
       </div>
     )
   }
@@ -295,19 +295,15 @@ export default function ScreeningResults() {
       {/* Actions */}
       <div className="flex gap-3">
         {results.passed ? (
-          <Link to="/job-seeker/browse-jobs" className="flex-1">
-            <Button className="w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-2">
-              Continue <ChevronRight className="h-4 w-4" />
-            </Button>
-          </Link>
+          <Button className="flex-1 w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-2" asChild>
+            <Link to="/job-seeker/browse-jobs">Continue <ChevronRight className="h-4 w-4" /></Link>
+          </Button>
         ) : (
           <>
             {canRetake ? (
-              <Link to={`/job-seeker/screening/${jobId}`} className="flex-1">
-                <Button className="w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-2">
-                  <RotateCcw className="h-4 w-4" /> Retake Screening
-                </Button>
-              </Link>
+              <Button className="flex-1 w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-2" asChild>
+                <Link to={`/job-seeker/screening/${jobId}`}><RotateCcw className="h-4 w-4" /> Retake Screening</Link>
+              </Button>
             ) : (
               <div className="flex-1">
                 <Button disabled className="w-full gap-2">
@@ -315,9 +311,9 @@ export default function ScreeningResults() {
                 </Button>
               </div>
             )}
-            <Link to="/job-seeker/browse-jobs" className="flex-1">
-              <Button variant="outline" className="w-full">Browse Jobs</Button>
-            </Link>
+            <Button variant="outline" className="flex-1 w-full" asChild>
+              <Link to="/job-seeker/browse-jobs">Browse Jobs</Link>
+            </Button>
           </>
         )}
       </div>

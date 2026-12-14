@@ -375,11 +375,9 @@ export default function JobDetailPage() {
           <div className="flex flex-col gap-2 p-4">
             {role === 'student' && (
               <>
-                <Link to={`/job-seeker/request-referral?role=${encodeURIComponent(job.title)}`} className="block">
-                  <Button className="w-full h-12 rounded-xl bg-primary text-white shadow-sm">
-                    Request Referral
-                  </Button>
-                </Link>
+                <Button className="w-full h-12 rounded-xl bg-primary text-white shadow-sm" asChild>
+                  <Link to={`/job-seeker/request-referral?role=${encodeURIComponent(job.title)}`}>Request Referral</Link>
+                </Button>
                 <Button variant="outline" className="w-full h-12 rounded-xl" onClick={toggleBookmark} disabled={bookmarkLoading}>
                   {bookmarked ? <BookmarkCheck className="h-4 w-4 mr-2 text-primary fill-primary" /> : <Bookmark className="h-4 w-4 mr-2" />}
                   {bookmarked ? 'Saved' : 'Save Job'}
@@ -387,18 +385,14 @@ export default function JobDetailPage() {
               </>
             )}
             {role === 'professional' && (
-              <Link to="/professional/professionals" className="block">
-                <Button className="w-full h-12 rounded-xl bg-primary text-white shadow-sm">
-                  View Referral Requests
-                </Button>
-              </Link>
+              <Button className="w-full h-12 rounded-xl bg-primary text-white shadow-sm" asChild>
+                <Link to="/professional/referrals">View referral requests</Link>
+              </Button>
             )}
             {job.application_url && (
-              <a href={job.application_url} target="_blank" rel="noopener noreferrer" className="block">
-                <Button variant="outline" className="w-full h-12 rounded-xl gap-2">
-                  Apply directly <ExternalLink className="h-3.5 w-3.5" />
-                </Button>
-              </a>
+              <Button variant="outline" className="w-full h-12 rounded-xl gap-2" asChild>
+                <a href={job.application_url} target="_blank" rel="noopener noreferrer">Apply directly <ExternalLink className="h-3.5 w-3.5" /></a>
+              </Button>
             )}
           </div>
         </div>
@@ -604,31 +598,23 @@ export default function JobDetailPage() {
                         {applying ? 'Submitting…' : 'Apply via DirectRefer'}
                       </Button>
                     )}
-                    <Link to={`/job-seeker/request-referral?role=${encodeURIComponent(job.title)}`} className="block">
-                      <Button variant="outline" className="w-full">
-                        Request Referral
-                      </Button>
-                    </Link>
-                    <Link to="/job-seeker/professionals" className="block">
-                      <Button variant="outline" className="w-full">
-                        Find a Professional
-                      </Button>
-                    </Link>
+                    <Button variant="outline" className="w-full" asChild>
+                      <Link to={`/job-seeker/request-referral?role=${encodeURIComponent(job.title)}`}>Request Referral</Link>
+                    </Button>
+                    <Button variant="outline" className="w-full" asChild>
+                      <Link to="/job-seeker/professionals">Find a Professional</Link>
+                    </Button>
                   </>
                 )}
                 {role === 'professional' && (
-                  <Link to="/professional/professionals" className="block">
-                    <Button className="w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200">
-                      View Referral Requests
-                    </Button>
-                  </Link>
+                  <Button className="w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
+                    <Link to="/professional/referrals">View referral requests</Link>
+                  </Button>
                 )}
                 {job.application_url && (
-                  <a href={job.application_url} target="_blank" rel="noopener noreferrer" className="block">
-                    <Button variant="outline" className="w-full gap-2">
-                      Apply directly <ExternalLink className="h-3.5 w-3.5" />
-                    </Button>
-                  </a>
+                  <Button variant="outline" className="w-full gap-2" asChild>
+                    <a href={job.application_url} target="_blank" rel="noopener noreferrer">Apply directly <ExternalLink className="h-3.5 w-3.5" /></a>
+                  </Button>
                 )}
               </CardContent>
             </Card>

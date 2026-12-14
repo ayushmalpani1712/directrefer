@@ -273,20 +273,14 @@ export default function Applications() {
                   {(app.status === 'submitted' || app.status === 'screening') && (
                     <div className="mt-1.5 flex justify-end px-1">
                       {app.status === 'screening' && (
-                        <Link
-                          to={`/job-seeker/screening/${app.job_id}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="mr-1.5"
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="mr-1.5 h-10 min-w-[44px] px-3 rounded-lg text-[11px] text-primary hover:bg-primary/10 hover:text-primary"
+                          asChild
                         >
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-10 min-w-[44px] px-3 rounded-lg text-[11px] text-primary hover:bg-primary/10 hover:text-primary"
-                          >
-                            <ClipboardList className="mr-1 h-3 w-3" />
-                            Take Screening
-                          </Button>
-                        </Link>
+                          <Link to={`/job-seeker/screening/${app.job_id}`} onClick={(e) => e.stopPropagation()}><ClipboardList className="mr-1 h-3 w-3" /> Take Screening</Link>
+                        </Button>
                       )}
                       <Button
                         variant="ghost"
@@ -396,19 +390,13 @@ export default function Applications() {
                           </div>
                           <AppStatusBadge status={app.status} />
                           {app.status === 'screening' && (
-                            <Link
-                              to={`/job-seeker/screening/${app.job_id}`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex"
+                            <Button
+                              size="sm"
+                              className="inline-flex h-8 rounded-lg"
+                              asChild
                             >
-                              <Button
-                                size="sm"
-                                className="h-8 rounded-lg"
-                              >
-                                <ClipboardList className="mr-1 h-3.5 w-3.5" />
-                                Take Screening
-                              </Button>
-                            </Link>
+                              <Link to={`/job-seeker/screening/${app.job_id}`} onClick={(e) => e.stopPropagation()}><ClipboardList className="mr-1 h-3.5 w-3.5" /> Take Screening</Link>
+                            </Button>
                           )}
                           {(app.status === 'submitted' || app.status === 'screening') && (
                             <Button

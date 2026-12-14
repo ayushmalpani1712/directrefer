@@ -481,15 +481,31 @@ export default function Messages() {
             <div className="border-t border-border bg-background p-3">
               <div className="flex items-center gap-2">
                 <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept={CHAT_FILE_ACCEPT} />
-                <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-muted">
+                <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading} aria-label="Attach a file" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-muted">
                   {uploading ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" /> : <Paperclip className="h-4.5 w-4.5" />}
                 </button>
+                {student?.resumeFile?.url && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!student.resumeFile?.url) return
+                      send('file', student.resumeFile.name, student.resumeFile.url, student.resumeFile.name)
+                      toast.success('Resume shared')
+                    }}
+                    disabled={uploading}
+                    aria-label="Share your resume"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-primary active:bg-muted disabled:opacity-50"
+                  >
+                    <FileText className="h-4.5 w-4.5" />
+                  </button>
+                )}
                 <input
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()}
                   placeholder={`Message ${active!.name.split(' ')[0]}...`}
-                  className="flex-1 h-10 rounded-full bg-muted px-4 text-sm outline-none"
+                  aria-label="Message"
+                  className="h-10 min-w-0 flex-1 rounded-full bg-muted px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                 />
                 <button type="button" onClick={() => send()} disabled={!draft.trim() || uploading} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50 active:scale-95 transition-transform">
                   <Send className="h-4 w-4" />
