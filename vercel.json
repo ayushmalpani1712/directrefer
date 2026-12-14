@@ -8,6 +8,7 @@
     { "source": "/(.*)", "has": [{ "type": "host", "value": "directrefer.in" }], "destination": "https://www.directrefer.in/$1", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/api/push/send", "destination": "/api/push?route=send" },
     { "source": "/assets/(.*)", "destination": "/assets/$1" },
     { "source": "/sw.js", "destination": "/sw.js" },
     { "source": "/manifest.json", "destination": "/manifest.json" },

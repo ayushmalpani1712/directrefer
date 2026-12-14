@@ -47,4 +47,27 @@ test.describe('PWA', () => {
       writeFileSync(DIST_SW, original)
     }
   })
+
+  test('a push message shows a notification when no DirectRefer window is visible', async ({ page, context }) => {
+    await context.grantPermissions(['notifications'])
+    await controlled(page)
+    const cdp = await context.newCDPSession(page)
+    const registrationId = await new Promise<string>((resolve) => {
+      cdp.on('ServiceWorker.workerRegistrationUpdated', ({ registrations }) => {
+        const r = registrations.find((x: { scopeURL: string; isDeleted: boolean }) => !x.isDeleted && x.scopeURL.startsWith('http'))
+        if (r) resolve(r.registrationId)
+      })
+      void cdp.send('ServiceWorker.enable')
+    })
+    const origin = new URL(page.url()).origin
+    const payload = (extra: Record<string, unknown>) => JSON.stringify({ title: 'Referral accepted', body: 'Ravi accepted your request.', url: '/notifications', tag: 'n1', ...extra })
+    const shown = () => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => ({ title: n.title, body: n.body, url: (n.data as { url?: string })?.url })))
+
+    await cdp.send('ServiceWorker.deliverPushMessage', { origin, registrationId, data: payload({}) })
+    await page.waitForTimeout(1500)
+    expect(await shown()).toEqual([])
+
+    await cdp.send('ServiceWorker.deliverPushMessage', { origin, registrationId, data: payload({ always: true }) })
+    await expect.poll(shown, { timeout: 10_000 }).toEqual([{ title: 'Referral accepted', body: 'Ravi accepted your request.', url: '/notifications' }])
+  })
 })

@@ -25,6 +25,7 @@ import { isPwnedPassword } from '@/lib/hibp'
 import { checkPasswordReuse, recordPasswordHistory } from '@/lib/passwordHistory'
 import { cn } from '@/lib/utils'
 import { hideCompanySupported } from '@/lib/db'
+import { PushToggle } from '@/components/settings/PushToggle'
 
 interface Session {
   id: string
@@ -643,6 +644,7 @@ export default function Settings() {
           <Card className="">
             <CardHeader><CardTitle className="text-base">Notification preferences</CardTitle></CardHeader>
             <CardContent className="divide-y divide-border">
+              <PushToggle userId={user?.id} />
               {([
                 { key: 'referral_updates' as const, t: 'Referral status updates', d: 'Accepted, declined, review started — instantly', icon: Zap },
                 { key: 'new_messages' as const, t: 'New messages', d: 'When someone messages you', icon: Mail },

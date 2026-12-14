@@ -87,13 +87,17 @@ self.addEventListener('push', (event) => {
     data = { body: event.data ? event.data.text() : '' }
   }
   const title = data.title || 'DirectRefer'
-  event.waitUntil(self.registration.showNotification(title, {
-    body: data.body || '',
-    icon: '/pwa-icon-192.png',
-    badge: '/pwa-icon-192.png',
-    tag: data.tag || undefined,
-    data: { url: typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/notifications' },
-  }))
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    if (!data.always && windows.some((c) => c.visibilityState === 'visible')) return
+    await self.registration.showNotification(title, {
+      body: data.body || '',
+      icon: '/pwa-icon-192.png',
+      badge: '/pwa-icon-192.png',
+      tag: data.tag || undefined,
+      data: { url: typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/notifications' },
+    })
+  })())
 })
 
 self.addEventListener('notificationclick', (event) => {

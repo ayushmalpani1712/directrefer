@@ -16,7 +16,7 @@ import { nextState, type ReferralAction, type ReferralActor } from '@/lib/referr
 import { runReferralAction } from '@/lib/referralActions'
 import { referralNotice } from '@/lib/referralNotice'
 import { shouldAskNps } from '@/lib/nps'
-import { notifyNewMessage, notifyReferralUpdate, notifyUser, requestNotificationPermission } from '@/lib/notifications'
+import { notifyNewMessage, notifyReferralUpdate, notifyUser } from '@/lib/notifications'
 import { setWorkspaceCookie, getWorkspaceCookie, clearWorkspaceCookie } from '@/lib/utils'
 import { logClientError } from '@/lib/log'
 import { recordStateTransition } from '@/lib/v2/state-history'
@@ -553,9 +553,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     loadRealData()
       .catch((err) => { console.error('loadRealData failed:', err); logClientError(`loadRealData failed: ${err}`, 'app-context', 'error'); toast.error('Failed to load some data. Please refresh the page.') })
       .finally(() => setLoading(false))
-    // Request browser notification permission (non-blocking)
-    requestNotificationPermission()
-
     // Start retry scheduler for failed notifications
     import('@/lib/notificationRetry').then(({ startRetryScheduler }) => startRetryScheduler())
 

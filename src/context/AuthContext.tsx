@@ -313,6 +313,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signOut = useCallback(async (opts?: { scope?: 'local' | 'global' | 'others' }) => {
+    if (opts?.scope !== 'others') {
+      await Promise.race([
+        import('@/lib/push').then((m) => m.disablePush()).catch(() => false),
+        new Promise((resolve) => setTimeout(resolve, 3000)),
+      ])
+    }
     try {
       await supabase.auth.signOut(opts?.scope ? { scope: opts.scope } : undefined)
     } catch (err) {
