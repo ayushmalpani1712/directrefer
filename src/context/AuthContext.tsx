@@ -223,7 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signUp = useCallback(async (email: string, password: string, meta?: { full_name?: string; role?: string }) => {
-    if (password.length < 6) return { error: 'Password must be at least 6 characters' }
+    if (password.length < 8) return { error: 'Password must be at least 8 characters' }
     if (await isPwnedPassword(password)) return { error: 'This password has appeared in a data breach. Please choose a different one.' }
 
     const allowedRoles = ['job_seeker', 'professional', 'recruiter']

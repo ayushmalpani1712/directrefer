@@ -173,8 +173,8 @@ export default function Login() {
         }
       }
       if (isSignUp) {
-        if (password.length < 6) {
-          setError('Password must be at least 6 characters.')
+        if (password.length < 8) {
+          setError('Password must be at least 8 characters.')
           setLoading(false)
           return
         }
@@ -540,7 +540,7 @@ export default function Login() {
 
           <div className="mt-8 flex items-center justify-center gap-4">
             {[
-              { icon: Shield, label: 'SSO Protected' },
+              { icon: Shield, label: 'Encrypted connection' },
             ].map(({ icon: Icon, label }) => (
               <div key={label} className="flex items-center gap-1.5 text-[11px] text-slate-500">
                 <Icon className="h-3 w-3" />
