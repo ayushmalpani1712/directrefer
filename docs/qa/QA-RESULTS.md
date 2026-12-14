@@ -12,7 +12,7 @@
 | Browser automation | Playwright 1.62.1 (`npx playwright`, chromium at ms-playwright\chromium-1234) |
 | Supabase host | ecdqnysmosxmojhvxbdu.supabase.co |
 | Supabase env | ⚠️ SAME project ID as the dashboard screenshot labeled "main / PRODUCTION" — flagged to owner; owner responded by issuing Phase 1 → proceeded with test accounts only, read-only probes |
-| Accounts | owner provided none → repo e2e fixtures used: e2e-student@ / e2e-professional@ / e2e-recruiter@directrefer.test (TestPass123!) — password changed in C9, restored via auth admin API and sign-in verified |
+| Accounts | owner provided none → repo e2e fixtures used: e2e-student@ / e2e-professional@ / e2e-recruiter@directrefer.test (<redacted-test-password>) — password changed in C9, restored via auth admin API and sign-in verified |
 | Build check | not run — functional QA scope, no source changes made |
 
 ## Test map — routes from src/App.tsx (authoritative, lines 290-424)
@@ -178,14 +178,15 @@
 | ID | Check | Expected | Actual | Status |
 |---|---|---|---|---|
 | C1 | Login → own dashboard; refresh persists; "Log out" via account menu | `/job-seeker/dashboard` both times; logout → `/login` | as expected (default card = "Sign in as Job Seeker") | PASS |
-| C2 | Wrong password: error shown, stay on /login, correct retry works | inline error, no navigation, retry lands own dashboard | inline "Invalid email or password" (POST /auth/v1/token 400), stays `/login`, retry → `/job-seeker/dashboard` | PASS (countdown aspect → BUG-002) |
+| C2 | Wrong password: error shown, stay on /login, correct retry works | inline error, no navigation, retry lands own dashboard | inline "Invalid email or password" (POST /auth/v1/token 400), stays `/login`, retry → `/job-seeker/dashboard` | PASS |
+| C2b | Brute-force protection: after repeated wrong passwords show attempts countdown, then 15-min lockout rejecting the correct password | "4 attempts remaining" on attempt 1; after 5 → "Too many failed attempts. Account locked for 15 minutes."; correct password rejected while locked | all 5 attempts show plain "Invalid email or password" (no countdown, no lock message); `localStorage["dr_login_attempts:…"]` never written (null); correct password immediately after 5 failures → **logged in** at `/job-seeker/dashboard` | **FAIL → BUG-002 (HIGH)** |
 | C3 | Role-card mismatch (Professional card + student creds), then reselect own role | mismatch error, stay on /login; reselect → own dashboard | error "This is a Job Seeker account — it can't open the Referrer workspace…", stays `/login`; Job Seeker card → `/job-seeker/dashboard`; logout works | PASS (label wording → BUG-003) |
 | C4 | Signup validation: empty / short password / malformed email (no account may be created) | inline errors; malformed email rejected client-side; 0 accounts | empty → "Please enter email and password."; 'abc' → "Password must be at least 6 characters."; malformed → native constraint (checkValidity=false, 0 POST /auth/v1/signup); admin API confirms 0 accounts created | PASS (valid signup BLOCKED → C12) |
 | C5 | Forgot-password UI: empty + invalid email (no mail may be sent) | toasts; 0 reset requests | toasts "Please enter your email" / "Please enter a valid email address"; native block for malformed; 0 POST /api/forgot-password | PASS (valid send BLOCKED → C12) |
 | C6 | Google button starts OAuth flow (completion forbidden) | navigates to Google | captured `accounts.google.com/...` (Google then rejects localhost redirect: redirect_uri_mismatch — local-env limitation) | PASS (initiation only) |
 | C7 | LinkedIn button starts OAuth flow (completion forbidden) | leaves localhost to provider | captured `linkedin.com/uas/login?session_redirect=…` | PASS (initiation only) |
 | C8 | Idle auto-logout (Playwright clock: fast-forward 30m / 35m) | warning modal at 30m, signed out at 35m | "Session Expiring" visible after 30m; after 35m → `/login` | PASS |
-| C9 | Settings → Security password change: 3 error paths, success, re-login, restore | error toasts then "Password updated"; new password works; fixture restored | toasts "Current password is incorrect" / "New passwords do not match" / "New password must be at least 6 characters" / "Password updated"; re-login with new pw → own dashboard; restored `TestPass123!` via auth admin API, sign-in verified (200) | PASS |
+| C9 | Settings → Security password change: 3 error paths, success, re-login, restore | error toasts then "Password updated"; new password works; fixture restored | toasts "Current password is incorrect" / "New passwords do not match" / "New password must be at least 6 characters" / "Password updated"; re-login with new pw → own dashboard; restored `<redacted-test-password>` via auth admin API, sign-in verified (200) | PASS |
 | C10 | Role-card label consistency | card, button and messages use one name | card "Professional" but button "Sign in as Referrer" and error "…the Referrer workspace… create a Referrer account" (no card by that name) | **FAIL → BUG-003 (LOW)** |
 | C11 | Admin login + Admin view-as | admin dashboard; view-as switches role | — | **BLOCKED** (no admin credentials exist; admin is Google-OAuth-only and completing real Google login is forbidden) |
 | C12 | Rule-blocked sub-checks: valid signup creation, valid forgot-password send, Google/LinkedIn OAuth completion, irreversible password-change edge cases | — | — | **BLOCKED** (would create accounts / send real email / complete real OAuth / irreversible mutation) |
@@ -352,4 +353,46 @@ Area 12 totals: **1 PASS / 4 FAIL / 0 BLOCKED** (shots: `P2J-J1-desktop-1280.png
 | K2b | Logged-in viewer **without** an accepted referral (recruiter account): contact unlock must stay closed | no email rendered | recruiter session → same profile: **emails on page `[]`** (gate holds in both directions; "Contact Information" heading renders but locked content shows no address); shot `P2K-K2b-recruiter-noaccept-1280.png` | PASS |
 | K3 | 4xx hygiene for both viewer states | no non-allowlisted 4xx | anonymous + student + recruiter sessions: 0 non-allowlisted 4xx (2×400 on `/referrals?…status=in.(…,closed)` = known BUG-004 enum noise, allowlisted) | PASS |
 
-Area 13 totals: **4 PASS / 0 FAIL / 0 BLOCKED** (shots: `P2K-K1-…`, `P2K-K2-…`, `P2K-K2b-recruiter-noaccept-1280.png`; evidence: `p2k-results.json`, `p2k2-results.json`; initial K2 script FAIL overturned after source verification of the accepted-referral unlock)
+Area 13 totals: **4 PASS / 0 FAIL / 0 BLOCKED** (shots: `P2K-K1-anon-1280.png`, `P2K-K1-anon-390.png`, `P2K-K2-student-1280.png`, `P2K-K2-student-390.png`, `P2K-K2b-recruiter-noaccept-1280.png`; evidence: `p2k-results.json`, `p2k2-results.json`; initial K2 script FAIL overturned after source verification of the accepted-referral unlock)
+
+### Phase 2 — Area 14: Role isolation — RequireRole redirects, shared utility routes, admin guard (p2l + p2l2 re-run, 1280px)
+
+| ID | Check | Expected | Actual | Status |
+|---|---|---|---|---|
+| L1 | Student hitting professional/recruiter/admin routes — 15 probes incl. `/admin/overview`, `/admin/users`, `/recruiter/screening`, `/recruiter/screening/analytics` — plus own-dashboard sanity | every foreign route redirects to `/job-seeker`; own shell intact | first run used a fixed 1800ms sleep and false-flagged 8 routes (timing artifact — Vite dev page-load variance) → **re-run with `waitForURL` (12s): 15/15 REDIRECT to `/job-seeker`**, own dashboard renders with own nav marker; admin routes correctly bounce a non-admin | PASS |
+| L2 | Professional hitting student/recruiter/admin routes — 15 probes incl. `/job-seeker/screening/:jobId`, `/job-seeker/screening-results/:jobId`, `/job-seeker/bookmarks`, `/recruiter/screening`, `/admin/overview` | 15/15 redirect to `/professional`; own routes render | **15/15 REDIRECT to `/professional`**; own dashboard ✓; own `/professional/professionals` renders cards | PASS |
+| L3 | Recruiter hitting student/pro/admin routes — 12 probes incl. `/job-seeker/screening/:jobId`, `/professional/referrals`, `/admin/overview` | 12/12 redirect to `/recruiter`; own routes render | **12/12 REDIRECT to `/recruiter`**; own dashboard ✓ | PASS |
+| L4 | 4xx hygiene across all isolation probes | no non-allowlisted 4xx | 2× **406** `GET profiles_job_seeker?select=*&user_id=eq.<pro>` — page-pinned `@/professional/professionals` (own FindProfessionals mount; only session that rendered it) → root-caused and filed **BUG-025**; all other 4xx allowlisted (BUG-004 `/referrals?…closed` enum noise) | **FAIL → BUG-025 (LOW)** |
+| L5 | Shared utility routes under foreign prefixes (messages/notifications/settings/activity/analytics/help — 11 probes): no cross-role data access; shell consistent with the viewer | viewer's own data + viewer's own chrome | **content: own-data ✓, 0 cross-role data exposure** (routes are explicitly "Shared routes (all authenticated roles)", App.tsx:397-422 — stays by design); **chrome: FAIL** — shell impersonates the URL role: student at `/professional/help` renders the professional sidebar, "Referrer" chip, "E2E Test Student / Referrer" card, "Professional" breadcrumb; own-nav marker absent on all 11 probes → **BUG-026** | **FAIL → BUG-026 (LOW)** |
+
+Area 14 totals: **3 PASS / 2 FAIL / 0 BLOCKED** (42 foreign-route redirects verified across 3 roles; shots: `P2L2-L1-stu-1280.png` (BUG-026 evidence), `P2L2-L2-pro-1280.png`, `P2L2-L3-rec-1280.png`, first-run `P2L-L1/L2/L3-*.png` retained; evidence: `p2l-results.json` (superseded fixed-sleep run), `p2l2-results.json`)
+
+### Phase 2 — Area 15: Cross-cutting layout sweep — overflow, breakpoints, mobile shots (p2m, 360/430/768/1280 + 390)
+
+| ID | Check | Expected | Actual | Status |
+|---|---|---|---|---|
+| M1 | Horizontal-overflow sweep: 13 pages (dashboard, browse-jobs, job-detail, applications, professionals, referrals, messages, notifications, bookmarks, job-alerts, analytics, help, settings) × {360, 430, 768, 1280} — `documentElement.scrollWidth` vs `innerWidth` + clipped-element capture | no horizontal page scroll at any viewport | **0 overflow rows of 52** — every page clean at all 4 viewports (also no `clipped` offenders recorded; per-container strips like the known BUG-009 tab clip don't grow the document) | PASS |
+| M2 | Breakpoint structure: fixed bottom-nav visible @390 and absent @1280; topbar search present at both | bottom nav mobile-only; search on both | @390: exactly 1 fixed nav, `bottom=844, h=61` (bottom nav) ✓; @1280: only a static nav + a fixed nav with `h=0, visible=false` (bottom nav hidden, no false positive) ✓; topbar search input: 1 @390, 2 @1280 (topbar + browse-jobs page search) ✓ | PASS |
+| M3 | 390px screenshot set: dashboard, referrals, messages, analytics, help, job-detail | 6 shots captured | 6/6 `P2M-M3-<page>-390.png` captured | PASS |
+| M4 | 4xx hygiene during the sweep | no non-allowlisted 4xx | 0 non-allowlisted 4xx (allowlist: BUG-004 `/referrals?` enum noise, `rpc/can_vouch|create_vouch`, V2 probes) | PASS |
+
+Area 15 totals: **4 PASS / 0 FAIL / 0 BLOCKED** (shots: `P2M-M3-dashboard-390.png`, `P2M-M3-referrals-390.png`, `P2M-M3-messages-390.png`, `P2M-M3-analytics-390.png`, `P2M-M3-help-390.png`, `P2M-M3-job-detail-390.png`; evidence: `p2m-results.json` + `layout` 52 rows)
+
+### Phase 2 totals (Areas 1–15)
+
+| Status | Count |
+|---|---|
+| PASS | 42 |
+| FAIL | 19 rows → 21 distinct bugs (BUG-005…BUG-020, BUG-022…BUG-026); BUG-021 filed additionally from the Area 12 root-cause note (the Area 9 G2 403) |
+| BLOCKED rows | 0 (sub-checks BLOCKED inline: Area 11 I5/I6/I7 security/workspace/role-switch interactions) |
+| UNTESTED | 0 |
+
+### Grand totals (Phase 1 + Phase 2)
+
+| Status | Count |
+|---|---|
+| PASS | 68 |
+| FAIL | 23 |
+| BLOCKED | 2 (Phase 1: admin view-as, rule-blocked sub-checks) |
+| UNTESTED | 0 |
+| Bugs filed | BUG-001 … BUG-026 (26) |
