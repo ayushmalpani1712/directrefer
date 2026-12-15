@@ -10,14 +10,14 @@ export const dsButtonVariants = cva(
     variants: {
       variant: {
         primary: 'ds-primary text-white',
-        secondary: 'border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.025] text-foreground shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.07)] hover:border-white/20 hover:from-white/[0.1]',
+        secondary: 'border border-[hsl(var(--app-line-strong,240_4%_20%))] bg-[hsl(var(--app-raised,240_4%_9%))] text-foreground hover:bg-[hsl(240_4%_12%)]',
         ghost: 'text-muted-foreground hover:bg-[hsl(var(--surface-hover))] hover:text-foreground',
         danger: 'border border-error/30 bg-error/10 text-error hover:bg-error/15',
         link: 'h-auto px-0 text-primary underline-offset-4 hover:underline active:scale-100',
       },
       size: {
         sm: 'h-9 px-3 text-body-sm',
-        md: 'h-11 px-4 text-sm md:h-10',
+        md: 'h-11 px-4 text-sm md:h-9 md:px-3.5 md:text-[13.5px]',
         lg: 'h-12 px-6 text-base',
         icon: 'size-11 md:size-10',
         'icon-sm': 'size-9',

@@ -16,18 +16,14 @@ export function StatTile({ label, value, hint, icon: Icon, href, className }: St
   const body = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-body-sm font-medium text-muted-foreground">{label}</p>
-        {Icon && (
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-primary/[0.12] text-primary ring-1 ring-inset ring-primary/20" aria-hidden>
-            <Icon className="size-4" />
-          </span>
-        )}
+        <p className="truncate text-[13px] font-medium text-muted-foreground">{label}</p>
+        {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden />}
       </div>
-      <p className="tabular mt-3 font-display text-[30px] font-bold leading-none tracking-[-0.03em] text-foreground md:text-[36px]">{value}</p>
-      {hint && <p className="mt-2 truncate text-xs text-muted-foreground">{hint}</p>}
+      <p className="tabular mt-2 text-[26px] font-semibold leading-none tracking-[-0.02em] text-foreground">{value}</p>
+      {hint && <p className="mt-1.5 truncate text-xs text-muted-foreground">{hint}</p>}
     </>
   )
-  const cls = cn('surface stat-tile block p-4 md:p-5', href && 'surface-interactive focus-ring', className)
+  const cls = cn('surface block p-4', href && 'surface-interactive focus-ring', className)
   return href ? <Link to={href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>
 }
 
