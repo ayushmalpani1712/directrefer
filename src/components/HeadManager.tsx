@@ -138,7 +138,7 @@ export function HeadManager() {
 
     setMeta('description', meta.description)
     setMeta('robots', robotsValue)
-    setMeta('theme-color', '#000000')
+    setMeta('theme-color', '#0A0A0F')
 
     setProperty('og:title', fullTitle)
     setProperty('og:description', meta.description)
