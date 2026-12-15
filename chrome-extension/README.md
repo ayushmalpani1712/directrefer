@@ -1,57 +1,41 @@
 # DirectRefer Chrome Extension
 
-Get verified employee referrers at top Indian tech companies — right from LinkedIn and Naukri.
+When you open a job on LinkedIn or Naukri, a small panel shows how many DirectRefer professionals at that company are open to referral requests. It links to the company's DirectRefer page.
 
-## Prerequisites
+It only counts professionals who chose to appear in search (`show_on_find`) and are open to referrals (`open_for_referrals`).
 
-Run the SQL migration in Supabase SQL Editor to allow the extension to read referrer data:
+## Setup
+
+1. Copy `config.example.js` to `config.js` and fill in the Supabase project URL and anon key. `config.js` is git-ignored.
+2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and choose this folder.
+
+The extension reads `profiles_professional` with the anon key, the same read the site's sitemap build uses.
+
+## Test
 
 ```
-fix-extension-rls.sql
+npx playwright test -c playwright.extension.config.ts
 ```
 
-This adds a public read policy for `profiles_professional` so the extension (using the anon key) can query referrers per company.
-
-## Install (Developer Mode)
-
-1. Open `chrome://extensions`
-2. Enable **Developer mode** (top right toggle)
-3. Click **Load unpacked**
-4. Select the `chrome-extension/` folder
-5. The DirectRefer icon appears in your toolbar
-
-## How It Works
-
-- Visit a job listing on **LinkedIn** or **Naukri**
-- The extension detects the company name
-- A sidebar appears showing how many verified referrers are available on DirectRefer
-- Click **Request a Referral** to go to the company's referral page on DirectRefer
-
-## Create Icons
-
-Before publishing to Chrome Web Store, generate PNG icons:
-
-1. Open `icons/create-icons.html` in a browser
-2. Right-click each canvas → Save as PNG
-3. Save as `icon16.png`, `icon48.png`, `icon128.png`
-
-Or use any 16x16, 48x48, 128x128 PNG files.
+The test loads the unpacked extension in Chromium with a stub Supabase and a stub job page. It checks:
+- the panel appears with the right count and link;
+- a company name containing HTML is shown as text;
+- the manifest's files and icons exist.
 
 ## Files
 
 ```
-manifest.json      — Extension config (Manifest V3)
-content.js         — Runs on LinkedIn/Naukri, detects company, fetches referrers
-content.css        — Sidebar styles
-popup.html         — Extension popup UI
-popup.js           — Popup logic
-background.js      — Service worker
-icons/             — Extension icons (add your own PNGs)
+manifest.json      Manifest V3; loads config.js before content.js
+config.example.js  Template for config.js
+content.js         Detects the company on job pages and shows the panel
+content.css        Panel styles
+popup.html/js      Toolbar popup
+background.js      Service worker
+icons/             16, 32, 48 and 128 px icons from the site's app icon
 ```
 
 ## Privacy
 
-- No data is collected or tracked
-- The extension only reads the company name from job pages
-- Referrer data comes from DirectRefer's public Supabase API
-- No browsing history is stored
+- Reads only the company name on job pages.
+- Sends only that name to DirectRefer's database to get a count.
+- Stores nothing except whether you hid the panel.

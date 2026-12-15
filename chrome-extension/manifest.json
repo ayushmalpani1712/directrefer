@@ -1,16 +1,18 @@
 {
   "manifest_version": 3,
   "name": "DirectRefer — Job Referrals",
-  "version": "1.0.0",
-  "description": "Find verified employee referrers at top Indian tech companies. Get referred, get hired.",
-  "permissions": ["activeTab", "storage"],
-  "host_permissions": [
-    "https://ecdqnysmosxmojhvxbdu.supabase.co/*",
-    "https://www.linkedin.com/*",
-    "https://www.naukri.com/*"
+  "version": "1.1.0",
+  "description": "See how many DirectRefer professionals at a company are open to referrals while you browse jobs on LinkedIn and Naukri.",
+  "permissions": [
+    "storage"
   ],
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
   },
   "content_scripts": [
     {
@@ -18,12 +20,23 @@
         "https://www.linkedin.com/jobs/*",
         "https://www.naukri.com/*"
       ],
-      "js": ["content.js"],
-      "css": ["content.css"],
+      "js": [
+        "config.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_idle"
     }
   ],
   "background": {
     "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   }
 }
