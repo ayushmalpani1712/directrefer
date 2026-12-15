@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { BadgeCheck, Bookmark, BookmarkCheck, Building2, MapPin, Search, SlidersHorizontal, Users, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, EmptyState, FilterBar, Modal, NativeSelect, PageHeader, Skeleton, Surface } from '@/components/ds'
+import { Button, EmptyState, FilterBar, Modal, NativeSelect, PageHeader, Skeleton, SkillChips, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { MatchScore } from '@/components/MatchScore'
 import { FacetPicker, facetOptions } from '@/components/search/FacetPicker'
@@ -53,20 +53,13 @@ export const ProfessionalCard = memo(function ProfessionalCard({ p, matchResult 
       </div>
 
       {(p.location || p.yearsExp > 0) && (
-        <p className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
-          {p.location && <span className="inline-flex items-center gap-1"><MapPin className="size-3" aria-hidden />{p.location}</span>}
-          {p.yearsExp > 0 && <span>{p.yearsExp} yr{p.yearsExp === 1 ? '' : 's'} experience</span>}
+        <p className="mt-3 flex min-w-0 items-center gap-3 text-xs text-muted-foreground">
+          {p.location && <span className="inline-flex min-w-0 items-center gap-1"><MapPin className="size-3 shrink-0" aria-hidden /><span className="truncate">{p.location}</span></span>}
+          {p.yearsExp > 0 && <span className="shrink-0">{p.yearsExp} yr{p.yearsExp === 1 ? '' : 's'} experience</span>}
         </p>
       )}
 
-      {p.skills.length > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Skills">
-          {p.skills.slice(0, 4).map((s) => (
-            <li key={s} className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">{s}</li>
-          ))}
-          {p.skills.length > 4 && <li className="rounded-md px-1 py-0.5 text-xs text-muted-foreground">+{p.skills.length - 4}</li>}
-        </ul>
-      )}
+      <SkillChips skills={p.skills} max={4} className="mt-3" />
 
       <div className="flex-1" />
 

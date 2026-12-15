@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Bookmark, BookmarkCheck, MapPin, MessageSquare, Search, Target, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, EmptyState, FilterBar, NativeSelect, PageHeader, Skeleton, Surface } from '@/components/ds'
+import { Button, EmptyState, FilterBar, NativeSelect, PageHeader, Skeleton, SkillChips, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { useApp } from '@/context/AppContext'
@@ -141,7 +141,7 @@ export default function TalentSearch() {
                     </div>
 
                     <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-                      {c.location && <span className="inline-flex items-center gap-1"><MapPin className="size-3" aria-hidden />{c.location}</span>}
+                      {c.location && <span className="inline-flex min-w-0 max-w-full items-center gap-1"><MapPin className="size-3 shrink-0" aria-hidden /><span className="truncate">{c.location}</span></span>}
                       <span className={cn('rounded-full px-2 py-0.5', c.source === 'Referral' ? 'bg-primary/10 text-primary' : 'bg-muted')}>{c.source}</span>
                       {c.matchScore > 0 && (
                         <span className={cn('inline-flex items-center gap-1 font-medium', c.matchScore >= 70 ? 'text-success' : c.matchScore >= 40 ? 'text-warning' : '')}>
@@ -151,17 +151,10 @@ export default function TalentSearch() {
                     </p>
 
                     {c.matchReasons.length > 0 && (
-                      <p className="mt-2 text-xs text-muted-foreground">{c.matchReasons.slice(0, 2).join(' · ')}</p>
+                      <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{c.matchReasons.slice(0, 2).join(' · ')}</p>
                     )}
 
-                    {c.skills.length > 0 && (
-                      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Skills">
-                        {c.skills.slice(0, 6).map((s) => (
-                          <li key={s} className={cn('rounded-md px-2 py-0.5 text-xs', mySkills.has(s.toLowerCase()) ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground')}>{s}</li>
-                        ))}
-                        {c.skills.length > 6 && <li className="px-1 py-0.5 text-xs text-muted-foreground">+{c.skills.length - 6}</li>}
-                      </ul>
-                    )}
+                    <SkillChips skills={c.skills} max={4} highlight={mySkills} className="mt-3" />
 
                     <div className="flex-1" />
                     {!self && (
