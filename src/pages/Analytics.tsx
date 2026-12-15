@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
+import { pageRole } from '@/lib/viewRole'
+import { useLocation } from 'react-router'
 import { LazyArea, LazyAreaChart, LazyBar, LazyBarChart, LazyCartesianGrid, LazyCell, LazyFunnel, LazyFunnelChart, LazyLabelList, LazyLegend, LazyLine, LazyLineChart, LazyPie, LazyPieChart, LazyResponsiveContainer, LazyTooltip, LazyXAxis, LazyYAxis } from '@/components/Charts'
 import { BarChart3, Calendar, CheckCheck, Download, Send, Target, TrendingUp, Trophy, Users, CheckCircle, XCircle, Clock } from 'lucide-react'
 import { toast } from 'sonner'
@@ -353,7 +355,9 @@ function RecruiterAnalytics({ range }: { range: DateRange }) {
 }
 
 export default function Analytics() {
-  const { role, loading } = useApp()
+  const { role: ownRole, viewingAs, loading } = useApp()
+  const { pathname } = useLocation()
+  const role = pageRole(pathname, ownRole, viewingAs)
   const [range, setRange] = useState<DateRange>(() => {
     const { from, to } = getPresetRange('6m')
     return { preset: '6m', from, to }
