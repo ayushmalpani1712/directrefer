@@ -250,7 +250,7 @@ The app code is safe to deploy before the migrations; features that need them st
 
 ## 9. Decisions I made on your behalf
 
-Every decision is in `.superpowers/sdd/2026-12-15-premium-upgrade/progress.md` (lines starting `Ruling:`), with what it costs if wrong. The ones you're most likely to care about:
+Every decision is listed in [rulings.md](rulings.md), with what it costs if wrong. The ones you're most likely to care about:
 
 - **Features removed or reduced:**
   - The professional's "Share on LinkedIn" in the inbox. It posted "I've been referred by…" in the professional's own voice. The candidate's share button stays.
