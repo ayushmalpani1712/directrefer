@@ -53,11 +53,17 @@ export default function StudentDashboard() {
             ? `${stats.active} request${stats.active === 1 ? '' : 's'} waiting on a professional.`
             : 'Find someone at a company you want to join and ask for a referral.'
         }
-        actions={
+        actions={<>
+          <Button asChild variant="ghost">
+            <Link to="/job-seeker/applications">Applications</Link>
+          </Button>
+          <Button asChild variant="secondary">
+            <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
+          </Button>
           <Button asChild>
             <Link to="/job-seeker/professionals"><Search className="size-4" aria-hidden /> Find professionals</Link>
           </Button>
-        }
+        </>}
       />
 
       <OnboardingChecklist

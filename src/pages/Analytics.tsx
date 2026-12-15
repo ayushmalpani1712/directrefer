@@ -3,10 +3,11 @@ import { LazyArea, LazyAreaChart, LazyBar, LazyBarChart, LazyCartesianGrid, Lazy
 import { BarChart3, Calendar, CheckCheck, Download, Send, Target, TrendingUp, Trophy, Users, CheckCircle, XCircle, Clock } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { SectionHeader, StatCard } from '@/components/ui-kit'
+import { StatCard } from '@/components/ui-kit'
+import { PageHeader } from '@/components/ds'
+import { studentReferralStats } from '@/lib/studentStats'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/AppContext'
-import { PIPELINE_STAGES } from '@/data/constants'
 import { DateRangeSelector, type DateRange, getPresetRange } from '@/components/analytics/DateRangeSelector'
 import { ChartCard, ChartCardGrid } from '@/components/analytics/ChartCard'
 import { EmptyChart } from '@/components/analytics/EmptyChart'
@@ -36,6 +37,7 @@ function StudentAnalytics({ range }: { range: DateRange }) {
   const [totalAppsVal, setTotalAppsVal] = useState(0)
   const [acceptRateVal, setAcceptRateVal] = useState(0)
   const [reviewConvVal, setReviewConvVal] = useState(0)
+  const [acceptedVal, setAcceptedVal] = useState(0)
   const [conversion, setConversion] = useState<{ name: string; value: number; fill: string }[]>([
     { name: 'Pending', value: 0, fill: 'hsl(38 92% 50%)' },
     { name: 'Accepted', value: 0, fill: 'hsl(160 84% 39%)' },
@@ -62,40 +64,26 @@ function StudentAnalytics({ range }: { range: DateRange }) {
 
       if (!rows) return
 
-      const total = rows.length
-      const accepted = rows.filter((r) => r.status === 'accepted').length
-      const pending = rows.filter((r) => r.status === 'pending').length
-      const rejected = rows.filter((r) => r.status === 'rejected').length
-      const inReview = rows.filter((r) => r.pipeline_stage === 'under_review').length
+      const st = studentReferralStats(rows)
 
-      setTotalAppsVal(total)
-      setAcceptRateVal(total > 0 ? Math.round((accepted / total) * 100) : 0)
-      setReviewConvVal(total > 0 ? Math.round((inReview / total) * 100) : 0)
+      setTotalAppsVal(st.total)
+      setAcceptRateVal(st.acceptRate)
+      setAcceptedVal(st.accepted)
+      setReviewConvVal(st.reviewRate)
 
       setConversion([
-        { name: 'Pending', value: pending, fill: 'hsl(38 92% 50%)' },
-        { name: 'Accepted', value: accepted, fill: 'hsl(160 84% 39%)' },
-        { name: 'In Review', value: inReview, fill: 'hsl(227 77% 56%)' },
-        { name: 'Declined', value: rejected, fill: 'hsl(350 89% 60%)' },
+        { name: 'Waiting', value: Math.max(0, st.waiting - st.inReview), fill: 'hsl(38 92% 50%)' },
+        { name: 'Accepted', value: st.accepted, fill: 'hsl(160 84% 39%)' },
+        { name: 'In Review', value: st.inReview, fill: 'hsl(227 77% 56%)' },
+        { name: 'Declined', value: st.declined, fill: 'hsl(350 89% 60%)' },
       ])
 
-      const stageCounts: Record<string, number> = {}
-      for (const r of rows) {
-        const stage = r.pipeline_stage || 'request_sent'
-        stageCounts[stage] = (stageCounts[stage] || 0) + 1
-      }
-
-      setPipelineData(
-        PIPELINE_STAGES.map((s) => ({
-          name: s.label,
-          count: stageCounts[s.key] || 0,
-        }))
-      )
+      setPipelineData(st.pipeline.map(({ name, count }) => ({ name, count })))
 
       setStatusBreakdown([
-        { name: 'Pending', value: pending, fill: 'hsl(38 92% 50%)' },
-        { name: 'Accepted', value: accepted, fill: 'hsl(160 84% 39%)' },
-        { name: 'Declined', value: rejected, fill: 'hsl(350 89% 60%)' },
+        { name: 'Waiting', value: st.waiting, fill: 'hsl(38 92% 50%)' },
+        { name: 'Accepted', value: st.accepted, fill: 'hsl(160 84% 39%)' },
+        { name: 'Declined', value: st.declined, fill: 'hsl(350 89% 60%)' },
       ])
     } catch (err) {
       console.error('Failed to load student analytics:', err)
@@ -117,7 +105,7 @@ function StudentAnalytics({ range }: { range: DateRange }) {
         <StatCard icon={Send} label="Total applications" value={totalApps.value} delta={totalApps.delta} />
         <StatCard icon={CheckCheck} label="Referral accept rate" value={`${acceptRate.value}%`} delta={acceptRate.delta} />
         <StatCard icon={Calendar} label="Review conversion" value={`${reviewConv.value}%`} delta={reviewConv.delta} />
-        <StatCard icon={Trophy} label="Accepted referrals" value={acceptRate.value} />
+        <StatCard icon={Trophy} label="Accepted referrals" value={acceptedVal} />
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <ChartCardGrid title="Weekly activity" data={studentWeekly.map((w) => ({ week: w.label, ...w }))} filename="student-weekly" span="lg:col-span-2">
@@ -394,18 +382,17 @@ export default function Analytics() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <SectionHeader
-          title="Analytics"
-          subtitle={role === 'student' ? 'Your job-search performance at a glance' : role === 'professional' || role === 'admin' ? 'Your referral impact, measured' : 'Hiring performance across every stage'}
-        />
-        <div className="flex items-center gap-2">
+      <PageHeader
+        className="mb-0 md:mb-0"
+        title="Analytics"
+        description={role === 'student' ? 'Your job-search performance at a glance' : role === 'professional' || role === 'admin' ? 'Your referral impact, measured' : 'Hiring performance across every stage'}
+        actions={<>
           <Button variant="outline" size="sm" className="rounded-full" onClick={handleExport}>
-            <Download className="mr-1.5 h-3.5 w-3.5" /> Export
+            <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Export
           </Button>
           <DateRangeSelector value={range} onChange={setRange} />
-        </div>
-      </div>
+        </>}
+      />
       {noData ? (
         <EmptyState
           icon={BarChart3}

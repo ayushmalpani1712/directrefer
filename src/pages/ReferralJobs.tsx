@@ -10,6 +10,7 @@ import { Button, EmptyState, FilterBar, PageHeader, Skeleton, StatusBadge, Surfa
 import { Chip, CompanyChip } from '@/components/ui-kit'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { MatchScore } from '@/components/MatchScore'
+import { ReferralProgress } from '@/components/ReferralProgress'
 import { supabase } from '@/lib/supabase'
 import { applicationUrlSupported, professionalCollegeSupported } from '@/lib/db'
 import { SocialShareButtons } from '@/components/SocialShareButtons'
@@ -393,10 +394,13 @@ export default function ReferralJobs() {
                     <MatchExplanation job={job} skillsList={job.skillsList} studentSkills={studentSkills} />
 
                     {myRequest && (
-                      <div className="mt-3 flex items-center gap-2 text-xs">
-                        <span className="text-muted-foreground">Your request:</span>
-                        <StatusBadge status={myRequest.status} size="sm" />
-                      </div>
+                      <>
+                        <div className="mt-3 flex items-center gap-2 text-xs">
+                          <span className="text-muted-foreground">Your request:</span>
+                          <StatusBadge status={myRequest.status} size="sm" />
+                        </div>
+                        <ReferralProgress stage={myRequest.pipelineStage} />
+                      </>
                     )}
 
                     <div className="mt-4 flex flex-1 flex-wrap items-end gap-2">

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 import { SkeletonCard } from '@/components/ui/skeleton'
-import { Chip, CompanyChip, ReportDialog, Stars } from '@/components/ui-kit'
+import { Chip, CompanyChip, ReportDialog } from '@/components/ui-kit'
 import { useApp } from '@/context/AppContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { supabase } from '@/lib/supabase'
@@ -17,7 +17,7 @@ import { getBannerStyle } from '@/lib/utils'
 import NotFound from '@/pages/NotFound'
 
 interface RecruiterData {
-  user: { id: string; slug?: string; full_name: string; avatar_url?: string; linkedin?: string }
+  user: { id: string; slug?: string; full_name: string; avatar_url?: string; linkedin?: string; verified?: boolean }
   company_name: string
   hiring_department: string
   company_size: string
@@ -65,7 +65,7 @@ export default function RecruiterPublic() {
         }
         const { data: userData } = await supabase
           .from('public_profiles')
-          .select('id, full_name, slug, banner_theme')
+          .select('id, full_name, slug, banner_theme, verified')
           .eq('id', userId)
           .maybeSingle()
         if (!userData) {
@@ -76,8 +76,8 @@ export default function RecruiterPublic() {
         setRecruiter({
           user: userData as RecruiterData['user'],
           company_name: profile.company_name ?? 'Company',
-          hiring_department: profile.hiring_department ?? 'Technology',
-          company_size: profile.company_size ?? '50-100',
+          hiring_department: profile.hiring_department ?? '',
+          company_size: profile.company_size ?? '',
           company_website: profile.company_website ?? '',
           company_description: profile.company_description ?? '',
           benefits: Array.isArray(profile.benefits) ? profile.benefits : [],
@@ -132,10 +132,10 @@ export default function RecruiterPublic() {
                   <h1 className="font-display flex items-center gap-2 text-2xl font-bold tracking-tight truncate">
                     {c.company_name} <BadgeCheck className="h-5.5 w-5.5 text-sky-500 shrink-0" />
                   </h1>
-                  <div className="mt-0.5 text-sm text-muted-foreground">{c.hiring_department}</div>
+                  {c.hiring_department && <div className="mt-0.5 text-sm text-muted-foreground">{c.hiring_department}</div>}
                   <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1"><Building2 className="h-3.5 w-3.5" /> {c.hiring_department}</span>
-                    <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {c.company_size} employees</span>
+                    {c.hiring_department && <span className="flex items-center gap-1"><Building2 className="h-3.5 w-3.5" aria-hidden="true" /> {c.hiring_department}</span>}
+                    {c.company_size && <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" aria-hidden="true" /> {c.company_size} employees</span>}
                     {c.company_website && (
                       <a href={`https://${c.company_website}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary hover:underline">
                         <Globe className="h-3.5 w-3.5" /> {c.company_website}
@@ -210,27 +210,19 @@ export default function RecruiterPublic() {
                 <div className="text-lg font-bold text-primary">{activeJobs.length}</div>
                 <div className="text-[11px] text-muted-foreground">Active jobs</div>
               </div>
-              <div className="rounded-xl bg-muted/50 p-3 text-center">
-                <div className="text-lg font-bold text-primary">92%</div>
-                <div className="text-[11px] text-muted-foreground">Response rate</div>
-              </div>
-              <div className="rounded-xl bg-muted/50 p-3 text-center">
-                <div className="flex items-center justify-center gap-1 text-lg font-bold text-amber-500">
-                  <Stars value={4.5} /> 4.5
-                </div>
-                <div className="text-[11px] text-muted-foreground">Employer rating</div>
-              </div>
             </CardContent>
           </Card>
 
-          <Card className="border-primary/25 bg-gradient-to-br from-primary/[0.05] to-[var(--logo-fallback)]/[0.05]">
-            <CardContent className="p-5">
-              <div className="flex items-center gap-2 text-sm font-semibold"><BadgeCheck className="h-4 w-4 text-sky-500" /> Verified employer</div>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                Domain and incorporation verified. Verification lifts applicant trust scores by 41%.
-              </p>
-            </CardContent>
-          </Card>
+          {c.user.verified && (
+            <Card className="border-primary/25 bg-gradient-to-br from-primary/[0.05] to-[var(--logo-fallback)]/[0.05]">
+              <CardContent className="p-5">
+                <div className="flex items-center gap-2 text-sm font-semibold"><BadgeCheck className="h-4 w-4 text-sky-500" aria-hidden="true" /> Verified account</div>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                  This recruiter's account has been verified by DirectRefer.
+                </p>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>

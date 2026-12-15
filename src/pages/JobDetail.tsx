@@ -435,7 +435,11 @@ export default function JobDetailPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Badge variant="outline" className="border-emerald-500/25 bg-emerald-500/10 text-emerald-500 text-xs">Active</Badge>
+                {job.status === 'active' ? (
+                  <Badge variant="outline" className="border-emerald-500/25 bg-emerald-500/10 text-emerald-500 text-xs">Active</Badge>
+                ) : (
+                  <Badge variant="outline" className="text-xs capitalize text-muted-foreground">{job.status.replace(/_/g, ' ')}</Badge>
+                )}
                 <Button
                   variant="outline"
                   size="icon"

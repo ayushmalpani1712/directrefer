@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { motion } from 'framer-motion'
 import {
   Briefcase, FileText, BadgeCheck, Award, Download, Pencil,
-  Linkedin, Github, Globe, MapPin, Shield, Target, Activity, ClipboardCheck,
+  Linkedin, Github, Globe, MapPin,
   CheckCircle2, Circle,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -23,7 +23,7 @@ import { usePageLoading } from '@/hooks/usePageLoading'
 import { useProfileDraft, draftDiffers } from '@/hooks/useProfileDraft'
 import { useMobile } from '@/hooks/use-mobile'
 import { uploadResume, deleteResume } from '@/lib/db'
-import { TrustBadge, TrustScoreBar } from '@/components/TrustBadge'
+import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { cn } from '@/lib/utils'
 
 import { ProfileHeader } from '@/components/profile/ProfileHeader'
@@ -394,7 +394,6 @@ export default function StudentProfile() {
                     />
                   ) : s.name}
                 </h1>
-                <TrustBadge tier="verified" />
               </div>
               {editing ? (
                 <input
@@ -590,39 +589,11 @@ export default function StudentProfile() {
           </Tabs>
         </div>
 
-        <div className="pb-4">
-          <div className="rounded-xl border border-border p-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Shield className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-2xl font-bold tracking-tight">72</div>
-                <div className="text-xs text-muted-foreground">Trust Score</div>
-              </div>
-              <div className="ml-auto">
-                <TrustBadge tier="provisional" score={72} showScore />
-              </div>
-            </div>
-            <TrustScoreBar score={72} className="mt-3" />
-            <div className="mt-4 space-y-2.5">
-              {[
-                { icon: Target, label: 'Identity', value: '85%' },
-                { icon: Activity, label: 'Profile', value: '70%' },
-                { icon: ClipboardCheck, label: 'Activity', value: '65%' },
-                { icon: Shield, label: 'Screening', value: '60%' },
-              ].map(({ icon: Icon, label, value }) => (
-                <div key={label} className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{label}</span>
-                  </div>
-                  <span className="font-medium tabular-nums">{value}</span>
-                </div>
-              ))}
-            </div>
+        {user?.id && (
+          <div className="pb-4">
+            <TrustScoreHistory userId={user.id} />
           </div>
-        </div>
+        )}
 
         <div className="pb-6">
           <div className="rounded-xl border border-border p-4">

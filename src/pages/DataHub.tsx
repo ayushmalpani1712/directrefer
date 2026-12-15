@@ -1,3 +1,4 @@
+import { nextSort } from '@/lib/tableSort'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Link } from 'react-router'
 import {
@@ -187,13 +188,26 @@ function DataTable({ data, columns, searchPlaceholder = 'Search...' }: { data: R
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-4 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider ${col.sortable ? 'cursor-pointer hover:text-foreground' : ''}`}
-                  onClick={() => { if (col.sortable) { if (sortKey === col.key) setSortDir((d) => d === 'asc' ? 'desc' : 'asc') } else { setSortKey(col.key); setSortDir('asc') } }}
+                  scope="col"
+                  aria-sort={sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
+                  className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider"
                 >
-                  <span className="inline-flex items-center gap-1">
-                    {col.label}
-                    {sortKey === col.key && (sortDir === 'asc' ? ' ↑' : ' ↓')}
-                  </span>
+                  {col.sortable ? (
+                    <button
+                      type="button"
+                      className="focus-ring inline-flex items-center gap-1 rounded uppercase tracking-wider hover:text-foreground"
+                      onClick={() => {
+                        const next = nextSort({ key: sortKey ?? '', dir: sortDir }, col.key)
+                        setSortKey(next.key)
+                        setSortDir(next.dir)
+                      }}
+                    >
+                      {col.label}
+                      {sortKey === col.key && <span aria-hidden="true">{sortDir === 'asc' ? ' ↑' : ' ↓'}</span>}
+                    </button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1">{col.label}</span>
+                  )}
                 </th>
               ))}
             </tr>

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, BarChart3, CheckCircle2, Copy, Inbox, MessageSquare, Search, Send, Share2 } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Copy, Inbox, MessageSquare, Search, Send, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, EmptyState, PageHeader, SectionHeading, SkeletonRows, SkeletonTiles, StatGrid, StatTile, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { IncentiveTracker } from '@/components/IncentiveTracker'
+import { ProRequestsChart } from '@/components/dashboard/ProRequestsChart'
 import { ReferralRow, firstName, greeting } from '@/components/dashboard/parts'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -213,6 +214,8 @@ export default function ProfessionalDashboard() {
             )}
           </Surface>
 
+          <ProRequestsChart />
+
           {user?.id && <TrustScoreHistory userId={user.id} />}
           <IncentiveTracker />
         </div>
@@ -285,11 +288,6 @@ export default function ProfessionalDashboard() {
             )}
           </Surface>
 
-          <Link to="/professional/analytics" className="surface surface-interactive focus-ring flex items-center gap-3 p-4">
-            <BarChart3 className="size-5 text-muted-foreground" aria-hidden />
-            <span className="flex-1 text-sm font-medium">Requests over time</span>
-            <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
-          </Link>
         </div>
       </div>
     </div>
