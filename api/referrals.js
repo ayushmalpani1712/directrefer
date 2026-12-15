@@ -1,4 +1,5 @@
 import { handleCors, authenticate, requireRole, getServiceClient, success, created, error, parseBody, validateBody, CreateReferralSchema, UpdateReferralStatusSchema } from './_lib.js';
+import { referralStatusUpdate } from './_shared/referralStatus.js';
 
 async function listReferrals(req, res, params, profile) {
   const supabase = getServiceClient();
@@ -37,12 +38,13 @@ async function createReferral(req, res, body, profile) {
   if (existing) return error(res, 'Referral request already exists for this job', 409);
   const { data: referral, error: dbError } = await supabase.from('referrals').insert({
     requester_id: profile.id, professional_id: data.professional_id, job_id: data.job_id || null,
-    job_title: data.job_title, note: data.note || null, status: 'pending', progress: 15,
+    job_title: data.job_title, note: data.note || null, status: 'pending', pipeline_stage: 'requested', progress: 15,
   }).select().single();
   if (dbError) return error(res, dbError.message, 500);
   await supabase.from('notifications').insert({
     user_id: data.professional_id, type: 'referral_request', title: 'New referral request',
     description: `${profile.full_name} requested a referral for ${data.job_title}`,
+    entity_type: 'referral', entity_id: referral.id,
   });
   return created(res, referral);
 }
@@ -59,17 +61,17 @@ async function updateReferralStatus(req, res, refId, body, profile) {
   const { data, error: ve } = validateBody(UpdateReferralStatusSchema, body);
   if (ve) return error(res, 'Validation failed', 400, ve);
   const supabase = getServiceClient();
-  const { data: existing } = await supabase.from('referrals').select('requester_id, professional_id').eq('id', refId).single();
+  const { data: existing } = await supabase.from('referrals').select('requester_id, professional_id, status').eq('id', refId).single();
   if (!existing) return error(res, 'Referral not found', 404);
   if (profile.role !== 'admin' && existing.professional_id !== profile.id) return error(res, 'Not authorized', 403);
-  const progressMap = { pending: 15, accepted: 40, offered: 70, hired: 100, rejected: 0 };
-  const updateData = { status: data.status };
-  if (progressMap[data.status] !== undefined) updateData.progress = progressMap[data.status];
-  const { data: updated, error: dbError } = await supabase.from('referrals').update(updateData).eq('id', refId).select().single();
+  const change = referralStatusUpdate(data.status, existing.status);
+  if (!change.ok) return error(res, `Cannot move a ${existing.status} referral to ${data.status}`, 409);
+  const { data: updated, error: dbError } = await supabase.from('referrals').update(change.update).eq('id', refId).eq('status', existing.status).select().single();
   if (dbError) return error(res, dbError.message, 500);
   await supabase.from('notifications').insert({
-    user_id: existing.requester_id, type: data.status === 'accepted' ? 'referral_accepted' : 'referral_rejected',
-    title: `Referral ${data.status}`, description: `Your referral request has been ${data.status}`,
+    user_id: existing.requester_id, type: change.notificationType,
+    title: `Referral ${data.status.replace('_', ' ')}`, description: `Your referral request was updated: ${data.status.replace('_', ' ')}`,
+    entity_type: 'referral', entity_id: refId,
   });
   return success(res, updated);
 }

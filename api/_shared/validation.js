@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { REFERRAL_STATUS_VALUES } from './referralStatus.js';
 
 /**
  * Validate request body against a Zod schema.
@@ -59,7 +60,7 @@ export const CreateReferralSchema = z.object({
 });
 
 export const UpdateReferralStatusSchema = z.object({
-  status: z.enum(['accepted', 'rejected', 'offered', 'hired']),
+  status: z.enum(REFERRAL_STATUS_VALUES),
 });
 
 // ── User/Admin Schemas ──
