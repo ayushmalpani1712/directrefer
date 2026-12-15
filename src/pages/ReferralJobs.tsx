@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { safeHref } from '@/lib/safeHref'
 import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { Link, useNavigate } from 'react-router'
 import {
@@ -420,9 +421,9 @@ export default function ReferralJobs() {
                           <Link to={`/professionals/${topReferrer.user_id}`}>View professional</Link>
                         </Button>
                       )}
-                      {job.application_url && (
+                      {safeHref(job.application_url) && (
                         <Button size="sm" variant="ghost" asChild>
-                          <a href={job.application_url} target="_blank" rel="noopener noreferrer">
+                          <a href={safeHref(job.application_url)} target="_blank" rel="noopener noreferrer">
                             Apply on company site <ExternalLink className="ml-1 h-3.5 w-3.5" aria-hidden /><span className="sr-only"> (opens in a new tab)</span>
                           </a>
                         </Button>

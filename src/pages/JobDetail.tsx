@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { safeHref } from '@/lib/safeHref'
 import { useParams, Link } from 'react-router'
 import { motion } from 'framer-motion'
 import {
@@ -389,9 +390,9 @@ export default function JobDetailPage() {
                 <Link to="/professional/referrals">View referral requests</Link>
               </Button>
             )}
-            {job.application_url && (
+            {safeHref(job.application_url) && (
               <Button variant="outline" className="w-full h-12 rounded-xl gap-2" asChild>
-                <a href={job.application_url} target="_blank" rel="noopener noreferrer">Apply directly <ExternalLink className="h-3.5 w-3.5" /></a>
+                <a href={safeHref(job.application_url)} target="_blank" rel="noopener noreferrer">Apply directly <ExternalLink className="h-3.5 w-3.5" /></a>
               </Button>
             )}
           </div>
@@ -615,9 +616,9 @@ export default function JobDetailPage() {
                     <Link to="/professional/referrals">View referral requests</Link>
                   </Button>
                 )}
-                {job.application_url && (
+                {safeHref(job.application_url) && (
                   <Button variant="outline" className="w-full gap-2" asChild>
-                    <a href={job.application_url} target="_blank" rel="noopener noreferrer">Apply directly <ExternalLink className="h-3.5 w-3.5" /></a>
+                    <a href={safeHref(job.application_url)} target="_blank" rel="noopener noreferrer">Apply directly <ExternalLink className="h-3.5 w-3.5" /></a>
                   </Button>
                 )}
               </CardContent>

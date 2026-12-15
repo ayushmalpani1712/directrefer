@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { safeHref } from '@/lib/safeHref'
 import { useParams, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import {
@@ -318,13 +319,13 @@ export default function JobSeekerPublic() {
                           <ExternalLink className="h-3.5 w-3.5" /> LinkedIn
                         </a>
                       )}
-                      {seeker.links.github && (
-                        <a href={seeker.links.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
+                      {safeHref(seeker.links.github) && (
+                        <a href={safeHref(seeker.links.github)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
                           <Github className="h-3.5 w-3.5" /> GitHub
                         </a>
                       )}
-                      {seeker.links.website && (
-                        <a href={seeker.links.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
+                      {safeHref(seeker.links.website) && (
+                        <a href={safeHref(seeker.links.website)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
                           <Globe className="h-3.5 w-3.5" /> Website
                         </a>
                       )}

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { safeHref } from '@/lib/safeHref'
 import { CheckCircle2, XCircle, Clock, Loader2, BadgeCheck, Shield, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -173,9 +174,9 @@ export default function AdminApprovals() {
                         Work: {r.work_email}
                       </span>
                     )}
-                    {r.request_type === 'id_card' && r.id_card_url && (
+                    {r.request_type === 'id_card' && safeHref(r.id_card_url) && (
                       <a
-                        href={r.id_card_url}
+                        href={safeHref(r.id_card_url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center gap-1 text-primary hover:underline"

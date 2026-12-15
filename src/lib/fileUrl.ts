@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { safeHref } from '@/lib/safeHref'
 
 const STORAGE_LINK = /\/storage\/v\d+\/object\//
 const cache = new Map<string, { url: string; expiresAt: number }>()
@@ -13,7 +14,11 @@ export function storedFileLink(bucket: string, path: string): string {
 }
 
 export async function getViewableFileUrl(url: string): Promise<string> {
-  if (!isStoredFileLink(url)) return url
+  if (!isStoredFileLink(url)) {
+    const safe = safeHref(url)
+    if (!safe) throw new Error('This link is not safe to open')
+    return safe
+  }
 
   const hit = cache.get(url)
   if (hit && hit.expiresAt > Date.now()) return hit.url
