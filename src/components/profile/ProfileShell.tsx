@@ -106,3 +106,43 @@ export function ProfileBadge({ tone = 'muted', children }: { tone?: 'muted' | 's
     )}>{children}</span>
   )
 }
+
+export function OwnerColumns({ main, rail, railLabel, stickyRail = true }: { main: ReactNode; rail: ReactNode; railLabel: string; stickyRail?: boolean }) {
+  return (
+    <div className="grid items-start gap-5 lg:grid-cols-12">
+      <div className="flex min-w-0 flex-col gap-5 lg:col-span-8">{main}</div>
+      <aside
+        aria-label={railLabel}
+        className={cn(
+          'flex min-w-0 flex-col gap-5 lg:col-span-4',
+          stickyRail && 'lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:max-h-[calc(100dvh-var(--header-height)-3rem)] lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]',
+        )}
+      >
+        {rail}
+      </aside>
+    </div>
+  )
+}
+
+export function SettingRow({ id, title, description, children }: { id: string; title: ReactNode; description?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+      <div className="min-w-0">
+        <label htmlFor={id} className="block cursor-pointer text-sm font-medium text-foreground">{title}</label>
+        {description && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{description}</p>}
+      </div>
+      <div className="shrink-0 pt-0.5">{children}</div>
+    </div>
+  )
+}
+
+export function EditField({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="block min-w-0">
+      <span className="mb-1 block text-xs font-medium text-muted-foreground">{label}</span>
+      {children}
+    </label>
+  )
+}
+
+export const editInputClass = 'h-9 w-full rounded-field border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20'
