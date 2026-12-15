@@ -684,13 +684,18 @@ export async function findOrCreateConversation(userId1: string, userId2: string,
     // ONLY: filtering by role_context misses a thread the other side created,
     // and the INSERT then 409s on the pair key (BUG-015).
     const pairFilter = `and(user_a_id.eq.${userId1},user_b_id.eq.${userId2}),and(user_a_id.eq.${userId2},user_b_id.eq.${userId1})`
-    const { data: existing } = await supabase
-      .from('conversations')
-      .select('id')
-      .or(pairFilter)
-      .maybeSingle()
+    const findPair = async () => {
+      const { data } = await supabase
+        .from('conversations')
+        .select('id')
+        .or(pairFilter)
+        .order('created_at', { ascending: true })
+        .limit(1)
+      return (data as { id: string }[] | null)?.[0]?.id ?? null
+    }
 
-    if (existing) return existing.id
+    const existing = await findPair()
+    if (existing) return existing
 
     // Create new conversation — user_a is the lower ID for consistency
     const [a, b] = userId1 < userId2 ? [userId1, userId2] : [userId2, userId1]
@@ -703,12 +708,8 @@ export async function findOrCreateConversation(userId1: string, userId2: string,
     if (error || !data) {
       // Race condition: another concurrent call may have inserted first.
       // Retry the lookup to catch the duplicate.
-      const { data: retry } = await supabase
-        .from('conversations')
-        .select('id')
-        .or(pairFilter)
-        .maybeSingle()
-      if (retry) return retry.id
+      const retry = await findPair()
+      if (retry) return retry
       console.error('Failed to create conversation:', error)
       return null
     }

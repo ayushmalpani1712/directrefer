@@ -18,6 +18,7 @@ import { useApp } from '@/context/AppContext'
 import { checkRateLimit, checkServerRateLimit } from '@/lib/rateLimit'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { cn } from '@/lib/utils'
+import { needsReadMark } from '@/lib/messagesRead'
 import { MessagesSkeleton } from '@/components/ui/skeleton'
 import ResumePreview from '@/components/ResumePreview'
 import { supabase } from '@/lib/supabase'
@@ -284,9 +285,15 @@ export default function Messages() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [active?.messages[active.messages.length - 1]?.id, activeId])
 
+  const activeUnread = active?.unread ?? 0
   useEffect(() => {
-    if (activeId) markConversationRead(activeId)
-  }, [activeId, markConversationRead])
+    if (needsReadMark(activeId, activeUnread, document.visibilityState === 'visible')) markConversationRead(activeId!)
+    const onVisible = () => {
+      if (needsReadMark(activeId, activeUnread, document.visibilityState === 'visible')) markConversationRead(activeId!)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [activeId, activeUnread, markConversationRead])
 
   useEffect(() => {
     if (activeId) void loadThread(activeId)

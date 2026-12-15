@@ -258,7 +258,7 @@ export default function ProfessionalProfile() {
                       <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-sm text-muted-foreground placeholder:text-muted-foreground" placeholder="Company" value={editCompany} onChange={(e) => setEditCompany(e.target.value)} />
                     </div>
                   ) : (
-                    <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground"><span className="truncate">{p.designation}{p.company ? " at" : ""}</span>{p.company && <><CompanyChip name={p.company} className="h-5 w-5 shrink-0 text-[8px]" /><span className="truncate">{p.company}</span></>}</p>
+                    <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground"><span className="truncate">{p.designation}{p.company ? " at" : ""}</span>{p.company && <><CompanyChip name={p.company} className="h-5 w-5 shrink-0 text-[8px]" /><span className="truncate">{p.company}</span></>}</div>
                   )}
                   <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     {editingHeader ? (
