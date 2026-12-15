@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase'
 import { isPwnedPassword } from '@/lib/hibp'
 import { checkSessionInvalidation } from '@/lib/sessionInvalidation'
 import { logAndCheckActivity } from '@/lib/suspiciousActivity'
+import { rememberPushFor, takePushResume } from '@/lib/pushResume'
 import type { User, Session } from '@supabase/supabase-js'
 
 interface AuthState {
@@ -20,7 +21,7 @@ interface AuthState {
   signInWithGoogle: () => Promise<{ error?: string }>
   signInWithGoogleIdToken: (idToken: string, nonce?: string) => Promise<{ error?: string }>
   signInWithLinkedIn: () => Promise<{ error?: string }>
-  signOut: (opts?: { scope?: 'local' | 'global' | 'others' }) => Promise<void>
+  signOut: (opts?: { scope?: 'local' | 'global' | 'others'; resumePush?: boolean }) => Promise<void>
   refreshWorkspaceStatus: () => Promise<void>
 }
 
@@ -312,10 +313,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return {}
   }, [])
 
-  const signOut = useCallback(async (opts?: { scope?: 'local' | 'global' | 'others' }) => {
+  const signOut = useCallback(async (opts?: { scope?: 'local' | 'global' | 'others'; resumePush?: boolean }) => {
     if (opts?.scope !== 'others') {
+      const userId = (await supabase.auth.getSession().catch(() => null))?.data.session?.user.id
       await Promise.race([
-        import('@/lib/push').then((m) => m.disablePush()).catch(() => false),
+        import('@/lib/push').then(async (m) => {
+          if (opts?.resumePush && userId && await m.currentPushSubscription()) rememberPushFor(userId)
+          return m.disablePush()
+        }).catch(() => false),
         new Promise((resolve) => setTimeout(resolve, 3000)),
       ])
     }
@@ -355,6 +360,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error('Failed to fetch workspace status:', err)
     }
   }, [user])
+
+  useEffect(() => {
+    const id = user?.id
+    if (!id || !('Notification' in window)) return
+    if (!takePushResume(id, Notification.permission)) return
+    import('@/lib/push').then((m) => m.enablePush(id)).catch(() => undefined)
+  }, [user?.id])
 
   const value = useMemo<AuthState>(() => ({
     user, session, loading, emailVerified, needsVerification, professionalVerified, recruiterVerified, activeWorkspace, signUp, signIn, signInWithGoogle, signInWithGoogleIdToken, signInWithLinkedIn, signOut, refreshWorkspaceStatus,

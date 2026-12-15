@@ -60,7 +60,7 @@ export function SessionTimeout() {
     doneRef.current = true
     clearAll()
     setWarn(false)
-    await signOut({ scope: 'local' })
+    await signOut({ scope: 'local', resumePush: true })
   }, [signOut])
 
   const check = useCallback(() => {

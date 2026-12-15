@@ -1,7 +1,7 @@
 const BUILD = 'dr-build-__BUILD_ID__'
 const SHELL_CACHE = `dr-shell-${BUILD}`
 const ASSET_CACHE = `dr-assets-${BUILD}`
-const MEDIA_CACHE = 'dr-media-v1'
+const MEDIA_CACHE = 'dr-media-v2'
 const OFFLINE_URL = '/offline.html'
 const SHELL = [OFFLINE_URL, '/pwa-icon-192.png']
 
@@ -40,7 +40,8 @@ async function cacheFirst(request, cacheName) {
   const cached = await caches.match(request)
   if (cached) return cached
   const response = await fetch(request)
-  if (response && response.ok) {
+  const type = (response && response.headers.get('content-type')) || ''
+  if (response && response.ok && !type.includes('text/html')) {
     const copy = response.clone()
     caches.open(cacheName).then((cache) => cache.put(request, copy))
   }
@@ -88,8 +89,6 @@ self.addEventListener('push', (event) => {
   }
   const title = data.title || 'DirectRefer'
   event.waitUntil((async () => {
-    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-    if (!data.always && windows.some((c) => c.visibilityState === 'visible')) return
     await self.registration.showNotification(title, {
       body: data.body || '',
       icon: '/pwa-icon-192.png',

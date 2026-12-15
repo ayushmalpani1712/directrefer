@@ -27,7 +27,7 @@ describe('SessionTimeout', () => {
   it('signs out this device only after 35 idle minutes', async () => {
     render(<SessionTimeout />)
     await act(async () => { vi.advanceTimersByTime(35 * MIN + 2000) })
-    expect(signOut).toHaveBeenCalledWith({ scope: 'local' })
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local', resumePush: true })
   })
 
   it('warns at 30 idle minutes', async () => {
