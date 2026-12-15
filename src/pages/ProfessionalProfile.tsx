@@ -339,6 +339,7 @@ export default function ProfessionalProfile() {
 
       <OwnerColumns
         railLabel="Profile status and links"
+        stickyRail={false}
         main={<>
           <ProfileSection
             title="About"
