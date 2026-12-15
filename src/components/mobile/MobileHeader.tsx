@@ -100,7 +100,7 @@ export function MobileHeader() {
       <header
         className={cn(
           'sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between px-2 pt-[env(safe-area-inset-top)]',
-          'border-b border-[hsl(240_4%_14%)] bg-[hsl(240_6%_4%)]'
+          'border-b border-white/[0.05] bg-black/55 backdrop-blur-xl'
         )}
       >
         <div className="flex min-w-0 items-center gap-2">

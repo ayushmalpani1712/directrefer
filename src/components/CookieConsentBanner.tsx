@@ -26,7 +26,7 @@ export function CookieConsentBanner() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom,0px))] z-30 border-t border-border bg-card px-4 py-4 shadow-[0_-8px_24px_rgba(0,0,0,0.25)] sm:px-6 md:bottom-0">
+    <div className="fixed inset-x-0 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-30 border-t border-border bg-card px-4 py-4 shadow-[0_-8px_24px_rgba(0,0,0,0.25)] sm:px-6 md:bottom-0">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <Cookie className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />

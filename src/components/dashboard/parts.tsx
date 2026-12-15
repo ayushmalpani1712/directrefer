@@ -48,7 +48,7 @@ export function ActivityList({ items, limit = 5 }: { items: { id: string; text: 
     <ol className="space-y-3">
       {items.slice(0, limit).map((a) => (
         <li key={a.id} className="flex gap-3">
-          <span className="mt-2 size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden />
+          <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary/70" aria-hidden />
           <span className="min-w-0">
             <span className="block text-sm leading-snug">{a.text}</span>
             <span className="text-xs text-muted-foreground">{a.time}</span>

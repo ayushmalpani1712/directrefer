@@ -33,7 +33,7 @@ export function SectionHeading({ title, description, action, className }: { titl
   return (
     <div className={cn('mb-4 flex items-end justify-between gap-4', className)}>
       <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">{title}</h2>
+        <h2 className="font-display text-[17px] font-semibold tracking-[-0.015em] text-foreground">{title}</h2>
         {description && <p className="mt-0.5 text-body-sm text-muted-foreground">{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}

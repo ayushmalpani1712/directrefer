@@ -40,24 +40,24 @@ export function OnboardingChecklist({ role, data, className, compact = false }: 
         <div className="flex items-center gap-4">
           <div className="relative size-14 shrink-0" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Setup progress">
             <svg viewBox="0 0 56 56" className="size-14 -rotate-90" aria-hidden>
-              <circle cx="28" cy="28" r={r} fill="none" stroke="hsl(0 0% 100% / 0.08)" strokeWidth="4" />
-              <circle cx="28" cy="28" r={r} fill="none" stroke="hsl(var(--primary))" strokeWidth="4" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} className="transition-[stroke-dashoffset] duration-slow ease-out" />
+              <circle cx="28" cy="28" r={r} fill="none" stroke="hsl(0 0% 100% / 0.08)" strokeWidth="5" />
+              <circle cx="28" cy="28" r={r} fill="none" stroke="hsl(var(--primary))" strokeWidth="5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} className="transition-[stroke-dashoffset] duration-slow ease-out drop-shadow-[0_0_6px_hsl(var(--primary)/0.6)]" />
             </svg>
             <span className="tabular absolute inset-0 flex items-center justify-center text-xs font-bold">{pct}%</span>
           </div>
           <div className="min-w-0 flex-1">
-            <h2 id="onboarding-title" className="text-[15px] font-semibold tracking-[-0.01em]">Finish setting up</h2>
+            <h2 id="onboarding-title" className="font-display text-[17px] font-semibold tracking-[-0.015em]">Finish setting up</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">{done} of {items.length} done</p>
           </div>
           <button type="button" onClick={hide} className="focus-ring self-start rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground">
             Hide
           </button>
         </div>
-        <ul className="-mx-2 mt-3 space-y-0.5">
+        <ul className="mt-4 space-y-1.5">
           {left.map((item) => (
             <li key={item.id}>
-              <Link to={item.href} className="focus-ring group flex items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-white/[0.04]">
-                <Circle className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+              <Link to={item.href} className="focus-ring group flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] px-3 py-2.5 transition-colors hover:border-primary/30 hover:bg-primary/[0.06]">
+                <Circle className="size-4 shrink-0 text-primary" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium">{item.label}</span>
                   <span className="block truncate text-xs text-muted-foreground">{item.hint}</span>

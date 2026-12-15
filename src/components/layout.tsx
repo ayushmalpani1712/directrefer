@@ -87,13 +87,13 @@ function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
           to={item.href}
           aria-current={active ? 'page' : undefined}
           className={cn(
-            'relative flex min-h-[36px] items-center gap-2.5 rounded-md px-2.5 text-[13.5px] font-medium transition-colors duration-fast',
+            'relative flex min-h-[40px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition-all duration-fast',
             active
-              ? 'bg-white/[0.07] text-foreground'
-              : 'text-muted-foreground hover:bg-white/[0.04] hover:text-foreground',
+              ? 'bg-gradient-to-r from-primary/[0.22] to-primary/[0.04] text-foreground shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.08),0_0_0_1px_hsl(var(--primary)/0.22),0_8px_24px_-12px_hsl(var(--primary)/0.6)]'
+              : 'text-muted-foreground hover:bg-white/[0.045] hover:text-foreground',
           )}
         >
-          <item.icon className={cn('size-4 shrink-0', active ? 'text-foreground' : 'text-muted-foreground')} strokeWidth={1.75} aria-hidden />
+          <item.icon className={cn('size-[18px] shrink-0', active && 'text-primary')} aria-hidden />
           <span className="truncate">{item.label}</span>
         </Link>
       </SidebarMenuButton>
@@ -118,8 +118,8 @@ function AppSidebar() {
   useEffect(() => { setOpenMobile(false) }, [setOpenMobile])
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-[hsl(var(--app-line))] [&_[data-sidebar=sidebar]]:bg-[hsl(var(--app-bg))]">
-      <SidebarHeader className="h-14 justify-center px-4">
+    <Sidebar collapsible="icon" variant="floating" className="border-none">
+      <SidebarHeader className="h-16 justify-center border-b border-white/[0.06] px-4">
         {state === 'collapsed' ? (
           <Link to="/" className="focus-ring flex size-8 items-center justify-center rounded-lg" aria-label="Direct Refer — Go to homepage">
             <LogoMark className="h-6" />
@@ -169,7 +169,7 @@ function AppSidebar() {
           </SidebarGroup>
         )}
       </SidebarContent>
-      <SidebarFooter className="border-t border-[hsl(var(--app-line))] p-2">
+      <SidebarFooter className="border-t border-white/[0.06] p-2">
         <SidebarMenu>
           <SidebarLink item={{ label: 'Settings', href: `${prefix}/settings`, icon: Settings, match: ['/settings'] }} active={pathname === `${prefix}/settings` || pathname === '/settings'} />
           {role === 'admin' && viewingAs === 'admin' && navRole !== 'admin' && (
@@ -178,7 +178,7 @@ function AppSidebar() {
           <SidebarLink item={{ label: 'Help', href: `${prefix}/help`, icon: CircleHelp }} active={pathname === `${prefix}/help` || pathname === '/help'} />
         </SidebarMenu>
         {state !== 'collapsed' && (
-          <div className="mt-1 flex items-center gap-2.5 rounded-md px-2 py-2">
+          <div className="mt-2 flex items-center gap-2.5 rounded-xl bg-white/[0.035] px-2 py-2 ring-1 ring-white/[0.06]">
             <GAvatar name={student.name} color={student.gradient} className="size-8 text-xs" />
             <div className="min-w-0 flex-1">
               <div className="truncate text-body-sm font-medium">{student.name}</div>
@@ -205,12 +205,12 @@ function Topbar() {
   const navigate = useNavigate()
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-[hsl(var(--app-line))] bg-[hsl(var(--app-bg))] px-4 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-white/[0.04] bg-black/40 px-4 backdrop-blur-xl lg:px-8">
       <SidebarTrigger className="focus-ring -ml-1 size-10 text-muted-foreground hover:text-foreground" aria-label="Toggle sidebar" />
       <button
         type="button"
         onClick={openCommandPalette}
-        className="focus-ring group flex h-9 min-w-0 max-w-sm flex-1 items-center gap-2 rounded-md border border-[hsl(var(--app-line))] bg-[hsl(var(--app-panel))] px-3 text-left text-[13px] text-muted-foreground transition-colors duration-fast hover:border-[hsl(var(--app-line-strong))] hover:text-foreground"
+        className="focus-ring group flex h-10 min-w-0 max-w-md flex-1 items-center gap-2.5 rounded-full border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-white/[0.02] px-4 text-left text-sm text-muted-foreground shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.06)] transition-colors duration-fast hover:border-white/15 hover:text-foreground"
         aria-label="Search or jump to a page"
         aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
       >
@@ -250,7 +250,7 @@ function AnimatedOutlet() {
   const { pathname } = useLocation()
   const fade = useStandaloneFade()
   return (
-    <div key={fade ? pathname : undefined} className={cn('flex flex-col min-w-0 min-h-0', fade && 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200')}>
+    <div key={pathname} className={cn('page-stagger flex flex-col min-w-0 min-h-0', fade && 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200')}>
       <Outlet />
     </div>
   )
@@ -262,16 +262,41 @@ function useStandaloneFade(): boolean {
 }
 
 // ── Shell ───────────────────────────────────────────────────
+function useSpotlight() {
+  useEffect(() => {
+    if (!window.matchMedia?.('(hover: hover)').matches) return
+    let frame = 0
+    const onMove = (e: PointerEvent) => {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const el = (e.target as Element | null)?.closest?.('.surface, [data-slot="card"]') as HTMLElement | null
+        if (!el) return
+        const r = el.getBoundingClientRect()
+        el.style.setProperty('--mx', `${e.clientX - r.left}px`)
+        el.style.setProperty('--my', `${e.clientY - r.top}px`)
+      })
+    }
+    document.addEventListener('pointermove', onMove, { passive: true })
+    return () => {
+      document.removeEventListener('pointermove', onMove)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+}
+
 export default function AppShell() {
   const isMobile = useMobile()
   const keyboard = useKeyboardInset()
+  useSpotlight()
 
   if (isMobile) {
     return (
-      <div className="app-shell relative flex flex-col min-h-dvh">
+      <div className="app-shell relative flex flex-col min-h-dvh bg-black">
+        <div className="app-canvas" aria-hidden />
         <SkipToContent />
         <MobileHeader />
-        <main id="main-content" className={cn('mx-auto w-full min-w-0 flex-1 overflow-x-clip pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-4', keyboard.open ? 'pb-[calc(var(--keyboard-inset,0px)+1rem)]' : 'pb-[calc(88px+env(safe-area-inset-bottom,0px))]')}>
+        <main id="main-content" className={cn('relative z-[1] mx-auto w-full min-w-0 flex-1 overflow-x-clip pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-4', keyboard.open ? 'pb-[calc(var(--keyboard-inset,0px)+1rem)]' : 'pb-[calc(88px+env(safe-area-inset-bottom,0px))]')}>
           <IsThisYouCard />
           <AnimatedOutlet />
         </main>
@@ -281,10 +306,11 @@ export default function AppShell() {
   }
 
   return (
-    <SidebarProvider className="app-shell">
+    <SidebarProvider className="app-shell bg-black">
+      <div className="app-canvas" aria-hidden />
       <SkipToContent />
       <AppSidebar aria-label="Main navigation" />
-      <SidebarInset className="flex min-h-0 min-w-0 flex-col overflow-y-auto overflow-x-hidden bg-transparent">
+      <SidebarInset className="relative z-[1] flex min-h-0 min-w-0 flex-col overflow-y-auto overflow-x-hidden bg-transparent">
         <AnnouncementBanner />
         <Topbar />
         <main id="main-content" className="mx-auto w-full min-w-0 max-w-[1240px] min-h-0 overflow-x-clip px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pt-8">
