@@ -10,24 +10,24 @@
 @layer base {
   :root {
     /* ── Core palette — dark default ──────────────────────────────── */
-    --background: 240 6% 3%;
-    --foreground: 0 0% 98%;
-    --card: 240 5% 6%;
-    --card-foreground: 0 0% 98%;
+    --background: 240 6% 4%;
+    --foreground: 240 5% 96%;
+    --card: 240 5% 7%;
+    --card-foreground: 240 5% 96%;
     --popover: 240 5% 7%;
-    --popover-foreground: 0 0% 98%;
+    --popover-foreground: 240 5% 96%;
     --primary: 227 79% 61%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 4% 10%;
+    --secondary: 240 5% 12%;
     --secondary-foreground: 240 5% 90%;
-    --muted: 240 4% 10%;
+    --muted: 240 5% 12%;
     --muted-foreground: 240 5% 64%;
-    --accent: 240 4% 11%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 240 5% 12%;
+    --accent-foreground: 240 5% 96%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 4% 13%;
-    --input: 240 4% 14%;
+    --border: 240 4% 16%;
+    --input: 240 4% 16%;
     --ring: 227 79% 61%;
     --radius: 0.625rem;
     --primary-strong: 227 70% 54%;
@@ -55,13 +55,13 @@
     --duration-slow: 250ms;
 
     /* ── Sidebar — dark ───────────────────────────────────────────── */
-    --sidebar-background: 240 6% 3%;
+    --sidebar-background: 240 6% 4%;
     --sidebar-foreground: 240 5% 64%;
     --sidebar-primary: 227 79% 61%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 4% 10%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 240 4% 11%;
+    --sidebar-accent: 240 5% 12%;
+    --sidebar-accent-foreground: 240 5% 90%;
+    --sidebar-border: 240 4% 16%;
     --sidebar-ring: 227 79% 61%;
 
     /* ── Semantic tokens ──────────────────────────────────────────── */
@@ -345,9 +345,9 @@
 
   /* ── Surfaces ────────────────────────────────────────────────── */
   .surface {
-    background: hsl(var(--surface));
-    border: 1px solid hsl(var(--surface-border));
-    border-radius: 1rem;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
   }
 
   .surface-raised {
