@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { isProfessionalVerified, replyHours } from '@/lib/professionalRules'
 import { Link, useNavigate, useParams } from 'react-router'
 import { motion } from 'framer-motion'
 import {
@@ -147,16 +148,16 @@ export default function ProfessionalPublic() {
           company: companyVisible ? data.company_name || 'Company' : '',
           location: locationParts || '',
           yearsExp: data.years_experience || 0,
-          verified: !!(userData?.verified || userData?.professional_verified || userData?.work_email_verified),
+          verified: isProfessionalVerified(userData),
           gradient: 'from-[var(--logo)] to-[var(--logo-fallback)]',
           bio: data.bio || '',
           skills: Array.isArray(data.skills) ? data.skills : [],
           openPositions: Array.isArray(data.open_positions) ? data.open_positions : [],
-          openForReferrals: data.open_for_referrals ?? true,
+          openForReferrals: data.open_for_referrals ?? false,
           maxPerMonth: data.referral_capacity || 5,
           usedThisMonth: data.referrals_used || 0,
           referralDuration: '2 weeks',
-          avgReplyHours: data.avg_reply_hours || 12,
+          avgReplyHours: replyHours(data.avg_reply_hours),
           referralsCompleted: data.referrals_used || 0,
           rating: data.rating || 0,
           linkedinUrl: userData?.linkedin || '',

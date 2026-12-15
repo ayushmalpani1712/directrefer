@@ -140,21 +140,22 @@ export interface ReputationBreakdown {
 }
 
 export const BADGE_DEFINITIONS: { id: string; label: string; description: string; icon: string; condition: (p: Professional) => boolean }[] = [
-  { id: 'quick_responder', label: 'Quick Responder', description: 'Responds within 24 hours consistently', icon: '⚡', condition: (p) => p.responseRate >= 90 && p.avgReplyHours <= 24 },
+  { id: 'quick_responder', label: 'Quick Responder', description: 'Responds within 24 hours consistently', icon: '⚡', condition: (p) => p.responseRate >= 90 && p.avgReplyHours > 0 && p.avgReplyHours <= 24 },
   { id: 'trusted_referrer', label: 'Trusted Referrer', description: 'High acceptance rate with 10+ referrals', icon: '🛡️', condition: (p) => p.successRate >= 70 && p.referralsCompleted >= 10 },
   { id: 'verified_pro', label: 'Verified', description: 'Identity and employment verified', icon: '✓', condition: (p) => p.verified },
   { id: 'top_referrer', label: 'Top Referrer', description: '25+ successful referrals', icon: '🏆', condition: (p) => p.referralsCompleted >= 25 },
   { id: 'consistent_performer', label: 'Consistent', description: 'High response rate, 30+ days active', icon: '📈', condition: (p) => p.responseRate >= 80 && p.joinedDaysAgo >= 30 },
   { id: 'company_champion', label: 'Champion', description: 'Active referrer at their company', icon: '🏢', condition: (p) => p.referralsCompleted >= 5 && p.openForReferrals },
   { id: 'open_book', label: 'Transparent', description: 'Complete profile with policy and bio', icon: '📖', condition: (p) => p.bio.length > 100 && p.referralPolicy.length > 20 && p.skills.length >= 3 },
-  { id: 'fast_track', label: 'Fast Track', description: 'Average reply under 4 hours', icon: '🚀', condition: (p) => p.avgReplyHours <= 4 },
+  { id: 'fast_track', label: 'Fast Track', description: 'Average reply under 4 hours', icon: '🚀', condition: (p) => p.avgReplyHours > 0 && p.avgReplyHours <= 4 },
 ]
 
 /** Calculate reputation score (0-100) based on genuine activity — not volume alone */
 export function calculateReputationScore(professional: Professional): { score: number; breakdown: ReputationBreakdown; badges: string[] } {
   // Response reliability (0-25): responseRate weighted by speed
   const responseBase = (professional.responseRate / 100) * 20
-  const speedBonus = professional.avgReplyHours <= 4 ? 5 : professional.avgReplyHours <= 12 ? 3 : professional.avgReplyHours <= 24 ? 1 : 0
+  const hours = professional.avgReplyHours
+  const speedBonus = hours <= 0 ? 0 : hours <= 4 ? 5 : hours <= 12 ? 3 : hours <= 24 ? 1 : 0
   const responseReliability = Math.min(25, Math.round(responseBase + speedBonus))
 
   // Acceptance rate (0-25): successRate with volume confidence ramp

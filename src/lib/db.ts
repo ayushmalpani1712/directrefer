@@ -9,6 +9,7 @@ export { logClientError, logAdminAction } from '@/lib/log'
 
 import { fromDb, toDb, dbFromStatuses, targetState, type ReferralAction, type FlowState } from '@/lib/referralFlow'
 import { mapNotificationType } from '@/lib/notificationMapping'
+import { isProfessionalVerified, replyHours } from '@/lib/professionalRules'
 import { supabase } from '@/lib/supabase'
 import { normalizeSkills } from '@/lib/skills'
 import { referralFunnel } from '@/lib/admin/funnel'
@@ -176,7 +177,7 @@ export async function fetchProfessionals(currentUserId?: string, opts: { limit?:
       + (hideCompany ? ', hide_company' : '')
     const allProfilesRes = await supabase
       .from('profiles_professional')
-      .select(professionalSelect + ', users!inner(id, full_name, city, state, country, verified, created_at, linkedin, slug)')
+      .select(professionalSelect + ', users!inner(id, full_name, city, state, country, verified, professional_verified, work_email_verified, created_at, linkedin, slug)')
       .order('user_id')
       .range(offset, offset + limit - 1) as { data: Record<string, unknown>[] | null; error: unknown }
 
@@ -186,7 +187,7 @@ export async function fetchProfessionals(currentUserId?: string, opts: { limit?:
       ? allProfilesRes.data.filter((p) => p.show_on_find !== false)
       : allProfilesRes.data
 
-    type ProUserRow = { id: string; full_name: string; city: string | null; state: string | null; country: string | null; verified: boolean; created_at: string; linkedin: string | null; slug: string | null }
+    type ProUserRow = { id: string; full_name: string; city: string | null; state: string | null; country: string | null; verified: boolean; professional_verified?: boolean | null; work_email_verified?: boolean | null; created_at: string; linkedin: string | null; slug: string | null }
     const usersRes = { data: filteredProfiles.map((p) => p.users as ProUserRow).filter(Boolean) }
 
     let companyRevealIds = new Set<string>()
@@ -253,11 +254,11 @@ export async function fetchProfessionals(currentUserId?: string, opts: { limit?:
           yearsExp: profile?.years_experience ?? 0,
           skills: normalizeSkills(profile?.skills),
           responseRate: Number(profile?.response_rate ?? 0),
-          avgReplyHours: Number(profile?.avg_reply_hours ?? 24),
+          avgReplyHours: replyHours(profile?.avg_reply_hours),
           referralsCompleted: profile?.referrals_used ?? 0,
           rating: Number(profile?.rating ?? 0),
           reviews: profile?.review_count ?? 0,
-          verified: row.verified,
+          verified: isProfessionalVerified(row),
           openForReferrals: profile?.open_for_referrals ?? false,
           isOpenToWork: profile?.is_open_to_work ?? false,
           maxPerMonth: profile?.referral_capacity ?? 5,
@@ -1802,7 +1803,7 @@ export async function fetchAllUsersFull(): Promise<AdminUserFull[]> {
       if (res.error) console.warn(`Admin workspace fetch ${res.table} profiles:`, res.error.message)
     }
 
-    ;(proRes.data || []).forEach((p) => profileMap.set(p.user_id, { company_name: p.company_name, job_title: p.job_title, show_on_find: p.show_on_find ?? true, open_for_referrals: p.open_for_referrals ?? true, is_open_to_work: p.is_open_to_work ?? false, job_seeker_open_to_work: false }))
+    ;(proRes.data || []).forEach((p) => profileMap.set(p.user_id, { company_name: p.company_name, job_title: p.job_title, show_on_find: p.show_on_find ?? true, open_for_referrals: p.open_for_referrals ?? false, is_open_to_work: p.is_open_to_work ?? false, job_seeker_open_to_work: false }))
     ;(recRes.data || []).forEach((p) => { const existing = profileMap.get(p.user_id); if (existing) { existing.company_name = p.company_name; existing.job_title = p.job_title } else { profileMap.set(p.user_id, { company_name: p.company_name, job_title: p.job_title, show_on_find: true, open_for_referrals: false, is_open_to_work: false, job_seeker_open_to_work: false }) } })
     ;(seekerRes.data || []).forEach((p) => { const existing = profileMap.get(p.user_id); if (existing) { existing.job_seeker_open_to_work = p.is_open_to_work ?? false } else { profileMap.set(p.user_id, { company_name: null, job_title: null, show_on_find: true, open_for_referrals: false, is_open_to_work: false, job_seeker_open_to_work: p.is_open_to_work ?? false }) } })
 
@@ -1833,7 +1834,7 @@ export async function fetchAllUsersFull(): Promise<AdminUserFull[]> {
         status: u.status || 'active',
         created_at: u.created_at,
         show_on_find: profile?.show_on_find ?? true,
-        open_for_referrals: profile?.open_for_referrals ?? true,
+        open_for_referrals: profile?.open_for_referrals ?? false,
         is_open_to_work: profile?.is_open_to_work ?? false,
         job_seeker_open_to_work: profile?.job_seeker_open_to_work ?? false,
       }

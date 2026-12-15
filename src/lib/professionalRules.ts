@@ -1,0 +1,14 @@
+export interface VerificationFlags {
+  verified?: boolean | null
+  professional_verified?: boolean | null
+  work_email_verified?: boolean | null
+}
+
+export function isProfessionalVerified(flags: VerificationFlags | null | undefined): boolean {
+  return !!(flags?.verified || flags?.professional_verified || flags?.work_email_verified)
+}
+
+export function replyHours(raw: unknown): number {
+  const hours = Number(raw)
+  return Number.isFinite(hours) && hours > 0 ? hours : 0
+}
