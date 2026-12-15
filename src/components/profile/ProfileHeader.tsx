@@ -52,7 +52,7 @@ export function ProfileHeader({
 
   return (
     <Card className="w-full overflow-hidden">
-      <div className="relative h-48 sm:h-52" style={bs.style}>
+      <div className="relative h-20 sm:h-24" style={bs.style}>
         <div className="absolute inset-0 bg-grid opacity-10" />
         <button
           type="button"
@@ -73,7 +73,7 @@ export function ProfileHeader({
       <CardContent className="relative px-4 pb-5 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex items-end gap-3 sm:gap-4 min-w-0">
-            <div className="-mt-14 shrink-0">
+            <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
               <GAvatar
                 name={s.name}
                 color={s.gradient}
@@ -92,7 +92,7 @@ export function ProfileHeader({
                     />
                   ) : s.name}
                 </h1>
-                <TrustBadge tier="verified" />
+                {s.verified && <TrustBadge tier="verified" />}
               </div>
               {editing ? (
                 <input

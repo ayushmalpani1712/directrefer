@@ -7,6 +7,8 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { ExpandableText, SkillChips } from '@/components/ds'
+import { MetaItem, ProfileHero, ProfilePage, ProfileSection, yearsLabel } from '@/components/profile/ProfileShell'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 
@@ -188,96 +190,76 @@ export default function ProfessionalPublic() {
   const saved = bookmarks?.includes(pro.id) ?? false
   const hasAcceptedReferral = contactUnlocked
 
+  const years = yearsLabel(pro.yearsExp)
   return (
-    <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl space-y-6">
+    <ProfilePage>
         <button onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/')} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
 
-      {/* Hero card */}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <Card className="overflow-hidden">
-          {(() => { const bs = getBannerStyle(userId, bannerTheme); return (
-            <div className="h-32 relative sm:h-40" style={bs.style}>
-              <div className="bg-grid absolute inset-0 opacity-20" />
-            </div>
-          ) })()}
-          <CardContent className="relative px-6 pb-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex items-end gap-4">
-                <div className="-mt-12 sm:-mt-14">
-                  <GAvatar name={pro.name} color={getProfileTheme(bannerTheme).avatar} className="h-24 w-24 border-4 border-card text-2xl sm:h-28 sm:w-28" />
-                </div>
-                <div className="pb-1 min-w-0">
-                  <h1 className="font-display flex items-center gap-2 text-2xl font-bold tracking-tight truncate">
-                    {pro.name} {pro.verified && <BadgeCheck className="h-5.5 w-5.5 text-sky-500 shrink-0" />}
-                  </h1>
-                  <div className="mt-1 flex flex-wrap items-center gap-2">
-                    {trustScore && <TrustBadge tier={trustScore.tier} score={trustScore.score} showScore />}
-                    {userId && (
-                      <TrustLabel
-                        professionalId={userId}
-                        linkedin={viewerLinkedin ?? pro.linkedinUrl}
-                        workEmailVerified={workEmailVerified}
-                      />
-                    )}
-                  </div>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                    <span>{pro.designation}</span>
-                    {pro.company && (
-                      <><span>·</span>
-                      <span className="flex items-center gap-1.5"><CompanyChip name={pro.company} className="h-5 w-5 text-[8px]" />{pro.company}</span></>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2 sm:pb-1">
-                {userId && user && user.id !== userId && (
-                  <VouchButton professionalId={userId} />
+        <ProfileHero
+          bannerStyle={getBannerStyle(userId, bannerTheme).style}
+          avatar={<GAvatar name={pro.name} color={getProfileTheme(bannerTheme).avatar} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />}
+          title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{pro.name}</span>{pro.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-sky-500" aria-label="Verified" />}</span>}
+          subtitle={<>
+            {pro.designation && <span className="break-words">{pro.designation}</span>}
+            {pro.designation && pro.company && <span aria-hidden>·</span>}
+            {pro.company && <span className="inline-flex min-w-0 items-center gap-1.5"><CompanyChip name={pro.company} className="h-5 w-5 text-[8px]" /><span className="truncate">{pro.company}</span></span>}
+          </>}
+          badges={(trustScore || userId) ? <>
+            {trustScore && <TrustBadge tier={trustScore.tier} score={trustScore.score} showScore />}
+            {userId && (
+              <TrustLabel
+                professionalId={userId}
+                linkedin={viewerLinkedin ?? pro.linkedinUrl}
+                workEmailVerified={workEmailVerified}
+              />
+            )}
+          </> : undefined}
+          actions={<>
+            {userId && user && user.id !== userId && (
+              <VouchButton professionalId={userId} />
+            )}
+            <Button
+              className="rounded-full bg-primary "
+              disabled={!pro.openForReferrals}
+              asChild={pro.openForReferrals}
+            >
+              {pro.openForReferrals
+                ? <Link to={`/job-seeker/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" /> Request Referral</Link>
+                : <span>At capacity</span>}
+            </Button>
+            <Button variant="outline" className="rounded-full" onClick={async () => {
+              const convId = await app.startConversation(pro.id)
+              if (convId) navigate(`${getMessagesPath(app.role)}?conversation=${convId}`)
+            }}><MessageSquare className="mr-1.5 h-4 w-4" /> Message</Button>
+            <Button variant="outline" size="icon" className="rounded-full" aria-label={saved ? 'Remove from bookmarks' : 'Save to bookmarks'} onClick={() => { toggleBookmark?.(pro.id); toast(saved ? 'Removed from bookmarks' : 'Saved to bookmarks') }}>
+              {saved ? <BookmarkCheck className="h-4.5 w-4.5 text-primary" /> : <Bookmark className="h-4.5 w-4.5" />}
+            </Button>
+            <ReportDialog targetUserId={pro.id} targetUserName={pro.name} />
+          </>}
+          meta={<>
+            {pro.location && <MetaItem icon={<MapPin />}>{pro.location}</MetaItem>}
+            {years && <MetaItem icon={<Briefcase />}>{years}</MetaItem>}
+            {hasAcceptedReferral ? (
+              <>
+                {pro.linkedinUrl ? (
+                  <a href={pro.linkedinUrl.startsWith('http') ? pro.linkedinUrl : `https://linkedin.com/in/${pro.linkedinUrl}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-primary hover:underline transition-colors"><Linkedin className="h-3.5 w-3.5" /> LinkedIn</a>
+                ) : (
+                  <span className="flex items-center gap-1.5 text-muted-foreground"><Linkedin className="h-3.5 w-3.5" /> LinkedIn</span>
                 )}
-                <Button
-                  className="rounded-full bg-primary "
-                  disabled={!pro.openForReferrals}
-                  asChild={pro.openForReferrals}
-                >
-                  {pro.openForReferrals
-                    ? <Link to={`/job-seeker/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" /> Request Referral</Link>
-                    : <span>At capacity</span>}
-                </Button>
-                <Button variant="outline" className="rounded-full" onClick={async () => {
-                  const convId = await app.startConversation(pro.id)
-                  if (convId) navigate(`${getMessagesPath(app.role)}?conversation=${convId}`)
-                }}><MessageSquare className="mr-1.5 h-4 w-4" /> Message</Button>
-                <Button variant="outline" size="icon" className="rounded-full" onClick={() => { toggleBookmark?.(pro.id); toast(saved ? 'Removed from bookmarks' : 'Saved to bookmarks') }}>
-                  {saved ? <BookmarkCheck className="h-4.5 w-4.5 text-primary" /> : <Bookmark className="h-4.5 w-4.5" />}
-                </Button>
-                <ReportDialog targetUserId={pro.id} targetUserName={pro.name} />
-              </div>
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {pro.location}</span>
-              <span className="flex items-center gap-1.5"><Briefcase className="h-4 w-4" /> {pro.yearsExp} years experience</span>
-              {hasAcceptedReferral ? (
-                <>
-                  {pro.linkedinUrl ? (
-                    <a href={pro.linkedinUrl.startsWith('http') ? pro.linkedinUrl : `https://linkedin.com/in/${pro.linkedinUrl}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-primary hover:underline transition-colors"><Linkedin className="h-4 w-4" /> LinkedIn</a>
-                  ) : (
-                    <span className="flex items-center gap-1.5 text-muted-foreground"><Linkedin className="h-4 w-4" /> LinkedIn</span>
-                  )}
-                  {pro.githubUrl ? (
-                    <a href={pro.githubUrl.startsWith('http') ? pro.githubUrl : `https://github.com/${pro.githubUrl}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-primary hover:underline transition-colors"><Globe className="h-4 w-4" /> Portfolio</a>
-                  ) : (
-                    <span className="flex items-center gap-1.5 text-muted-foreground"><Globe className="h-4 w-4" /> Portfolio</span>
-                  )}
-                </>
-              ) : (
-                <span className="flex items-center gap-1.5 text-muted-foreground"><Linkedin className="h-4 w-4" /> <Globe className="h-4 w-4" /> Profile links hidden until you're accepted</span>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+                {pro.githubUrl ? (
+                  <a href={pro.githubUrl.startsWith('http') ? pro.githubUrl : `https://github.com/${pro.githubUrl}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-primary hover:underline transition-colors"><Globe className="h-3.5 w-3.5" /> Portfolio</a>
+                ) : (
+                  <span className="flex items-center gap-1.5 text-muted-foreground"><Globe className="h-3.5 w-3.5" /> Portfolio</span>
+                )}
+              </>
+            ) : (
+              <span className="flex items-center gap-1.5 text-muted-foreground"><Linkedin className="h-3.5 w-3.5" /> <Globe className="h-3.5 w-3.5" /> Profile links hidden until you're accepted</span>
+            )}
+          </>}
+        />
       </motion.div>
 
       {/* Reputation badges */}
@@ -329,56 +311,38 @@ export default function ProfessionalPublic() {
         )
       })()}
 
-      <div className="grid gap-6 lg:grid-cols-3 items-stretch">
-        <div className="flex flex-col gap-6 lg:col-span-2">
+      <div className="grid items-start gap-5 lg:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
           {/* About */}
-          <Card className="">
-            <CardContent className="p-6">
-              <h2 className="text-base font-semibold">About</h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{pro.bio}</p>
-            </CardContent>
-          </Card>
+          <ProfileSection title="About" empty={!pro.bio?.trim()}>
+            <ExpandableText text={pro.bio ?? ''} />
+          </ProfileSection>
 
           {/* Skills */}
-          <Card className="">
-            <CardContent className="p-6">
-              <h2 className="text-base font-semibold">Skills & technologies</h2>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {pro.skills.map((s) => (
-                  <span key={s} className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{s}</span>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+          <ProfileSection title="Skills & technologies" empty={pro.skills.length === 0}>
+            <SkillChips skills={pro.skills} max={12} expandable wrap />
+          </ProfileSection>
 
           {/* Current Openings */}
           {pro.openPositions.length > 0 && (
-            <Card className="">
-              <CardContent className="p-6">
-                <h2 className="text-base font-semibold">Current openings</h2>
-                <div className="mt-3 space-y-2.5">
-                  {pro.openPositions.map((o, i) => (
-                    <div key={o} className="flex items-center justify-between rounded-xl border border-border p-4 transition-colors hover:border-primary/20">
-                      <div className="flex items-center gap-3">
-                        <CompanyChip name={pro.company} className="h-9 w-9 rounded-lg text-xs" />
-                        <div>
-                          <div className="text-sm font-semibold">{o}</div>
-                          <div className="text-xs text-muted-foreground">{pro.location} · Full-time</div>
-                        </div>
+            <ProfileSection title="Current openings">
+                <div className="space-y-2.5">
+                  {pro.openPositions.map((o) => (
+                    <div key={o} className="flex min-w-0 items-center gap-3 rounded-xl border border-border p-4">
+                      <CompanyChip name={pro.company} className="h-9 w-9 shrink-0 rounded-lg text-xs" />
+                      <div className="min-w-0">
+                        <div className="break-words text-sm font-semibold">{o}</div>
+                        {pro.location && <div className="truncate text-xs text-muted-foreground">{pro.location}</div>}
                       </div>
-                      <span className="text-xs text-muted-foreground">{Math.max(0, (pro.referralsCompleted - i * 3) % 15 + 5)} referred</span>
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+              </ProfileSection>
           )}
 
           {/* Referral Availability */}
-          <Card className="flex-1">
-            <CardContent className="p-6">
-              <h2 className="text-base font-semibold">Referral availability</h2>
-              <div className="mt-3 flex items-center gap-3 rounded-xl border border-border p-4">
+          <ProfileSection title="Referral availability">
+              <div className="flex items-center gap-3 rounded-xl border border-border p-4">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
                   <Calendar className="h-5 w-5 text-primary" />
                 </div>
@@ -391,15 +355,13 @@ export default function ProfessionalPublic() {
                   </div>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+          </ProfileSection>
         </div>
 
         {/* Right column */}
-        <div className="flex flex-col gap-6">
-          <Card className="">
-            <CardContent className="space-y-3 p-6">
-              <h3 className="text-sm font-semibold">Capacity this month</h3>
+        <div className="flex min-w-0 flex-col gap-5">
+          <ProfileSection title="Capacity this month">
+            <div className="space-y-3">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Slots used</span>
                 <span className="font-semibold">{pro.usedThisMonth} / {pro.maxPerMonth}</span>
@@ -413,12 +375,10 @@ export default function ProfessionalPublic() {
               <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
                 <Calendar className="h-4 w-4 shrink-0 text-primary" /> Typically replies {pro.avgReplyHours <= 8 ? 'same day' : pro.avgReplyHours <= 16 ? 'within a day' : 'within 2 days'}
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </ProfileSection>
 
-          <Card className="flex-1">
-            <CardContent className="space-y-4 p-6">
-              <h3 className="text-sm font-semibold">Contact Information</h3>
+          <ProfileSection title="Contact information">
               {hasAcceptedReferral && user ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
@@ -478,11 +438,9 @@ export default function ProfessionalPublic() {
                   <p className="text-xs text-muted-foreground">Accept a referral request to unlock contact details.</p>
                 </div>
               )}
-            </CardContent>
-          </Card>
+          </ProfileSection>
         </div>
       </div>
-    </div>
-    </div>
+    </ProfilePage>
   )
 }

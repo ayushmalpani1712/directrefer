@@ -154,7 +154,7 @@ export default function RecruiterProfile() {
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <Card className="overflow-hidden">
           {(() => { const bs = getBannerStyle(user?.id, bannerTheme); return (
-            <div className="relative h-28 sm:h-36" style={bs.style}>
+            <div className="relative h-20 sm:h-24" style={bs.style}>
               <div className="absolute inset-0 bg-grid opacity-10" />
               <button
                 type="button"
@@ -175,7 +175,7 @@ export default function RecruiterProfile() {
           <CardContent className="relative px-4 pb-5 sm:px-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex items-end gap-4">
-                <div className="-mt-10 sm:-mt-12">
+                <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
                   <CompanyChip name={c.name} className="h-16 w-16 rounded-2xl border-4 border-card text-lg sm:h-20 sm:w-20 sm:text-xl" />
                 </div>
                 <div className="pb-0.5 min-w-0">
@@ -202,7 +202,7 @@ export default function RecruiterProfile() {
                     <p className="mt-0.5 text-sm text-muted-foreground">{c.industry}</p>
                   )}
                   <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1">
+                    {(editing || c.size) && <span className="flex items-center gap-1">
                       <Users className="h-3.5 w-3.5" />
                       {editing ? (
                         <select
@@ -215,7 +215,7 @@ export default function RecruiterProfile() {
                           ))}
                         </select>
                       ) : `${c.size} employees`}
-                    </span>
+                    </span>}
                   </div>
                   {editing && (
                     <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">

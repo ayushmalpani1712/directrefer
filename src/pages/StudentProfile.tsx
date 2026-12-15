@@ -358,11 +358,11 @@ export default function StudentProfile() {
         <ProgressiveChips />
 
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="relative -mx-4 h-32 bg-gradient-to-br from-primary/30 via-card to-card">
+          <div className="relative -mx-4 h-20 bg-gradient-to-br from-primary/30 via-card to-card">
             <div className="absolute inset-0 bg-grid opacity-10" />
           </div>
 
-          <div className="-mt-12 relative z-10">
+          <div className="-mt-10 relative z-10">
             <div className="flex items-end justify-between gap-3">
               <GAvatar
                 name={s.name}

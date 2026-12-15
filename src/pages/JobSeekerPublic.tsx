@@ -7,10 +7,11 @@ import {
   Globe, Github, MapPin, MessageSquare, Send, Sparkles, Star, Trophy,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 
 import { SkeletonCard } from '@/components/ui/skeleton'
-import { GAvatar, Chip } from '@/components/ui-kit'
+import { GAvatar } from '@/components/ui-kit'
+import { ExpandableText, SkillChips } from '@/components/ds'
+import { ProfileBadge, ProfileColumns, ProfileHero, ProfilePage, ProfileSection, tidyDescription, yearsLabel } from '@/components/profile/ProfileShell'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
@@ -131,212 +132,141 @@ export default function JobSeekerPublic() {
 
   const isOwnProfile = user?.id === seeker.id
 
+  const validExp = seeker.experience.filter((e) => (e.title && e.title.trim() && e.title.trim() !== '.') || (e.org && e.org.trim() && e.org.trim() !== '.'))
+  const hasLinks = !!(seeker.links.linkedin || safeHref(seeker.links.github) || safeHref(seeker.links.website))
+  const years = yearsLabel(seeker.experienceYears)
+
+  const openConversation = async (draft?: string) => {
+    const convId = await startConversation(seeker.id)
+    if (!convId) return
+    navigate(`${getMessagesPath(role)}?conversation=${convId}${draft ? `&draft=${encodeURIComponent(draft)}` : ''}`)
+  }
+
   return (
-    <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <button onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/')} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="h-4 w-4" /> Back
-        </button>
+    <ProfilePage>
+      <button onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/')} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" /> Back
+      </button>
 
-        {/* Hero card */}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <Card className="overflow-hidden">
-            {(() => { const bs = getBannerStyle(userId, bannerTheme); return (
-              <div className="relative h-32 sm:h-40" style={bs.style}>
-                <div className="bg-grid absolute inset-0 opacity-20" />
-              </div>
-            ) })()}
-            <CardContent className="relative px-6 pb-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <div className="flex items-end gap-4">
-                  <div className="-mt-12 sm:-mt-14">
-                    <GAvatar name={seeker.name} color={getProfileTheme(bannerTheme).avatar} className="h-24 w-24 border-4 border-card text-2xl sm:h-28 sm:w-28" />
-                  </div>
-                  <div className="pb-1 min-w-0">
-                    <h1 className="font-display text-2xl font-bold tracking-tight truncate">{seeker.name}</h1>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                      <span>{seeker.headline}</span>
-                      <span>·</span>
-                      <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {seeker.location}</span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {seeker.openToWork && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Open to work
-                        </span>
-                      )}
-                      <span className="inline-flex items-center gap-1 rounded-full bg-muted/50 px-3 py-1 text-xs text-muted-foreground">
-                        <Briefcase className="h-3 w-3" /> {seeker.experienceYears}y experience
-                      </span>
-                      {seeker.noticePeriod && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-muted/50 px-3 py-1 text-xs text-muted-foreground">
-                          <Clock className="h-3 w-3" /> {seeker.noticePeriod}
-                        </span>
-                      )}
-                      {seeker.workPreference && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-muted/50 px-3 py-1 text-xs text-muted-foreground">
-                          <Briefcase className="h-3 w-3" /> {seeker.workPreference}
-                        </span>
-                      )}
-                    </div>
-                    {seeker.whyFit && (
-                      <p className="mt-3 max-w-xl rounded-xl border border-primary/20 bg-primary/[0.03] px-4 py-3 text-sm leading-relaxed text-muted-foreground">
-                        <Sparkles className="mr-1.5 inline h-3.5 w-3.5 text-primary" /> {seeker.whyFit}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                {!isOwnProfile && (
-                  <div className="flex flex-wrap gap-2 sm:pb-1">
-                    {role === 'professional' && (
-                      <Button className="rounded-full bg-primary" onClick={async () => {
-                        const convId = await startConversation(seeker.id)
-                        if (!convId) return
-                        const firstName = seeker.name.split(' ')[0] || 'there'
-                        const roleText = seeker.preferredRole ? ` for ${seeker.preferredRole} roles` : ''
-                        const text = `Hi ${firstName}, I saw your profile on DirectRefer and I'd be glad to refer you${roleText} at my company. Send me a referral request with the role you want and I'll take it from there.`
-                        navigate(`${getMessagesPath(role)}?conversation=${convId}&draft=${encodeURIComponent(text)}`)
-                      }}>
-                        <Send className="mr-1.5 h-4 w-4" /> Offer a referral
-                      </Button>
-                    )}
-                    <Button variant="outline" className="rounded-full" onClick={async () => {
-                      const convId = await startConversation(seeker.id)
-                      if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
-                    }}>
-                      <MessageSquare className="mr-1.5 h-4 w-4" /> Message
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+        <ProfileHero
+          bannerStyle={getBannerStyle(userId, bannerTheme).style}
+          avatar={<GAvatar name={seeker.name} color={getProfileTheme(bannerTheme).avatar} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />}
+          title={seeker.name}
+          subtitle={<>
+            {seeker.headline && <span className="min-w-0 break-words">{seeker.headline}</span>}
+            {seeker.headline && seeker.location && <span aria-hidden>·</span>}
+            {seeker.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 shrink-0" /> {seeker.location}</span>}
+          </>}
+          badges={(seeker.openToWork || years || seeker.noticePeriod || seeker.workPreference) ? <>
+            {seeker.openToWork && <ProfileBadge tone="success"><span className="h-1.5 w-1.5 rounded-full bg-success" /> Open to work</ProfileBadge>}
+            {years && <ProfileBadge><Briefcase /> {years}</ProfileBadge>}
+            {seeker.noticePeriod && <ProfileBadge><Clock /> {seeker.noticePeriod}</ProfileBadge>}
+            {seeker.workPreference && <ProfileBadge><Briefcase /> {seeker.workPreference}</ProfileBadge>}
+          </> : undefined}
+          actions={!isOwnProfile ? <>
+            {role === 'professional' && (
+              <Button className="rounded-full bg-primary" onClick={() => {
+                const firstName = seeker.name.split(' ')[0] || 'there'
+                const roleText = seeker.preferredRole ? ` for ${seeker.preferredRole} roles` : ''
+                openConversation(`Hi ${firstName}, I saw your profile on DirectRefer and I'd be glad to refer you${roleText} at my company. Send me a referral request with the role you want and I'll take it from there.`)
+              }}>
+                <Send className="mr-1.5 h-4 w-4" /> Offer a referral
+              </Button>
+            )}
+            <Button variant="outline" className="rounded-full" onClick={() => openConversation()}>
+              <MessageSquare className="mr-1.5 h-4 w-4" /> Message
+            </Button>
+          </> : undefined}
+        />
+      </motion.div>
 
-        {/* Main content */}
-        <div className="grid gap-6 lg:grid-cols-3">
-          {/* Row 1: Skills + Education */}
-          {seeker.skills.length > 0 && (
-            <Card className="lg:col-span-2 ">
-              <CardContent className="p-6">
-                <h3 className="mb-3 text-sm font-semibold">Skills</h3>
-                <div className="flex flex-wrap gap-2">{seeker.skills.map((s) => <Chip key={s}>{s}</Chip>)}</div>
-              </CardContent>
-            </Card>
-          )}
-          {seeker.education.length > 0 && (
-            <Card className="">
-              <CardContent className="p-6">
-                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold"><GraduationCap className="h-4 w-4 text-primary" /> Education</h3>
-                <div className="space-y-3">
-                  {seeker.education.map((e, i) => (
-                    <div key={i}>
-                      <div className="text-[14px] font-medium">{e.school}</div>
-                      <div className="text-[13px] text-muted-foreground">{e.degree} · {e.period}</div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
+      <ProfileColumns
+        main={<>
+          <ProfileSection title="About" icon={<Sparkles className="h-4 w-4 text-primary" />} empty={!seeker.whyFit}>
+            <ExpandableText text={seeker.whyFit ?? ''} />
+          </ProfileSection>
 
-          {/* Row 2: Experience + Certifications */}
-          {(() => {
-            const validExp = seeker.experience.filter((e) => (e.title && e.title.trim() && e.title.trim() !== '.') || (e.org && e.org.trim() && e.org.trim() !== '.'))
-            return validExp.length > 0 && (
-              <Card className="lg:col-span-2 ">
-                <CardContent className="p-6">
-                  <h3 className="mb-3 text-sm font-semibold">Experience</h3>
-                  <div className="space-y-4">
-                    {validExp.map((e, i) => (
-                      <div key={i} className="flex gap-3">
-                        <div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />
-                        <div>
-                          {e.title && e.title.trim() && e.title.trim() !== '.' && <div className="text-[14px] font-medium">{e.title}</div>}
-                          <div className="text-[13px] text-muted-foreground">
-                            {e.org && e.org.trim() && e.org.trim() !== '.' ? e.org : ''}
-                            {e.org && e.org.trim() && e.org.trim() !== '.' && e.period ? ' · ' : ''}
-                            {e.period && e.period.trim() ? e.period.trim() : 'Present'}
-                          </div>
-                          {e.desc && <p className="mt-1 text-[13px] text-muted-foreground">{e.desc}</p>}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )
-          })()}
-          {seeker.certifications.length > 0 && (
-            <Card className="">
-              <CardContent className="p-6">
-                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold"><Star className="h-4 w-4 text-amber-400" /> Certifications</h3>
-                <ul className="space-y-1.5 text-[13px] text-muted-foreground">
-                  {seeker.certifications.map((c, i) => <li key={i}>{c}</li>)}
-                </ul>
-              </CardContent>
-            </Card>
-          )}
+          <ProfileSection title="Skills" empty={seeker.skills.length === 0}>
+            <SkillChips skills={seeker.skills} max={12} expandable wrap />
+          </ProfileSection>
 
-          {/* Row 3: Projects + Achievements/Links */}
-          {seeker.projects.length > 0 && (
-            <Card className="lg:col-span-2 ">
-              <CardContent className="p-6">
-                <h3 className="mb-3 text-sm font-semibold">Projects</h3>
-                <div className="space-y-4">
-                  {seeker.projects.map((p, i) => (
-                    <div key={i} className="rounded-lg border border-border p-3">
-                      <div className="text-[14px] font-medium">{p.name}</div>
-                      <p className="mt-1 text-[13px] text-muted-foreground">{p.desc}</p>
-                      {p.tags.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1">{p.tags.map((t) => <Chip key={t}>{t}</Chip>)}</div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-          {(seeker.achievements.length > 0 || seeker.links.linkedin || seeker.links.github || seeker.links.website) && (
-            <div className="space-y-6">
-              {seeker.achievements.length > 0 && (
-                <Card className="">
-                  <CardContent className="p-6">
-                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold"><Trophy className="h-4 w-4 text-primary" /> Achievements</h3>
-                    <ul className="space-y-1.5 text-[13px] text-muted-foreground">
-                      {seeker.achievements.map((a, i) => <li key={i}>{a}</li>)}
-                    </ul>
-                  </CardContent>
-                </Card>
+          <ProfileSection title="Experience" icon={<Briefcase className="h-4 w-4 text-primary" />} empty={validExp.length === 0}>
+            <ol className="space-y-5">
+              {validExp.map((e, i) => {
+                const org = e.org && e.org.trim() && e.org.trim() !== '.' ? e.org : ''
+                const title = e.title && e.title.trim() && e.title.trim() !== '.' ? e.title.replace(/^[|\s]+/, '') : ''
+                return (
+                  <li key={i} className="relative border-l border-border pl-4">
+                    <span className="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-primary" aria-hidden />
+                    {title && <h3 className="text-sm font-medium text-foreground">{title}</h3>}
+                    <p className="text-[13px] text-muted-foreground">
+                      {org}{org && e.period ? ' · ' : ''}{e.period && e.period.trim() ? e.period.trim() : 'Present'}
+                    </p>
+                    {e.desc && <ExpandableText text={tidyDescription(e.desc)} lines={3} threshold={220} className="mt-1.5 [&_p]:text-[13px] [&_p]:text-muted-foreground" />}
+                  </li>
+                )
+              })}
+            </ol>
+          </ProfileSection>
+
+          <ProfileSection title="Projects" empty={seeker.projects.length === 0}>
+            <ul className="divide-y divide-border">
+              {seeker.projects.map((p, i) => (
+                <li key={i} className="py-3 first:pt-0 last:pb-0">
+                  <h3 className="text-sm font-medium text-foreground">{p.name}</h3>
+                  {p.desc && <ExpandableText text={tidyDescription(p.desc)} lines={3} threshold={220} className="mt-1 [&_p]:text-[13px] [&_p]:text-muted-foreground" />}
+                  <SkillChips skills={p.tags} max={4} label="Tags" className="mt-2" />
+                </li>
+              ))}
+            </ul>
+          </ProfileSection>
+        </>}
+        aside={<>
+          <ProfileSection title="Education" icon={<GraduationCap className="h-4 w-4 text-primary" />} empty={seeker.education.length === 0}>
+            <ul className="space-y-3">
+              {seeker.education.map((e, i) => (
+                <li key={i}>
+                  <div className="text-sm font-medium">{e.school}</div>
+                  <div className="text-[13px] text-muted-foreground">{[e.degree, e.period].filter(Boolean).join(' · ')}</div>
+                </li>
+              ))}
+            </ul>
+          </ProfileSection>
+
+          <ProfileSection title="Certifications" icon={<Star className="h-4 w-4 text-amber-400" />} empty={seeker.certifications.length === 0}>
+            <ul className="space-y-1.5 text-[13px] text-muted-foreground">
+              {seeker.certifications.map((c, i) => <li key={i}>{c}</li>)}
+            </ul>
+          </ProfileSection>
+
+          <ProfileSection title="Achievements" icon={<Trophy className="h-4 w-4 text-primary" />} empty={seeker.achievements.length === 0}>
+            <ul className="space-y-1.5 text-[13px] text-muted-foreground">
+              {seeker.achievements.map((a, i) => <li key={i}>{a}</li>)}
+            </ul>
+          </ProfileSection>
+
+          <ProfileSection title="Links" empty={!hasLinks}>
+            <div className="space-y-2">
+              {seeker.links.linkedin && (
+                <a href={seeker.links.linkedin.startsWith('http') ? seeker.links.linkedin : `https://${seeker.links.linkedin}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
+                  <ExternalLink className="h-3.5 w-3.5" /> LinkedIn
+                </a>
               )}
-              {(seeker.links.linkedin || seeker.links.github || seeker.links.website) && (
-                <Card className="">
-                  <CardContent className="p-6">
-                    <h3 className="mb-3 text-sm font-semibold">Links</h3>
-                    <div className="space-y-2">
-                      {seeker.links.linkedin && (
-                        <a href={seeker.links.linkedin.startsWith('http') ? seeker.links.linkedin : `https://${seeker.links.linkedin}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
-                          <ExternalLink className="h-3.5 w-3.5" /> LinkedIn
-                        </a>
-                      )}
-                      {safeHref(seeker.links.github) && (
-                        <a href={safeHref(seeker.links.github)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
-                          <Github className="h-3.5 w-3.5" /> GitHub
-                        </a>
-                      )}
-                      {safeHref(seeker.links.website) && (
-                        <a href={safeHref(seeker.links.website)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
-                          <Globe className="h-3.5 w-3.5" /> Website
-                        </a>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
+              {safeHref(seeker.links.github) && (
+                <a href={safeHref(seeker.links.github)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
+                  <Github className="h-3.5 w-3.5" /> GitHub
+                </a>
+              )}
+              {safeHref(seeker.links.website) && (
+                <a href={safeHref(seeker.links.website)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
+                  <Globe className="h-3.5 w-3.5" /> Website
+                </a>
               )}
             </div>
-          )}
-        </div>
-      </div>
-    </div>
+          </ProfileSection>
+        </>}
+      />
+    </ProfilePage>
   )
 }

@@ -5,7 +5,9 @@ import {
   ArrowLeft, BadgeCheck, Briefcase, Building2, Globe, Send, Users,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ExpandableText } from '@/components/ds'
+import { MetaItem, ProfileHero, ProfilePage, ProfileSection } from '@/components/profile/ProfileShell'
+import { Card, CardContent } from '@/components/ui/card'
 
 import { SkeletonCard } from '@/components/ui/skeleton'
 import { Chip, CompanyChip, ReportDialog } from '@/components/ui-kit'
@@ -109,109 +111,77 @@ export default function RecruiterPublic() {
   const activeJobs = jobs.filter((j) => j.stage === 'Active' && j.recruiterId === recruiter?.user.id)
 
   return (
-    <div className="space-y-6">
+    <ProfilePage>
         <button onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/')} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <Card className="overflow-hidden">
-          {(() => { const bs = getBannerStyle(userId, bannerTheme); return (
-            <div className="relative h-40 sm:h-52" style={bs.style}>
-              <div className="bg-grid absolute inset-0 opacity-20" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-            </div>
-          ) })()}
-          <CardContent className="relative px-6 pb-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex items-end gap-4">
-                <div className="-mt-10 sm:-mt-12">
-                  <CompanyChip name={c.company_name} className="h-20 w-20 rounded-2xl border-4 border-card text-2xl sm:h-24 sm:w-24" />
-                </div>
-                <div className="pb-1 min-w-0">
-                  <h1 className="font-display flex items-center gap-2 text-2xl font-bold tracking-tight truncate">
-                    {c.company_name} <BadgeCheck className="h-5.5 w-5.5 text-sky-500 shrink-0" />
-                  </h1>
-                  {c.hiring_department && <div className="mt-0.5 text-sm text-muted-foreground">{c.hiring_department}</div>}
-                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    {c.hiring_department && <span className="flex items-center gap-1"><Building2 className="h-3.5 w-3.5" aria-hidden="true" /> {c.hiring_department}</span>}
-                    {c.company_size && <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" aria-hidden="true" /> {c.company_size} employees</span>}
-                    {c.company_website && (
-                      <a href={`https://${c.company_website}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary hover:underline">
-                        <Globe className="h-3.5 w-3.5" /> {c.company_website}
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" className="rounded-full" onClick={async () => {
-                  const convId = await startConversation(recruiter?.user.id ?? '')
-                  if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
-                }}>
-                  <Send className="mr-1.5 h-4 w-4" /> Contact Recruiter
-                </Button>
-                <ReportDialog targetUserId={recruiter?.user.id ?? ''} targetUserName={c.company_name} />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <ProfileHero
+          bannerStyle={getBannerStyle(userId, bannerTheme).style}
+          avatar={<CompanyChip name={c.company_name} className="h-20 w-20 rounded-2xl border-4 border-card text-2xl sm:h-24 sm:w-24" />}
+          title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{c.company_name}</span>{c.user.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-sky-500" aria-label="Verified" />}</span>}
+          subtitle={c.hiring_department ? <span className="inline-flex items-center gap-1"><Building2 className="h-3.5 w-3.5" aria-hidden="true" /> {c.hiring_department}</span> : undefined}
+          actions={<>
+            <Button variant="outline" className="rounded-full" onClick={async () => {
+              const convId = await startConversation(recruiter?.user.id ?? '')
+              if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
+            }}>
+              <Send className="mr-1.5 h-4 w-4" /> Contact Recruiter
+            </Button>
+            <ReportDialog targetUserId={recruiter?.user.id ?? ''} targetUserName={c.company_name} />
+          </>}
+          meta={(c.company_size || c.company_website) ? <>
+            {c.company_size && <MetaItem icon={<Users aria-hidden="true" />}>{c.company_size} employees</MetaItem>}
+            {c.company_website && (
+              <a href={`https://${c.company_website}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1.5 text-primary hover:underline">
+                <Globe className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{c.company_website}</span>
+              </a>
+            )}
+          </> : undefined}
+        />
       </motion.div>
 
-      <div className="grid gap-6 lg:grid-cols-3 items-stretch">
-        <div className="flex flex-col gap-6 lg:col-span-2">
-          <Card className="">
-            <CardHeader className=""><CardTitle className="text-base">About {c.company_name}</CardTitle></CardHeader>
-            <CardContent className="pt-0">
-              <p className="text-sm leading-relaxed text-muted-foreground">{c.company_description || 'No description provided yet.'}</p>
-            </CardContent>
-          </Card>
+      <div className="grid items-start gap-5 lg:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
+          <ProfileSection title={`About ${c.company_name}`} empty={!c.company_description?.trim()}>
+            <ExpandableText text={c.company_description ?? ''} />
+          </ProfileSection>
 
-          <Card className="">
-            <CardHeader className="">
-              <CardTitle className="flex items-center gap-2 text-base"><Briefcase className="h-4 w-4 text-primary" /> Open positions ({activeJobs.length})</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2.5 pt-0">
+          <ProfileSection title={<>Open positions <span className="font-mono tabular-nums text-muted-foreground">{activeJobs.length}</span></>} icon={<Briefcase className="h-4 w-4 text-primary" />}>
+            <div className="space-y-2.5">
               {activeJobs.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No active job postings right now.</p>
               ) : activeJobs.map((j) => (
-                <div key={j.id} className="flex items-center justify-between rounded-xl border border-border p-4 transition-colors hover:border-primary/30">
-                  <div>
-                    <div className="text-sm font-semibold">{j.title}</div>
-                    <div className="mt-0.5 text-xs text-muted-foreground">{j.location} &middot; {j.type} &middot; {j.salary}</div>
+                <div key={j.id} className="flex flex-col gap-3 rounded-xl border border-border p-4 transition-colors hover:border-primary/30 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="break-words text-sm font-semibold">{j.title}</div>
+                    <div className="mt-0.5 text-xs text-muted-foreground">{[j.location, j.type, j.salary].filter(Boolean).join(' · ')}</div>
                   </div>
                   <Button size="sm" variant="outline" className="rounded-full text-xs" asChild>
                     <Link to={`/job-seeker/request-referral/${recruiter?.user.id}`}><Send className="mr-1 h-3 w-3" /> Get Referral</Link>
                   </Button>
                 </div>
               ))}
-            </CardContent>
-          </Card>
+            </div>
+          </ProfileSection>
 
-          <Card className="">
-            <CardHeader className=""><CardTitle className="text-base">Benefits & perks</CardTitle></CardHeader>
-            <CardContent className="pt-0">
-              <div className="flex flex-wrap gap-2">
-                {recruiter.benefits.length > 0 ? recruiter.benefits.map((b) => (
-                  <Chip key={b} tone="primary">{b}</Chip>
-                )) : (
-                  <p className="text-sm text-muted-foreground">No benefits listed yet</p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+          <ProfileSection title="Benefits & perks" empty={recruiter.benefits.length === 0}>
+            <div className="flex flex-wrap gap-2">
+              {recruiter.benefits.map((b) => (
+                <Chip key={b} tone="primary">{b}</Chip>
+              ))}
+            </div>
+          </ProfileSection>
         </div>
 
-        <div className="flex flex-col gap-6">
-          <Card className="">
-            <CardHeader className=""><CardTitle className="text-base">Hiring stats</CardTitle></CardHeader>
-            <CardContent className="space-y-3 pt-0">
+        <div className="flex min-w-0 flex-col gap-5">
+          <ProfileSection title="Hiring stats">
               <div className="rounded-xl bg-muted/50 p-3 text-center">
-                <div className="text-lg font-bold text-primary">{activeJobs.length}</div>
+                <div className="font-mono text-lg font-semibold tabular-nums text-primary">{activeJobs.length}</div>
                 <div className="text-[11px] text-muted-foreground">Active jobs</div>
               </div>
-            </CardContent>
-          </Card>
+          </ProfileSection>
 
           {c.user.verified && (
             <Card className="border-primary/25 bg-gradient-to-br from-primary/[0.05] to-[var(--logo-fallback)]/[0.05]">
@@ -225,6 +195,6 @@ export default function RecruiterPublic() {
           )}
         </div>
       </div>
-    </div>
+    </ProfilePage>
   )
 }
