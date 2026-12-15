@@ -13,6 +13,7 @@ import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { Chip, CompanyChip, GAvatar } from '@/components/ui-kit'
+import { mergeSkills } from '@/lib/skills'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -221,7 +222,7 @@ export default function ProfessionalProfile() {
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <Card className="overflow-hidden">
           {(() => { const bs = getBannerStyle(user?.id, bannerTheme); return (
-            <div className="relative h-28 sm:h-36" style={bs.style}>
+            <div className="relative h-20 sm:h-24" style={bs.style}>
               <div className="absolute inset-0 bg-grid opacity-10" />
               <button
                 type="button"
@@ -242,7 +243,7 @@ export default function ProfessionalProfile() {
           <CardContent className="relative px-4 pb-5 sm:px-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex items-end gap-4">
-                <div className="-mt-12 sm:-mt-14">
+                <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
                   <GAvatar name={p.name} color={selectedAvatarColor} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />
                 </div>
                 <div className="pb-0.5 min-w-0">
@@ -590,15 +591,18 @@ export default function ProfessionalProfile() {
                     <input
                       value={newSkill}
                       onChange={(e) => setNewSkill(e.target.value)}
-                      placeholder="Skill name"
-                      className="h-7 w-full sm:w-32 rounded-lg border border-border bg-background px-2 text-xs outline-none focus:ring-1 focus:ring-primary"
+                      placeholder="Skill, or paste a list"
+                      aria-label="Add skills. Separate several with commas."
+                      className="h-7 w-full sm:w-44 rounded-lg border border-border bg-background px-2 text-xs outline-none focus:ring-1 focus:ring-primary"
                       autoFocus
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && newSkill.trim()) {
-                          updateProfessional(ME.id, { skills: [...p.skills, newSkill.trim()] })
+                          const next = mergeSkills(p.skills, newSkill)
+                          const added = next.length - p.skills.length
+                          updateProfessional(ME.id, { skills: next })
                           setNewSkill('')
                           setShowSkillInput(false)
-                          toast.success('Skill added')
+                          toast.success(added > 1 ? `${added} skills added` : added === 1 ? 'Skill added' : 'Already in your skills')
                         }
                         if (e.key === 'Escape') {
                           setNewSkill('')

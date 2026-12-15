@@ -40,7 +40,7 @@ export function SkillsTab({ skills, onAdd, onRemove }: SkillsTabProps) {
           <div className="mb-4 flex gap-2">
             <input
               className="flex-1 min-w-0 rounded-lg border border-border bg-background px-3 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary"
-              placeholder="Skill name"
+              placeholder="Skill, or paste a list (React, SQL)"
               value={skillName}
               onChange={(e) => setSkillName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleAdd()}

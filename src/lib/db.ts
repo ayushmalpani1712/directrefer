@@ -9,6 +9,7 @@ export { logClientError, logAdminAction } from '@/lib/log'
 
 import { fromDb, toDb, dbFromStatuses, targetState, type ReferralAction, type FlowState } from '@/lib/referralFlow'
 import { supabase } from '@/lib/supabase'
+import { normalizeSkills } from '@/lib/skills'
 import { referralFunnel } from '@/lib/admin/funnel'
 import {
   GRADIENTS,
@@ -265,7 +266,7 @@ export async function fetchProfessionals(currentUserId?: string, opts: { limit?:
           industry: profile?.department ?? 'Technology',
           location: buildLocation(row.city, row.state, row.country),
           yearsExp: profile?.years_experience ?? 0,
-          skills: profile?.skills ?? [],
+          skills: normalizeSkills(profile?.skills),
           responseRate: Number(profile?.response_rate ?? 0),
           avgReplyHours: Number(profile?.avg_reply_hours ?? 24),
           referralsCompleted: profile?.referrals_used ?? 0,
@@ -392,7 +393,7 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
         candidate: {
           headline: (sp?.headline as string) || undefined,
           location: undefined,
-          skills: Array.isArray(sp?.skills) ? (sp?.skills as string[]) : [],
+          skills: normalizeSkills(sp?.skills),
           experience: safeJson<{ title: string; org: string; period: string; desc: string }>(sp?.experience),
           education: safeJson<{ school: string; degree: string; period: string; detail: string }>(sp?.education),
           noticePeriod: (sp?.notice_period as string) || undefined,
@@ -1059,7 +1060,7 @@ export async function fetchCandidates(_userId?: string): Promise<
           rating: 0,
           source: 'Referral',
           gradient: GRADIENTS[index % GRADIENTS.length],
-          skills: seekerProfile?.skills ?? [],
+          skills: normalizeSkills(seekerProfile?.skills),
           location: buildLocation(
             requester?.city ?? null,
             requester?.state ?? null,
@@ -1090,7 +1091,7 @@ export async function fetchCandidates(_userId?: string): Promise<
           rating: 0,
           source: 'Open to work',
           gradient: GRADIENTS[(referralCandidates.length + idx) % GRADIENTS.length],
-          skills: sp.skills ?? [],
+          skills: normalizeSkills(sp.skills),
           location: buildLocation(u.city, u.state, u.country),
           exp: sp.experience_years ?? 0,
           profileRole: u.role === 'professional' ? 'professional' : 'job-seeker',
@@ -1118,7 +1119,7 @@ export async function fetchCandidates(_userId?: string): Promise<
           rating: 0,
           source: 'Open for referrals',
           gradient: GRADIENTS[(referralCandidates.length + openToWorkCandidates.length + idx) % GRADIENTS.length],
-          skills: pro.skills ?? [],
+          skills: normalizeSkills(pro.skills),
           location: buildLocation(u.city, u.state, u.country),
           exp: pro.years_experience ?? 0,
           profileRole: 'professional',

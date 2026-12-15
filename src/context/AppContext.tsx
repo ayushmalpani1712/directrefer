@@ -22,6 +22,7 @@ import { setWorkspaceCookie, getWorkspaceCookie, clearWorkspaceCookie } from '@/
 import { logClientError } from '@/lib/log'
 import { recordStateTransition } from '@/lib/v2/state-history'
 import { autoAwardOnAcceptance } from '@/lib/incentives'
+import { mergeSkills, normalizeSkills } from '@/lib/skills'
 
 async function loadDb() {
   return await import('@/lib/db')
@@ -521,7 +522,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           preferredRoles: pd.preferred_role ? pd.preferred_role.split(',').map((s: string) => s.trim()).filter(Boolean) : prev.preferredRoles,
           careerInterests: Array.isArray(pd.career_interests) ? pd.career_interests : prev.careerInterests,
           expectedSalary: pd.expected_salary ?? prev.expectedSalary,
-          skills: pd.skills ?? prev.skills,
+          skills: pd.skills ? normalizeSkills(pd.skills) : prev.skills,
           noticePeriod: pd.notice_period ?? prev.noticePeriod,
           workPreference: pd.work_preference ?? prev.workPreference,
           whyFit: pd.why_me ?? prev.whyFit,
@@ -900,11 +901,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const { updateJobSeekerProfile } = await loadDb()
     const prev = studentSnapshotRef.current
     setStudent((p) => {
-      const next = { ...p, skills: [...p.skills, skill] }
+      const next = { ...p, skills: mergeSkills(p.skills, skill) }
       studentSnapshotRef.current = next
       return next
     })
-    if (user) updateJobSeekerProfile(user.id, { skills: [...student.skills, skill] }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+    if (user) updateJobSeekerProfile(user.id, { skills: mergeSkills(student.skills, skill) }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
   }, [user, student.skills])
 
   const removeStudentSkill = useCallback(async (skill: string) => {
