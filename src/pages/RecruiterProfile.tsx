@@ -7,11 +7,12 @@ import {
 import { toast } from 'sonner'
 import { ProgressiveChips } from '@/components/ProgressiveChips'
 import { Button } from '@/components/ui/button'
-import { getBannerStyle } from '@/lib/utils'
+import { cn, getBannerStyle } from '@/lib/utils'
 import { BannerColorModal } from '@/components/BannerColorModal'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ExpandableText, StatGrid, StatTile } from '@/components/ds'
+import { EditField, MetaItem, OwnerColumns, ProfileSection, editInputClass } from '@/components/profile/ProfileShell'
 
-import { Chip, CompanyChip } from '@/components/ui-kit'
+import { Chip, CompanyChip, GAvatar } from '@/components/ui-kit'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
@@ -147,397 +148,307 @@ export default function RecruiterProfile() {
     )
   }
 
+  const activeJobs = jobs.filter((j) => j.stage === 'Active')
+  const screened = candidates.filter((x) => x.stage === 'Screened')
+  const applicants = activeJobs.reduce((sum, j) => sum + (Number(j.applicants) || 0), 0)
+  const linkedinHref = c.linkedin ? (c.linkedin.startsWith('http') ? c.linkedin : `https://${c.linkedin}`) : ''
+  const websiteHref = c.website ? (c.website.startsWith('http') ? c.website : `https://${c.website}`) : ''
+
+  const startEdit = () => {
+    setEditName(c.name); setEditIndustry(c.industry); setEditSize(c.size); setEditWebsite(c.website); setEditLinkedin(c.linkedin)
+    setEditing(true)
+  }
+  const cancelEdit = () => {
+    setEditName(c.name); setEditIndustry(c.industry); setEditSize(c.size); setEditWebsite(c.website); setEditLinkedin(c.linkedin)
+    setEditing(false)
+    clearDraft()
+  }
+  const saveHeader = async () => {
+    setSavingHeader(true)
+    try {
+      setRecruiterCompany((prev) => ({ ...prev, name: editName, industry: editIndustry, size: editSize, website: editWebsite, linkedin: editLinkedin, description }))
+      await updateRecruiter({
+        company_name: editName,
+        hiring_department: editIndustry,
+        company_size: editSize,
+        company_website: editWebsite,
+        company_description: description,
+      })
+      if (!user) throw new Error('Not signed in')
+      const { error: linkErr } = await supabase.from('users').update({ linkedin: editLinkedin }).eq('id', user.id)
+      if (linkErr) throw linkErr
+      setEditing(false)
+      markSaved()
+      toast.success('Profile saved')
+    } catch {
+      toast.error('Failed to save. Please try again.')
+    } finally {
+      setSavingHeader(false)
+    }
+  }
+  const editAction = (key: string, onOpen: () => void, label: string) => editingCard !== key && (
+    <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label={label} onClick={() => { onOpen(); setEditingCard(key) }}><Pencil className="h-3.5 w-3.5" /></Button>
+  )
+  const saveRow = (onSave: () => void, saving?: boolean) => (
+    <div className="flex justify-end gap-2">
+      <Button variant="outline" size="sm" className="rounded-full" onClick={() => setEditingCard(null)}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
+      <Button size="sm" className="rounded-full" disabled={saving} onClick={onSave}><Check className="mr-1 h-3.5 w-3.5" /> {saving ? 'Saving...' : 'Save'}</Button>
+    </div>
+  )
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <ProgressiveChips />
 
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <Card className="overflow-hidden">
-          {(() => { const bs = getBannerStyle(user?.id, bannerTheme); return (
-            <div className="relative h-20 sm:h-24" style={bs.style}>
-              <div className="absolute inset-0 bg-grid opacity-10" />
-              <button
-                type="button"
-                onClick={() => setBannerModalOpen(true)}
-                className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-all hover:bg-black/60"
-              >
-                <Palette className="h-3.5 w-3.5" />
-                Edit Banner
-              </button>
-            </div>
-          ) })()}
-          <BannerColorModal
-            open={bannerModalOpen}
-            onOpenChange={setBannerModalOpen}
-            value={bannerTheme}
-            onChange={async (g) => { setBannerTheme(g); if (user?.id) await supabase.from('users').update({ banner_theme: g }).eq('id', user.id) }}
-          />
-          <CardContent className="relative px-4 pb-5 sm:px-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex items-end gap-4">
-                <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
-                  <CompanyChip name={c.name} className="h-16 w-16 rounded-2xl border-4 border-card text-lg sm:h-20 sm:w-20 sm:text-xl" />
-                </div>
-                <div className="pb-0.5 min-w-0">
-                  {editing ? (
-                    <input
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      className="font-display text-xl sm:text-2xl font-bold bg-transparent border-b border-primary outline-none w-full placeholder:text-muted-foreground/30 tracking-tight"
-                      placeholder="Company name"
-                    />
-                  ) : (
-                    <h1 className="font-display text-2xl font-bold tracking-tight truncate">{c.name}</h1>
-                  )}
-                  {editing ? (
-                    <div className="mt-0.5 text-sm text-muted-foreground">
-                      <input
-                        value={editIndustry}
-                        onChange={(e) => setEditIndustry(e.target.value)}
-                        className="bg-transparent border-b border-muted-foreground/30 outline-none w-full text-sm placeholder:text-muted-foreground"
-                        placeholder="e.g. Technology"
-                      />
-                    </div>
-                  ) : (
-                    <p className="mt-0.5 text-sm text-muted-foreground">{c.industry}</p>
-                  )}
-                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    {(editing || c.size) && <span className="flex items-center gap-1">
-                      <Users className="h-3.5 w-3.5" />
-                      {editing ? (
-                        <select
-                          value={editSize}
-                          onChange={(e) => setEditSize(e.target.value)}
-                          className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs cursor-pointer"
-                        >
-                          {['1-10', '11-50', '51-200', '201-500', '500-1000', '1000+'].map((s) => (
-                            <option key={s} value={s}>{s} employees</option>
-                          ))}
-                        </select>
-                      ) : `${c.size} employees`}
-                    </span>}
-                  </div>
-                  {editing && (
-                    <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Globe className="h-3.5 w-3.5 text-primary" />
-                        <input
-                          value={editWebsite}
-                          onChange={(e) => setEditWebsite(e.target.value)}
-                          className="bg-transparent border-b border-primary/50 outline-none w-full sm:w-36 text-xs text-primary placeholder:text-muted-foreground"
-                          placeholder="e.g. acme.com"
-                        />
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Linkedin className="h-3.5 w-3.5 text-[#0A66C2]" />
-                        <input
-                          value={editLinkedin}
-                          onChange={(e) => setEditLinkedin(e.target.value)}
-                          className="bg-transparent border-b border-[#0A66C2]/50 outline-none w-full sm:w-44 text-xs text-[#0A66C2] placeholder:text-muted-foreground"
-                          placeholder="e.g. linkedin.com/company/acme"
-                        />
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2 sm:pb-0.5">
-                {editing ? (
-                  <>
-                    <Button variant="outline" size="sm" className="rounded-full" onClick={() => {
-                      setEditName(c.name)
-                      setEditIndustry(c.industry)
-                      setEditSize(c.size)
-                      setEditWebsite(c.website)
-                      setEditLinkedin(c.linkedin)
-                      setEditing(false)
-                      clearDraft()
-                    }}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
-                    <Button size="sm" className="rounded-full" disabled={savingHeader} onClick={async () => {
-                      setSavingHeader(true)
-                      try {
-                        setRecruiterCompany((prev) => ({
-                          ...prev,
-                          name: editName,
-                          industry: editIndustry,
-                          size: editSize,
-                          website: editWebsite,
-                          linkedin: editLinkedin,
-                          description,
-                        }))
-                        await updateRecruiter({
-                          company_name: editName,
-                          hiring_department: editIndustry,
-                          company_size: editSize,
-                          company_website: editWebsite,
-                          company_description: description,
-                        })
-                        if (!user) throw new Error('Not signed in')
-                        const { error: linkErr } = await supabase.from('users').update({ linkedin: editLinkedin }).eq('id', user.id)
-                        if (linkErr) throw linkErr
-                        setEditing(false)
-                        markSaved()
-                        toast.success('Profile saved')
-                      } catch {
-                        toast.error('Failed to save. Please try again.')
-                      } finally {
-                        setSavingHeader(false)
-                      }
-                    }}><Check className="mr-1.5 h-3.5 w-3.5" /> {savingHeader ? 'Saving...' : 'Save'}</Button>
-                  </>
-                ) : (
-                  <Button size="sm" className="rounded-full" onClick={() => {
-                    setEditName(c.name)
-                    setEditIndustry(c.industry)
-                    setEditSize(c.size)
-                    setEditWebsite(c.website)
-                    setEditLinkedin(c.linkedin)
-                    setEditing(true)
-                  }}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile</Button>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm">
-              <span className="text-muted-foreground"><strong className="font-mono font-semibold tabular-nums text-foreground">{jobs.filter((j) => j.stage === 'Active').length}</strong> jobs posted</span>
-              <span className="text-muted-foreground"><strong className="font-mono font-semibold tabular-nums text-foreground">{candidates.filter((c) => c.stage === 'Screened').length}</strong> hires</span>
-              <span className="text-muted-foreground"><strong className="font-mono font-semibold tabular-nums text-foreground">{c.size || '—'}</strong> team size</span>
-              <div className="h-4 w-px bg-border hidden sm:block" />
-              {c.linkedin ? (
-                <a href={c.linkedin.startsWith('http') ? c.linkedin : `https://${c.linkedin}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"><Linkedin className="h-4 w-4" /> LinkedIn</a>
-              ) : (
-                <button type="button" onClick={() => { setEditName(c.name); setEditIndustry(c.industry); setEditSize(c.size); setEditWebsite(c.website); setEditLinkedin(c.linkedin); setEditing(true) }} className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-muted-foreground/30 bg-background px-3.5 py-1.5 text-sm font-medium text-muted-foreground hover:border-primary/50 hover:text-foreground transition-colors"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>
-              )}
-              {c.website ? (
-                <a href={c.website.startsWith('http') ? c.website : `https://${c.website}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"><Globe className="h-4 w-4" /> Website</a>
-              ) : (
-                <button type="button" onClick={() => { setEditName(c.name); setEditIndustry(c.industry); setEditSize(c.size); setEditWebsite(c.website); setEditLinkedin(c.linkedin); setEditing(true) }} className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-muted-foreground/30 bg-background px-3.5 py-1.5 text-sm font-medium text-muted-foreground hover:border-primary/50 hover:text-foreground transition-colors"><Globe className="h-4 w-4" /> Add Website</button>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
-
-      <div className="grid gap-6 lg:grid-cols-3 items-stretch">
-        <div className="flex flex-col gap-6 lg:col-span-2">
-          <Card className="">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base"><Info className="h-4 w-4 text-primary" /> About {c.name}</CardTitle>
-              {editingCard !== 'about' && <Button data-slot="card-action" variant="ghost" size="sm" className="h-8 text-primary" onClick={() => { setEditHighlights(highlights.join(', ')); setEditingCard('about') }}><Pencil className="h-3.5 w-3.5" /></Button>}
-            </CardHeader>
-            <CardContent className="pt-0">
-              {editingCard === 'about' ? (
-                <div className="space-y-4">
-                  <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">Company overview</label>
-                    <textarea
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      className="w-full rounded-xl border border-border bg-background p-3 text-sm leading-relaxed text-muted-foreground focus:border-primary focus:outline-none"
-                      rows={4}
-                      placeholder="Tell candidates what your company does, its history, and culture..."
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">Highlights</label>
-                    <input
-                      value={editHighlights}
-                      onChange={(e) => setEditHighlights(e.target.value)}
-                      className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:outline-none"
-                      placeholder="Separate highlights with commas..."
-                    />
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {editHighlights.split(',').map((h) => h.trim()).filter(Boolean).map((h) => <Chip key={h} tone="primary">{h}</Chip>)}
-                    </div>
-                  </div>
-                  <div className="flex gap-2 pt-1">
-                    <Button variant="outline" size="sm" className="rounded-full" onClick={() => setEditingCard(null)}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
-                    <Button size="sm" className="rounded-full bg-primary " disabled={savingAbout} onClick={async () => {
-                      setSavingAbout(true)
-                      try {
-                        const parsedHighlights = editHighlights.split(',').map((h) => h.trim()).filter(Boolean)
-                        setHighlights(parsedHighlights)
-                        setRecruiterCompany((prev) => ({ ...prev, description, highlights: parsedHighlights }))
-                        await updateRecruiter({ company_description: description, company_highlights: parsedHighlights })
-                        setEditingCard(null)
-                        toast.success('About section saved')
-                      } catch {
-                        toast.error('Failed to save. Please try again.')
-                      } finally {
-                        setSavingAbout(false)
-                      }
-                    }}><Check className="mr-1 h-3.5 w-3.5" /> {savingAbout ? 'Saving...' : 'Save'}</Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
-                  {highlights.length > 0 && (
-                    <div className="flex flex-wrap gap-2">{highlights.map((h) => <Chip key={h} tone="primary">{h}</Chip>)}</div>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base"><Briefcase className="h-4 w-4 text-primary" /> Open positions ({jobs.filter((j) => j.stage === 'Active').length})</CardTitle>
-              <Button data-slot="card-action" variant="ghost" size="sm" className="h-8 text-primary" onClick={() => { toast.success('Opening job creation form — fill in the role details, requirements, and benefits'); navigate('/recruiter/jobs') }}><Plus className="h-3.5 w-3.5" /></Button>
-            </CardHeader>
-            <CardContent className="space-y-2.5 pt-0">
-              {jobs.filter((j) => j.stage === 'Active').map((j) => (
-                <div key={j.id} className="flex items-center justify-between rounded-xl border border-border p-4 transition-colors hover:border-primary/30">
-                  <div>
-                    <div className="text-sm font-semibold">{j.title}</div>
-                    <div className="mt-0.5 text-xs text-muted-foreground">{j.location} · {j.type} · {j.salary}</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-sm font-bold text-primary">{j.applicants}</div>
-                    <div className="text-[11px] text-muted-foreground">applicants</div>
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <Card className="">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base"><Heart className="h-4 w-4 text-primary" /> Benefits & perks</CardTitle>
-              {editingCard !== 'benefits' && <Button data-slot="card-action" variant="ghost" size="sm" className="h-8 text-primary" onClick={() => { setEditBenefits(benefits.join(', ')); setEditingCard('benefits') }}><Pencil className="h-3.5 w-3.5" /></Button>}
-            </CardHeader>
-            <CardContent className="pt-0">
-              {editingCard === 'benefits' ? (
-                <div className="space-y-3">
-                  <input
-                    value={editBenefits}
-                    onChange={(e) => setEditBenefits(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:outline-none"
-                    placeholder="Separate benefits with commas..."
-                  />
-                  <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
-                    {editBenefits.split(',').map((b) => b.trim()).filter(Boolean).map((b) => <Chip key={b} tone="primary">{b}</Chip>)}
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" className="rounded-full" onClick={() => setEditingCard(null)}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
-                    <Button size="sm" className="rounded-full bg-primary " onClick={async () => {
-                      const newBenefits = editBenefits.split(',').map((b) => b.trim()).filter(Boolean)
-                      const prevBenefits = [...benefits]
-                      setBenefits(newBenefits)
-                      setEditingCard(null)
-                      if (user) {
-                        const { error } = await supabase.from('profiles_recruiter').update({ benefits: newBenefits }).eq('user_id', user.id)
-                        if (error) { setBenefits(prevBenefits); toast.error('Failed to save benefits'); return }
-                      }
-                      toast.success('Benefits saved')
-                    }}><Check className="mr-1 h-3.5 w-3.5" /> Save</Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-wrap gap-2">{benefits.map((b) => <Chip key={b} tone="primary">{b}</Chip>)}</div>
-              )}
-            </CardContent>
-          </Card>
+      <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="surface overflow-hidden">
+        <div className="relative h-16 sm:h-20" style={getBannerStyle(user?.id, bannerTheme).style}>
+          <div className="absolute inset-0 bg-grid opacity-10" aria-hidden />
+          <button
+            type="button"
+            onClick={() => setBannerModalOpen(true)}
+            className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/60"
+          >
+            <Palette className="h-3.5 w-3.5" /> Edit banner
+          </button>
         </div>
+        <BannerColorModal
+          open={bannerModalOpen}
+          onOpenChange={setBannerModalOpen}
+          value={bannerTheme}
+          onChange={async (g) => { setBannerTheme(g); if (user?.id) await supabase.from('users').update({ banner_theme: g }).eq('id', user.id) }}
+        />
+        <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+              <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
+                <CompanyChip name={c.name} className="h-20 w-20 rounded-2xl border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">{c.name || 'Your company'}</h1>
+                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  {c.industry && <MetaItem icon={<Briefcase />}>{c.industry}</MetaItem>}
+                  {c.size && <MetaItem icon={<Users />}>{c.size} employees</MetaItem>}
+                  {websiteHref && <a href={websiteHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1.5 text-primary hover:underline"><Globe className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{c.website}</span></a>}
+                </div>
+              </div>
+            </div>
+            {!editing && (
+              <div className="flex flex-wrap items-center gap-2 md:shrink-0">
+                <Button size="sm" variant="outline" className="rounded-full" onClick={startEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile</Button>
+              </div>
+            )}
+          </div>
 
-        <div className="flex flex-col gap-6">
-          <Card className="">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base"><MapPin className="h-4 w-4 text-primary" /> Office locations</CardTitle>
-              {editingCard !== 'locations' && <Button data-slot="card-action" variant="ghost" size="sm" className="h-8 text-primary" onClick={() => { setEditLocations(locations.join(', ')); setEditingCard('locations') }}><Pencil className="h-3.5 w-3.5" /></Button>}
-            </CardHeader>
-            <CardContent className="space-y-2 pt-0">
-              {editingCard === 'locations' ? (
-                <div className="space-y-3">
-                  <input
-                    value={editLocations}
-                    onChange={(e) => setEditLocations(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:outline-none"
-                    placeholder="Separate locations with commas..."
-                  />
-                  <div className="flex flex-wrap gap-1.5">
-                    {editLocations.split(',').map((l) => l.trim()).filter(Boolean).map((l) => (
-                      <span key={l} className="flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs text-muted-foreground"><MapPin className="h-3 w-3" /> {l}</span>
+          {editing && (
+            <div className="mt-5 border-t border-border pt-5">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <EditField label="Company name"><input className={editInputClass} placeholder="Company name" value={editName} onChange={(e) => setEditName(e.target.value)} /></EditField>
+                <EditField label="Hiring department"><input className={editInputClass} placeholder="e.g. Technology" value={editIndustry} onChange={(e) => setEditIndustry(e.target.value)} /></EditField>
+                <EditField label="Company size">
+                  <select className={editInputClass} value={editSize} onChange={(e) => setEditSize(e.target.value)}>
+                    {!editSize && <option value="">Choose a size</option>}
+                    {['1-10', '11-50', '51-200', '201-500', '500-1000', '1000+'].map((s) => (
+                      <option key={s} value={s}>{s} employees</option>
                     ))}
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" className="rounded-full" onClick={() => setEditingCard(null)}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
-                    <Button size="sm" className="rounded-full bg-primary " onClick={async () => {
-                      const newLocations = editLocations.split(',').map((l) => l.trim()).filter(Boolean)
-                      const prevLocations = [...locations]
-                      setLocations(newLocations)
-                      setEditingCard(null)
-                      if (user) {
-                        const { error } = await supabase.from('profiles_recruiter').update({ office_locations: newLocations }).eq('user_id', user.id)
-                        if (error) { setLocations(prevLocations); toast.error('Failed to save locations'); return }
-                      }
-                      toast.success('Office locations saved')
-                    }}><Check className="mr-1 h-3.5 w-3.5" /> Save</Button>
-                  </div>
-                </div>
-              ) : (
-                locations.map((l) => (
-                  <div key={l} className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2.5 text-sm"><MapPin className="h-4 w-4 text-muted-foreground" /> {l}</div>
-                ))
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base"><Trophy className="h-4 w-4 text-primary" /> Selected candidates</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 pt-0">
-              {(() => {
-                const selected = candidates.filter((c) => c.stage === 'Screened')
-                if (selected.length === 0) {
-                  return (
-                    <p className="text-sm text-muted-foreground py-2">No candidates selected yet.</p>
-                  )
-                }
-                return selected.map((c) => (
-                  <div key={c.id} className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:border-amber-500/30">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-500 text-sm font-bold text-white">
-                      {c.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-sm font-semibold truncate">{c.name}</div>
-                      <div className="text-xs text-muted-foreground truncate">{c.role}</div>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-bold text-amber-500">Selected</span>
-                  </div>
-                ))
-              })()}
-            </CardContent>
-          </Card>
-
-          <Card className="">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base"><Clock className="h-4 w-4 text-primary" /> Recent activity</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-0">
-              {activity.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-2">No recent activity.</p>
-              ) : (
-                <div className="space-y-0">
-                  {activity.slice(0, 5).map((a) => {
-                    const icon = a.kind.includes('referral') ? '🤝' : a.kind.includes('message') ? '💬' : a.kind.includes('job') ? '💼' : '📌'
-                    return (
-                      <div key={a.id} className="flex items-start gap-3 py-2.5 border-b border-border last:border-0 last:pb-0 first:pt-0">
-                        <span className="mt-0.5 text-sm">{icon}</span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm text-foreground leading-snug">{a.text}</p>
-                          <p className="mt-0.5 text-[11px] text-muted-foreground">{a.time}</p>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                  </select>
+                </EditField>
+                <EditField label="Website"><input className={editInputClass} placeholder="e.g. acme.com" value={editWebsite} onChange={(e) => setEditWebsite(e.target.value)} /></EditField>
+                <EditField label="LinkedIn"><input className={editInputClass} placeholder="e.g. linkedin.com/company/acme" value={editLinkedin} onChange={(e) => setEditLinkedin(e.target.value)} /></EditField>
+              </div>
+              <div className="mt-4 flex justify-end gap-2">
+                <Button variant="outline" size="sm" className="rounded-full" onClick={cancelEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
+                <Button size="sm" className="rounded-full" disabled={savingHeader} onClick={saveHeader}><Check className="mr-1.5 h-3.5 w-3.5" /> {savingHeader ? 'Saving...' : 'Save'}</Button>
+              </div>
+            </div>
+          )}
         </div>
-      </div>
+      </motion.section>
+
+      <StatGrid>
+        <StatTile label="Active jobs" value={activeJobs.length} hint="Open right now" />
+        <StatTile label="Applicants" value={applicants} hint="Across active jobs" />
+        <StatTile label="Candidates" value={candidates.length} hint="In your pipeline" />
+        <StatTile label="Screened" value={screened.length} hint="Moved past screening" />
+      </StatGrid>
+
+      <OwnerColumns
+        railLabel="Company details and activity"
+        main={<>
+          <ProfileSection title={`About ${c.name || 'your company'}`} icon={<Info className="h-4 w-4 text-primary" />} action={editAction('about', () => setEditHighlights(highlights.join(', ')), 'Edit about')}>
+            {editingCard === 'about' ? (
+              <div className="space-y-4">
+                <EditField label="Company overview">
+                  <textarea
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    className={cn(editInputClass, 'h-auto py-2 leading-relaxed')}
+                    rows={4}
+                    placeholder="Tell candidates what your company does, its history, and culture..."
+                  />
+                </EditField>
+                <EditField label="Highlights (separate with commas)">
+                  <input value={editHighlights} onChange={(e) => setEditHighlights(e.target.value)} className={editInputClass} placeholder="Separate highlights with commas..." />
+                </EditField>
+                <div className="flex flex-wrap gap-1.5">
+                  {editHighlights.split(',').map((h) => h.trim()).filter(Boolean).map((h) => <Chip key={h} tone="primary">{h}</Chip>)}
+                </div>
+                {saveRow(async () => {
+                  setSavingAbout(true)
+                  try {
+                    const parsedHighlights = editHighlights.split(',').map((h) => h.trim()).filter(Boolean)
+                    setHighlights(parsedHighlights)
+                    setRecruiterCompany((prev) => ({ ...prev, description, highlights: parsedHighlights }))
+                    await updateRecruiter({ company_description: description, company_highlights: parsedHighlights })
+                    setEditingCard(null)
+                    toast.success('About section saved')
+                  } catch {
+                    toast.error('Failed to save. Please try again.')
+                  } finally {
+                    setSavingAbout(false)
+                  }
+                }, savingAbout)}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {description?.trim()
+                  ? <ExpandableText text={description} />
+                  : <p className="text-sm text-muted-foreground">Add a short overview so candidates know who's hiring.</p>}
+                {highlights.length > 0 && <div className="flex flex-wrap gap-2">{highlights.map((h) => <Chip key={h} tone="primary">{h}</Chip>)}</div>}
+              </div>
+            )}
+          </ProfileSection>
+
+          <ProfileSection
+            title={<>Open positions <span className="font-mono tabular-nums text-muted-foreground">{activeJobs.length}</span></>}
+            icon={<Briefcase className="h-4 w-4 text-primary" />}
+            action={<Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Post a job" onClick={() => navigate('/recruiter/jobs')}><Plus className="h-3.5 w-3.5" /></Button>}
+          >
+            {activeJobs.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No active jobs. <button type="button" className="text-primary hover:underline" onClick={() => navigate('/recruiter/jobs')}>Post a job</button></p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {activeJobs.map((j) => (
+                  <li key={j.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                    <div className="min-w-0">
+                      <div className="break-words text-sm font-medium">{j.title}</div>
+                      <div className="mt-0.5 text-xs text-muted-foreground">{[j.location, j.type, j.salary].filter(Boolean).join(' · ')}</div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <div className="font-mono text-sm font-semibold tabular-nums">{j.applicants}</div>
+                      <div className="text-[11px] text-muted-foreground">applicants</div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </ProfileSection>
+
+          <ProfileSection title="Benefits & perks" icon={<Heart className="h-4 w-4 text-primary" />} action={editAction('benefits', () => setEditBenefits(benefits.join(', ')), 'Edit benefits')}>
+            {editingCard === 'benefits' ? (
+              <div className="space-y-3">
+                <input value={editBenefits} onChange={(e) => setEditBenefits(e.target.value)} className={editInputClass} placeholder="Separate benefits with commas..." aria-label="Benefits, separated with commas" />
+                <div className="flex flex-wrap gap-1.5">
+                  {editBenefits.split(',').map((b) => b.trim()).filter(Boolean).map((b) => <Chip key={b} tone="primary">{b}</Chip>)}
+                </div>
+                {saveRow(async () => {
+                  const newBenefits = editBenefits.split(',').map((b) => b.trim()).filter(Boolean)
+                  const prevBenefits = [...benefits]
+                  setBenefits(newBenefits)
+                  setEditingCard(null)
+                  if (user) {
+                    const { error } = await supabase.from('profiles_recruiter').update({ benefits: newBenefits }).eq('user_id', user.id)
+                    if (error) { setBenefits(prevBenefits); toast.error('Failed to save benefits'); return }
+                  }
+                  toast.success('Benefits saved')
+                })}
+              </div>
+            ) : benefits.length > 0 ? (
+              <div className="flex flex-wrap gap-2">{benefits.map((b) => <Chip key={b} tone="primary">{b}</Chip>)}</div>
+            ) : (
+              <p className="text-sm text-muted-foreground">List what you offer, like health cover or remote days.</p>
+            )}
+          </ProfileSection>
+        </>}
+        rail={<>
+          <ProfileSection title="Links">
+            <ul className="space-y-2 text-sm">
+              <li>
+                {websiteHref
+                  ? <a href={websiteHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Globe className="h-4 w-4" /> Website</a>
+                  : <button type="button" onClick={startEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Globe className="h-4 w-4" /> Add website</button>}
+              </li>
+              <li>
+                {linkedinHref
+                  ? <a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a>
+                  : <button type="button" onClick={startEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
+              </li>
+            </ul>
+          </ProfileSection>
+
+          <ProfileSection title="Office locations" icon={<MapPin className="h-4 w-4 text-primary" />} action={editAction('locations', () => setEditLocations(locations.join(', ')), 'Edit office locations')}>
+            {editingCard === 'locations' ? (
+              <div className="space-y-3">
+                <input value={editLocations} onChange={(e) => setEditLocations(e.target.value)} className={editInputClass} placeholder="Separate locations with commas..." aria-label="Office locations, separated with commas" />
+                <div className="flex flex-wrap gap-1.5">
+                  {editLocations.split(',').map((l) => l.trim()).filter(Boolean).map((l) => (
+                    <span key={l} className="flex items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground"><MapPin className="h-3 w-3" /> {l}</span>
+                  ))}
+                </div>
+                {saveRow(async () => {
+                  const newLocations = editLocations.split(',').map((l) => l.trim()).filter(Boolean)
+                  const prevLocations = [...locations]
+                  setLocations(newLocations)
+                  setEditingCard(null)
+                  if (user) {
+                    const { error } = await supabase.from('profiles_recruiter').update({ office_locations: newLocations }).eq('user_id', user.id)
+                    if (error) { setLocations(prevLocations); toast.error('Failed to save locations'); return }
+                  }
+                  toast.success('Office locations saved')
+                })}
+              </div>
+            ) : locations.length > 0 ? (
+              <ul className="space-y-1.5">
+                {locations.map((l) => <li key={l} className="flex items-center gap-2 text-sm"><MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /> {l}</li>)}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">Add where your teams work.</p>
+            )}
+          </ProfileSection>
+
+          <ProfileSection title="Screened candidates" icon={<Trophy className="h-4 w-4 text-primary" />}>
+            {screened.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No candidates screened yet.</p>
+            ) : (
+              <ul className="space-y-2.5">
+                {screened.map((x) => (
+                  <li key={x.id} className="flex items-center gap-3">
+                    <GAvatar name={x.name} userId={x.id} className="h-8 w-8 text-xs" />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-medium">{x.name}</div>
+                      <div className="truncate text-xs text-muted-foreground">{x.role}</div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </ProfileSection>
+
+          <ProfileSection title="Recent activity" icon={<Clock className="h-4 w-4 text-primary" />}>
+            {activity.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No recent activity.</p>
+            ) : (
+              <ol className="divide-y divide-border">
+                {activity.slice(0, 5).map((a) => (
+                  <li key={a.id} className="py-2.5 first:pt-0 last:pb-0">
+                    <p className="text-sm leading-snug text-foreground">{a.text}</p>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">{a.time}</p>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </ProfileSection>
+        </>}
+      />
     </div>
   )
 }
