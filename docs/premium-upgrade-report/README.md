@@ -111,6 +111,13 @@ Also fixed during the work:
 - User-supplied links could be `javascript:` URLs (security audit item 12, frontend part).
 - Plain toasts, including "A new version is ready", had a transparent background, so their text sat on top of the page. Phone toasts now also clear the bottom navigation.
 - The cookie banner let page text show through.
+- From the final review:
+  - A message that failed to save still looked sent. Now it's removed and your text comes back.
+  - Signing out after 35 idle minutes turned push off for good. Now it comes back when the same person signs in again.
+  - Pushes that arrived while the app was open showed nothing; Safari stops pushes for sites that do that.
+  - The service worker could cache the app page in place of a missing image, and it stayed broken.
+  - Two tabs could send the same email twice.
+  - Test-inbox emails could block the real email later.
 - Chrome extension:
   - It never loaded its config, so it couldn't reach the database.
   - It had no icons.
@@ -123,10 +130,10 @@ Also fixed during the work:
 |---|---|
 | `npx tsc -p tsconfig.app.json --noEmit` | clean |
 | `npx eslint src --quiet` | clean |
-| `npx vitest run` | 62 files, 305 tests, all pass (124 at the start) |
+| `npx vitest run` | 64 files, 315 tests, all pass (124 at the start) |
 | `npm run build` | passes; sitemap 76 URLs |
 | Login pixel test, 5 sizes | 5/5 pass |
-| PWA e2e (`npm run test:pwa`): offline, update prompt, install, push | 4/4 pass |
+| PWA e2e (`npm run test:pwa`): offline, update prompt, install, push, media cache | 5/5 pass |
 | axe WCAG 2.1 AA, 13 key pages × phone and desktop | clean except `/login` (below) |
 | Keyboard focus, 4 pages, every tab stop | visible on every stop |
 | Lighthouse, local production build | see below |
@@ -174,6 +181,12 @@ Lighthouse scores depend heavily on how busy the machine is:
 - Unused API routes: `/api/me`, `jobs`, `referrals`, `admin`, `profile-draft`.
 
 **Login lockout doesn't work (login bug, not fixed).** The page is meant to warn after failed attempts and lock an email for 15 minutes after 5 attempts. It never does, because it looks for error wording that the sign-in code has already rewritten. An earlier fix made it work. I reverted that fix, because it changes how the live login page behaves. To turn the lockout on, add `msg.includes('invalid email or password')` at `src/pages/Login.tsx:207` and un-skip `e2e/tests/login-lockout.spec.ts`. Note that the lockout is per browser, so it slows down casual guessing only. Supabase's own rate limits are the real protection.
+
+**Small items from the final review, left for later:**
+- The push click URL check accepts `//host`. Exploiting it needs the private push key.
+- Access to legacy chat files is broader than it needs to be.
+- A failed password update uses up the reset link.
+- A server crash mid-send leaves that one email blocked.
 
 **Accessibility misses on the frozen login page.** Four small grey labels (`text-slate-500`, contrast 4.16–4.41) and the Sign in button (4.39) fall just under the 4.5 target. Fixing them changes the login design, so it's your call.
 
