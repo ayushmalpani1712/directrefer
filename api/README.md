@@ -195,7 +195,8 @@ API endpoints accept requests from:
 
 ```
 api/
-├── lib/
+├── _lib.js              # re-exports the helpers below + rate limiting (underscore = not a function)
+├── _shared/
 │   ├── auth.js          # JWT verification + role checking
 │   ├── cors.js          # CORS headers + preflight handling
 │   ├── db.js            # Supabase clients (service + user-scoped)
