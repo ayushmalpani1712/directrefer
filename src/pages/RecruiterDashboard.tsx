@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { ArrowRight, Briefcase, FileText, Pause, Play, Plus, Star, UserCheck, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { LazyBar, LazyBarChart, LazyCartesianGrid, LazyResponsiveContainer, LazyTooltip, LazyXAxis, LazyYAxis } from '@/components/Charts'
-import { Button, DashboardHero, EmptyState, SectionHeading, SkeletonRows, StatusBadge, Surface } from '@/components/ds'
+import { Button, EmptyState, PageHeader, SectionHeading, SkeletonRows, SkeletonTiles, StatGrid, StatTile, StatusBadge, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { CompanyTeam } from '@/components/CompanyTeam'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
@@ -128,7 +128,7 @@ export default function RecruiterDashboard() {
 
   return (
     <div className="space-y-8">
-      <DashboardHero
+      <PageHeader
         title={company ? `${greeting()} · ${company}` : greeting()}
         description={active > 0 ? `${active} job${active === 1 ? '' : 's'} open for applications.` : 'Post a job to start receiving referred candidates.'}
         actions={
@@ -136,14 +136,20 @@ export default function RecruiterDashboard() {
             <Link to="/recruiter/jobs"><Plus className="size-4" aria-hidden /> Post a job</Link>
           </Button>
         }
-        loading={loading}
-        stats={[
-          { label: 'Open jobs', value: active, icon: Briefcase, href: '/recruiter/jobs' },
-          { label: 'Applications', value: applicants, icon: FileText, hint: 'Across your jobs' },
-          { label: 'Via referral', value: viaReferral, icon: UserCheck },
-          { label: 'Hired', value: funnel ? funnel[4].value : '—', icon: Users },
-        ]}
       />
+
+      {companyLoaded && <OnboardingChecklist role="recruiter" data={{ company, jobCount: myJobs.length }} />}
+
+      {loading ? (
+        <SkeletonTiles count={4} />
+      ) : (
+        <StatGrid>
+          <StatTile label="Open jobs" value={active} icon={Briefcase} href="/recruiter/jobs" />
+          <StatTile label="Applications" value={applicants} icon={FileText} hint="Across your jobs" />
+          <StatTile label="Via referral" value={viaReferral} icon={UserCheck} />
+          <StatTile label="Hired" value={funnel ? funnel[4].value : '—'} icon={Users} />
+        </StatGrid>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
@@ -228,7 +234,6 @@ export default function RecruiterDashboard() {
         </div>
 
         <div className="space-y-6">
-          {companyLoaded && <OnboardingChecklist compact role="recruiter" data={{ company, jobCount: myJobs.length }} />}
           <Surface as="section" aria-labelledby="saved-title">
             <SectionHeading
               title={<span id="saved-title">Saved candidates</span>}

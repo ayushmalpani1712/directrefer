@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, CheckCircle2, Copy, Inbox, MessageSquare, Search, Send, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, DashboardHero, EmptyState, SectionHeading, SkeletonRows, Surface } from '@/components/ds'
+import { Button, EmptyState, PageHeader, SectionHeading, SkeletonRows, SkeletonTiles, StatGrid, StatTile, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
@@ -123,7 +123,7 @@ export default function ProfessionalDashboard() {
 
   return (
     <div className="space-y-8">
-      <DashboardHero
+      <PageHeader
         title={name ? `${greeting()}, ${name}` : greeting()}
         description={
           pending.length > 0
@@ -135,14 +135,34 @@ export default function ProfessionalDashboard() {
             <Link to="/professional/referrals"><Inbox className="size-4" aria-hidden /> Referral requests</Link>
           </Button>
         }
-        loading={loading}
-        stats={[
-          { label: 'Waiting on you', value: pending.length, icon: Inbox, href: '/professional/referrals' },
-          { label: 'Accepted', value: stats.accepted, icon: CheckCircle2 },
-          { label: 'Referrals submitted', value: stats.submitted, icon: Send },
-          { label: 'Acceptance rate', value: stats.rate === null ? '—' : `${stats.rate}%`, hint: stats.rate === null ? 'Shows after your first answer' : 'Of answered requests' },
-        ]}
       />
+
+      <OnboardingChecklist
+        role="professional"
+        data={{
+          company: me?.company,
+          bio: me?.bio,
+          skills: me?.skills,
+          openPositions: me?.openPositions,
+          referralPolicy: me?.referralPolicy,
+          openForReferrals: me?.openForReferrals,
+        }}
+      />
+
+      {loading ? (
+        <SkeletonTiles count={4} />
+      ) : (
+        <StatGrid>
+          <StatTile label="Waiting on you" value={pending.length} icon={Inbox} href="/professional/referrals" />
+          <StatTile label="Accepted" value={stats.accepted} icon={CheckCircle2} />
+          <StatTile label="Referrals submitted" value={stats.submitted} icon={Send} />
+          <StatTile
+            label="Acceptance rate"
+            value={stats.rate === null ? '—' : `${stats.rate}%`}
+            hint={stats.rate === null ? 'Shows after your first answer' : 'Of answered requests'}
+          />
+        </StatGrid>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
@@ -201,18 +221,6 @@ export default function ProfessionalDashboard() {
         </div>
 
         <div className="space-y-6">
-          <OnboardingChecklist
-            compact
-            role="professional"
-            data={{
-              company: me?.company,
-              bio: me?.bio,
-              skills: me?.skills,
-              openPositions: me?.openPositions,
-              referralPolicy: me?.referralPolicy,
-              openForReferrals: me?.openForReferrals,
-            }}
-          />
           <Surface as="section" aria-label="Capacity">
             <Capacity used={me?.usedThisMonth ?? 0} max={me?.maxPerMonth ?? 5} />
             {me?.company && (

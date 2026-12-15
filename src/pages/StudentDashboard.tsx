@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, Bookmark, Briefcase, CheckCircle2, Clock, Search, Send } from 'lucide-react'
-import { Button, DashboardHero, EmptyState, SectionHeading, SkeletonRows, Surface } from '@/components/ds'
+import { Button, EmptyState, PageHeader, SectionHeading, SkeletonRows, SkeletonTiles, StatGrid, StatTile, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
 import { ActivityList, ReferralRow, firstName, greeting } from '@/components/dashboard/parts'
@@ -46,7 +46,7 @@ export default function StudentDashboard() {
 
   return (
     <div className="space-y-8">
-      <DashboardHero
+      <PageHeader
         title={name ? `${greeting()}, ${name}` : greeting()}
         description={
           stats.active > 0
@@ -64,14 +64,34 @@ export default function StudentDashboard() {
             <Link to="/job-seeker/professionals"><Search className="size-4" aria-hidden /> Find professionals</Link>
           </Button>
         </>}
-        loading={loading}
-        stats={[
-          { label: 'Requests sent', value: stats.total, icon: Send, href: '/job-seeker/referrals' },
-          { label: 'Waiting', value: stats.active, icon: Clock, hint: 'Requested or in review' },
-          { label: 'Accepted', value: stats.accepted, icon: CheckCircle2 },
-          { label: 'Acceptance rate', value: stats.rate === null ? '—' : `${stats.rate}%`, hint: stats.rate === null ? 'Shows after your first answer' : 'Of answered requests' },
-        ]}
       />
+
+      <OnboardingChecklist
+        role="student"
+        data={{
+          name: student.name,
+          headline: student.headline,
+          skills: student.skills,
+          experienceCount: student.experience?.length ?? 0,
+          hasResume: !!student.resumeFile?.name,
+          requestCount: mine.length,
+        }}
+      />
+
+      {loading ? (
+        <SkeletonTiles count={4} />
+      ) : (
+        <StatGrid>
+          <StatTile label="Requests sent" value={stats.total} icon={Send} href="/job-seeker/referrals" />
+          <StatTile label="Waiting" value={stats.active} icon={Clock} hint="Requested or in review" />
+          <StatTile label="Accepted" value={stats.accepted} icon={CheckCircle2} />
+          <StatTile
+            label="Acceptance rate"
+            value={stats.rate === null ? '—' : `${stats.rate}%`}
+            hint={stats.rate === null ? 'Shows after your first answer' : 'Of answered requests'}
+          />
+        </StatGrid>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
@@ -141,18 +161,6 @@ export default function StudentDashboard() {
         </div>
 
         <div className="space-y-6">
-          <OnboardingChecklist
-            compact
-            role="student"
-            data={{
-              name: student.name,
-              headline: student.headline,
-              skills: student.skills,
-              experienceCount: student.experience?.length ?? 0,
-              hasResume: !!student.resumeFile?.name,
-              requestCount: mine.length,
-            }}
-          />
           <Surface as="section" aria-labelledby="saved-title">
             <SectionHeading
               title={<span id="saved-title">Saved professionals</span>}
