@@ -85,19 +85,3 @@ export async function checkServerRateLimit(
   const hourOk = checkRateLimit(hourKey, maxPerHour, 3_600_000)
   return hourOk
 }
-
-export function getRateLimitRemaining(key: string, max: number, _windowMs: number): number {
-  const now = Date.now()
-  const store = cleanupExpired(readStore())
-  const entry = store[key]
-  if (!entry || now > entry.resetAt) return max
-  return Math.max(0, max - entry.count)
-}
-
-export function getRateLimitResetIn(key: string, _windowMs: number): number {
-  const store = readStore()
-  const entry = store[key]
-  if (!entry) return 0
-  const remaining = entry.resetAt - Date.now()
-  return remaining > 0 ? remaining : 0
-}

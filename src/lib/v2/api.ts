@@ -8,10 +8,10 @@ import { selectIn } from '@/lib/chunkedIn'
 import { supabase } from '@/lib/supabase'
 import { calculateTrustScore, getTrustScore } from './trust-score'
 import type { TrustScore } from './trust-score'
-import { recordStateTransition, getEntityHistory } from './state-history'
+import { recordStateTransition } from './state-history'
 import { runScreening } from './screening'
-import { createApplication, updateApplicationStatus } from './applications'
-import type { Application, ApplicationStatus } from './applications'
+import { createApplication } from './applications'
+import type { Application } from './applications'
 import type { ScreeningDecision } from './screening'
 import { trustScoresSupported, stateHistorySupported, screeningSupported } from './probes'
 
@@ -77,37 +77,6 @@ export async function recordReferralTransition(
   }
 }
 
-/**
- * Record an application state change.
- */
-export async function recordApplicationTransition(
-  applicationId: string,
-  fromState: string | null,
-  toState: string,
-  triggeredBy: string,
-  metadata?: Record<string, unknown>
-): Promise<void> {
-  try {
-    await recordStateTransition({
-      entity_type: 'application',
-      entity_id: applicationId,
-      from_state: fromState,
-      to_state: toState,
-      triggered_by: triggeredBy,
-      metadata,
-    })
-  } catch (e) {
-    console.error('Failed to record state transition:', e)
-  }
-}
-
-/**
- * Get full history for a referral.
- */
-export async function getReferralHistory(referralId: string) {
-  return getEntityHistory('referral', referralId)
-}
-
 // ── Screening ──────────────────────────────────────────────────────────────
 
 /**
@@ -149,75 +118,8 @@ export async function submitApplication(params: {
   })
 }
 
-/**
- * Update application status.
- */
-export async function updateAppStatus(
-  applicationId: string,
-  status: ApplicationStatus,
-  updatedBy: string,
-  notes?: string
-): Promise<Application> {
-  return updateApplicationStatus(applicationId, status, updatedBy, notes)
-}
-
 // ── Notifications (V2 helpers) ─────────────────────────────────────────────
 
-/**
- * Create a notification for state change.
- */
-export async function notifyStateChange(
-  userId: string,
-  title: string,
-  description: string,
-  type: string = 'system'
-): Promise<void> {
-  const { notifyUser } = await import('@/lib/notifications')
-  const { error } = await notifyUser({ userId, type, title, description })
-  if (error) {
-    console.error('Failed to create notification:', error)
-  }
-}
-
 // ── Profile Completeness ───────────────────────────────────────────────────
-
-/**
- * Calculate profile completeness for a professional.
- */
-export async function calculateProfileCompleteness(userId: string): Promise<number> {
-  try {
-    const { data: profile } = await supabase
-      .from('profiles_professional')
-      .select('*')
-      .eq('user_id', userId)
-      .maybeSingle()
-
-    if (!profile) return 0
-
-    const { data: skills } = await supabase
-      .from('profile_skills')
-      .select('skill_id')
-      .eq('profile_id', userId)
-
-    const { data: user } = await supabase
-      .from('users')
-      .select('linkedin_url')
-      .eq('id', userId)
-      .single()
-
-    let score = 0
-    if (profile.job_title) score += 15
-    if (profile.company_name) score += 15
-    if (profile.bio && profile.bio.length > 50) score += 20
-    if (skills && skills.length > 0) score += 15
-    if (profile.years_experience && profile.years_experience > 0) score += 10
-    if (profile.referral_policy) score += 10
-    if (user?.linkedin_url || profile.github_url) score += 5
-
-    return Math.min(100, score)
-  } catch {
-    return 0
-  }
-}
 
 export type { TrustScore }

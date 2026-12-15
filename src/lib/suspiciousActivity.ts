@@ -74,37 +74,6 @@ export async function checkSuspiciousActivity(
   }
 }
 
-export async function getRecentSuspiciousActivity(
-  limit = 20
-): Promise<{ activities: SuspiciousActivity[]; error?: string }> {
-  try {
-    const { data, error } = await supabase
-      .from('suspicious_activity')
-      .select('id, user_id, activity_type, details, ip_address, created_at, resolved')
-      .order('created_at', { ascending: false })
-      .limit(limit)
-
-    if (error) return { activities: [], error: error.message }
-
-    return {
-      activities: (data ?? []).map((row) => ({
-        id: row.id,
-        user_id: row.user_id ?? '',
-        activity_type: row.activity_type as SuspiciousActivityType,
-        details: (row.details as Record<string, unknown>) ?? {},
-        ip_address: row.ip_address,
-        created_at: row.created_at,
-        resolved: Boolean(row.resolved),
-      })),
-    }
-  } catch (err) {
-    return {
-      activities: [],
-      error: err instanceof Error ? err.message : 'Failed to fetch suspicious activity',
-    }
-  }
-}
-
 export async function logAndCheckActivity(
   type: SuspiciousActivityType,
   details: Record<string, unknown>

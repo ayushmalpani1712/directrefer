@@ -50,20 +50,3 @@ export async function invalidateUserSession(
     }
   }
 }
-
-export async function invalidateAllSessions(
-  reason: string
-): Promise<{ success: boolean; error?: string; count?: number }> {
-  try {
-    const { data, error } = await supabase.rpc('invalidate_all_sessions', {
-      p_reason: reason,
-    })
-    if (error) return { success: false, error: error.message }
-    return { success: true, count: typeof data === 'number' ? data : 0 }
-  } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : 'Failed to invalidate sessions',
-    }
-  }
-}

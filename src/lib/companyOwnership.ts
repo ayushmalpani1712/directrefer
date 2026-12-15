@@ -19,30 +19,6 @@ export async function enforceOwnerUniqueness(companyId: string): Promise<boolean
   return data !== null
 }
 
-export async function getCompanyOwner(companyId: string): Promise<CompanyOwner | null> {
-  const { data, error } = await supabase
-    .from('company_members')
-    .select(`
-      company_id,
-      user_id,
-      user:users!company_members_user_id_fkey(full_name, email)
-    `)
-    .eq('company_id', companyId)
-    .eq('role', 'owner')
-    .maybeSingle()
-
-  if (error) throw error
-  if (!data) return null
-
-  const user = Array.isArray(data.user) ? data.user[0] : data.user as { full_name: string; email: string } | null
-  return {
-    company_id: data.company_id,
-    user_id: data.user_id,
-    full_name: user?.full_name ?? '',
-    email: user?.email ?? '',
-  }
-}
-
 export async function transferOwnership(
   companyId: string,
   currentOwnerId: string,

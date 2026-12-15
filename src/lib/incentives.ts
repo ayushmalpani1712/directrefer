@@ -113,28 +113,6 @@ export async function getTotalIncentives(
 }
 
 /**
- * Approve a pending incentive (admin action).
- */
-export async function approveIncentive(
-  incentiveId: string,
-  approvedBy: string
-): Promise<Incentive> {
-  const { data, error } = await supabase
-    .from('referral_incentives')
-    .update({
-      status: 'approved',
-      approved_by: approvedBy,
-      approved_at: new Date().toISOString(),
-    })
-    .eq('id', incentiveId)
-    .select()
-    .single()
-
-  if (error) throw error
-  return data as Incentive
-}
-
-/**
  * Auto-award points when a referral is accepted.
  * Awards +100 points to the professional.
  */

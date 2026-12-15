@@ -100,15 +100,3 @@ export async function updateMemberRole(memberId: string, role: TeamRole): Promis
 
   if (error) throw error
 }
-
-export async function acceptInvite(inviteId: string): Promise<void> {
-  const { error } = await supabase
-    .from('company_members')
-    .update({
-      status: 'active',
-      joined_at: new Date().toISOString(),
-    })
-    .eq('id', inviteId)
-
-  if (error) throw error
-}

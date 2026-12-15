@@ -150,32 +150,6 @@ export async function recalculateAndPersist(userId: string): Promise<TrustScore>
 }
 
 /**
- * Batch recalculate trust scores for all active professionals.
- */
-export async function batchRecalculate(): Promise<{ updated: number; errors: string[] }> {
-  const { data: professionals } = await supabase
-    .from('profiles_professional')
-    .select('user_id')
-    .eq('open_for_referrals', true)
-
-  if (!professionals) return { updated: 0, errors: [] }
-
-  let updated = 0
-  const errors: string[] = []
-
-  for (const pro of professionals) {
-    try {
-      await recalculateAndPersist(pro.user_id)
-      updated++
-    } catch (e) {
-      errors.push(`Failed for ${pro.user_id}: ${(e as Error).message}`)
-    }
-  }
-
-  return { updated, errors }
-}
-
-/**
  * Get trust score for a user.
  */
 export async function getTrustScore(userId: string): Promise<TrustScore | null> {

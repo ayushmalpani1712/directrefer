@@ -67,23 +67,6 @@ export function matchesSupported(): Promise<boolean> {
   return probe('matches', 'matches', 'id')
 }
 
-export async function getV2FeatureFlags(): Promise<{
-  trustScores: boolean
-  stateHistory: boolean
-  screening: boolean
-  applications: boolean
-  matches: boolean
-}> {
-  const [trustScores, stateHistory, screening, applications, matches] = await Promise.all([
-    trustScoresSupported(),
-    stateHistorySupported(),
-    screeningSupported(),
-    applicationsSupported(),
-    matchesSupported(),
-  ])
-  return { trustScores, stateHistory, screening, applications, matches }
-}
-
 // ── Settings "V2 Migration Status" panel ─────────────────────────────────────
 // Fresh probe on every mount (deliberately NOT cached in localStorage, so a
 // just-run migration shows up immediately). Presence is classified so that a

@@ -92,7 +92,3 @@ export function dbFromStatuses(action: ReferralAction): string[] {
 export function targetState(action: ReferralAction): FlowState {
   return { ...RULES[action].to }
 }
-
-export function actionActor(action: ReferralAction): ReferralActor {
-  return RULES[action].actor
-}

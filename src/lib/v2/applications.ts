@@ -215,52 +215,7 @@ export async function withdrawApplication(
   return updateApplicationStatus(applicationId, 'withdrawn', candidateId)
 }
 
-/**
- * Shortlist an application (recruiter action).
- */
-export async function shortlistApplication(
-  applicationId: string,
-  recruiterId: string,
-  notes?: string
-): Promise<Application> {
-  return updateApplicationStatus(applicationId, 'shortlisted', recruiterId, notes)
-}
-
-/**
- * Reject an application (recruiter action).
- */
-export async function rejectApplication(
-  applicationId: string,
-  recruiterId: string,
-  reason?: string
-): Promise<Application> {
-  return updateApplicationStatus(applicationId, 'rejected', recruiterId, reason)
-}
-
 // ── Analytics ──────────────────────────────────────────────────────────────
-
-/**
- * Get application stats for a candidate.
- */
-export async function getCandidateStats(candidateId: string): Promise<{
-  total: number
-  submitted: number
-  screening: number
-  shortlisted: number
-  rejected: number
-  withdrawn: number
-}> {
-  const apps = await getCandidateApplications(candidateId)
-
-  return {
-    total: apps.length,
-    submitted: apps.filter(a => a.status === 'submitted').length,
-    screening: apps.filter(a => a.status === 'screening').length,
-    shortlisted: apps.filter(a => a.status === 'shortlisted').length,
-    rejected: apps.filter(a => a.status === 'rejected').length,
-    withdrawn: apps.filter(a => a.status === 'withdrawn').length,
-  }
-}
 
 /**
  * Get application stats for a job.

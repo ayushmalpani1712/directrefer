@@ -52,12 +52,6 @@ export function getReferrerSource(): string | null {
   }
 }
 
-export function getSourceLabel(utm: UTMParams, referrerSource: string | null): string {
-  if (utm.source) return utm.source
-  if (referrerSource) return referrerSource
-  return 'direct'
-}
-
 export function trackPageVisit(page: string, metadata?: Record<string, string>): void {
   if (typeof window === 'undefined') return
   const event = {
@@ -70,15 +64,6 @@ export function trackPageVisit(page: string, metadata?: Record<string, string>):
   const events = JSON.parse(sessionStorage.getItem('page_visits') || '[]')
   events.push(event)
   sessionStorage.setItem('page_visits', JSON.stringify(events.slice(-50)))
-}
-
-export function getPageVisits(): Array<Record<string, string>> {
-  if (typeof window === 'undefined') return []
-  try {
-    return JSON.parse(sessionStorage.getItem('page_visits') || '[]')
-  } catch {
-    return []
-  }
 }
 
 export async function persistUTMEvent(userId?: string | null): Promise<void> {

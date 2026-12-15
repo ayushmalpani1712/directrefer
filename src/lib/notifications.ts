@@ -5,14 +5,6 @@
 // and shows browser notifications for new messages and referral updates.
 // ============================================================================
 
-export async function requestNotificationPermission(): Promise<boolean> {
-  if (!('Notification' in window)) return false
-  if (Notification.permission === 'granted') return true
-  if (Notification.permission === 'denied') return false
-  const result = await Notification.requestPermission()
-  return result === 'granted'
-}
-
 export function showNotification(title: string, options?: NotificationOptions) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return
   const opts: NotificationOptions = { icon: '/pwa-icon-192.png', badge: '/pwa-icon-192.png', ...options }
@@ -136,28 +128,6 @@ export async function notifyNewMatch(
   })
 }
 
-export async function notifyJobDeadlineApproaching(jobTitle: string, daysLeft: number) {
-  const { supabase } = await import('@/lib/supabase')
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return
-
-  const title = `Job deadline in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}`
-  const description = `The application deadline for "${jobTitle}" is approaching. Apply now before it closes!`
-
-  await supabase.from('notifications').insert({
-    user_id: user.id,
-    type: 'reminder',
-    title,
-    description,
-  })
-
-  playNotificationSound()
-  showNotification(title, {
-    body: description,
-    tag: `job-deadline-${jobTitle}`,
-  })
-}
-
 export async function notifyUser(opts: {
   userId: string
   type: string
@@ -177,48 +147,4 @@ export async function notifyUser(opts: {
   })
   if (error) return { id: null, error: error.message }
   return { id: (data as string | null) ?? null, error: null }
-}
-
-export async function subscribeToNotifications(
-  userId: string,
-  onNotification: (notification: {
-    id: string
-    type: string
-    title: string
-    description: string | null
-    read: boolean
-    created_at: string
-    entity_type?: string | null
-    entity_id?: string | null
-  }) => void
-) {
-  const { supabase } = await import('@/lib/supabase')
-
-  const channel = supabase
-    .channel('notifications-realtime')
-    .on(
-      'postgres_changes',
-      {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'notifications',
-        filter: `user_id=eq.${userId}`,
-      },
-      (payload: { new: Record<string, unknown> }) => {
-        const row = payload.new
-        onNotification({
-          id: row.id as string,
-          type: row.type as string,
-          title: row.title as string,
-          description: (row.description as string) ?? null,
-          read: row.read as boolean,
-          created_at: row.created_at as string,
-          entity_type: (row.entity_type as string) ?? null,
-          entity_id: (row.entity_id as string) ?? null,
-        })
-      }
-    )
-    .subscribe()
-
-  return channel
 }

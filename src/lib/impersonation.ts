@@ -1,4 +1,3 @@
-import { supabase } from '@/lib/supabase'
 import { logAdminAction } from '@/lib/log'
 
 const IMPERSONATION_KEY = 'dr_impersonation'
@@ -28,44 +27,6 @@ export function getImpersonationState(): ImpersonationState | null {
     return JSON.parse(stored) as ImpersonationState
   } catch {
     return null
-  }
-}
-
-export async function startImpersonation(
-  adminId: string,
-  targetUserId: string
-): Promise<{ success: boolean; error?: string }> {
-  try {
-    const { data: targetUser, error: fetchError } = await supabase
-      .from('users')
-      .select('id, full_name, email')
-      .eq('id', targetUserId)
-      .maybeSingle()
-
-    if (fetchError || !targetUser) {
-      return { success: false, error: 'Target user not found' }
-    }
-
-    const state: ImpersonationState = {
-      adminId,
-      targetUserId,
-      targetUserName: targetUser.full_name,
-      targetUserEmail: targetUser.email,
-      startedAt: new Date().toISOString(),
-    }
-
-    localStorage.setItem(IMPERSONATION_KEY, 'true')
-    localStorage.setItem(IMPERSONATION_USER_KEY, JSON.stringify(state))
-
-    await logAdminAction('started_impersonation', targetUserId, {
-      targetName: targetUser.full_name,
-      targetEmail: targetUser.email,
-    })
-
-    return { success: true }
-  } catch (err) {
-    console.error('Failed to start impersonation:', err)
-    return { success: false, error: 'Failed to start impersonation' }
   }
 }
 

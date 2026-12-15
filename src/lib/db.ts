@@ -2077,108 +2077,7 @@ export async function fetchUserDetail(userId: string): Promise<AdminUserDetail |
   }
 }
 
-export async function updateUserProfileAdmin(
-  userId: string,
-  data: {
-    full_name?: string
-    role?: string
-    verified?: boolean
-    status?: string
-    city?: string
-    state?: string
-    country?: string
-    linkedin?: string
-    bio?: string
-    designation?: string
-    company_name?: string
-    industry?: string
-  }
-): Promise<boolean> {
-  try {
-    const roleMap: Record<string, string> = {
-      student: 'job_seeker',
-      professional: 'professional',
-      recruiter: 'recruiter',
-      admin: 'admin',
-    }
-
-    // Update core user fields
-    const userFields: Record<string, unknown> = {}
-    if (data.full_name !== undefined) userFields.full_name = data.full_name
-    if (data.role !== undefined) userFields.role = roleMap[data.role] || data.role
-    if (data.verified !== undefined) userFields.verified = data.verified
-    if (data.status !== undefined) userFields.status = data.status
-    if (data.city !== undefined) userFields.city = data.city
-    if (data.state !== undefined) userFields.state = data.state
-    if (data.country !== undefined) userFields.country = data.country
-    if (data.linkedin !== undefined) userFields.linkedin = data.linkedin
-
-    if (Object.keys(userFields).length > 0) {
-      const { error } = await supabase.from('users').update(userFields).eq('id', userId)
-      if (error) {
-        console.error('Admin update users failed:', error.message, error.details, error.hint)
-        return false
-      }
-    }
-
-    // Get the user's role to update the right profile table
-    const { data: userData } = await supabase.from('users').select('role').eq('id', userId).single()
-    const actualRole = userData?.role || 'job_seeker'
-
-    const profileFields: Record<string, unknown> = {}
-    if (data.bio !== undefined) {
-      if (actualRole === 'professional' || actualRole === 'recruiter') profileFields.bio = data.bio
-      else profileFields.headline = data.bio
-    }
-    if (data.designation !== undefined) profileFields.job_title = data.designation
-    if (data.company_name !== undefined) profileFields.company_name = data.company_name
-    if (data.industry !== undefined) {
-      if (actualRole === 'recruiter') profileFields.hiring_department = data.industry
-      else if (actualRole === 'professional') profileFields.department = data.industry
-    }
-
-    if (Object.keys(profileFields).length > 0) {
-      const table = actualRole === 'professional' ? 'profiles_professional'
-        : actualRole === 'recruiter' ? 'profiles_recruiter'
-        : 'profiles_job_seeker'
-      const { error: profileError } = await supabase.from(table).update(profileFields).eq('user_id', userId)
-      if (profileError) {
-        console.error('Admin update profile failed:', table, profileError.message, profileError.details, profileError.hint)
-        return false
-      }
-    }
-
-    return true
-  } catch {
-    return false
-  }
-}
-
 // ── Admin: Referral Moderation ────────────────────────────────
-
-export async function deleteReferralAdmin(referralId: string): Promise<boolean> {
-  try {
-    const { error } = await supabase.from('referrals').delete().eq('id', referralId)
-    return !error
-  } catch {
-    return false
-  }
-}
-
-export async function updateReferralStatusAdmin(referralId: string, status: string): Promise<boolean> {
-  try {
-    const validStatuses = ['pending', 'accepted', 'rejected', 'expired', 'referral_submitted', 'application_submitted', 'closed']
-    if (!validStatuses.includes(status)) {
-      console.error('Invalid referral status:', status)
-      return false
-    }
-    const { error } = await supabase.from('referrals').update({ status }).eq('id', referralId)
-    if (error) console.error('Failed to update referral status:', error.message)
-    return !error
-  } catch {
-    return false
-  }
-}
 
 // ── Admin: Flagged Content Actions ────────────────────────────
 
@@ -2302,26 +2201,5 @@ export async function fetchSystemHealth(): Promise<SystemHealth> {
 }
 
 // ── Client Error Logging ─────────────────────────────────────
-
-export async function fetchErrorLogs(limit = 50): Promise<{ id: string; message: string; source: string; severity: string; page: string | null; created_at: string; user_email?: string }[]> {
-  try {
-    const { data: logs, error } = await supabase
-      .from('error_logs')
-      .select('id, message, source, severity, page, created_at, user_id')
-      .order('created_at', { ascending: false })
-      .limit(limit)
-    if (error || !logs) return []
-    return logs.map((l) => ({
-      id: l.id,
-      message: l.message,
-      source: l.source,
-      severity: l.severity,
-      page: l.page,
-      created_at: l.created_at,
-    }))
-  } catch {
-    return []
-  }
-}
 
 // ── Admin: Audit Log ──────────────────────────────────────────

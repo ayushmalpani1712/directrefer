@@ -474,20 +474,6 @@ export async function storeMatches(matches: MatchResult[]): Promise<void> {
   }
 }
 
-/**
- * Get matches for a specific job.
- */
-export async function getJobMatches(jobId: string): Promise<MatchResult[]> {
-  const { data, error } = await supabase
-    .from('matches')
-    .select('*')
-    .eq('job_id', jobId)
-    .order('match_score', { ascending: false })
-
-  if (error) throw error
-  return (data ?? []) as MatchResult[]
-}
-
 // ── Capacity Management ─────────────────────────────────────────────────────
 
 /**
@@ -505,22 +491,6 @@ export async function updateCapacity(
     .lte('period_start', today)
     .gte('period_end', today)
   if (error) throw error
-}
-
-/**
- * Returns true if the professional has available capacity (used < max_capacity).
- */
-export async function checkCapacityAvailable(professionalId: string): Promise<boolean> {
-  const today = new Date().toISOString().slice(0, 10)
-  const { data, error } = await supabase
-    .from('professional_capacities')
-    .select('used, max_capacity')
-    .eq('user_id', professionalId)
-    .lte('period_start', today)
-    .gte('period_end', today)
-    .maybeSingle()
-  if (error || !data) return false
-  return data.used < data.max_capacity
 }
 
 // ── Job Recommendation Engine ───────────────────────────────────────────────

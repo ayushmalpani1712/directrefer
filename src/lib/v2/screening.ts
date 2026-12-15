@@ -57,36 +57,6 @@ export async function getActiveCriteria(): Promise<ScreeningCriteria[]> {
   return (data ?? []) as ScreeningCriteria[]
 }
 
-/**
- * Get a specific screening criterion.
- */
-export async function getCriteria(id: string): Promise<ScreeningCriteria | null> {
-  const { data, error } = await supabase
-    .from('screening_criteria')
-    .select('*')
-    .eq('id', id)
-    .maybeSingle()
-
-  if (error && error.code !== 'PGRST116') throw error
-  return data as ScreeningCriteria | null
-}
-
-/**
- * Create a new screening criterion (admin only).
- */
-export async function createCriteria(
-  criteria: Omit<ScreeningCriteria, 'id' | 'created_at'>
-): Promise<ScreeningCriteria> {
-  const { data, error } = await supabase
-    .from('screening_criteria')
-    .insert(criteria)
-    .select()
-    .single()
-
-  if (error) throw error
-  return data as ScreeningCriteria
-}
-
 // ── Screening Execution ────────────────────────────────────────────────────
 
 /**
@@ -214,22 +184,6 @@ async function evaluateCriterion(
 }
 
 // ── Queries ────────────────────────────────────────────────────────────────
-
-/**
- * Get screening attempts for a candidate.
- */
-export async function getCandidateScreening(
-  candidateId: string
-): Promise<ScreeningAttempt[]> {
-  const { data, error } = await supabase
-    .from('screening_attempts')
-    .select('*')
-    .eq('candidate_id', candidateId)
-    .order('created_at', { ascending: false })
-
-  if (error) throw error
-  return (data ?? []) as ScreeningAttempt[]
-}
 
 /**
  * Update screening attempt result (admin only).
