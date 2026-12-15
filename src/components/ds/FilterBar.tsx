@@ -48,8 +48,8 @@ export function FilterBar({ search, onSearch, placeholder = 'Search', chips = []
         {trailing}
       </div>
       {(chips.length > 0 || count !== undefined) && (
-        <div className="mt-3 flex items-center gap-2">
-          <div className="-mx-1 flex flex-1 gap-2 overflow-x-auto px-1 pb-0.5 scrollbar-none" role="group" aria-label="Filters">
+        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 md:flex-nowrap">
+          <div className="-mx-1 flex min-w-0 basis-full gap-2 overflow-x-auto px-1 pb-0.5 scrollbar-none md:basis-auto md:flex-1" role="group" aria-label="Filters">
             {chips.map((chip) => (
               <button
                 key={chip.key}
@@ -57,7 +57,7 @@ export function FilterBar({ search, onSearch, placeholder = 'Search', chips = []
                 aria-pressed={chip.active}
                 onClick={chip.onToggle}
                 className={cn(
-                  'focus-ring inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-body-sm font-medium transition-colors duration-fast',
+                  'focus-ring inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors duration-fast',
                   chip.active
                     ? 'border-primary/50 bg-primary/15 text-foreground'
                     : 'border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] text-muted-foreground hover:text-foreground',
