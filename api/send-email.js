@@ -32,58 +32,68 @@ export default async function handler(req, res) {
   if (!decision.ok) return error(res, decision.reason, decision.status);
 
   const since = new Date(Date.now() - 3_600_000).toISOString();
+  const testInbox = process.env.EMAIL_TEST_RECIPIENT || '';
+  const dedupeKey = testInbox ? `test:${decision.dedupeKey}` : decision.dedupeKey;
   let recent;
-  let already;
   try {
     recent = await store.countRecentBySender(callerId, since);
-    already = await store.hasLog(decision.dedupeKey);
   } catch {
     return error(res, 'Email log unavailable', 503);
   }
   if (recent >= SENDER_LIMIT_PER_HOUR) return error(res, 'Too many emails. Try again later.', 429);
-  if (already) return error(res, 'Already sent', 409);
 
-  const log = (row) => store.insertLog(row).catch(() => {});
-  const logBase = { template, referral_id: referral.id, sender_id: callerId, recipient_id: decision.recipientId, dedupe_key: decision.dedupeKey };
-
-  const prefs = await store.getEmailPrefs(decision.recipientId);
-  if (optedOut(prefs, decision.kind)) {
-    await log({ ...logBase, status: 'skipped_opt_out' });
-    res.writeHead(204);
-    return res.end();
+  let claimId;
+  try {
+    claimId = await store.claimLog({ template, referral_id: referral.id, sender_id: callerId, recipient_id: decision.recipientId, dedupe_key: dedupeKey, status: 'pending' });
+  } catch {
+    return error(res, 'Email log unavailable', 503);
   }
+  if (!claimId) return error(res, 'Already sent', 409);
+  const settle = (patch) => store.settleLog(claimId, patch).catch(() => {});
+  const fail = async (message, status) => {
+    await settle({ status: 'failed' });
+    return error(res, message, status);
+  };
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.FROM_EMAIL;
-  if (!apiKey || !from) return error(res, 'Email is not configured', 503);
+  try {
+    const prefs = await store.getEmailPrefs(decision.recipientId);
+    if (optedOut(prefs, decision.kind)) {
+      await settle({ status: 'skipped_opt_out' });
+      res.writeHead(204);
+      return res.end();
+    }
 
-  const [recipient, other] = await Promise.all([
-    store.getUser(decision.recipientId),
-    store.getUser(callerId),
-  ]);
-  if (!recipient?.email) return error(res, 'Recipient has no email address', 422);
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.FROM_EMAIL;
+    if (!apiKey || !from) return fail('Email is not configured', 503);
 
-  const siteUrl = (process.env.SITE_URL || 'https://www.directrefer.in').replace(/\/$/, '');
-  const { subject, html, text } = renderEmail({
-    template,
-    state: decision.state,
-    recipientName: recipient.full_name?.split(' ')[0] ?? '',
-    otherName: other?.full_name ?? '',
-    jobTitle: referral.job_title ?? '',
-    siteUrl,
-  });
-  const to = process.env.EMAIL_TEST_RECIPIENT || recipient.email;
+    const [recipient, other] = await Promise.all([
+      store.getUser(decision.recipientId),
+      store.getUser(callerId),
+    ]);
+    if (!recipient?.email) return fail('Recipient has no email address', 422);
 
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from, to: [to], subject, html, text }),
-  });
-  if (!response.ok) {
-    await log({ ...logBase, status: 'failed' });
-    return error(res, 'Email provider rejected the message', 502);
+    const siteUrl = (process.env.SITE_URL || 'https://www.directrefer.in').replace(/\/$/, '');
+    const { subject, html, text } = renderEmail({
+      template,
+      state: decision.state,
+      recipientName: recipient.full_name?.split(' ')[0] ?? '',
+      otherName: other?.full_name ?? '',
+      jobTitle: referral.job_title ?? '',
+      siteUrl,
+    });
+    const to = testInbox || recipient.email;
+
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to: [to], subject, html, text }),
+    });
+    if (!response.ok) return fail('Email provider rejected the message', 502);
+    const sent = await response.json().catch(() => ({}));
+    await settle({ status: 'sent', provider_id: sent?.id ?? null });
+    return success(res, { sent: true });
+  } catch {
+    return fail('Email could not be sent', 502);
   }
-  const sent = await response.json().catch(() => ({}));
-  await log({ ...logBase, status: 'sent', provider_id: sent?.id ?? null });
-  return success(res, { sent: true });
 }

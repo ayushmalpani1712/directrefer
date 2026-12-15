@@ -25,13 +25,14 @@ export function createEmailStore() {
       if (error) throw new Error(error.message);
       return count ?? 0;
     },
-    async hasLog(dedupeKey) {
-      const { data, error } = await db.from('email_log').select('id').eq('dedupe_key', dedupeKey).in('status', ['sent', 'skipped_opt_out']).limit(1);
+    async claimLog(row) {
+      const { data, error } = await db.from('email_log').insert(row).select('id').single();
+      if (error?.code === '23505') return null;
       if (error) throw new Error(error.message);
-      return Array.isArray(data) && data.length > 0;
+      return data?.id ?? null;
     },
-    async insertLog(row) {
-      const { error } = await db.from('email_log').insert(row);
+    async settleLog(id, patch) {
+      const { error } = await db.from('email_log').update(patch).eq('id', id);
       if (error) throw new Error(error.message);
     },
   };

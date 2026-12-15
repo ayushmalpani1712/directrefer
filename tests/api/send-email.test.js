@@ -40,8 +40,18 @@ vi.mock('../../api/lib/emailStore.js', () => ({
     getUser: async (id) => state.users[id] ?? null,
     getEmailPrefs: async () => state.prefs,
     countRecentBySender: async () => { if (state.logMissing) throw new Error('relation "email_log" does not exist'); return state.recentBySender },
-    hasLog: async (key) => state.existingKeys.has(key),
-    insertLog: async (row) => { state.logged.push(row) },
+    claimLog: async (row) => {
+      if (state.existingKeys.has(row.dedupe_key)) return null
+      state.existingKeys.add(row.dedupe_key)
+      const entry = { ...row, id: `log-${state.logged.length + 1}` }
+      state.logged.push(entry)
+      return entry.id
+    },
+    settleLog: async (id, patch) => {
+      const entry = state.logged.find((r) => r.id === id)
+      Object.assign(entry, patch)
+      if (patch.status === 'failed') state.existingKeys.delete(entry.dedupe_key)
+    },
   }),
 }))
 
@@ -144,5 +154,39 @@ describe('POST /api/send-email', () => {
     state.logMissing = true
     expect((await call({ template: 'referral_status', referral_id: REF })).status).toBe(503)
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('sends one email when two requests for the same event arrive together', async () => {
+    let release
+    fetchMock.mockImplementationOnce(() => new Promise((resolve) => { release = () => resolve({ ok: true, status: 200, json: async () => ({ id: 'r1' }), text: async () => '' }) }))
+    const first = call({ template: 'referral_status', referral_id: REF })
+    await new Promise((r) => setTimeout(r, 20))
+    const second = await call({ template: 'referral_status', referral_id: REF })
+    release()
+    expect((await first).status).toBe(200)
+    expect(second.status).toBe(409)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('lets the email be retried after the provider rejects it', async () => {
+    fetchMock.mockImplementationOnce(async () => ({ ok: false, status: 500, json: async () => ({}), text: async () => '' }))
+    expect((await call({ template: 'referral_status', referral_id: REF })).status).toBe(502)
+    expect((await call({ template: 'referral_status', referral_id: REF })).status).toBe(200)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('releases the claim when email is not configured', async () => {
+    delete process.env.RESEND_API_KEY
+    expect((await call({ template: 'referral_status', referral_id: REF })).status).toBe(503)
+    process.env.RESEND_API_KEY = 're_test'
+    expect((await call({ template: 'referral_status', referral_id: REF })).status).toBe(200)
+  })
+
+  it('keeps test-inbox sends from blocking the real email later', async () => {
+    process.env.EMAIL_TEST_RECIPIENT = 'delivered@resend.dev'
+    expect((await call({ template: 'referral_status', referral_id: REF })).status).toBe(200)
+    delete process.env.EMAIL_TEST_RECIPIENT
+    expect((await call({ template: 'referral_status', referral_id: REF })).status).toBe(200)
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).to).toEqual(['seeker@example.com'])
   })
 })
