@@ -13,7 +13,7 @@ vi.mock('web-push', () => ({
   },
 }))
 vi.mock('../../api/_lib.js', async () => {
-  const response = await import('../../api/lib/response.js')
+  const response = await import('../../api/_shared/response.js')
   return {
     ...response,
     getServiceClient: () => ({

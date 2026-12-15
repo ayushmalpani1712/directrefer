@@ -1,6 +1,6 @@
 import { handleCors, authenticate, error, success, parseBody } from './_lib.js';
-import { createEmailStore } from './lib/emailStore.js';
-import { TEMPLATES, SENDER_LIMIT_PER_HOUR, decideEmail, optedOut, renderEmail } from './lib/referralEmail.js';
+import { createEmailStore } from './_shared/emailStore.js';
+import { TEMPLATES, SENDER_LIMIT_PER_HOUR, decideEmail, optedOut, renderEmail } from './_shared/referralEmail.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 

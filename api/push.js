@@ -1,6 +1,6 @@
 import webpush from 'web-push';
 import { getServiceClient, error, success, parseBody } from './_lib.js';
-import { buildPushPayload, deliverPush, notificationFromBody, secretMatches } from './lib/push.js';
+import { buildPushPayload, deliverPush, notificationFromBody, secretMatches } from './_shared/push.js';
 
 let configured = false;
 

@@ -24,7 +24,7 @@ function reset() {
 }
 
 vi.mock('../../api/_lib.js', async () => {
-  const response = await import('../../api/lib/response.js')
+  const response = await import('../../api/_shared/response.js')
   return {
     ...response,
     handleCors: () => false,
@@ -34,7 +34,7 @@ vi.mock('../../api/_lib.js', async () => {
   }
 })
 
-vi.mock('../../api/lib/emailStore.js', () => ({
+vi.mock('../../api/_shared/emailStore.js', () => ({
   createEmailStore: () => ({
     getReferral: async (id) => (id === REF ? state.referral : null),
     getUser: async (id) => state.users[id] ?? null,

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildPushPayload, deliverPush, notificationFromBody, secretMatches } from '../../api/lib/push.js'
+import { buildPushPayload, deliverPush, notificationFromBody, secretMatches } from '../../api/_shared/push.js'
 
 describe('buildPushPayload', () => {
   it('uses the notification title and description and opens the notifications page', () => {
