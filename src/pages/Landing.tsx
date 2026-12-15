@@ -75,7 +75,7 @@ function SampleStepper({ reached }: { reached: number }) {
     <div className="flex gap-2">
       {SAMPLE_STEPS.map((step, i) => (
         <div key={step} className="flex-1 text-center">
-          <div className={`mb-1.5 h-1.5 rounded-full ${i <= reached ? 'bg-primary' : 'bg-[rgba(255,255,255,0.07)]'}`} />
+          <div className={`mb-1.5 h-1.5 rounded-full ${i <= reached ? 'bg-primary' : 'bg-muted'}`} />
           <span className={`text-[10px] ${i <= reached ? 'text-primary' : 'text-muted-foreground'}`}>{step}</span>
         </div>
       ))}
@@ -88,13 +88,13 @@ function DashboardTab() {
     <div className="space-y-4">
       <div>
         <div className="text-sm text-muted-foreground">Good morning</div>
-        <div className="font-display text-lg font-bold text-white">Your referrals at a glance</div>
+        <div className="font-display text-lg font-bold text-foreground">Your referrals at a glance</div>
       </div>
       <div className="rounded-xl border border-primary/20 bg-primary/10 p-4">
         <div className="text-xs font-semibold text-primary">Your move</div>
-        <p className="mt-1 text-sm text-white">You were referred. Apply on the company site, then mark it as applied.</p>
+        <p className="mt-1 text-sm text-foreground">You were referred. Apply on the company site, then mark it as applied.</p>
       </div>
-      <div className="rounded-xl bg-[rgba(255,255,255,0.05)] p-4">
+      <div className="rounded-xl bg-muted p-4">
         <div className="mb-3 text-xs font-medium text-muted-foreground">Where your request is</div>
         <SampleStepper reached={3} />
       </div>
@@ -110,18 +110,18 @@ function ProfessionalsTab() {
   ]
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2 rounded-lg bg-[rgba(255,255,255,0.05)] px-3 py-2">
+      <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2">
         <Search className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
         <span className="text-xs text-muted-foreground">Search by company, skill or role</span>
       </div>
       {pros.map((p) => (
-        <div key={p.role} className="flex items-center gap-3 rounded-xl bg-[rgba(255,255,255,0.05)] p-3">
+        <div key={p.role} className="flex items-center gap-3 rounded-xl bg-muted p-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">{p.initials}</div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-white">{p.role} {p.verified && <ShieldCheck className="h-3 w-3 text-emerald-500" aria-label="Verified" />}</div>
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">{p.role} {p.verified && <ShieldCheck className="h-3 w-3 text-emerald-500" aria-label="Verified" />}</div>
             <div className="text-[11px] text-muted-foreground">{p.area} · open to referrals</div>
           </div>
-          <span className="shrink-0 rounded-full border border-[rgba(255,255,255,0.08)] px-3 py-1 text-xs text-white">Request</span>
+          <span className="shrink-0 rounded-full border border-border px-3 py-1 text-xs text-foreground">Request</span>
         </div>
       ))}
     </div>
@@ -136,10 +136,10 @@ function ReferralsTab() {
   return (
     <div className="space-y-3">
       {items.map((j) => (
-        <div key={j.role} className="rounded-xl bg-[rgba(255,255,255,0.05)] p-3">
+        <div key={j.role} className="rounded-xl bg-muted p-3">
           <div className="mb-3 flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[rgba(255,255,255,0.05)]"><Briefcase className="h-4 w-4 text-muted-foreground" aria-hidden /></div>
-            <div className="min-w-0 flex-1 text-xs font-semibold text-white">{j.role}</div>
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted"><Briefcase className="h-4 w-4 text-muted-foreground" aria-hidden /></div>
+            <div className="min-w-0 flex-1 text-xs font-semibold text-foreground">{j.role}</div>
             <div className="text-[11px] font-medium text-primary">{j.stage}</div>
           </div>
           <SampleStepper reached={j.reached} />
@@ -157,16 +157,16 @@ function InteractiveMock() {
 
   return (
     <div className="hero-mock-anim relative mx-auto mt-12 max-w-4xl px-0 sm:px-4">
-      <div className="overflow-hidden rounded-xl sm:rounded-2xl border border-[rgba(255,255,255,0.06)] bg-[#13141A]">
-        <div className="flex items-center gap-2 border-b border-[rgba(255,255,255,0.05)] bg-[rgba(255,255,255,0.05)] px-3 sm:px-4 py-2 sm:py-2.5">
+      <div className="overflow-hidden rounded-xl sm:rounded-2xl border border-border bg-card shadow-sm">
+        <div className="flex items-center gap-2 border-b border-border bg-muted px-3 sm:px-4 py-2 sm:py-2.5">
           <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
           <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
           <div className="ml-3 hidden sm:flex h-6 flex-1 max-w-xs items-center rounded-md bg-muted/60 px-2.5 text-[11px] text-muted-foreground">www.directrefer.in/{activeTab}</div>
         </div>
-        <div className="flex border-b border-[rgba(255,255,255,0.05)] bg-[rgba(255,255,255,0.01)] px-2 gap-1">
+        <div className="flex border-b border-border bg-transparent px-2 gap-1">
           {MOCK_TABS.map(tab => (
-            <button key={tab.id} type="button" aria-label={tab.label} aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)} className={`flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-[11px] font-medium transition-all ${activeTab === tab.id ? 'bg-[rgba(255,255,255,0.05)] text-white border-t border-x border-[rgba(255,255,255,0.06)]' : 'text-muted-foreground hover:text-foreground'}`}>
+            <button key={tab.id} type="button" aria-label={tab.label} aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)} className={`flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-[11px] font-medium transition-all ${activeTab === tab.id ? 'bg-muted text-foreground border-t border-x border-border' : 'text-muted-foreground hover:text-foreground'}`}>
               <tab.icon className="h-3 w-3" aria-hidden="true" />
               <span className="hidden sm:inline">{tab.label}</span>
             </button>
@@ -177,7 +177,7 @@ function InteractiveMock() {
               <ActiveContent />
           </div>
         </div>
-        <p className="border-t border-[rgba(255,255,255,0.05)] px-4 py-2 text-center text-[11px] text-muted-foreground">Product preview with sample content</p>
+        <p className="border-t border-border px-4 py-2 text-center text-[11px] text-muted-foreground">Product preview with sample content</p>
       </div>
     </div>
   )

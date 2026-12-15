@@ -138,26 +138,26 @@
 
   .light {
     /* ── Core palette — light ─────────────────────────────────────── */
-    --background: 0 0% 100%;
-    --foreground: 224 71% 4%;
+    --background: 0 0% 98%;
+    --foreground: 240 10% 4%;
     --card: 0 0% 100%;
-    --card-foreground: 224 71% 4%;
+    --card-foreground: 240 10% 4%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71% 4%;
-    --primary: 227 77% 56%;
+    --popover-foreground: 240 10% 4%;
+    --primary: 243 75% 59%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 94%;
-    --secondary-foreground: 240 6% 20%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 5% 26%;
     --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 46%;
-    --accent: 240 5% 94%;
-    --accent-foreground: 240 6% 20%;
+    --muted-foreground: 240 5% 34%;
+    --accent: 240 5% 96%;
+    --accent-foreground: 240 5% 26%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     --border: 240 6% 90%;
     --input: 240 6% 90%;
-    --ring: 227 77% 56%;
-    --primary-strong: 227 77% 48%;
+    --ring: 243 75% 59%;
+    --primary-strong: 245 58% 51%;
     --primary-fill: var(--primary);
     --primary-ink: var(--primary);
     --error: 0 72% 45%;
@@ -165,25 +165,25 @@
     --surface-hover: 240 10% 4% / 0.04;
     --surface-border: 240 6% 88%;
     --info: 221 83% 48%;
-    --success: 152 76% 30%;
+    --success: 161 94% 30%;
     --warning: 32 95% 38%;
 
     /* ── Sidebar — light ──────────────────────────────────────────── */
-    --sidebar-background: 240 5% 98%;
-    --sidebar-foreground: 240 4% 46%;
-    --sidebar-primary: 227 77% 56%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 5% 34%;
+    --sidebar-primary: 243 75% 59%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 5% 94%;
-    --sidebar-accent-foreground: 240 6% 20%;
+    --sidebar-accent: 240 5% 96%;
+    --sidebar-accent-foreground: 240 10% 4%;
     --sidebar-border: 240 6% 90%;
-    --sidebar-ring: 227 77% 56%;
+    --sidebar-ring: 243 75% 59%;
 
     /* ── Semantic — light ─────────────────────────────────────────── */
-    --card-glow: 227 77% 56%;
-    --card-glow-hover: 227 77% 56%;
+    --card-glow: 243 75% 59%;
+    --card-glow-hover: 243 75% 59%;
 
     /* ── Trust tiers — light ──────────────────────────────────────── */
-    --trust-verified: 152 69% 41%;
+    --trust-verified: 161 94% 30%;
     --trust-provisional: 38 92% 50%;
     --trust-unverified: 240 4% 64%;
 
@@ -202,23 +202,23 @@
     --card-padding: 1.5rem;
 
     /* ── Gradient tokens — light ──────────────────────────────────── */
-    --gradient-primary: linear-gradient(135deg, hsl(227 77% 56%) 0%, hsl(237 46% 69%) 100%);
-    --gradient-subtle: linear-gradient(135deg, hsl(227 77% 56% / 0.06) 0%, hsl(237 46% 69% / 0.03) 100%);
-    --gradient-welcome: linear-gradient(135deg, hsl(227 77% 56% / 0.1) 0%, hsl(0 0% 100%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(243 75% 59%) 0%, hsl(245 58% 51%) 100%);
+    --gradient-subtle: linear-gradient(135deg, hsl(243 75% 59% / 0.05) 0%, hsl(0 0% 100% / 0) 100%);
+    --gradient-welcome: linear-gradient(135deg, hsl(243 75% 59% / 0.06) 0%, hsl(0 0% 100%) 100%);
 
     /* ── Button tokens — light ────────────────────────────────────── */
-    --btn-primary-bg: hsl(227 77% 56%);
-    --btn-primary-hover: hsl(227 77% 62%);
+    --btn-primary-bg: hsl(243 75% 59%);
+    --btn-primary-hover: hsl(245 58% 51%);
     --btn-secondary-border: hsl(240 6% 90%);
     --btn-ghost-hover: hsl(240 5% 96%);
 
     /* ── Status colors — light ────────────────────────────────────── */
-    --status-submitted: 227 77% 56%;
+    --status-submitted: 243 75% 59%;
     --status-screening: 262 83% 58%;
-    --status-shortlisted: 152 69% 41%;
+    --status-shortlisted: 161 94% 30%;
     --status-interview: 38 92% 50%;
-    --status-offered: 160 84% 39%;
-    --status-accepted: 152 69% 41%;
+    --status-offered: 161 94% 30%;
+    --status-accepted: 161 94% 30%;
     --status-rejected: 0 84% 60%;
     --status-withdrawn: 240 4% 64%;
 

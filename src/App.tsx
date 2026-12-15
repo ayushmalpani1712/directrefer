@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Route, Routes, Navigate, useNavigate, useLocation } from 'react-router'
-import { ThemeProvider } from 'next-themes'
+import { ThemeRoot } from '@/components/system/ThemeRoot'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider, useAuth } from '@/context/AuthContext'
 import { AppProvider, useApp } from '@/context/AppContext'
@@ -275,7 +275,7 @@ function ImpersonationWrapper() {
 
 export default function App() {
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+    <ThemeRoot>
       <>
         <AuthProvider>
           <AppProvider>
@@ -436,6 +436,6 @@ export default function App() {
           </AppProvider>
         </AuthProvider>
       </>
-    </ThemeProvider>
+    </ThemeRoot>
   )
 }

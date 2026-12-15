@@ -19,7 +19,7 @@ export function StatTile({ label, value, hint, icon: Icon, href, className }: St
         <p className="truncate text-body-sm text-muted-foreground">{label}</p>
         {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
       </div>
-      <p className="tabular mt-2 font-display text-2xl font-semibold tracking-tight text-foreground">{value}</p>
+      <p className="tabular mt-2 font-mono text-2xl font-semibold text-foreground">{value}</p>
       {hint && <p className="mt-0.5 truncate text-xs text-muted-foreground">{hint}</p>}
     </>
   )

@@ -62,7 +62,7 @@ export function StatCard({
         <div className="flex items-start justify-between">
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">{label}</p>
-            <p className="text-2xl font-bold tracking-tight">{value}</p>
+            <p className="font-mono text-2xl font-semibold tabular-nums">{value}</p>
             {trend && (
               <div
                 className={cn(

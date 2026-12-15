@@ -89,7 +89,7 @@ export function StatCard({
             )}
             </div>
           </div>
-          <div className="mt-3 truncate text-[34px] font-bold leading-none tracking-tight text-foreground">{value}</div>
+          <div className="mt-3 truncate text-[30px] font-mono font-semibold leading-none tabular-nums text-foreground">{value}</div>
           <div className="mt-1.5 truncate text-[14px] text-muted-foreground">{label}{deltaLabel ? <span className="text-muted-foreground"> · {deltaLabel}</span> : null}</div>
           {spark && <div className="mt-3">{spark}</div>}
         </CardContent>
