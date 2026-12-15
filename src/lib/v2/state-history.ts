@@ -6,6 +6,8 @@
 // ============================================================================
 
 import { supabase } from '@/lib/supabase'
+import { canTransition } from '@/lib/referralFlow'
+import type { ReferralStatus } from '@/data/constants'
 
 export type EntityType = 'referral' | 'application' | 'match' | 'screening'
 
@@ -82,19 +84,6 @@ export async function getEntityHistory(
 // ── Validation ─────────────────────────────────────────────────────────────
 
 /**
- * Valid state transitions for referrals.
- */
-export const REFERRAL_TRANSITIONS: Record<string, string[]> = {
-  requested: ['under_review', 'declined'],
-  under_review: ['accepted', 'declined'],
-  accepted: ['referral_submitted', 'declined'],
-  referral_submitted: ['application_submitted', 'closed'],
-  application_submitted: ['closed'],
-  declined: [],
-  closed: [],
-}
-
-/**
  * Check if a state transition is valid.
  */
 export function isValidTransition(
@@ -104,8 +93,7 @@ export function isValidTransition(
 ): boolean {
   if (entityType === 'referral') {
     if (fromState === null) return toState === 'requested'
-    const allowed = REFERRAL_TRANSITIONS[fromState]
-    return allowed ? allowed.includes(toState) : false
+    return canTransition(fromState as ReferralStatus, toState as ReferralStatus)
   }
   // Application, match, screening transitions follow similar patterns
   return true

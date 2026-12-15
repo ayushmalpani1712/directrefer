@@ -19,7 +19,6 @@ import {
   calculateReputationScore,
   type Professional,
   type ReferralRequest,
-  type ReferralStatus,
   type PipelineStage,
   type Conversation,
   type Message,
@@ -115,24 +114,6 @@ export function formatRelativeTime(iso: string): string {
   return `${months}mo ago`
 }
 
-function mapReferralStatus(
-  dbStatus: string
-): ReferralStatus {
-  switch (dbStatus) {
-    case 'pending': return 'requested'
-    case 'requested': return 'requested'
-    case 'under_review': return 'under_review'
-    case 'accepted': return 'accepted'
-    case 'rejected': return 'declined'
-    case 'declined': return 'declined'
-    case 'referral_submitted': return 'referral_submitted'
-    case 'application_submitted': return 'application_submitted'
-    case 'closed': return 'closed'
-    case 'expired': return 'declined'
-    case 'hired': return 'closed'
-    default: return 'requested'
-  }
-}
 
 function mapPipelineStage(
   dbStage: string
@@ -430,7 +411,7 @@ export async function createReferral(params: {
       student: ((data.requester as unknown as { full_name: string }[] | null)?.[0])?.full_name ?? '',
       professionalId: data.professional_id,
       role: data.job_title,
-      status: mapReferralStatus(data.status),
+      status: fromDb(data.status, 'requested'),
       pipelineStage: 'requested',
       date: new Date(data.created_at).toLocaleDateString('en-US', {
         month: 'short',

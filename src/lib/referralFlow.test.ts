@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { nextState, fromDb, toDb, dbFromStatuses, allowedActions } from './referralFlow'
+import { nextState, fromDb, toDb, dbFromStatuses, allowedActions, canTransition } from './referralFlow'
 
 describe('nextState', () => {
   it('lets the professional review, accept, decline and submit in order', () => {
@@ -62,5 +62,19 @@ describe('database mapping', () => {
   it('computes the database statuses a transition may start from', () => {
     expect(dbFromStatuses('accept').sort()).toEqual(['pending'])
     expect(dbFromStatuses('mark_applied')).toEqual(['referral_submitted'])
+  })
+})
+
+describe('canTransition (single source for the history log)', () => {
+  it('allows exactly the moves the referral flow allows', () => {
+    expect(canTransition('requested', 'accepted')).toBe(true)
+    expect(canTransition('requested', 'withdrawn')).toBe(true)
+    expect(canTransition('under_review', 'declined')).toBe(true)
+    expect(canTransition('application_submitted', 'closed')).toBe(true)
+  })
+  it('rejects moves the flow does not offer', () => {
+    expect(canTransition('accepted', 'declined')).toBe(false)
+    expect(canTransition('referral_submitted', 'closed')).toBe(false)
+    expect(canTransition('closed', 'requested')).toBe(false)
   })
 })

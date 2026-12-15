@@ -40,6 +40,10 @@ export function nextState(current: ReferralStatus, action: ReferralAction, actor
   return { ...rule.to }
 }
 
+export function canTransition(from: ReferralStatus, to: ReferralStatus): boolean {
+  return Object.values(RULES).some((rule) => rule.from.includes(from) && rule.to.status === to)
+}
+
 export function allowedActions(current: ReferralStatus, actor: ReferralActor): ReferralAction[] {
   return (Object.keys(RULES) as ReferralAction[]).filter((a) => nextState(current, a, actor) !== null)
 }
