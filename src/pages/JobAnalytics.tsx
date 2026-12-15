@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Clock, Filter, Users, Trophy, Briefcase } from 'lucide-react'
 import { toast } from 'sonner'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { SectionHeader, StatCard } from '@/components/ui-kit'
+import { StatCard } from '@/components/ui-kit'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
@@ -12,6 +12,7 @@ import {
   LazyResponsiveContainer, LazyTooltip, LazyXAxis, LazyYAxis, LazyLegend,
 } from '@/components/Charts'
 import { EmptyState } from '@/components/ui-kit'
+import { PageHeader } from '@/components/ds'
 
 const TICK = { fill: '#9A9BA8', fontSize: 12 } as const
 
@@ -142,7 +143,7 @@ export default function JobAnalytics() {
 
   return (
     <div className="space-y-6">
-      <SectionHeader title="Job Analytics" subtitle="Per-job performance metrics for your listings" />
+      <PageHeader className="mb-0 md:mb-0" title="Job Analytics" description="Per-job performance metrics for your listings" />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={Users} label="Total applications" value={totalApps} />

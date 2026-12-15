@@ -11,7 +11,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { SectionHeader } from '@/components/ui-kit'
+import { PageHeader } from '@/components/ds'
 
 const FAQS = [
   { q: 'How does a referral request work?', a: 'Pick a professional with open capacity, attach your resume and a short personal note, then send. The professional reviews your packet and can accept (they submit you internally), decline (with feedback), or message you first. You\'re notified at every step.' },
@@ -36,7 +36,7 @@ export default function Help() {
       <button onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/')} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
         <ArrowLeft className="h-4 w-4" /> Back
       </button>
-      <SectionHeader title="Help & Support" subtitle="Answers, guides, and a human when you need one" />
+      <PageHeader className="mb-0 md:mb-0" title="Help & Support" description="Answers, guides, and a human when you need one" />
 
       {/* Email support — premium card */}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>

@@ -7,6 +7,7 @@ import { DataCard } from '@/components/ui/card-primitives'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { EmptyState } from '@/components/ui-kit'
+import { PageHeader } from '@/components/ds'
 import { useAuth } from '@/context/AuthContext'
 import { useMobile } from '@/hooks/use-mobile'
 import { toast } from 'sonner'
@@ -303,11 +304,8 @@ export default function Applications() {
   }
 
   return (
-    <div className="space-y-6 py-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">My Applications</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Track your job applications and their status</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader className="mb-0 md:mb-0" title="My Applications" description="Track your job applications and their status" />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <DataCard title="Total Applications" value={stats.total} icon={<Briefcase className="h-5 w-5" />} />

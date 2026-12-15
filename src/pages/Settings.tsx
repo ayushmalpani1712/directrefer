@@ -17,7 +17,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { SectionHeader } from '@/components/ui-kit'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
@@ -26,6 +25,7 @@ import { checkPasswordReuse, recordPasswordHistory } from '@/lib/passwordHistory
 import { cn } from '@/lib/utils'
 import { hideCompanySupported } from '@/lib/db'
 import { PushToggle } from '@/components/settings/PushToggle'
+import { PageHeader } from '@/components/ds'
 
 interface Session {
   id: string
@@ -622,7 +622,7 @@ export default function Settings() {
     <>
     <div className="mx-auto max-w-4xl min-w-0 overflow-x-hidden space-y-6 pb-20 sm:pb-0">
 
-      <SectionHeader title="Settings" subtitle="Manage your account, preferences and security" />
+      <PageHeader className="mb-0 md:mb-0" title="Settings" description="Manage your account, preferences and security" />
 
       {role === 'admin' && <MigrationReadiness />}
 

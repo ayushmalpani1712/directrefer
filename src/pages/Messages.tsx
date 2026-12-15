@@ -394,6 +394,7 @@ export default function Messages() {
   if (isMobile) {
     return (
       <div className="bg-background">
+        <h1 className="sr-only">Messages</h1>
         {!active ? (
           /* Mobile conversation list */
           <div className="flex flex-col">
@@ -530,6 +531,7 @@ export default function Messages() {
 
   return (
     <div className="flex h-full min-h-[400px] flex-col overflow-hidden rounded-2xl border border-border bg-card sm:flex-row pb-20 sm:pb-0">
+      <h1 className="sr-only">Messages</h1>
       {/* Conversation list */}
       <aside className={cn('w-full flex-col border-r border-border sm:flex sm:w-80', activeId && 'hidden sm:flex')}>
         <div className="border-b border-border p-4">

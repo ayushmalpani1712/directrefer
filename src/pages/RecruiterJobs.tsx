@@ -14,7 +14,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Chip, CompanyChip, EmptyState, GAvatar, SectionHeader } from '@/components/ui-kit'
+import { Chip, CompanyChip, EmptyState, GAvatar } from '@/components/ui-kit'
 import { JobIllustration } from '@/components/illustrations'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -27,6 +27,7 @@ import { supabase } from '@/lib/supabase'
 import { jobTemplates, type JobTemplate } from '@/data/jobTemplates'
 import BrowseJobs from '@/pages/BrowseJobs'
 import { JobEditModal } from '@/components/jobs/JobEditModal'
+import { PageHeader } from '@/components/ds'
 
 const STAGE_COLORS: Record<string, string> = {
   Applied: 'border-t-slate-400',
@@ -791,7 +792,7 @@ function RecruiterJobsManager() {
     <div className="space-y-6">
       {postingPaused && <PausedNotice action="jobPostings" />}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <SectionHeader title="Jobs & pipeline" subtitle="Manage postings and move candidates through the funnel" />
+        <PageHeader className="mb-0 md:mb-0" title="Jobs & pipeline" description="Manage postings and move candidates through the funnel" />
         <div className="flex gap-2 relative" ref={templateMenuRef}>
           <div className="relative">
             <Button variant="outline" className="rounded-full" onClick={() => setShowTemplateMenu(!showTemplateMenu)}>

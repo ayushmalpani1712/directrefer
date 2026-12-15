@@ -9,13 +9,13 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { SectionHeader } from '@/components/ui-kit'
 import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/lib/utils'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { supabase } from '@/lib/supabase'
 import { notifyScreeningUpdate } from '@/lib/notifications'
 import { onScreeningPassed } from '@/lib/v2/behaviorScore'
+import { PageHeader } from '@/components/ds'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel,
   AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
@@ -227,9 +227,9 @@ export default function RecruiterScreening() {
 
   return (
     <div className="space-y-6">
-      <SectionHeader
+      <PageHeader className="mb-0 md:mb-0"
         title="Screening Review"
-        subtitle={jobId ? "Review screening submissions for this job" : "Review candidate screening submissions across all jobs"}
+        description={jobId ? "Review screening submissions for this job" : "Review candidate screening submissions across all jobs"}
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

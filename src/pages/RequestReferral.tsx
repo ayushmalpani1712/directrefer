@@ -226,6 +226,7 @@ export default function RequestReferral() {
   if (isMobile) {
     return (
       <div className="bg-background pb-24">
+        <h1 className="sr-only">Request a referral</h1>
         {requestsPaused && <PausedNotice action="referralRequests" className="mt-3" />}
         <div className="sticky top-0 z-20 -mx-4 border-b border-border/40 bg-background/80 px-4 backdrop-blur-xl">
           {savedAt && step < 7 && (
@@ -655,6 +656,7 @@ export default function RequestReferral() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      <h1 className="sr-only">Request a referral</h1>
       {requestsPaused && <PausedNotice action="referralRequests" />}
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" className="-ml-2 text-muted-foreground" onClick={() => (step > 1 && step < 7 ? setStep(step - 1) : navigate(-1))}>

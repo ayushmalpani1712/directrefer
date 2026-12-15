@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { SectionHeader, EmptyState } from '@/components/ui-kit'
+import { EmptyState } from '@/components/ui-kit'
+import { PageHeader } from '@/components/ds'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -253,12 +254,16 @@ export default function JobAlerts() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <SectionHeader title="Job Alerts" subtitle="Save searches to stay updated on new opportunities" />
-        <Button className="rounded-full" onClick={() => setShowForm(true)}>
-          <Plus className="mr-1.5 h-4 w-4" /> Create alert
-        </Button>
-      </div>
+      <PageHeader
+        className="mb-0 md:mb-0"
+        title="Job Alerts"
+        description="Save searches to stay updated on new opportunities"
+        actions={
+          <Button className="rounded-full" onClick={() => setShowForm(true)}>
+            <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" /> Create alert
+          </Button>
+        }
+      />
 
       {showForm && (
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>

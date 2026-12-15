@@ -10,7 +10,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Pagination } from '@/components/ui/pagination'
-import { EmptyState, SectionHeader } from '@/components/ui-kit'
+import { EmptyState } from '@/components/ui-kit'
+import { PageHeader } from '@/components/ds'
 import { useApp } from '@/context/AppContext'
 import { ROLE_ROUTE, getRoleFromPath, type AppNotification } from '@/data/constants'
 import { cn } from '@/lib/utils'
@@ -130,12 +131,12 @@ export function NotificationsPage() {
           )}
           <div className="ml-auto flex items-center gap-2">
             {unreadCount > 0 && (
-              <Button variant="outline" size="sm" onClick={() => markAllNotificationsRead()} className="h-8 text-xs">
-                <CheckCheck className="mr-1 h-3 w-3" /> Mark all read
+              <Button variant="outline" size="sm" onClick={() => markAllNotificationsRead()} className="h-11 text-xs">
+                <CheckCheck className="mr-1 h-3 w-3" aria-hidden="true" /> Mark all read
               </Button>
             )}
-            <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
-              <Link to={`${prefix}/settings`}><Settings2 className="h-4 w-4" /></Link>
+            <Button variant="ghost" size="icon" className="h-11 w-11" asChild>
+              <Link to={`${prefix}/settings`} aria-label="Notification settings" title="Notification settings"><Settings2 className="h-4 w-4" aria-hidden="true" /></Link>
             </Button>
           </div>
         </div>
@@ -146,7 +147,8 @@ export function NotificationsPage() {
             value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setPage(1) }}
             placeholder="Search notifications..."
-            className="h-9 pl-9 text-sm"
+            aria-label="Search notifications"
+            className="h-11 pl-9 text-sm"
           />
         </div>
 
@@ -230,13 +232,15 @@ export function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-end justify-between">
-        <SectionHeader title="Notifications" subtitle={`${unreadCount} unread`} />
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => markAllNotificationsRead()}><CheckCheck className="mr-1.5 h-3.5 w-3.5" /> Mark all read</Button>
-          <Button variant="ghost" size="icon" asChild><Link to={`${prefix}/settings`}><Settings2 className="h-4.5 w-4.5" /></Link></Button>
-        </div>
-      </div>
+      <PageHeader
+        className="mb-0 md:mb-0"
+        title="Notifications"
+        description={`${unreadCount} unread`}
+        actions={<>
+          <Button variant="outline" size="sm" onClick={() => markAllNotificationsRead()}><CheckCheck className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Mark all read</Button>
+          <Button variant="ghost" size="icon" className="h-11 w-11" asChild><Link to={`${prefix}/settings`} aria-label="Notification settings" title="Notification settings"><Settings2 className="h-4.5 w-4.5" aria-hidden="true" /></Link></Button>
+        </>}
+      />
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -244,6 +248,7 @@ export function NotificationsPage() {
           value={searchQuery}
           onChange={(e) => { setSearchQuery(e.target.value); setPage(1) }}
           placeholder="Search notifications..."
+          aria-label="Search notifications"
           className="pl-9"
         />
       </div>
@@ -320,7 +325,7 @@ export function BookmarksPage() {
 
   return (
     <div className="space-y-6">
-      <SectionHeader title="Bookmarks" subtitle="Professionals you've saved for later" />
+      <PageHeader className="mb-0 md:mb-0" title="Bookmarks" description="Professionals you've saved for later" />
       {saved.length === 0 ? (
         <EmptyState
           icon={BookmarkIcon}
@@ -351,7 +356,7 @@ export function ActivityPage() {
 
   return (
     <div className="space-y-6">
-      <SectionHeader title="Activity feed" subtitle="A timeline of everything happening on your account" />
+      <PageHeader className="mb-0 md:mb-0" title="Activity feed" description="A timeline of everything happening on your account" />
       <Card className="">
         <CardContent className="p-6">
           {activity.length === 0 ? (

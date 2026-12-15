@@ -2,10 +2,11 @@ import { useState, useEffect, useCallback } from 'react'
 import { Users, CheckCircle2, XCircle, Clock } from 'lucide-react'
 import { toast } from 'sonner'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { SectionHeader, StatCard } from '@/components/ui-kit'
+import { StatCard } from '@/components/ui-kit'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
+import { PageHeader } from '@/components/ds'
 import {
   LazyBarChart, LazyBar, LazyCartesianGrid,
   LazyResponsiveContainer, LazyTooltip, LazyXAxis, LazyYAxis, LazyLegend,
@@ -128,7 +129,7 @@ export default function ScreeningAnalytics() {
 
   return (
     <div className="space-y-6">
-      <SectionHeader title="Screening Analytics" subtitle="Metrics and insights for candidate screening performance" />
+      <PageHeader className="mb-0 md:mb-0" title="Screening Analytics" description="Metrics and insights for candidate screening performance" />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={Users} label="Total screenings" value={total} />
