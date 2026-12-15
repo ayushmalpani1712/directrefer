@@ -45,7 +45,6 @@ The full set covers every role and page at 390, 768 and 1440 px, in Chromium and
   - Toasts (such as sign-in errors) now have a solid background.
   - The cookie banner, when shown on /login, is now opaque.
   - Sign-out also removes the device's push subscription.
-  - The browser's address-bar colour is now pure black (#000000) instead of #0A0A0F, to match the page.
 - **Navigation.** Navigation now matches the user's role. The phone bottom bar includes Messages. The sidebar and top bar are cleaner.
 - **Referrals.**
   - Every status change goes through one guarded state machine (`referralFlow.ts`, `transitionReferral`).
@@ -258,7 +257,6 @@ Every decision is listed in [rulings.md](rulings.md), with what it costs if wron
   - The onboarding overlay, replaced by a per-role checklist built from real profile data.
   - The Jobs "Delete" button, which only ever closed the job. It is now "Close", with "Reopen" added.
 - **Notifications:** the app no longer asks for notification permission on load. Push is opt-in in Settings, as you asked.
-- **Theme:** at your request the whole site is always dark, on the login page's black, and the light/dark switch in the user menu is gone. The light colours are still in the code if you ever want the switch back.
 - **Search:** job-seeker profiles stay `noindex` until the "Search engine indexing" switch is enforced on the server.
 - **Company pages:** the SEO referral pages keep real company names, with a not-affiliated line and no logos.
 - **Login page:** its colours are pinned so the new contrast tokens don't change it.
