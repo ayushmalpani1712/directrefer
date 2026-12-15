@@ -13,6 +13,7 @@ import {
   type Job,
 } from '@/data/constants'
 import { supabase } from '@/lib/supabase'
+import { mapNotificationType } from '@/lib/notificationMapping'
 import { nextState, type ReferralAction, type ReferralActor } from '@/lib/referralFlow'
 import { runReferralAction } from '@/lib/referralActions'
 import { referralNotice } from '@/lib/referralNotice'
@@ -31,22 +32,6 @@ async function loadDb() {
 const RATE_LIMIT = 5
 const RATE_WINDOW_MS = 24 * 60 * 60 * 1000
 
-function mapNotificationType(dbType: string): AppNotification['type'] {
-  switch (dbType) {
-    case 'referral_accepted': return 'accepted'
-    case 'referral_rejected': return 'rejected'
-    case 'referral_declined': return 'declined'
-    case 'referral_submitted': return 'referral_submitted'
-    case 'application_submitted': return 'application_submitted'
-    case 'referral_closed': return 'closed'
-    case 'referral_request': return 'reminder'
-    case 'message': return 'message'
-    case 'job_match': return 'system'
-    case 'reminder': return 'reminder'
-    case 'system': return 'system'
-    default: return 'system'
-  }
-}
 
 export interface StudentProfile {
   name: string

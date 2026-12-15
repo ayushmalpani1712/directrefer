@@ -15,22 +15,11 @@ import { PageHeader } from '@/components/ds'
 import { useApp } from '@/context/AppContext'
 import { ROLE_ROUTE, getRoleFromPath, type AppNotification } from '@/data/constants'
 import { cn } from '@/lib/utils'
+import { notificationRoute } from '@/lib/notificationMapping'
 import { ProfessionalCard } from '@/pages/FindProfessionals'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { useMobile } from '@/hooks/use-mobile'
 
-function getNotificationRoute(entityType: string | null | undefined, entityId: string | null | undefined, prefix: string): string | null {
-  if (!entityType || !entityId) return null
-  switch (entityType) {
-    case 'referral': return `${prefix}/referral-inbox`
-    case 'application': return '/job-seeker/applications'
-    case 'screening': return `/job-seeker/screening-results/${entityId}`
-    case 'match': return '/professional/talent'
-    case 'message': return '/messages'
-    case 'system': return `${prefix}/settings`
-    default: return null
-  }
-}
 
 const ICONS: Record<string, { icon: typeof Bell; cls: string }> = {
   accepted: { icon: CheckCheck, cls: 'bg-emerald-500/10 text-emerald-500' },
@@ -188,7 +177,7 @@ export function NotificationsPage() {
                 </span>
                 {group.items.map((n, i) => {
                   const cfg = ICONS[n.type] ?? { icon: Bell, cls: 'bg-muted text-muted-foreground' }
-                  const deepLink = getNotificationRoute(n.entity_type, n.entity_id, prefix)
+                  const deepLink = notificationRoute(n.entity_type, n.entity_id, prefix)
                   return (
                     <motion.button
                       key={n.id}
@@ -273,7 +262,7 @@ export function NotificationsPage() {
               </div>
               {group.items.map((n, i) => {
                 const cfg = ICONS[n.type] ?? { icon: Bell, cls: 'bg-muted text-muted-foreground' }
-                const deepLink = getNotificationRoute(n.entity_type, n.entity_id, prefix)
+                const deepLink = notificationRoute(n.entity_type, n.entity_id, prefix)
                 return (
                   <motion.button
                     key={n.id}

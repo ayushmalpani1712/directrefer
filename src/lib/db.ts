@@ -8,6 +8,7 @@ export { logClientError, logAdminAction } from '@/lib/log'
 // ============================================================================
 
 import { fromDb, toDb, dbFromStatuses, targetState, type ReferralAction, type FlowState } from '@/lib/referralFlow'
+import { mapNotificationType } from '@/lib/notificationMapping'
 import { supabase } from '@/lib/supabase'
 import { normalizeSkills } from '@/lib/skills'
 import { referralFunnel } from '@/lib/admin/funnel'
@@ -23,7 +24,6 @@ import {
   type Message,
   type Job,
   type AppNotification,
-  type NotificationType,
 } from '@/data/constants'
 
 // ── Helpers ─────────────────────────────────────────────────────
@@ -147,21 +147,6 @@ function mapPipelineStage(
     case 'closed': return 'closed'
     case 'hired': return 'closed'
     default: return 'requested'
-  }
-}
-
-function mapNotificationType(
-  dbType: string
-): NotificationType {
-  switch (dbType) {
-    case 'referral_accepted': return 'accepted'
-    case 'referral_rejected': return 'rejected'
-    case 'referral_request': return 'reminder'
-    case 'message': return 'message'
-    case 'job_match': return 'system'
-    case 'reminder': return 'reminder'
-    case 'system': return 'system'
-    default: return 'system'
   }
 }
 
@@ -886,7 +871,7 @@ export async function fetchNotifications(userId: string): Promise<AppNotificatio
   try {
     const { data, error } = await supabase
       .from('notifications')
-      .select('id, type, title, description, created_at, read')
+      .select('id, type, title, description, created_at, read, entity_type, entity_id')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(50)
@@ -900,8 +885,8 @@ export async function fetchNotifications(userId: string): Promise<AppNotificatio
       description: row.description ?? '',
       time: formatRelativeTime(row.created_at),
       read: row.read,
-      entity_type: null,
-      entity_id: null,
+      entity_type: row.entity_type ?? null,
+      entity_id: row.entity_id ?? null,
     }))
   } catch (err) {
     console.error('fetchNotifications failed:', err)
