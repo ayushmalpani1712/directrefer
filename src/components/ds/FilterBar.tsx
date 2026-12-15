@@ -64,13 +64,13 @@ export function FilterBar({ search, onSearch, placeholder = 'Search', chips = []
                 )}
               >
                 {chip.label}
-                {chip.count !== undefined && <span className="tabular text-xs opacity-70">{chip.count}</span>}
+                {chip.count !== undefined && <span className="font-mono text-[11px] tabular-nums opacity-70">{chip.count}</span>}
               </button>
             ))}
           </div>
           {count !== undefined && (
             <p className="shrink-0 text-xs text-muted-foreground" aria-live="polite">
-              <span className="tabular">{count}</span> {count === 1 ? noun[0] : noun[1]}
+              <span className="font-mono tabular-nums">{count}</span> {count === 1 ? noun[0] : noun[1]}
             </p>
           )}
           {anyActive && onClear && (

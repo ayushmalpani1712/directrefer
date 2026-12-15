@@ -340,11 +340,11 @@ export default function ProfessionalProfile() {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm">
-              <span className="text-muted-foreground"><strong className="text-foreground">{p.referralsCompleted}</strong> referrals done</span>
+              <span className="text-muted-foreground"><strong className="font-mono font-semibold tabular-nums text-foreground">{p.referralsCompleted}</strong> referrals done</span>
               <span className="text-muted-foreground"><strong className="text-foreground">{p.rating > 0 ? p.rating.toFixed(1) : '—'}</strong> rating</span>
-              <span className="text-muted-foreground"><strong className="text-foreground">{p.responseRate}%</strong> response</span>
+              <span className="text-muted-foreground"><strong className="font-mono font-semibold tabular-nums text-foreground">{p.responseRate}%</strong> response</span>
               {p.activityScore > 0 && (
-                <span className="text-muted-foreground"><strong className="text-foreground">{p.activityScore}</strong>/100 reputation</span>
+                <span className="text-muted-foreground"><strong className="font-mono font-semibold tabular-nums text-foreground">{p.activityScore}</strong>/100 reputation</span>
               )}
               {p.badges.length > 0 && (
                 <span className="text-muted-foreground"><strong className="text-foreground">{p.badges.length}</strong> badge{p.badges.length !== 1 ? 's' : ''}</span>

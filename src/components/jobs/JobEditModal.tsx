@@ -25,7 +25,7 @@ export function JobEditModal({
   job, onClose, onSave,
 }: { job: Job | null; onClose: () => void; onSave: (patch: Partial<Job>) => Promise<boolean> }) {
   return (
-    <Modal open={!!job} onOpenChange={(o) => { if (!o) onClose() }} title="Edit job" size="lg">
+    <Modal variant="drawer" open={!!job} onOpenChange={(o) => { if (!o) onClose() }} title="Edit job" size="lg">
       {job && <JobEditForm key={job.id} job={job} onClose={onClose} onSave={onSave} />}
     </Modal>
   )

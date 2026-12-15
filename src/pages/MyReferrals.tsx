@@ -96,7 +96,7 @@ export default function MyReferrals() {
               )}
             >
               {t.label}
-              <span className="tabular text-xs text-muted-foreground">{count(t.match)}</span>
+              <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{count(t.match)}</span>
             </button>
           )
         })}

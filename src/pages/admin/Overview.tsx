@@ -77,7 +77,7 @@ function HorizontalFunnelBar({ label, value, total, color }: { label: string; va
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
         <span className="text-sm text-muted-foreground">{label}</span>
-        <span className="text-sm font-semibold tabular-nums">{value}</span>
+        <span className="text-sm font-semibold font-mono tabular-nums">{value}</span>
       </div>
       <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted/50">
         <motion.div
@@ -182,7 +182,7 @@ export default function AdminOverview() {
           )}
         >
           <ClipboardCheck className="h-3.5 w-3.5" />
-          <span className="tabular-nums">{pendingApprovals}</span> pending approvals
+          <span className="font-mono tabular-nums">{pendingApprovals}</span> pending approvals
         </button>
         <button
           onClick={() => navigate('/admin/moderation')}
@@ -192,11 +192,11 @@ export default function AdminOverview() {
           )}
         >
           <Flag className="h-3.5 w-3.5" />
-          <span className="tabular-nums">{pendingReports}</span> open reports
+          <span className="font-mono tabular-nums">{pendingReports}</span> open reports
         </button>
         <span className="flex items-center gap-2 rounded-full border border-border/60 px-3 py-1.5 text-[13px] font-medium text-muted-foreground">
           <Users className="h-3.5 w-3.5" />
-          <span className="tabular-nums">{weeklyData[weeklyData.length - 1]?.count ?? 0}</span> signups this week
+          <span className="font-mono tabular-nums">{weeklyData[weeklyData.length - 1]?.count ?? 0}</span> signups this week
         </span>
       </div>
 
@@ -291,7 +291,7 @@ export default function AdminOverview() {
                     <div key={item.status} className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-muted-foreground capitalize">{item.status}</span>
-                        <span className="font-medium tabular-nums">{item.count}</span>
+                        <span className="font-medium font-mono tabular-nums">{item.count}</span>
                       </div>
                       <div className="h-2 w-full overflow-hidden rounded-full bg-muted/50">
                         <motion.div
@@ -339,7 +339,7 @@ export default function AdminOverview() {
             <div className="pt-2 border-t border-border">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Conversion Rate</span>
-                <span className="text-lg font-bold tabular-nums">{conversionRate}%</span>
+                <span className="text-lg font-bold font-mono tabular-nums">{conversionRate}%</span>
               </div>
             </div>
           </CardContent>
@@ -398,7 +398,7 @@ export default function AdminOverview() {
                       </div>
                       <div className="text-left">
                         <p className="text-sm font-medium text-muted-foreground">{action.label}</p>
-                        <p className="text-2xl font-bold tabular-nums">{action.count}</p>
+                        <p className="text-2xl font-bold font-mono tabular-nums">{action.count}</p>
                       </div>
                     </div>
                     <Badge

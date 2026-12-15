@@ -74,9 +74,9 @@ export const ProfessionalCard = memo(function ProfessionalCard({ p, matchResult 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[hsl(var(--surface-border))] pt-3 text-xs text-muted-foreground">
           {matchResult && matchResult.match_score > 0 && <MatchScore score={matchResult.match_score} confidence={matchResult.confidence} />}
           {p.trustScore != null && (
-            <span className="inline-flex items-center gap-1.5"><span className={cn('size-1.5 rounded-full', trustTone(p.trustScore))} aria-hidden />Trust {p.trustScore}</span>
+            <span className="inline-flex items-center gap-1.5"><span className={cn('size-1.5 rounded-full', trustTone(p.trustScore))} aria-hidden />Trust <span className="font-mono tabular-nums text-foreground">{p.trustScore}</span></span>
           )}
-          {p.referralsCompleted > 0 && <span className="inline-flex items-center gap-1"><Users className="size-3" aria-hidden />{p.referralsCompleted} referred</span>}
+          {p.referralsCompleted > 0 && <span className="inline-flex items-center gap-1"><Users className="size-3" aria-hidden /><span className="font-mono tabular-nums text-foreground">{p.referralsCompleted}</span> referred</span>}
         </div>
       )}
     </article>
@@ -165,7 +165,7 @@ export default function FindProfessionals() {
               <div className="flex gap-2">
                 <Button variant="secondary" className="xl:hidden" onClick={() => setSheet(true)} aria-label={facetCount ? `Filters, ${facetCount} selected` : 'Filters'}>
                   <SlidersHorizontal className="size-4" aria-hidden /> Filters
-                  {facetCount > 0 && <span className="tabular rounded-full bg-primary px-1.5 text-2xs font-semibold text-white">{facetCount}</span>}
+                  {facetCount > 0 && <span className="rounded-full bg-primary px-1.5 font-mono text-2xs font-semibold tabular-nums text-white">{facetCount}</span>}
                 </Button>
                 <label className="sr-only" htmlFor="pro-sort">Sort by</label>
                 <NativeSelect id="pro-sort" value={f.sort} onChange={(e) => setFilters({ sort: e.target.value })} className="w-auto min-w-[10.5rem]">
@@ -200,6 +200,7 @@ export default function FindProfessionals() {
       </div>
 
       <Modal
+        variant="drawer"
         open={sheet}
         onOpenChange={setSheet}
         title="Filters"

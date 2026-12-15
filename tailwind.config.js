@@ -75,8 +75,8 @@ module.exports = {
         out: "cubic-bezier(0.16, 1, 0.3, 1)",
       },
       borderRadius: {
-        card: "1rem",
-        field: "0.75rem",
+        card: "var(--radius-card)",
+        field: "var(--radius-field)",
         xl: "calc(var(--radius) + 4px)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

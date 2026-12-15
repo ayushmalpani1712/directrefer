@@ -9,7 +9,8 @@ import { readableInk } from '@/lib/contrast'
 
 // ── Avatar (initials-based, solid color from official palette) ─────────
 export function GAvatar({ name, userId, color, className, ring }: { name: string; userId?: string; color?: string; className?: string; ring?: boolean }) {
-  const bg = color ?? (userId ? avatarColor(userId) : avatarColor(name))
+  const usable = color && /^(#|rgb|hsl|oklch|var\()/i.test(color.trim()) ? color : undefined
+  const bg = usable ?? (userId ? avatarColor(userId) : avatarColor(name))
   return (
     <div
       className={cn(

@@ -51,7 +51,7 @@ export function FacetPicker({
                   {on && <Check className="size-3" strokeWidth={3} />}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{o.value}</span>
-                {o.count !== undefined && <span className="tabular text-xs text-muted-foreground">{o.count}</span>}
+                {o.count !== undefined && <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{o.count}</span>}
               </label>
             </li>
           )

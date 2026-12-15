@@ -299,9 +299,9 @@ export default function RecruiterProfile() {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm">
-              <span className="text-muted-foreground"><strong className="text-foreground">{jobs.filter((j) => j.stage === 'Active').length}</strong> jobs posted</span>
-              <span className="text-muted-foreground"><strong className="text-foreground">{candidates.filter((c) => c.stage === 'Screened').length}</strong> hires</span>
-              <span className="text-muted-foreground"><strong className="text-foreground">{c.size || '—'}</strong> team size</span>
+              <span className="text-muted-foreground"><strong className="font-mono font-semibold tabular-nums text-foreground">{jobs.filter((j) => j.stage === 'Active').length}</strong> jobs posted</span>
+              <span className="text-muted-foreground"><strong className="font-mono font-semibold tabular-nums text-foreground">{candidates.filter((c) => c.stage === 'Screened').length}</strong> hires</span>
+              <span className="text-muted-foreground"><strong className="font-mono font-semibold tabular-nums text-foreground">{c.size || '—'}</strong> team size</span>
               <div className="h-4 w-px bg-border hidden sm:block" />
               {c.linkedin ? (
                 <a href={c.linkedin.startsWith('http') ? c.linkedin : `https://${c.linkedin}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"><Linkedin className="h-4 w-4" /> LinkedIn</a>

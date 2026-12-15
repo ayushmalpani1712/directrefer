@@ -77,7 +77,7 @@ export function TrustScoreBar({ score, className }: { score: number; className?:
           style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
         />
       </div>
-      <span className="text-xs font-medium text-muted-foreground tabular-nums">{score}</span>
+      <span className="font-mono text-[11px] font-medium text-muted-foreground tabular-nums">{score}</span>
     </div>
   )
 }

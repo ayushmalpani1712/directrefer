@@ -29,7 +29,7 @@ function ChartTip({ active, payload, label }: { active?: boolean; payload?: Arra
   return (
     <div className="surface-raised px-3 py-2 text-xs">
       {label && <div className="mb-1 font-medium">{label}</div>}
-      {payload.map((p) => <div key={p.name} className="text-muted-foreground">{p.name}: <span className="tabular text-foreground">{p.value}</span></div>)}
+      {payload.map((p) => <div key={p.name} className="text-muted-foreground">{p.name}: <span className="font-mono tabular-nums text-foreground">{p.value}</span></div>)}
     </div>
   )
 }
@@ -44,7 +44,7 @@ function Funnel({ data }: { data: { stage: string; value: number }[] }) {
           <span className="h-2 overflow-hidden rounded-full bg-muted">
             <span className="block h-full rounded-full bg-primary" style={{ width: `${(s.value / max) * 100}%` }} />
           </span>
-          <span className="tabular text-right font-medium">{s.value}</span>
+          <span className="text-right font-mono font-medium tabular-nums">{s.value}</span>
         </li>
       ))}
     </ol>

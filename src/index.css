@@ -30,6 +30,9 @@
     --input: 240 4% 16%;
     --ring: 227 79% 61%;
     --radius: 0.625rem;
+    --radius-card: 1rem;
+    --radius-field: 0.75rem;
+    --radius-surface: var(--radius);
     --primary-strong: 227 70% 54%;
     --primary-fill: 227 70% 54%;
     --primary-ink: 227 79% 68%;
@@ -138,6 +141,10 @@
 
   .light {
     /* ── Core palette — light ─────────────────────────────────────── */
+    --radius: 0.5rem;
+    --radius-card: 0.75rem;
+    --radius-field: 0.5rem;
+    --radius-surface: 0.75rem;
     --background: 0 0% 98%;
     --foreground: 240 10% 4%;
     --card: 0 0% 100%;
@@ -347,7 +354,7 @@
   .surface {
     background: hsl(var(--card));
     border: 1px solid hsl(var(--border));
-    border-radius: var(--radius);
+    border-radius: var(--radius-surface);
   }
 
   .surface-raised {
@@ -382,14 +389,14 @@
   .surface-elevated {
     background: hsl(var(--card));
     border: 1px solid hsl(var(--border));
-    border-radius: var(--radius);
+    border-radius: var(--radius-surface);
     box-shadow: var(--shadow-md);
   }
 
   .surface-overlay {
     background: hsl(var(--popover));
     border: 1px solid hsl(var(--border));
-    border-radius: var(--radius);
+    border-radius: var(--radius-surface);
     box-shadow: var(--shadow-xl);
   }
 
