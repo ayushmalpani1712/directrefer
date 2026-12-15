@@ -280,7 +280,7 @@ export function NotificationsPage() {
                       <div className="flex items-center gap-2">
                         <span className="truncate text-sm font-semibold">{n.title}</span>
                         <span className="inline-flex items-center rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{TYPE_LABELS[n.type] ?? 'Other'}</span>
-                        {n.entity_type && (
+                        {n.entity_type && n.entity_type.toLowerCase() !== (TYPE_LABELS[n.type] ?? '').toLowerCase() && (
                           <span className="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary capitalize">{n.entity_type}</span>
                         )}
                         {!n.read && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
