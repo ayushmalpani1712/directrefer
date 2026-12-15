@@ -37,6 +37,7 @@ The full set covers every role and page at 390, 768 and 1440 px, in Chromium and
 ## 3. What changed
 
 - **Design system.** The colours, type and spacing come from the Login page. Shared components live in `src/components/ds`: Button, Modal, PageHeader, FilterBar, DataTable, StatusBadge, EmptyState, ErrorState, Skeleton and Surface. Every app page now has one `h1` in the same header style.
+- **App look (latest).** The app screens use solid off-black panels with thin 1px borders, a flush sidebar, a plain top bar, smaller sentence-case headings, a bordered strip of key numbers on each dashboard, and one blue accent kept for primary buttons. An earlier pass with glows, grain, glass and gradient text was removed because it looked generic. The phone bottom bar is a plain docked bar.
 - **Login page.** Unchanged except for the two fixes you approved, "Encrypted connection" and an 8-character minimum for new passwords (existing shorter passwords still sign in). One more change: the "SOC 2 Type II" badge was removed, because it is an unverified claim (your answer 1). A pixel test (`npx playwright test -c playwright.visual.config.ts`) compares it at five sizes and passes.
   Shared changes that reach the login page without changing how it looks:
   - The page `<head>`: splash-screen links, a per-page title and description, and the canonical URL. The title is still "Sign In".
