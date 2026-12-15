@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
+import { settleSentMessage } from '@/lib/settleSentMessage'
 import { useAuth } from '@/context/AuthContext'
 import {
   GRADIENTS,
@@ -143,7 +144,7 @@ interface AppState {
 
   conversations: Conversation[]
   setConversations: React.Dispatch<React.SetStateAction<Conversation[]>>
-  sendMessage: (conversationId: string, text: string, kind?: 'text' | 'file', fileUrl?: string, fileName?: string) => void
+  sendMessage: (conversationId: string, text: string, kind?: 'text' | 'file', fileUrl?: string, fileName?: string) => Promise<boolean>
   markConversationRead: (id: string) => void
   startConversation: (targetUserId: string) => Promise<string | null>
   toggleStudentOpenToWork: (value: boolean) => Promise<boolean>
@@ -1375,30 +1376,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     )
     // Persist to Supabase
     if (user) {
-      sendMessageDb(conversationId, user.id, text, kind, fileUrl, fileName).then((realMsg) => {
-        // Replace the temporary mm- ID with the real DB UUID so the message
-        // survives page refreshes and matches realtime payloads.
-        if (realMsg?.id) {
-          setConversations((prev) =>
-            prev.map((c) =>
-              c.id === conversationId
-                ? { ...c, messages: c.messages.map((m) => m.id === newMsg.id ? { ...m, id: realMsg.id } : m) }
-                : c
-            )
-          )
-        }
-      }).catch(() => {
-        // Rollback: remove phantom message and restore previous lastMessage
-        setConversations((prev) =>
-          prev.map((c) =>
-            c.id === conversationId
-              ? { ...c, messages: c.messages.filter((m) => m.id !== newMsg.id), lastMessage: prevLastMessage }
-              : c
-          )
-        )
+      let realMsg: Awaited<ReturnType<typeof sendMessageDb>> = null
+      try {
+        realMsg = await sendMessageDb(conversationId, user.id, text, kind, fileUrl, fileName)
+      } catch {
+        realMsg = null
+      }
+      setConversations((prev) => settleSentMessage(prev, conversationId, newMsg.id, realMsg, prevLastMessage).conversations)
+      if (!realMsg?.id) {
         toast.error('Message failed to send')
-      })
+        return false
+      }
+      return true
     }
+    return false
   }, [user])
 
   const markConversationRead = useCallback((id: string) => {

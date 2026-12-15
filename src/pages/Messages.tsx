@@ -350,7 +350,7 @@ export default function Messages() {
         restore()
         return
       }
-      sendMessage(convId, body, kind, fileUrl, fileName)
+      if (!await sendMessage(convId, body, kind, fileUrl, fileName)) restore()
     } finally {
       sendingRef.current = false
     }
