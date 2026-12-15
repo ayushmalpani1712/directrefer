@@ -37,7 +37,7 @@ The full set covers every role and page at 390, 768 and 1440 px, in Chromium and
 ## 3. What changed
 
 - **Design system.** The colours, type and spacing come from the Login page. Shared components live in `src/components/ds`: Button, Modal, PageHeader, FilterBar, DataTable, StatusBadge, EmptyState, ErrorState, Skeleton and Surface. Every app page now has one `h1` in the same header style.
-- **Login page.** Unchanged except for the two fixes you approved: "Encrypted connection", and an 8-character minimum for new passwords (existing shorter passwords still sign in). A pixel test (`npx playwright test -c playwright.visual.config.ts`) compares it at five sizes and passes.
+- **Login page.** Unchanged except for the two fixes you approved, "Encrypted connection" and an 8-character minimum for new passwords (existing shorter passwords still sign in). One more change: the "SOC 2 Type II" badge was removed, because it is an unverified claim (your answer 1). A pixel test (`npx playwright test -c playwright.visual.config.ts`) compares it at five sizes and passes.
   Shared changes that reach the login page without changing how it looks:
   - The page `<head>`: splash-screen links, a per-page title and description, and the canonical URL. The title is still "Sign In".
   - The service worker and its update prompt, the offline page, and the install prompt. The install prompt is shown only after sign-in.
@@ -172,6 +172,8 @@ Lighthouse scores depend heavily on how busy the machine is:
   - The Overview approval and screening counts use the reports count.
 - JobSeekerPublic reads LinkedIn from `portfolio_url`.
 - Unused API routes: `/api/me`, `jobs`, `referrals`, `admin`, `profile-draft`.
+
+**Login lockout doesn't work (login bug, not fixed).** The page is meant to warn after failed attempts and lock an email for 15 minutes after 5 attempts. It never does, because it looks for error wording that the sign-in code has already rewritten. An earlier fix made it work. I reverted that fix, because it changes how the live login page behaves. To turn the lockout on, add `msg.includes('invalid email or password')` at `src/pages/Login.tsx:207` and un-skip `e2e/tests/login-lockout.spec.ts`. Note that the lockout is per browser, so it slows down casual guessing only. Supabase's own rate limits are the real protection.
 
 **Accessibility misses on the frozen login page.** Four small grey labels (`text-slate-500`, contrast 4.16–4.41) and the Sign in button (4.39) fall just under the 4.5 target. Fixing them changes the login design, so it's your call.
 
