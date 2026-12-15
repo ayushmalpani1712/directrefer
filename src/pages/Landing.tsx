@@ -24,6 +24,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { GAvatar } from '@/components/ui-kit'
 import { Logo } from '@/components/Logo'
 import { FadeIn } from '@/components/FadeIn'
+import { DeferUntilVisible } from '@/components/DeferUntilVisible'
 
 const SceneCarousel = lazy(() => import('@/components/landing/SceneCarousel'))
 import { useApp } from '@/context/AppContext'
@@ -303,7 +304,7 @@ export default function Landing() {
         </section>
 
         {/* ── 3. How It Works ── */}
-        <section id="how-it-works" className="border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <section id="how-it-works" className="landing-deferred border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <FadeIn className="mx-auto max-w-2xl text-center">
               <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Three steps. One referral. Zero cold applications.</h2>
@@ -329,22 +330,24 @@ export default function Landing() {
         </section>
 
         {/* ── 4. See It In Action ── */}
-        <section className="border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <section className="landing-deferred border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <FadeIn className="mx-auto max-w-2xl text-center">
               <h2 className="font-display text-2xl sm:text-[30px] lg:text-[34px] font-bold tracking-tight">See it in action</h2>
               <p className="mt-3 text-muted-foreground">From sign-up to your first referral request.</p>
             </FadeIn>
             <FadeIn delay={0.15} className="mt-10">
-              <Suspense fallback={<div className="mx-auto h-[400px] max-w-3xl rounded-2xl border border-border/60 bg-card sm:h-[460px]" />}>
-                <SceneCarousel />
-              </Suspense>
+              <DeferUntilVisible fallback={<div className="mx-auto h-[400px] max-w-3xl rounded-2xl border border-border/60 bg-card sm:h-[460px]" />}>
+                <Suspense fallback={<div className="mx-auto h-[400px] max-w-3xl rounded-2xl border border-border/60 bg-card sm:h-[460px]" />}>
+                  <SceneCarousel />
+                </Suspense>
+              </DeferUntilVisible>
             </FadeIn>
           </div>
         </section>
 
         {/* ── 5. Why Trust DirectRefer ── */}
-        <section id="trust" className="border-t border-border/50 bg-muted/5 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <section id="trust" className="landing-deferred border-t border-border/50 bg-muted/5 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <FadeIn className="mx-auto max-w-2xl text-center">
               <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Trust is the product</h2>
@@ -370,7 +373,7 @@ export default function Landing() {
         </section>
 
         {/* ── 6. Why Not Just Use LinkedIn? ── */}
-        <section className="border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <section className="landing-deferred border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="mx-auto max-w-5xl">
             <FadeIn className="text-center">
               <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Why not just use LinkedIn?</h2>
@@ -404,7 +407,7 @@ export default function Landing() {
         </section>
 
         {/* ── 7. Featured Professionals ── */}
-        {featured.length > 0 && <section className="border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        {featured.length > 0 && <section className="landing-deferred border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <FadeIn className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
               <div>
@@ -442,7 +445,7 @@ export default function Landing() {
         </section>}
 
         {/* ── 8. Candidate / Referrer Paths ── */}
-        <section id="roles" className="border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <section id="roles" className="landing-deferred border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <FadeIn className="mx-auto max-w-2xl text-center">
               <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Built for the referral workflow</h2>
@@ -474,7 +477,7 @@ export default function Landing() {
         </section>
 
         {/* ── 9. FAQ ── */}
-        <section className="border-t border-border/50 bg-muted/5 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <section className="landing-deferred border-t border-border/50 bg-muted/5 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="mx-auto max-w-3xl">
             <FadeIn className="text-center">
               <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Frequently asked questions</h2>
@@ -499,7 +502,7 @@ export default function Landing() {
         </section>
 
         {/* ── 10. CTA ── */}
-        <section className="relative overflow-hidden border-t border-border/50 px-4 py-12 text-center sm:px-6 sm:py-20 lg:px-8">
+        <section className="landing-deferred relative overflow-hidden border-t border-border/50 px-4 py-12 text-center sm:px-6 sm:py-20 lg:px-8">
           <div className="absolute inset-0 bg-dots opacity-20" />
           <div className="absolute left-1/2 top-1/2 -z-10 h-[380px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.04] blur-[100px]" />
           <FadeIn>

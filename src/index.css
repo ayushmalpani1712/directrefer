@@ -800,3 +800,8 @@ html[data-route="login"] {
   --primary-fill: var(--primary);
   --primary-ink: var(--primary);
 }
+
+.landing-deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
