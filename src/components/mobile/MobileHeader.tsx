@@ -16,6 +16,8 @@ const ROOT_PATHS = ['/', '/login', '/signup', '/auth']
 const ROUTE_TITLES: Record<string, string> = {
   '/job-seeker/applications': 'Applications',
   '/job-seeker/professionals': 'Find Professionals',
+  '/job-seeker/companies': 'Companies',
+  '/professional/companies': 'Companies',
   '/job-seeker/browse-jobs': 'Browse Jobs',
   '/job-seeker/request-referral': 'Request Referral',
   '/job-seeker/job-alerts': 'Job Alerts',

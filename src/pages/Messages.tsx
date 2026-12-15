@@ -3,7 +3,7 @@ import { validateChatFile, CHAT_FILE_ACCEPT } from '@/lib/chatFile'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowLeft, CheckCheck, Download, FileText, Image, MoreVertical, Paperclip, Pin, Search, Send,
+  ArrowLeft, CheckCheck, Download, FileText, Image, MessageSquare, MoreVertical, Paperclip, Pin, Search, Send,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,6 +19,7 @@ import { checkRateLimit, checkServerRateLimit } from '@/lib/rateLimit'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { cn } from '@/lib/utils'
 import { needsReadMark } from '@/lib/messagesRead'
+import { TWO_PANE_QUERY, conversationToAutoOpen } from '@/lib/messagesLayout'
 import { MessagesSkeleton } from '@/components/ui/skeleton'
 import ResumePreview from '@/components/ResumePreview'
 import { supabase } from '@/lib/supabase'
@@ -276,9 +277,8 @@ export default function Messages() {
   }, [searchParams, setSearchParams])
 
   useEffect(() => {
-    if (!activeId && conversations.length > 0) {
-      setActiveId(conversations[0].id)
-    }
+    const next = conversationToAutoOpen(activeId, conversations, window.matchMedia(TWO_PANE_QUERY).matches)
+    if (next) setActiveId(next)
   }, [conversations, activeId])
 
   useEffect(() => {
@@ -537,15 +537,15 @@ export default function Messages() {
   }
 
   return (
-    <div className="flex h-full min-h-[400px] flex-col overflow-hidden rounded-2xl border border-border bg-card sm:flex-row pb-20 sm:pb-0">
+    <div className="flex h-[calc(100dvh-var(--header-height)-6rem)] min-h-[480px] flex-col overflow-hidden rounded-xl border border-border bg-card lg:flex-row">
       <h1 className="sr-only">Messages</h1>
       {/* Conversation list */}
-      <aside className={cn('w-full flex-col border-r border-border sm:flex sm:w-80', activeId && 'hidden sm:flex')}>
+      <aside className={cn('w-full flex-1 flex-col bg-card lg:flex lg:w-80 lg:flex-none lg:border-r lg:border-border xl:w-[340px]', activeId && 'hidden lg:flex')}>
         <div className="border-b border-border p-4">
-          <h2 className="font-display text-lg font-bold">Messages</h2>
+          <h2 className="flex items-center justify-between text-[15px] font-semibold tracking-[-0.01em]">Messages<span className="font-mono text-[11px] font-medium text-muted-foreground">{conversations.length}</span></h2>
           <div className="relative mt-3">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations…" className="h-11 rounded-full pl-9" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations…" className="h-9 rounded-lg bg-muted/50 pl-9 text-sm" />
           </div>
         </div>
         <ScrollArea className="flex-1">
@@ -554,10 +554,10 @@ export default function Messages() {
               type="button"
               key={c.id}
               onClick={() => setActiveId(c.id)}
-              className={cn('flex w-full items-center gap-3 border-b border-border/60 px-4 py-3.5 text-left transition-colors hover:bg-muted/50', activeId === c.id && 'bg-primary/[0.06]')}
+              className={cn('flex w-full items-center gap-3 border-b border-border/60 px-4 py-3 text-left transition-colors hover:bg-muted/50', activeId === c.id && 'bg-muted shadow-[inset_2px_0_0_hsl(var(--primary))]')}
             >
               <div className="relative shrink-0">
-                <GAvatar name={c.name} color={c.gradient} className="h-11 w-11 text-xs" />
+                <GAvatar name={c.name} color={c.gradient} className="h-10 w-10 text-xs" />
                 {c.online && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-card bg-emerald-500" />}
               </div>
               <div className="min-w-0 flex-1">
@@ -565,11 +565,11 @@ export default function Messages() {
                   <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
                     {c.pinned && <Pin className="h-3 w-3 rotate-45 text-muted-foreground" />}{c.name}
                   </span>
-                  <span className="shrink-0 text-[11px] text-muted-foreground">{c.time}</span>
+                  <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{c.time}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-xs text-muted-foreground">{c.lastMessage}</p>
-                  {c.unread > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">{c.unread}</span>}
+                  {c.unread > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-primary px-1.5 font-mono text-[11px] font-semibold text-primary-foreground">{c.unread}</span>}
                 </div>
               </div>
             </button>
@@ -578,15 +578,17 @@ export default function Messages() {
       </aside>
 
       {/* Chat pane */}
-      <div className={cn('flex min-w-0 flex-1 flex-col overflow-hidden', !activeId && 'hidden sm:flex')}>
+      <div className={cn('flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background', !activeId && 'hidden lg:flex')}>
         {!active ? (
-          <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
-            {conversations.length === 0 ? 'No conversations yet' : 'Select a conversation'}
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+            <div className="flex size-11 items-center justify-center rounded-xl border border-border bg-card"><MessageSquare className="size-5 text-muted-foreground" aria-hidden /></div>
+            <p className="text-sm font-medium text-foreground">{conversations.length === 0 ? 'No conversations yet' : 'Select a conversation'}</p>
+            <p className="max-w-xs text-xs text-muted-foreground">{conversations.length === 0 ? 'Conversations start when a referral request is accepted.' : 'Pick someone on the left to read and reply.'}</p>
           </div>
         ) : (<>
         {/* Header */}
-        <div className="flex items-center gap-3 border-b border-border px-4 py-3">
-          <button type="button" className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted sm:hidden" onClick={() => setActiveId('')} aria-label="Back to conversations">
+        <div className="flex items-center gap-3 border-b border-border bg-card px-4 py-3">
+          <button type="button" className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted lg:hidden" onClick={() => setActiveId('')} aria-label="Back to conversations">
             <ArrowLeft className="h-5 w-5" />
           </button>
           {profilePath ? (
@@ -632,13 +634,13 @@ export default function Messages() {
                           <FileAttachment fileInfo={fileInfo} isMe={m.from === 'me'} />
                         ) : (
                           <div className={cn(
-                            'rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
-                            m.from === 'me' ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md bg-muted',
+                            'rounded-xl px-3.5 py-2.5 text-sm leading-relaxed',
+                            m.from === 'me' ? 'rounded-br-sm bg-primary text-primary-foreground' : 'rounded-bl-sm border border-border bg-card text-foreground',
                           )}>
                             {linkify(displayText)}
                           </div>
                         )}
-                        <div className={cn('mt-1 flex items-center gap-1 text-xs text-muted-foreground', m.from === 'me' && 'justify-end')}>
+                        <div className={cn('mt-1 flex items-center gap-1 text-[11px] tabular-nums text-muted-foreground', m.from === 'me' && 'justify-end')}>
                           {m.time} {m.from === 'me' && (
                             <CheckCheck className={cn('h-3 w-3', m.is_read ? 'text-sky-500' : 'text-muted-foreground')} />
                           )}
@@ -654,7 +656,7 @@ export default function Messages() {
         </ScrollArea>
 
         {/* Composer */}
-        <div className="shrink-0 border-t border-border p-3.5">
+        <div className="shrink-0 border-t border-border bg-card p-3">
           {messagingPaused && <PausedNotice action="messaging" className="mb-2" />}
               <fieldset disabled={messagingPaused} className="m-0 min-w-0 border-0 p-0"><div className="flex items-center gap-2">
             <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept={CHAT_FILE_ACCEPT} />
@@ -689,9 +691,9 @@ export default function Messages() {
               onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()}
               placeholder={`Message ${active.name.split(' ')[0]}…`}
               aria-label="Message"
-              className="h-10 rounded-full"
+              className="h-10 rounded-lg bg-muted/50"
             />
-            <Button size="icon" className="h-11 w-11 shrink-0 rounded-full" onClick={() => send()} disabled={!draft.trim() || uploading} aria-label="Send message">
+            <Button size="icon" className="h-10 w-10 shrink-0 rounded-lg" onClick={() => send()} disabled={!draft.trim() || uploading} aria-label="Send message">
               <Send className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div></fieldset>

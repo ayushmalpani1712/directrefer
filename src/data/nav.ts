@@ -1,6 +1,6 @@
 import {
   Activity, Bell, Bookmark, Briefcase, ClipboardList, FileText, Inbox, LayoutDashboard,
-  LineChart, MessageSquare, Search, Send, Shield, User, Users, BadgeCheck,
+  LineChart, MessageSquare, Search, Send, Shield, User, Users, BadgeCheck, Building2,
   type LucideIcon,
 } from 'lucide-react'
 import { ADMIN_GROUPS } from '@/data/admin-nav'
@@ -48,6 +48,7 @@ export function navFor(role: Role, counts: NavCounts): { primary: NavItem[]; mor
       ],
       more: [
         { label: 'Profile', href: '/job-seeker/profile', icon: User },
+        { label: 'Companies', href: '/job-seeker/companies', icon: Building2 },
         { label: 'Applications', href: '/job-seeker/applications', icon: FileText, match: ['/job-seeker/screening', '/job-seeker/screening-results'] },
         { label: 'Job alerts', href: '/job-seeker/job-alerts', icon: Bell },
         { label: 'Bookmarks', href: `${prefix}/bookmarks`, icon: Bookmark },
@@ -68,6 +69,7 @@ export function navFor(role: Role, counts: NavCounts): { primary: NavItem[]; mor
       more: [
         { label: 'Profile', href: '/professional/profile', icon: User },
         { label: 'Find professionals', href: '/professional/professionals', icon: Search },
+        { label: 'Companies', href: '/professional/companies', icon: Building2 },
         { label: 'Jobs', href: '/professional/browse-jobs', icon: Briefcase },
         { label: 'Activity', href: `${prefix}/activity`, icon: Activity },
         { label: 'Analytics', href: `${prefix}/analytics`, icon: LineChart },

@@ -9,6 +9,8 @@ const APP_TITLES: Record<string, string> = {
   '/dashboard': 'Dashboard',
   '/job-seeker/profile': 'My Profile',
   '/job-seeker/professionals': 'Find Professionals',
+  '/job-seeker/companies': 'Companies',
+  '/professional/companies': 'Companies',
   '/job-seeker/applications': 'My Referrals',
   '/job-seeker/job-alerts': 'Job Alerts',
   '/professional/referrals': 'Referral Requests',

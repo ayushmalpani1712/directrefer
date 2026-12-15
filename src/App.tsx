@@ -31,6 +31,7 @@ const StudentProfile = lazyWithRetry(() => import('@/pages/StudentProfile'))
 const ProfessionalProfile = lazyWithRetry(() => import('@/pages/ProfessionalProfile'))
 const RecruiterProfile = lazyWithRetry(() => import('@/pages/RecruiterProfile'))
 const FindProfessionals = lazyWithRetry(() => import('@/pages/FindProfessionals'))
+const Companies = lazyWithRetry(() => import('@/pages/Companies'))
 const ProfessionalPublic = lazyWithRetry(() => import('@/pages/ProfessionalPublic'))
 const RecruiterPublic = lazyWithRetry(() => import('@/pages/RecruiterPublic'))
 const JobSeekerPublic = lazyWithRetry(() => import('@/pages/JobSeekerPublic'))
@@ -346,6 +347,7 @@ export default function App() {
                   <Route path="/job-seeker/profile" element={<RequireRole allowed={['student', 'admin']}><Profile /></RequireRole>} />
                   <Route path="/job-seeker/applications" element={<RequireRole allowed={['student', 'admin']}><Applications /></RequireRole>} />
                   <Route path="/job-seeker/professionals" element={<RequireRole allowed={['student', 'admin']}><FindProfessionals /></RequireRole>} />
+                  <Route path="/job-seeker/companies" element={<RequireRole allowed={['student', 'admin']}><Companies /></RequireRole>} />
                   <Route path="/job-seeker/browse-jobs" element={<RequireRole allowed={['student', 'admin']}><BrowseJobs /></RequireRole>} />
                   <Route path="/job-seeker/request-referral" element={<RequireRole allowed={['student', 'admin']}><RequestReferral /></RequireRole>} />
                   <Route path="/job-seeker/request-referral/:id" element={<RequireRole allowed={['student', 'admin']}><RequestReferral /></RequireRole>} />
@@ -361,6 +363,7 @@ export default function App() {
                   <Route path="/professional/referrals" element={<RequireRole allowed={['professional', 'admin']}><ReferralInbox /></RequireRole>} />
                   <Route path="/professional/talent" element={<RequireRole allowed={['professional', 'admin']}><TalentSearch /></RequireRole>} />
                   <Route path="/professional/professionals" element={<RequireRole allowed={['professional', 'admin']}><FindProfessionals /></RequireRole>} />
+                  <Route path="/professional/companies" element={<RequireRole allowed={['professional', 'admin']}><Companies /></RequireRole>} />
                   <Route path="/professional/browse-jobs" element={<RequireRole allowed={['professional', 'admin']}><BrowseJobs /></RequireRole>} />
 
                   {/* ── Recruiter routes ── */}

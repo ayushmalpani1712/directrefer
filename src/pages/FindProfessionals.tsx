@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { BadgeCheck, Bookmark, BookmarkCheck, MapPin, Search, SlidersHorizontal, Users, X } from 'lucide-react'
+import { BadgeCheck, Bookmark, BookmarkCheck, Building2, MapPin, Search, SlidersHorizontal, Users, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, EmptyState, FilterBar, Modal, NativeSelect, PageHeader, Skeleton, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
@@ -142,6 +142,7 @@ export default function FindProfessionals() {
       <PageHeader
         title="Find professionals"
         description={loading ? 'People at companies you want to join.' : `${open.length} professional${open.length === 1 ? '' : 's'} open to referrals.`}
+        actions={<Button asChild variant="secondary" size="sm"><Link to="../companies" relative="path"><Building2 className="size-4" aria-hidden /> Browse by company</Link></Button>}
       />
 
       <div className="grid gap-8 xl:grid-cols-[248px_minmax(0,1fr)]">
