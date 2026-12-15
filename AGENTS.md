@@ -14,9 +14,9 @@ DirectRefer is a professional referral platform built with React 19, TypeScript,
 ## Code Conventions
 - **Imports:** Use `@/` path alias for `src/` imports
 - **Components:** shadcn/ui primitives in `src/components/ui/`, custom in `src/components/`
-- **Atomic design:** `atoms/`, `molecules/`, `organisms/` barrel exports in `src/components/`
+- **Shared components:** design system in `src/components/ds` (use first), shadcn primitives in `src/components/ui`, older shared pieces in `src/components/ui-kit.tsx`
 - **Hooks:** Custom hooks in `src/hooks/`, React Query hooks in `src/hooks/useQueryHooks.ts`
-- **Types:** Domain types in `src/types/domain.ts`, mock types in `src/data/mock.ts`
+- **Types:** shared app types and constants in `src/data/constants.ts`, V2 types in `src/lib/v2/*`, mock types in `src/data/mock.ts`
 - **Styling:** Tailwind CSS with `cn()` utility (clsx + tailwind-merge)
 - **No comments** in code unless explicitly requested
 
