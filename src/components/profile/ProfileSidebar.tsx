@@ -104,7 +104,7 @@ function QuickLinksCard({ publicHref }: { publicHref?: string }) {
 
 export function ProfileSidebar(props: ProfileSidebarProps) {
   return (
-    <div className="flex flex-col gap-6 lg:sticky lg:top-[calc(var(--header-height,64px)+1.5rem)]">
+    <div className="flex flex-col gap-5">
       <ProfileStrengthCard {...props} />
       {props.userId && <TrustScoreHistory userId={props.userId} />}
       <QuickLinksCard publicHref={props.publicHref} />
