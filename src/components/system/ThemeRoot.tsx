@@ -13,7 +13,7 @@ export function forcedThemeFor(pathname: string): 'dark' | undefined {
 function ThemeColorSync() {
   const { resolvedTheme } = useTheme()
   useEffect(() => {
-    const color = THEME_COLORS[resolvedTheme ?? 'light'] ?? THEME_COLORS.light
+    const color = THEME_COLORS[resolvedTheme ?? 'dark'] ?? THEME_COLORS.dark
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color))
   }, [resolvedTheme])
   return null
@@ -24,7 +24,7 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider
       attribute="class"
-      defaultTheme="light"
+      defaultTheme="dark"
       enableSystem={false}
       forcedTheme={forcedThemeFor(pathname)}
       disableTransitionOnChange

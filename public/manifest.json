@@ -10,8 +10,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#FAFAFA",
-  "theme_color": "#FAFAFA",
+  "background_color": "#0A0A0F",
+  "theme_color": "#0A0A0F",
   "lang": "en",
   "dir": "ltr",
   "categories": [
