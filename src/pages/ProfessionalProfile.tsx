@@ -1,13 +1,15 @@
 import { useMemo, useEffect, useRef, useState, useCallback } from 'react'
 import { motion } from 'framer-motion'
+import { Link } from 'react-router'
 import {
-  Building2, Check, Clock, Github, GraduationCap, History, Info, Linkedin, MapPin, Pencil, Plus,
+  BadgeCheck, Briefcase, Building2, Check, Clock, Github, GraduationCap, History, Info, Linkedin, MapPin, Pencil, Plus,
   ShieldCheck, Wrench, X, Palette, Eye, EyeOff,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ProgressiveChips } from '@/components/ProgressiveChips'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ExpandableText, StatGrid, StatTile } from '@/components/ds'
+import { EditField, MetaItem, OwnerColumns, ProfileSection, SettingRow, editInputClass, yearsLabel } from '@/components/profile/ProfileShell'
 
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
@@ -19,7 +21,7 @@ import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { useProfileDraft, draftDiffers } from '@/hooks/useProfileDraft'
-import { type Professional } from '@/data/constants'
+import { type Professional, profileUrl } from '@/data/constants'
 import { supabase } from '@/lib/supabase'
 import { cn, getBannerStyle } from '@/lib/utils'
 import { BannerColorModal } from '@/components/BannerColorModal'
@@ -215,411 +217,365 @@ export default function ProfessionalProfile() {
 
   const p = ME
 
+  const startHeaderEdit = () => {
+    setEditName(ME.name); setEditDesignation(ME.designation); setEditCompany(ME.company); setEditLocation(ME.location)
+    setEditIndustry(ME.industry); setEditCollege(ME.college ?? ''); setLinkedinUrl(ME.linkedinUrl); setGithubUrl(ME.githubUrl)
+    setEditingHeader(true)
+  }
+  const cancelHeaderEdit = () => {
+    setEditName(ME.name); setEditDesignation(ME.designation); setEditCompany(ME.company); setEditLocation(ME.location)
+    setEditIndustry(ME.industry); setEditCollege(ME.college ?? ''); setLinkedinUrl(ME.linkedinUrl); setGithubUrl(ME.githubUrl)
+    setEditingHeader(false)
+    clearDraft()
+  }
+  const saveHeader = async () => {
+    const fields = { name: editName, designation: editDesignation, company: editCompany, location: editLocation, industry: editIndustry, college: editCollege.trim(), linkedinUrl, githubUrl }
+    const ok = await updateProfessional(ME.id, fields)
+    if (!ok) return
+    await saveProfileSnapshot(fields)
+    setEditingHeader(false)
+    markSaved()
+    toast.success('Profile saved')
+  }
+  const toggleOpen = async (v: boolean) => { setOpen(v); const ok = await toggleProfessionalOpenForReferrals(v); if (ok) toast.success(v ? 'Now accepting referral requests' : 'Referral requests paused') }
+  const toggleWork = async (v: boolean) => { setIsOpenToWork(v); const ok = await toggleProfessionalOpenToWork(v); if (ok) toast.success(v ? 'You are now visible in search' : 'Profile hidden from search') }
+  const toggleShowOnFind = async (v: boolean) => {
+    setShowOnFind(v)
+    const { error } = await supabase.from('profiles_professional').update({ show_on_find: v }).eq('user_id', user?.id)
+    if (error) { setShowOnFind(!v); toast.error('Failed to update visibility') }
+    else toast.success(v ? 'You are now visible in search' : 'Hidden from search results')
+  }
+  const years = yearsLabel(p.yearsExp)
+  const slotsLeft = Math.max(0, p.maxPerMonth - p.usedThisMonth)
+  const linkedinHref = p.linkedinUrl ? (p.linkedinUrl.startsWith('http') ? p.linkedinUrl : `https://linkedin.com/in/${p.linkedinUrl}`) : ''
+  const githubHref = p.githubUrl ? (p.githubUrl.startsWith('http') ? p.githubUrl : `https://github.com/${p.githubUrl}`) : ''
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <ProgressiveChips />
 
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <Card className="overflow-hidden">
-          {(() => { const bs = getBannerStyle(user?.id, bannerTheme); return (
-            <div className="relative h-20 sm:h-24" style={bs.style}>
-              <div className="absolute inset-0 bg-grid opacity-10" />
-              <button
-                type="button"
-                onClick={() => setBannerModalOpen(true)}
-                className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-all hover:bg-black/60"
-              >
-                <Palette className="h-3.5 w-3.5" />
-                Edit Banner
+      <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="surface overflow-hidden">
+        <div className="relative h-16 sm:h-20" style={getBannerStyle(user?.id, bannerTheme).style}>
+          <div className="absolute inset-0 bg-grid opacity-10" aria-hidden />
+          <button
+            type="button"
+            onClick={() => setBannerModalOpen(true)}
+            className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/60"
+          >
+            <Palette className="h-3.5 w-3.5" /> Edit banner
+          </button>
+        </div>
+        <BannerColorModal
+          open={bannerModalOpen}
+          onOpenChange={setBannerModalOpen}
+          value={bannerTheme}
+          onChange={async (g) => { setBannerTheme(g); if (user?.id) await supabase.from('users').update({ banner_theme: g }).eq('id', user.id) }}
+        />
+
+        <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+              <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
+                <GAvatar name={p.name} color={selectedAvatarColor} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="flex flex-wrap items-center gap-2 break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">
+                  {p.name}
+                  {p.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-success" aria-label="Verified" />}
+                </h1>
+                <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+                  {p.designation && <span className="break-words">{p.designation}</span>}
+                  {p.designation && p.company && <span>at</span>}
+                  {p.company && <span className="inline-flex min-w-0 items-center gap-1.5"><CompanyChip name={p.company} className="h-5 w-5 shrink-0 text-[8px]" /><span className="truncate">{p.company}</span></span>}
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  {p.location && <MetaItem icon={<MapPin />}>{p.location}</MetaItem>}
+                  {p.industry && <MetaItem icon={<Building2 />}>{p.industry}</MetaItem>}
+                  {p.college && <MetaItem icon={<GraduationCap />}>{p.college}</MetaItem>}
+                  {years && <MetaItem icon={<Briefcase />}>{years}</MetaItem>}
+                </div>
+              </div>
+            </div>
+            {!editingHeader && (
+              <div className="flex flex-wrap items-center gap-2 md:shrink-0">
+                <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium', open ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground')}>
+                  <span className={cn('h-1.5 w-1.5 rounded-full', open ? 'bg-success' : 'bg-muted-foreground/60')} aria-hidden />
+                  {open ? 'Open for referrals' : 'Referrals paused'}
+                </span>
+                <Button size="sm" variant="outline" className="rounded-full" onClick={startHeaderEdit}>
+                  <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile
+                </Button>
+              </div>
+            )}
+          </div>
+
+          {editingHeader && (
+            <div className="mt-5 border-t border-border pt-5">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <EditField label="Full name"><input className={editInputClass} placeholder="Your full name" value={editName} onChange={(e) => setEditName(e.target.value)} /></EditField>
+                <EditField label="Title"><input className={editInputClass} placeholder="Professional title" value={editDesignation} onChange={(e) => setEditDesignation(e.target.value)} /></EditField>
+                <EditField label="Company"><input className={editInputClass} placeholder="Company" value={editCompany} onChange={(e) => setEditCompany(e.target.value)} /></EditField>
+                <EditField label="Location"><input className={editInputClass} placeholder="e.g. Pune, India" value={editLocation} onChange={(e) => setEditLocation(e.target.value)} /></EditField>
+                <EditField label="Department or function"><input className={editInputClass} placeholder="e.g. Engineering, Product, Design" value={editIndustry} onChange={(e) => setEditIndustry(e.target.value)} /></EditField>
+                <EditField label="College (for affinity matching)"><input className={editInputClass} placeholder="College" value={editCollege} onChange={(e) => setEditCollege(e.target.value)} /></EditField>
+                <EditField label="LinkedIn"><input className={editInputClass} placeholder="linkedin.com/in/yourname" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} /></EditField>
+                <EditField label="GitHub"><input className={editInputClass} placeholder="github.com/yourname" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} /></EditField>
+              </div>
+              <div className="mt-4 flex justify-end gap-2">
+                <Button variant="outline" size="sm" className="rounded-full" onClick={cancelHeaderEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
+                <Button size="sm" className="rounded-full" onClick={saveHeader}><Check className="mr-1.5 h-4 w-4" /> Save</Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </motion.section>
+
+      <StatGrid>
+        <StatTile label="Referrals done" value={p.referralsCompleted} hint="All time" />
+        <StatTile label="Response rate" value={`${p.responseRate}%`} hint={p.rating > 0 ? `Rating ${p.rating.toFixed(1)}` : 'No ratings yet'} />
+        <StatTile label="Reputation" value={<>{p.activityScore}<span className="text-base text-muted-foreground">/100</span></>} hint={p.badges.length > 0 ? `${p.badges.length} badge${p.badges.length !== 1 ? 's' : ''}` : undefined} />
+        <StatTile label="Slots this month" value={<>{p.usedThisMonth}<span className="text-base text-muted-foreground">/{p.maxPerMonth}</span></>} hint={`${slotsLeft} left`} />
+      </StatGrid>
+
+      <OwnerColumns
+        railLabel="Profile status and links"
+        main={<>
+          <ProfileSection
+            title="About"
+            icon={<Info className="h-4 w-4 text-primary" />}
+            action={!editingAbout && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit about" onClick={() => { setBio(ME.bio); setEditingAbout(true) }}><Pencil className="h-3.5 w-3.5" /></Button>}
+          >
+            {editingAbout ? (
+              <div className="space-y-3">
+                <Textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={4} className="resize-none text-sm leading-relaxed" />
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" size="sm" className="rounded-full" onClick={() => { setBio(ME.bio); setEditingAbout(false) }}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
+                  <Button size="sm" className="rounded-full" onClick={async () => { const ok = await updateProfessional(ME.id, { bio }); if (!ok) return; await saveProfileSnapshot({ bio }); setEditingAbout(false); toast.success('About section saved') }}><Check className="mr-1 h-3.5 w-3.5" /> Save</Button>
+                </div>
+              </div>
+            ) : p.bio?.trim() ? (
+              <ExpandableText text={p.bio} />
+            ) : (
+              <button type="button" onClick={() => { setBio(ME.bio); setEditingAbout(true) }} className="text-sm text-muted-foreground hover:text-foreground">
+                Add a short bio so job seekers know who they're asking. <span className="text-primary">Write one</span>
               </button>
-            </div>
-          ) })()}
-          <BannerColorModal
-            open={bannerModalOpen}
-            onOpenChange={setBannerModalOpen}
-            value={bannerTheme}
-            onChange={async (g) => { setBannerTheme(g); if (user?.id) await supabase.from('users').update({ banner_theme: g }).eq('id', user.id) }}
-          />
-          <CardContent className="relative px-4 pb-5 sm:px-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex items-end gap-4">
-                <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
-                  <GAvatar name={p.name} color={selectedAvatarColor} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />
-                </div>
-                <div className="pb-0.5 min-w-0">
-                  <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight" style={{ overflowWrap: 'break-word', wordBreak: 'break-word' }}>
-                    {editingHeader ? (
-                      <input className="w-full bg-transparent border-b border-primary outline-none text-xl sm:text-2xl font-bold placeholder:text-muted-foreground/30" placeholder="Your full name" value={editName} onChange={(e) => setEditName(e.target.value)} />
-                    ) : p.name}
-                  </h1>
-                  {editingHeader ? (
-                    <div className="mt-0.5 flex flex-col gap-1 text-sm text-muted-foreground sm:flex-row sm:items-center sm:gap-2">
-                      <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-sm text-muted-foreground placeholder:text-muted-foreground" placeholder="Professional title" value={editDesignation} onChange={(e) => setEditDesignation(e.target.value)} />
-                      <span className="hidden sm:inline">at</span>
-                      <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-sm text-muted-foreground placeholder:text-muted-foreground" placeholder="Company" value={editCompany} onChange={(e) => setEditCompany(e.target.value)} />
-                    </div>
-                  ) : (
-                    <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground"><span className="truncate">{p.designation}{p.company ? " at" : ""}</span>{p.company && <><CompanyChip name={p.company} className="h-5 w-5 shrink-0 text-[8px]" /><span className="truncate">{p.company}</span></>}</div>
-                  )}
-                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    {editingHeader ? (
-                      <>
-                        <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground" placeholder="e.g. Pune, India" value={editLocation} onChange={(e) => setEditLocation(e.target.value)} /></span>
-                        <span className="flex items-center gap-1"><Building2 className="h-3.5 w-3.5" /> <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground" placeholder="e.g. Engineering, Product, Design" value={editIndustry} onChange={(e) => setEditIndustry(e.target.value)} /></span>
-                        <span className="flex items-center gap-1"><GraduationCap className="h-3.5 w-3.5" /> <input className="bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground" placeholder="College (for affinity matching)" value={editCollege} onChange={(e) => setEditCollege(e.target.value)} /></span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {p.location}</span>
-                        <span className="flex items-center gap-1"><Building2 className="h-3.5 w-3.5" /> {p.industry || 'Department'}</span>
-                        {p.college && <span className="flex items-center gap-1"><GraduationCap className="h-3.5 w-3.5" /> {p.college}</span>}
-                      </>
-                    )}
-                  </div>
-                  {editingHeader && (
-                    <div className="mt-2 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-                      <div className="flex items-center gap-2">
-                        <Linkedin className="h-3.5 w-3.5 text-[#0A66C2] shrink-0" />
-                        <input className="w-full sm:w-56 bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground" placeholder="linkedin.com/in/yourname" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} />
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Github className="h-3.5 w-3.5 shrink-0" />
-                        <input className="w-full sm:w-56 bg-transparent border-b border-muted-foreground/30 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground" placeholder="github.com/yourname" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2 sm:pb-0.5">
-                {editingHeader ? (
-                  <>
-                    <Button variant="outline" size="sm" className="rounded-full" onClick={() => {
-                      setEditName(ME.name)
-                      setEditDesignation(ME.designation)
-                      setEditCompany(ME.company)
-                      setEditLocation(ME.location)
-                      setEditIndustry(ME.industry)
-                      setEditCollege(ME.college ?? '')
-                      setLinkedinUrl(ME.linkedinUrl)
-                      setGithubUrl(ME.githubUrl)
-                      setEditingHeader(false)
-                      clearDraft()
-                    }}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
-                    <Button size="sm" className="rounded-full" onClick={async () => {
-                      const ok = await updateProfessional(ME.id, {
-                        name: editName,
-                        designation: editDesignation,
-                        company: editCompany,
-                        location: editLocation,
-                        industry: editIndustry,
-                        college: editCollege.trim(),
-                        linkedinUrl,
-                        githubUrl,
-                      })
-                      if (!ok) return
-                      await saveProfileSnapshot({
-                        name: editName,
-                        designation: editDesignation,
-                        company: editCompany,
-                        location: editLocation,
-                        industry: editIndustry,
-                        college: editCollege.trim(),
-                        linkedinUrl,
-                        githubUrl,
-                      })
-                      setEditingHeader(false)
-                      markSaved()
-                      toast.success('Profile saved')
-                    }}><Check className="mr-1.5 h-4 w-4" /> Save</Button>
-                  </>
-                ) : (
-                    <Button size="sm" className="rounded-full" onClick={() => setEditingHeader(true)}>
-                      <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile
-                    </Button>
-                  )}
-              </div>
-            </div>
+            )}
+            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-4 text-sm">
+              <div><dt className="text-xs text-muted-foreground">Years of experience</dt><dd className="mt-0.5 font-mono font-medium tabular-nums">{p.yearsExp > 0 ? `${p.yearsExp} yrs` : '—'}</dd></div>
+              <div><dt className="text-xs text-muted-foreground">Department or function</dt><dd className="mt-0.5 font-medium">{p.industry || '—'}</dd></div>
+            </dl>
+          </ProfileSection>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm">
-              <span className="text-muted-foreground"><strong className="font-mono font-semibold tabular-nums text-foreground">{p.referralsCompleted}</strong> referrals done</span>
-              <span className="text-muted-foreground"><strong className="text-foreground">{p.rating > 0 ? p.rating.toFixed(1) : '—'}</strong> rating</span>
-              <span className="text-muted-foreground"><strong className="font-mono font-semibold tabular-nums text-foreground">{p.responseRate}%</strong> response</span>
-              {p.activityScore > 0 && (
-                <span className="text-muted-foreground"><strong className="font-mono font-semibold tabular-nums text-foreground">{p.activityScore}</strong>/100 reputation</span>
-              )}
-              {p.badges.length > 0 && (
-                <span className="text-muted-foreground"><strong className="text-foreground">{p.badges.length}</strong> badge{p.badges.length !== 1 ? 's' : ''}</span>
-              )}
-              <div className="h-4 w-px bg-border hidden sm:block" />
-              <div
-                role="presentation"
-                className={cn(
-                  'flex items-center gap-2 rounded-full border px-3 py-1 transition-colors text-xs font-medium',
-                  open ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400' : 'border-border text-muted-foreground'
-                )}
-              >
-                <Switch checked={open} onCheckedChange={async (v) => { setOpen(v); const ok = await toggleProfessionalOpenForReferrals(v); if (ok) toast.success(v ? 'Now accepting referral requests' : 'Referral requests paused') }} />
-                <span className={cn(
-                  'text-sm font-medium',
-                  open
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-muted-foreground'
-                )}>Open for referrals</span>
-              </div>
-              <div
-                role="presentation"
-                className={cn(
-                  'flex items-center gap-2 rounded-full border px-3 py-1 transition-colors text-xs font-medium',
-                  isOpenToWork ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400' : 'border-border text-muted-foreground'
-                )}
-              >
-                <Switch
-                  checked={isOpenToWork}
-                  onCheckedChange={async (v) => { setIsOpenToWork(v); const ok = await toggleProfessionalOpenToWork(v); if (ok) toast.success(v ? 'You are now visible in search' : 'Profile hidden from search') }}
-                />
-                <span className={cn(
-                  'text-sm font-medium',
-                  isOpenToWork
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-muted-foreground'
-                )}>Open to work</span>
-              </div>
-              {p.linkedinUrl ? (
-                <a href={p.linkedinUrl.startsWith('http') ? p.linkedinUrl : `https://linkedin.com/in/${p.linkedinUrl}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a>
-              ) : (
-                <button type="button" onClick={() => { setEditName(ME.name); setEditDesignation(ME.designation); setEditCompany(ME.company); setEditLocation(ME.location); setEditIndustry(ME.industry); setLinkedinUrl(ME.linkedinUrl); setGithubUrl(ME.githubUrl); setEditingHeader(true) }} className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-muted-foreground/30 bg-background px-3.5 py-1.5 text-sm font-medium text-muted-foreground hover:border-primary/50 hover:text-foreground transition-colors"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>
-              )}
-              {p.githubUrl ? (
-                <a href={p.githubUrl.startsWith('http') ? p.githubUrl : `https://github.com/${p.githubUrl}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"><Github className="h-4 w-4" /> GitHub</a>
-              ) : (
-                <button type="button" onClick={() => { setEditName(ME.name); setEditDesignation(ME.designation); setEditCompany(ME.company); setEditLocation(ME.location); setEditIndustry(ME.industry); setLinkedinUrl(ME.linkedinUrl); setGithubUrl(ME.githubUrl); setEditingHeader(true) }} className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-muted-foreground/30 bg-background px-3.5 py-1.5 text-sm font-medium text-muted-foreground hover:border-primary/50 hover:text-foreground transition-colors"><Github className="h-4 w-4" /> Add GitHub</button>
-              )}
+          <ProfileSection
+            title="Skills & technologies"
+            icon={<Wrench className="h-4 w-4 text-primary" />}
+            action={!showSkillInput && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Add skills" onClick={() => setShowSkillInput(true)}><Plus className="h-3.5 w-3.5" /></Button>}
+          >
+            <div className="flex flex-wrap gap-2">
+              {p.skills.map((s) => (
+                <span key={s} className="group inline-flex max-w-full items-center gap-1 rounded-md bg-muted py-0.5 pl-2 pr-1 text-xs text-foreground/90">
+                  <span className="break-words">{s}</span>
+                  <button type="button" aria-label={`Remove ${s}`} className="rounded p-0.5 text-muted-foreground hover:bg-background hover:text-foreground" onClick={() => setDeleteConfirm({ open: true, type: 'skill', value: s })}>
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
+              {p.skills.length === 0 && !showSkillInput && <p className="text-sm text-muted-foreground">No skills yet. Skills power matching with job seekers.</p>}
             </div>
-          </CardContent>
-        </Card>
-      </motion.div>
-
-      <div className="grid gap-6 lg:grid-cols-3 items-stretch">
-        <div className="flex flex-col gap-6 lg:col-span-2">
-          {/* About */}
-          <Card className="">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base"><Info className="h-4 w-4 text-primary" /> About</CardTitle>
-              {!editingAbout && <Button data-slot="card-action" variant="ghost" size="sm" className="h-8 text-primary" onClick={() => { setBio(ME.bio); setEditingAbout(true) }}><Pencil className="h-3.5 w-3.5" /></Button>}
-            </CardHeader>
-            <CardContent className="pt-0">
-              {editingAbout ? (
-                <div className="space-y-3">
-                  <Textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={4} className="resize-none text-sm leading-relaxed" />
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" className="rounded-full" onClick={() => { setBio(ME.bio); setEditingAbout(false) }}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
-                    <Button size="sm" className="rounded-full bg-primary " onClick={async () => { const ok = await updateProfessional(ME.id, { bio }); if (!ok) return; await saveProfileSnapshot({ bio }); setEditingAbout(false); toast.success('About section saved') }}><Check className="mr-1 h-3.5 w-3.5" /> Save</Button>
-                  </div>
-                </div>
-              ) : (
-                <p className="min-h-[2.5rem] text-sm leading-relaxed text-muted-foreground">{p.bio}</p>
-              )}
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {[
-                  { label: 'Years of experience', value: `${p.yearsExp} yrs` },
-                  { label: 'Department / Function', value: p.industry || '—' },
-                ].map((x) => (
-                  <div key={x.label} className="rounded-xl bg-muted/50 p-3.5 text-center">
-                    <div className="text-lg font-bold">{x.value}</div>
-                    <div className="text-xs text-muted-foreground">{x.label}</div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Visibility */}
-          <Card className="">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base">{showOnFind ? <Eye className="h-4 w-4 text-primary" /> : <EyeOff className="h-4 w-4 text-muted-foreground" />} Profile visibility</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <div className="flex items-center justify-between rounded-xl border border-border p-4">
-                <div>
-                  <div className="text-sm font-semibold">Show in search results</div>
-                  <div className="text-xs text-muted-foreground">{showOnFind ? 'Job seekers can find and contact you for referrals' : 'Hidden from search — only people with your link can reach you'}</div>
-                </div>
-                <Switch
-                  checked={showOnFind}
-                  onCheckedChange={async (v) => {
-                    setShowOnFind(v)
-                    const { error } = await supabase.from('profiles_professional').update({ show_on_find: v }).eq('user_id', user?.id)
-                    if (error) { setShowOnFind(!v); toast.error('Failed to update visibility') }
-                    else toast.success(v ? 'You are now visible in search' : 'Hidden from search results')
+            {showSkillInput && (
+              <div className="mt-3 flex items-center gap-2">
+                <input
+                  value={newSkill}
+                  onChange={(e) => setNewSkill(e.target.value)}
+                  placeholder="Skill, or paste a list"
+                  aria-label="Add skills. Separate several with commas."
+                  className={cn(editInputClass, 'sm:max-w-xs')}
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && newSkill.trim()) {
+                      const next = mergeSkills(p.skills, newSkill)
+                      const added = next.length - p.skills.length
+                      updateProfessional(ME.id, { skills: next })
+                      setNewSkill('')
+                      setShowSkillInput(false)
+                      toast.success(added > 1 ? `${added} skills added` : added === 1 ? 'Skill added' : 'Already in your skills')
+                    }
+                    if (e.key === 'Escape') {
+                      setNewSkill('')
+                      setShowSkillInput(false)
+                    }
                   }}
                 />
+                <Button variant="ghost" size="sm" className="h-9 text-xs" onClick={() => { setNewSkill(''); setShowSkillInput(false) }}>Cancel</Button>
               </div>
-            </CardContent>
-          </Card>
+            )}
+          </ProfileSection>
 
-          {/* Referral settings */}
-          <Card className="border-primary/25">
-            <CardHeader className=""><CardTitle className="flex items-center gap-2 text-base"><ShieldCheck className="h-4 w-4 text-primary" /> Referral settings</CardTitle></CardHeader>
-            <CardContent className="space-y-5 pt-0">
-              <div className="flex items-center justify-between rounded-xl border border-border p-4">
-                <div>
-                  <div className="text-sm font-semibold">Open for referrals</div>
-                  <div className="text-xs text-muted-foreground">You'll appear in student search results</div>
-                </div>
-                <Switch checked={open} onCheckedChange={async (v) => { setOpen(v); const ok = await toggleProfessionalOpenForReferrals(v); if (ok) toast.success(v ? 'Now accepting referral requests' : 'Referral requests paused') }} />
-              </div>
+          <ProfileSection title="Referral settings" icon={<ShieldCheck className="h-4 w-4 text-primary" />}>
+            <div className="space-y-6">
               <div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-medium">Max referrals per month</span>
-                  <span className="font-bold text-primary">{capacity}</span>
+                  <span className="font-mono font-semibold tabular-nums text-primary">{capacity}</span>
                 </div>
-                <Slider value={[capacity]} min={1} max={20} step={1} onValueChange={([v]) => { setCapacity(v); capacityRef.current = v }} className="mt-2.5" onValueCommit={() => { updateProfessional(ME.id, { maxPerMonth: capacityRef.current }); toast.success(`Capacity set to ${capacityRef.current}/month`) }} />
+                <Slider value={[capacity]} min={1} max={20} step={1} onValueChange={([v]) => { setCapacity(v); capacityRef.current = v }} className="mt-3" onValueCommit={() => { updateProfessional(ME.id, { maxPerMonth: capacityRef.current }); toast.success(`Capacity set to ${capacityRef.current}/month`) }} />
               </div>
               <div className="space-y-1.5">
-                <div className="text-sm font-medium">Your referral policy</div>
-                <Textarea value={referralPolicy} onChange={(e) => setReferralPolicy(e.target.value)} rows={3} className="resize-none" onBlur={() => { try { updateProfessional(ME.id, { referralPolicy }); toast.success('Policy saved') } catch { toast.error('Failed to save policy') } }} />
+                <label htmlFor="referral-policy" className="text-sm font-medium">Your referral policy</label>
+                <p className="text-xs text-muted-foreground">Shown to job seekers before they request. Saved when you click away.</p>
+                <Textarea id="referral-policy" value={referralPolicy} onChange={(e) => setReferralPolicy(e.target.value)} rows={3} className="resize-none" onBlur={() => { try { updateProfessional(ME.id, { referralPolicy }); toast.success('Policy saved') } catch { toast.error('Failed to save policy') } }} />
               </div>
-              <div className="space-y-1.5">
-                <div className="text-sm font-medium">Available positions</div>
-                <div className="flex flex-wrap gap-2">
+              <div className="space-y-2">
+                <div className="text-sm font-medium">Roles you can refer for</div>
+                <ul className="divide-y divide-border rounded-lg border border-border">
                   {p.openPositions.map((o) => (
-                    editingPosition === o ? (
-                      <div key={o} className="flex items-center gap-1">
+                    <li key={o} className="flex min-h-11 items-center justify-between gap-2 px-3 py-1.5">
+                      {editingPosition === o ? (
+                        <div className="flex w-full items-center gap-2">
+                          <input
+                            value={editingPositionValue}
+                            onChange={(e) => setEditingPositionValue(e.target.value)}
+                            placeholder="Position title"
+                            aria-label="Position title"
+                            className={editInputClass}
+                            autoFocus
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' && editingPositionValue.trim()) {
+                                const updated = p.openPositions.map((pos) => pos === o ? editingPositionValue.trim() : pos)
+                                updateProfessional(ME.id, { openPositions: updated })
+                                setEditingPosition(null)
+                                setEditingPositionValue('')
+                                toast.success('Position updated')
+                              }
+                              if (e.key === 'Escape') {
+                                setEditingPosition(null)
+                                setEditingPositionValue('')
+                              }
+                            }}
+                          />
+                          <Button variant="ghost" size="sm" className="h-9 text-xs" onClick={() => { setEditingPosition(null); setEditingPositionValue('') }}>Cancel</Button>
+                        </div>
+                      ) : (
+                        <>
+                          <span className="min-w-0 break-words text-sm">{o}</span>
+                          <span className="flex shrink-0 items-center">
+                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-muted-foreground" aria-label={`Rename ${o}`} onClick={() => { setEditingPosition(o); setEditingPositionValue(o) }}><Pencil className="h-3.5 w-3.5" /></Button>
+                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-muted-foreground" aria-label={`Remove ${o}`} onClick={() => setDeleteConfirm({ open: true, type: 'position', value: o })}><X className="h-3.5 w-3.5" /></Button>
+                          </span>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                  <li className="px-3 py-1.5">
+                    {showPositionInput ? (
+                      <div className="flex items-center gap-2">
                         <input
-                          value={editingPositionValue}
-                          onChange={(e) => setEditingPositionValue(e.target.value)}
+                          value={newPosition}
+                          onChange={(e) => setNewPosition(e.target.value)}
                           placeholder="Position title"
-                          className="h-7 w-full sm:w-40 rounded-lg border border-border bg-background px-2 text-xs outline-none focus:ring-1 focus:ring-primary"
+                          aria-label="New position title"
+                          className={editInputClass}
                           autoFocus
                           onKeyDown={(e) => {
-                            if (e.key === 'Enter' && editingPositionValue.trim()) {
-                              const updated = p.openPositions.map((pos) => pos === o ? editingPositionValue.trim() : pos)
-                              updateProfessional(ME.id, { openPositions: updated })
-                              setEditingPosition(null)
-                              setEditingPositionValue('')
-                              toast.success('Position updated')
+                            if (e.key === 'Enter' && newPosition.trim()) {
+                              updateProfessional(ME.id, { openPositions: [...p.openPositions, newPosition.trim()] })
+                              setNewPosition('')
+                              setShowPositionInput(false)
+                              toast.success('Position added')
                             }
                             if (e.key === 'Escape') {
-                              setEditingPosition(null)
-                              setEditingPositionValue('')
+                              setNewPosition('')
+                              setShowPositionInput(false)
                             }
                           }}
                         />
-                        <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => { setEditingPosition(null); setEditingPositionValue('') }}>Cancel</Button>
+                        <Button variant="ghost" size="sm" className="h-9 text-xs" onClick={() => { setNewPosition(''); setShowPositionInput(false) }}>Cancel</Button>
                       </div>
                     ) : (
-                      <div key={o} className="inline-flex items-center gap-1">
-                        <Chip tone="primary">{o}</Chip>
-                        <Button variant="ghost" size="sm" className="h-5 w-5 p-0" onClick={() => { setEditingPosition(o); setEditingPositionValue(o) }}>
-                          <Pencil className="h-3 w-3" />
-                        </Button>
-                        <Button variant="ghost" size="sm" className="h-5 w-5 p-0" onClick={() => setDeleteConfirm({ open: true, type: 'position', value: o })}>
-                          <X className="h-3 w-3" />
-                        </Button>
+                      <button type="button" className="flex min-h-8 items-center gap-1.5 text-sm font-medium text-primary hover:underline" onClick={() => setShowPositionInput(true)}><Plus className="h-3.5 w-3.5" /> Add a role</button>
+                    )}
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </ProfileSection>
+
+          {profileHistory.length > 0 && (
+            <ProfileSection title="Change history" icon={<History className="h-4 w-4 text-primary" />}>
+              <ol className="divide-y divide-border">
+                {profileHistory.map((entry, i) => {
+                  const snapshot = entry.snapshot as Record<string, unknown>
+                  const fields = Object.keys(snapshot).filter((k) => snapshot[k] !== undefined && snapshot[k] !== '')
+                  return (
+                    <li key={i} className="py-3 first:pt-0 last:pb-0">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Clock className="h-3.5 w-3.5" />
+                        <span className="font-mono tabular-nums">{new Date(entry.created_at).toLocaleString()}</span>
                       </div>
-                    )
-                  ))}
-                  {showPositionInput ? (
-                    <div className="flex items-center gap-1">
-                      <input
-                        value={newPosition}
-                        onChange={(e) => setNewPosition(e.target.value)}
-                        placeholder="Position title"
-                        className="h-7 w-full sm:w-40 rounded-lg border border-border bg-background px-2 text-xs outline-none focus:ring-1 focus:ring-primary"
-                        autoFocus
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && newPosition.trim()) {
-                            updateProfessional(ME.id, { openPositions: [...p.openPositions, newPosition.trim()] })
-                            setNewPosition('')
-                            setShowPositionInput(false)
-                            toast.success('Position added')
-                          }
-                          if (e.key === 'Escape') {
-                            setNewPosition('')
-                            setShowPositionInput(false)
-                          }
-                        }}
-                      />
-                      <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => { setNewPosition(''); setShowPositionInput(false) }}>Cancel</Button>
-                    </div>
-                  ) : (
-                    <Button variant="outline" size="sm" className="h-7 rounded-full text-xs" onClick={() => setShowPositionInput(true)}><Plus className="mr-1 h-3 w-3" /> Add</Button>
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {fields.map((f) => (
+                          <Chip key={f} tone="default">{f}: {String(snapshot[f]).slice(0, 30)}</Chip>
+                        ))}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ol>
+            </ProfileSection>
+          )}
+        </>}
+        rail={<>
+          <ProfileSection title="Status" icon={showOnFind ? <Eye className="h-4 w-4 text-primary" /> : <EyeOff className="h-4 w-4 text-muted-foreground" />}>
+            <div className="divide-y divide-border">
+              <SettingRow id="pro-open-referrals" title="Open for referrals" description="Job seekers can send you referral requests.">
+                <Switch id="pro-open-referrals" checked={open} onCheckedChange={toggleOpen} />
+              </SettingRow>
+              <SettingRow id="pro-open-work" title="Open to work" description="Shows you're also exploring roles yourself.">
+                <Switch id="pro-open-work" checked={isOpenToWork} onCheckedChange={toggleWork} />
+              </SettingRow>
+              <SettingRow id="pro-show-find" title="Show in search results" description={showOnFind ? 'Job seekers can find and contact you.' : 'Hidden. Only people with your link can reach you.'}>
+                <Switch id="pro-show-find" checked={showOnFind} onCheckedChange={toggleShowOnFind} />
+              </SettingRow>
+            </div>
+          </ProfileSection>
 
-        {/* Right column */}
-        <div className="flex flex-col gap-6">
-          <Card className="">
-            <CardHeader className="flex flex-row items-center justify-between"><CardTitle className="flex items-center gap-2 text-base"><Building2 className="h-4 w-4 text-primary" /> Company</CardTitle></CardHeader>
-            <CardContent className="pt-0">
+          <ProfileSection title="Company" icon={<Building2 className="h-4 w-4 text-primary" />}>
+            {p.company ? (
               <div className="flex items-center gap-3">
-                <CompanyChip name={p.company} className="h-11 w-11 rounded-xl text-sm" />
-                <div>
-                  <div className="flex items-center gap-1.5 text-sm font-semibold">{p.company}</div>
-                  <div className="text-xs text-muted-foreground">{p.industry || 'Employer'}{p.company ? ` · ${p.company}` : ''}</div>
+                <CompanyChip name={p.company} className="h-10 w-10 shrink-0 rounded-lg text-sm" />
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold">{p.company}</div>
+                  <div className="truncate text-xs text-muted-foreground">{p.industry || 'Employer'}</div>
                 </div>
               </div>
-              <div className="mt-3 space-y-2">
-                {p.openPositions.map((o) => (
-                  <div key={o} className="rounded-lg border border-border px-3 py-2.5 text-sm">{o}</div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+            ) : (
+              <button type="button" onClick={startHeaderEdit} className="text-sm text-muted-foreground hover:text-foreground">Add where you work. <span className="text-primary">Edit profile</span></button>
+            )}
+          </ProfileSection>
 
-          <Card className="flex-1">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base"><Wrench className="h-4 w-4 text-primary" /> Skills & technologies</CardTitle>
-              <Button data-slot="card-action" variant="ghost" size="sm" className="h-8 text-primary" onClick={() => setShowSkillInput(true)}><Plus className="h-3.5 w-3.5" /></Button>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <div className="flex flex-wrap gap-2">
-                {p.skills.map((s) => (
-                  <div key={s} className="inline-flex items-center gap-1">
-                    <Chip tone="primary">{s}</Chip>
-                    <Button variant="ghost" size="sm" className="h-5 w-5 p-0" onClick={() => setDeleteConfirm({ open: true, type: 'skill', value: s })}>
-                      <X className="h-3 w-3" />
-                    </Button>
-                  </div>
-                ))}
-                {showSkillInput && (
-                  <div className="flex items-center gap-1">
-                    <input
-                      value={newSkill}
-                      onChange={(e) => setNewSkill(e.target.value)}
-                      placeholder="Skill, or paste a list"
-                      aria-label="Add skills. Separate several with commas."
-                      className="h-7 w-full sm:w-44 rounded-lg border border-border bg-background px-2 text-xs outline-none focus:ring-1 focus:ring-primary"
-                      autoFocus
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && newSkill.trim()) {
-                          const next = mergeSkills(p.skills, newSkill)
-                          const added = next.length - p.skills.length
-                          updateProfessional(ME.id, { skills: next })
-                          setNewSkill('')
-                          setShowSkillInput(false)
-                          toast.success(added > 1 ? `${added} skills added` : added === 1 ? 'Skill added' : 'Already in your skills')
-                        }
-                        if (e.key === 'Escape') {
-                          setNewSkill('')
-                          setShowSkillInput(false)
-                        }
-                      }}
-                    />
-                    <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => { setNewSkill(''); setShowSkillInput(false) }}>Cancel</Button>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+          <ProfileSection title="Links">
+            <ul className="space-y-2 text-sm">
+              <li>
+                {linkedinHref
+                  ? <a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a>
+                  : <button type="button" onClick={startHeaderEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
+              </li>
+              <li>
+                {githubHref
+                  ? <a href={githubHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Github className="h-4 w-4" /> GitHub</a>
+                  : <button type="button" onClick={startHeaderEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Github className="h-4 w-4" /> Add GitHub</button>}
+              </li>
+              {user?.id && (
+                <li>
+                  <Link to={profileUrl('professional', user.id, p.slug)} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Eye className="h-4 w-4" /> See your public profile</Link>
+                </li>
+              )}
+            </ul>
+          </ProfileSection>
 
           {user?.id && <TrustScoreHistory userId={user.id} />}
-        </div>
-      </div>
+        </>}
+      />
 
       <ConfirmDialog
         open={deleteConfirm.open}
@@ -638,37 +594,6 @@ export default function ProfessionalProfile() {
           setDeleteConfirm({ open: false, type: 'skill', value: '' })
         }}
       />
-
-      {profileHistory.length > 0 && (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base"><History className="h-4 w-4 text-primary" /> Change History</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <div className="space-y-3">
-                {profileHistory.map((entry, i) => {
-                  const snapshot = entry.snapshot as Record<string, unknown>
-                  const fields = Object.keys(snapshot).filter((k) => snapshot[k] !== undefined && snapshot[k] !== '')
-                  return (
-                    <div key={i} className="rounded-xl border border-border p-3.5">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Clock className="h-3.5 w-3.5" />
-                        <span>{new Date(entry.created_at).toLocaleString()}</span>
-                      </div>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {fields.map((f) => (
-                          <Chip key={f} tone="default">{f}: {String(snapshot[f]).slice(0, 30)}</Chip>
-                        ))}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
-      )}
     </div>
   )
 }
