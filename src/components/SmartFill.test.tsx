@@ -9,8 +9,14 @@ const mocks = vi.hoisted(() => ({
   detectAndParse: vi.fn(),
   extractResumeText: vi.fn(),
   uploadResume: vi.fn(),
+  ocrPdf: vi.fn(),
   app: {} as Record<string, unknown>,
 }))
+
+vi.mock('@/lib/pdfOcr', async (orig) => {
+  const actual = await orig<typeof import('@/lib/pdfOcr')>()
+  return { ...actual, ocrPdf: mocks.ocrPdf }
+})
 
 vi.mock('@/lib/profileParser', async (orig) => {
   const actual = await orig<typeof import('@/lib/profileParser')>()
@@ -103,6 +109,7 @@ describe('SmartFill', () => {
     mocks.detectAndParse.mockReset()
     mocks.extractResumeText.mockReset()
     mocks.uploadResume.mockReset()
+    mocks.ocrPdf.mockReset()
     vi.mocked(toast.success).mockClear()
     vi.mocked(toast.error).mockClear()
     setApp('student')
@@ -193,6 +200,53 @@ describe('SmartFill', () => {
     await ui.click(within(alert).getByRole('button', { name: 'Paste resume text' }))
     expect(screen.getByRole('button', { name: 'Read this text' })).toBeInTheDocument()
     await waitFor(() => expect(screen.getByPlaceholderText(/Paste your bio, resume text/)).toHaveFocus())
+  })
+
+  it('offers to read a scanned PDF on this device and fills the review from it', async () => {
+    mocks.extractResumeText.mockResolvedValue({ ok: false, reason: 'no-text', message: SCANNED })
+    let report: ((p: { page: number; pages: number }) => void) | undefined
+    let finish: ((r: unknown) => void) | undefined
+    mocks.ocrPdf.mockImplementation((_f: File, onProgress: typeof report) => {
+      report = onProgress
+      return new Promise((res) => { finish = res })
+    })
+    mocks.detectAndParse.mockReturnValue({ source: 'text', fullName: { value: 'Kavya Menon', confidence: 'low' } })
+    const ui = userEvent.setup()
+    render(<SmartFill open onOpenChange={vi.fn()} />)
+    const scan = new File(['x'], 'scan.pdf', { type: 'application/pdf' })
+    await ui.upload(document.body.querySelector('input[type="file"]') as HTMLInputElement, scan)
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Downloads about 7 MB the first time')
+    await ui.click(within(alert).getByRole('button', { name: 'Read scanned PDF on this device' }))
+    expect(mocks.ocrPdf).toHaveBeenCalledWith(scan, expect.any(Function))
+    report?.({ page: 1, pages: 2 })
+    expect(await screen.findByText('Reading page 1 of 2 on this device…')).toBeInTheDocument()
+    finish?.({ ok: true, text: 'Kavya Menon\nFrontend Developer', pages: 2 })
+    expect(await screen.findByText(/Nothing saves until you press Save/)).toBeInTheDocument()
+    expect(mocks.detectAndParse).toHaveBeenCalledWith('Kavya Menon\nFrontend Developer')
+    expect(mocks.uploadResume).not.toHaveBeenCalled()
+  })
+
+  it('explains when the scanned PDF still cannot be read and keeps the paste action', async () => {
+    mocks.extractResumeText.mockResolvedValue({ ok: false, reason: 'no-text', message: SCANNED })
+    mocks.ocrPdf.mockResolvedValue({ ok: false, reason: 'unreadable', message: 'OCR failed message' })
+    const ui = userEvent.setup()
+    render(<SmartFill open onOpenChange={vi.fn()} />)
+    await ui.upload(document.body.querySelector('input[type="file"]') as HTMLInputElement, new File(['x'], 'scan.pdf', { type: 'application/pdf' }))
+    await ui.click(await screen.findByRole('button', { name: 'Read scanned PDF on this device' }))
+    const alert = await screen.findByText('OCR failed message')
+    const box = alert.closest('[role="alert"]') as HTMLElement
+    expect(within(box).queryByRole('button', { name: 'Read scanned PDF on this device' })).toBeNull()
+    expect(within(box).getByRole('button', { name: 'Paste resume text' })).toBeInTheDocument()
+  })
+
+  it('does not offer the scanned reader for a damaged file', async () => {
+    mocks.extractResumeText.mockResolvedValue({ ok: false, reason: 'unreadable', message: 'Damaged' })
+    const ui = userEvent.setup()
+    render(<SmartFill open onOpenChange={vi.fn()} />)
+    await ui.upload(document.body.querySelector('input[type="file"]') as HTMLInputElement, new File(['x'], 'cv.pdf', { type: 'application/pdf' }))
+    await screen.findByText('Damaged')
+    expect(screen.queryByRole('button', { name: 'Read scanned PDF on this device' })).toBeNull()
   })
 
   it('shows the paste action next to the no-result message after a file reads but nothing is found', async () => {

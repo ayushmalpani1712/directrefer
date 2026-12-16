@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, Check, FileText, History, Linkedin, Loader2, PenLine, Sparkles, Upload } from 'lucide-react'
+import { AlertTriangle, Check, FileText, History, Linkedin, Loader2, PenLine, ScanText, Sparkles, Upload } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -29,6 +29,7 @@ import { toast } from 'sonner'
 import { detectAndParse, matchCompany, parseOneSentence, type ParsedProfile } from '@/lib/profileParser'
 import { RESUME_ACCEPT, extractResumeText, validateResumeFile } from '@/lib/resumeFile'
 import { UNREADABLE_MESSAGE } from '@/lib/pdfText'
+import { ocrPdf, type OcrProgress } from '@/lib/pdfOcr'
 import { MAX_PARSE_CHARS } from '@/lib/resumeSections'
 import { clearDraft, loadDraft, saveDraft, type ImportDraft, type ImportMode } from '@/lib/importDraft'
 import { uploadResume } from '@/lib/db'
@@ -84,6 +85,8 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
   const [companySuggestion, setCompanySuggestion] = useState<CompanySuggestion | null>(null)
   const [fileName, setFileName] = useState('')
   const [resumeFile, setResumeFile] = useState<File | null>(null)
+  const [scannedFile, setScannedFile] = useState<File | null>(null)
+  const [ocrProgress, setOcrProgress] = useState<OcrProgress | null>(null)
   const [useAsResume, setUseAsResume] = useState(false)
   const [pendingDraft, setPendingDraft] = useState<ImportDraft | null>(null)
   const [importedTitle, setImportedTitle] = useState('')
@@ -150,6 +153,8 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
     setLineText('')
     setFileName('')
     setResumeFile(null)
+    setScannedFile(null)
+    setOcrProgress(null)
     setUseAsResume(false)
     setCompanySuggestion(null)
     setImportedTitle('')
@@ -226,6 +231,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
   const onFile = async (file: File) => {
     setError(null)
     setPasteFallback(false)
+    setScannedFile(null)
     const check = validateResumeFile(file)
     if (!check.ok) {
       showError(check.message, true)
@@ -237,6 +243,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
       const result = await extractResumeText(file)
       if (!result.ok) {
         showError(result.message, true)
+        if (result.reason === 'no-text' && check.kind === 'pdf') setScannedFile(file)
         setFileName('')
         return
       }
@@ -249,7 +256,29 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
     }
   }
 
+  const readScanned = async () => {
+    const file = scannedFile
+    if (!file) return
+    setScannedFile(null)
+    setError(null)
+    setPasteFallback(false)
+    setBusy(true)
+    setOcrProgress({ page: 0, pages: 0 })
+    try {
+      const result = await ocrPdf(file, setOcrProgress)
+      if (!result.ok) {
+        showError(result.message, true)
+        return
+      }
+      runParse(result.text, 'pdf', file)
+    } finally {
+      setOcrProgress(null)
+      setBusy(false)
+    }
+  }
+
   const switchToPaste = () => {
+    setScannedFile(null)
     setMode('text')
     setError(null)
     setPasteFallback(false)
@@ -378,7 +407,12 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
     <Button type="button" className="h-11 w-full" disabled={busy} onClick={() => fileRef.current?.click()}>
       {busy ? (
         <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Reading…
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />{' '}
+          {ocrProgress
+            ? ocrProgress.page > 0
+              ? `Reading page ${ocrProgress.page} of ${ocrProgress.pages} on this device…`
+              : 'Getting the scanner ready…'
+            : 'Reading…'}
         </>
       ) : (
         <>
@@ -466,6 +500,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                     setMode(m)
                     setError(null)
                     setPasteFallback(false)
+                    setScannedFile(null)
                   }}
                 >
                   <Icon className="mr-1.5 h-4 w-4" /> {label}
@@ -526,6 +561,17 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                     </Button>
                   )}
                 </div>
+                {scannedFile && mode === 'pdf' && (
+                  <div className="mt-3 space-y-1">
+                    <Button type="button" variant="outline" className="h-11 w-full sm:h-9 sm:w-auto" onClick={readScanned}>
+                      <ScanText className="mr-1.5 h-4 w-4" aria-hidden />
+                      Read scanned PDF on this device
+                    </Button>
+                    <p className="text-[11px] text-muted-foreground">
+                      Downloads about 7 MB the first time and can take up to a minute.
+                    </p>
+                  </div>
+                )}
                 {pasteFallback && (
                   <p className="mt-2 text-[11px] text-muted-foreground">
                     Your file stays on this device. Nothing is saved until you press Save.
