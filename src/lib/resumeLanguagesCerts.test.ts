@@ -110,3 +110,16 @@ describe('LinkedIn export recognised by its page footer', () => {
     expect(p.source).toBe('linkedin-pdf')
   })
 })
+
+describe('company names with a legal suffix', () => {
+  it('keeps "Inc.", "Ltd" and "Pvt. Ltd." with the company', () => {
+    const p = detectAndParse(
+      'Asha Rao\nExperience\nSoftware Engineer, Acme, Inc. | Jan 2021 - Present\nAnalyst, Zeta Capital Pvt. Ltd. | Jun 2019 - Dec 2020\nIntern, Orbit Labs, LLC | Jan 2019 - May 2019',
+    )
+    expect(p.experiences?.value.map((e) => [e.title, e.org])).toEqual([
+      ['Software Engineer', 'Acme, Inc.'],
+      ['Analyst', 'Zeta Capital Pvt. Ltd.'],
+      ['Intern', 'Orbit Labs, LLC'],
+    ])
+  })
+})

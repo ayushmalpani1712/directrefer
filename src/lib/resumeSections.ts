@@ -132,11 +132,19 @@ function nonEmpty(lines: string[]): string[] {
   return lines.map((l) => l.trim()).filter(Boolean)
 }
 
+const LEGAL_SUFFIX_RE = /^(?:inc|llc|llp|ltd|limited|corp|corporation|co|plc|gmbh|pvt\.?\s*ltd|private\s+limited|pte\.?\s*ltd)\.?$/i
+
 function splitTitleOrg(text: string): string[] {
-  return text
+  const parts = text
     .split(/\s+[—–|-]\s+|\s*[—–|,]\s*|\s+at\s+/)
     .map((x) => x.replace(/^[\s\-—–,|(]+|[\s\-—–,|)]+$/g, ''))
     .filter(Boolean)
+  const out: string[] = []
+  for (const part of parts) {
+    if (out.length && LEGAL_SUFFIX_RE.test(part)) out[out.length - 1] = `${out[out.length - 1]}, ${part}`
+    else out.push(part)
+  }
+  return out
 }
 
 const JOB_PLACE_RE = /^(?:[A-Z][\p{L} .'-]{1,40}(?:,\s*[A-Z][\p{L} .'-]{1,40}){1,3}|[A-Z][\p{L} .'-]{1,40}\s(?:Area|Region)|Remote|Hybrid|On-site)(?:\s*\((?:Remote|Hybrid|On-site)\))?$/u

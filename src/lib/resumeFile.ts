@@ -15,8 +15,10 @@ type ResumeValidation =
   | { ok: true; kind: 'pdf' | 'docx' }
   | { ok: false; reason: 'too-large' | 'wrong-type'; message: string }
 
+const GENERIC_DOCX_TYPES = new Set([DOCX_MIME, '', 'application/octet-stream', 'application/zip', 'application/x-zip-compressed'])
+
 function isDocx(file: File): boolean {
-  return file.name.toLowerCase().endsWith('.docx') && (file.type === DOCX_MIME || file.type === '')
+  return file.name.toLowerCase().endsWith('.docx') && GENERIC_DOCX_TYPES.has(file.type)
 }
 
 export function validateResumeFile(file: File): ResumeValidation {

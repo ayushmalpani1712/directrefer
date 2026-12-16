@@ -16,6 +16,14 @@ describe('validateResumeFile', () => {
     const f = new File(['x'], 'cv.docx', { type: DOCX })
     expect(validateResumeFile(f)).toEqual({ ok: true, kind: 'docx' })
   })
+  it('accepts a docx that the browser or phone labels with a generic type', () => {
+    for (const type of ['application/octet-stream', 'application/zip', 'application/x-zip-compressed']) {
+      expect(validateResumeFile(new File(['x'], 'CV Final.DOCX', { type }))).toEqual({ ok: true, kind: 'docx' })
+    }
+  })
+  it('still rejects a .docx name with an unrelated type', () => {
+    expect(validateResumeFile(new File(['x'], 'cv.docx', { type: 'image/png' })).ok).toBe(false)
+  })
   it('accepts an uppercase .PDF name', () => {
     const f = new File(['x'], 'cv.PDF', { type: 'application/pdf' })
     expect(validateResumeFile(f)).toEqual({ ok: true, kind: 'pdf' })
