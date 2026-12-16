@@ -1,15 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useState } from 'react'
 import { BadgeCheck, PenLine, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { toast } from 'sonner'
 import { useAuth } from '@/context/AuthContext'
 import { useApp } from '@/context/AppContext'
-import { useCompanies } from '@/hooks/useQueryHooks'
-import { suggestCompanyFromEmail } from '@/lib/companyGuess'
+import { useConfirmCard } from '@/hooks/useConfirmCard'
 import { SmartFill } from '@/components/SmartFill'
-
-const PENDING_KEY = 'dr_confirm_pending'
-const DONE_KEY = 'dr_confirm_done'
 
 const ROLE_LABELS: Record<string, string> = {
   student: 'Job Seeker',
@@ -17,83 +12,20 @@ const ROLE_LABELS: Record<string, string> = {
   recruiter: 'Recruiter',
 }
 
-function readFlag(key: string): boolean {
-  try {
-    return localStorage.getItem(key) === '1'
-  } catch {
-    return false
-  }
-}
-
-function writeFlag(key: string, value: string | null) {
-  try {
-    if (value === null) localStorage.removeItem(key)
-    else localStorage.setItem(key, value)
-  } catch {
-    /* ignore */
-  }
-}
-
 export function IsThisYouCard() {
   const { user } = useAuth()
-  const { role, professionals, student, updateProfessional, updateRecruiter } = useApp()
-  const { data: companies } = useCompanies()
-  const [visible, setVisible] = useState(false)
+  const { role } = useApp()
+  const { pending, name, companyGuess, confirm, dismiss } = useConfirmCard()
   const [smartOpen, setSmartOpen] = useState(false)
 
-  const suggestion = useMemo(
-    () => (user?.email ? suggestCompanyFromEmail(user.email, companies ?? []) : null),
-    [user?.email, companies],
-  )
-
-  useEffect(() => {
-    if (!user) {
-      setVisible(false)
-      return
-    }
-    if (!readFlag(PENDING_KEY)) return
-    if (readFlag(DONE_KEY)) {
-      writeFlag(PENDING_KEY, null)
-      return
-    }
-    setVisible(true)
-  }, [user])
-
-  if (!visible || !user) return null
+  if (role !== 'recruiter' || !pending || !user) return null
 
   const meta = user.user_metadata ?? {}
   const photo =
     (typeof meta.picture === 'string' && meta.picture) ||
     (typeof meta.avatar_url === 'string' && meta.avatar_url) ||
     ''
-  const name =
-    (typeof meta.full_name === 'string' && meta.full_name) ||
-    (typeof meta.name === 'string' && meta.name) ||
-    student?.name ||
-    professionals.find((p) => p.id === user.id)?.name ||
-    user.email?.split('@')[0] ||
-    ''
-  const roleKey = role === 'admin' ? 'student' : role
-
-  const finish = () => {
-    writeFlag(PENDING_KEY, null)
-    writeFlag(DONE_KEY, '1')
-    setVisible(false)
-  }
-
-  const confirm = async () => {
-    try {
-      if (suggestion && roleKey === 'professional') {
-        await updateProfessional(user.id, { company: suggestion.name })
-      } else if (suggestion && roleKey === 'recruiter') {
-        await Promise.resolve(updateRecruiter({ company_name: suggestion.name }))
-      }
-      toast.success('Profile confirmed — you can add more anytime')
-    } catch {
-      toast.error("Couldn't apply the suggestion — you can add it manually from your profile.")
-    }
-    finish()
-  }
+  const roleKey = role
 
   return (
     <>
@@ -127,10 +59,10 @@ export function IsThisYouCard() {
             <p className="truncate text-xs text-muted-foreground">
               {user.email} · only you can see this
             </p>
-            {suggestion && (
+            {companyGuess && (
               <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                 <BadgeCheck className="h-3.5 w-3.5 text-emerald-500" />
-                <span className="font-medium">{suggestion.name}</span>
+                <span className="font-medium">{companyGuess}</span>
                 <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600">
                   Self-declared
                 </span>
@@ -158,7 +90,7 @@ export function IsThisYouCard() {
         <button
           type="button"
           className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-          onClick={finish}
+          onClick={dismiss}
         >
           <Sparkles className="h-3.5 w-3.5" /> Fill it in later from my profile
         </button>
