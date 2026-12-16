@@ -1,3 +1,4 @@
+import { CertificationList } from '@/components/profile/ProfileLists'
 import { useState, useEffect } from 'react'
 import { safeHref, profileLink } from '@/lib/safeHref'
 import { useParams, useNavigate } from 'react-router'
@@ -235,9 +236,7 @@ export default function JobSeekerPublic() {
           </ProfileSection>
 
           <ProfileSection title="Certifications" icon={<Star className="h-4 w-4 text-amber-400" />} empty={seeker.certifications.length === 0}>
-            <ul className="space-y-1.5 text-[13px] text-muted-foreground">
-              {seeker.certifications.map((c, i) => <li key={i}>{c}</li>)}
-            </ul>
+            <CertificationList items={seeker.certifications} />
           </ProfileSection>
 
           <ProfileSection title="Achievements" icon={<Trophy className="h-4 w-4 text-primary" />} empty={seeker.achievements.length === 0}>

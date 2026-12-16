@@ -18,6 +18,8 @@ import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { ProfileImportButton } from '@/components/ProfileImportButton'
+import { LanguagesCard } from '@/components/profile/LanguagesCard'
+import { CertificationList } from '@/components/profile/ProfileLists'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { useProfileDraft, draftDiffers } from '@/hooks/useProfileDraft'
@@ -122,7 +124,6 @@ export default function StudentProfile() {
   const [editPreferredCompanies, setEditPreferredCompanies] = useState(s.preferredCompanies.join(', '))
   const [editCareerInterests, setEditCareerInterests] = useState(s.careerInterests.join(', '))
   const [editExpectedSalary, setEditExpectedSalary] = useState(s.expectedSalary)
-  const [editLanguages, setEditLanguages] = useState(s.languages.join(', '))
 
   // Job preferences
   const [showJobPrefEdit, setShowJobPrefEdit] = useState(false)
@@ -135,8 +136,7 @@ export default function StudentProfile() {
     setEditPreferredCompanies((prev) => (prev === s.preferredCompanies.join(', ') ? prev : s.preferredCompanies.join(', ')))
     setEditCareerInterests((prev) => (prev === s.careerInterests.join(', ') ? prev : s.careerInterests.join(', ')))
     setEditExpectedSalary((prev) => (prev === s.expectedSalary ? prev : s.expectedSalary))
-    setEditLanguages((prev) => (prev === s.languages.join(', ') ? prev : s.languages.join(', ')))
-  }, [s.preferredRoles, s.preferredCompanies, s.careerInterests, s.expectedSalary, s.languages])
+  }, [s.preferredRoles, s.preferredCompanies, s.careerInterests, s.expectedSalary])
 
   useEffect(() => {
     setEditNoticePeriod((prev) => (prev === (s.noticePeriod || '') ? prev : (s.noticePeriod || '')))
@@ -174,7 +174,6 @@ export default function StudentProfile() {
       preferredCompanies: parseList(editPreferredCompanies),
       careerInterests: parseList(editCareerInterests),
       expectedSalary: editExpectedSalary.trim(),
-      languages: parseList(editLanguages),
     })
     if (!ok) return
     setShowCareerEdit(false)
@@ -186,7 +185,6 @@ export default function StudentProfile() {
     setEditPreferredCompanies(s.preferredCompanies.join(', '))
     setEditCareerInterests(s.careerInterests.join(', '))
     setEditExpectedSalary(s.expectedSalary)
-    setEditLanguages(s.languages.join(', '))
     setShowCareerEdit(false)
   }
 
@@ -457,7 +455,6 @@ export default function StudentProfile() {
                   <EditField label="Preferred companies"><input className={editInputClass} placeholder="e.g. Google, Microsoft" value={editPreferredCompanies} onChange={(e) => setEditPreferredCompanies(e.target.value)} /></EditField>
                   <EditField label="Career interests"><input className={editInputClass} placeholder="e.g. AI, Cloud Computing" value={editCareerInterests} onChange={(e) => setEditCareerInterests(e.target.value)} /></EditField>
                   <EditField label="Expected salary"><input className={editInputClass} placeholder="e.g. 8-12 LPA" value={editExpectedSalary} onChange={(e) => setEditExpectedSalary(e.target.value)} /></EditField>
-                  <EditField label="Languages"><input className={editInputClass} placeholder="e.g. English, Hindi" value={editLanguages} onChange={(e) => setEditLanguages(e.target.value)} /></EditField>
                 </div>
                 <p className="text-xs text-muted-foreground">Separate values with commas.</p>
                 <div className="flex justify-end gap-2">
@@ -482,10 +479,6 @@ export default function StudentProfile() {
                 <div>
                   <dt className={fieldLabel}>Expected salary</dt>
                   <dd className="mt-1.5 break-words font-medium">{s.expectedSalary || notSet}</dd>
-                </div>
-                <div className="sm:col-span-2">
-                  <dt className={fieldLabel}>Languages</dt>
-                  <dd className="mt-1.5 break-words font-medium">{s.languages.length > 0 ? s.languages.join(', ') : notSet}</dd>
                 </div>
               </dl>
             )}
@@ -541,10 +534,19 @@ export default function StudentProfile() {
             )}
           </ProfileSection>
 
+          <LanguagesCard
+            items={s.languages}
+            onSave={async (languages) => {
+              const ok = await updateStudent({ languages })
+              if (ok) toast.success('Languages updated')
+              return ok
+            }}
+          />
+
           {(s.certifications.length > 0 || s.achievements.length > 0) && (
             <div className="grid gap-5 sm:grid-cols-2">
               <ProfileSection title="Certifications" icon={<BadgeCheck className="h-4 w-4 text-primary" />} empty={s.certifications.length === 0}>
-                <ul className="space-y-2 text-sm">{s.certifications.map((c) => <li key={c} className="break-words">{c}</li>)}</ul>
+                <CertificationList items={s.certifications} />
               </ProfileSection>
               <ProfileSection title="Achievements" icon={<Award className="h-4 w-4 text-primary" />} empty={s.achievements.length === 0}>
                 <ul className="space-y-2 text-sm">{s.achievements.map((a) => <li key={a} className="break-words">{a}</li>)}</ul>
