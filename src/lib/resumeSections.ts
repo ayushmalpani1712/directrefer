@@ -119,6 +119,13 @@ function nonEmpty(lines: string[]): string[] {
   return lines.map((l) => l.trim()).filter(Boolean)
 }
 
+function splitTitleOrg(text: string): string[] {
+  return text
+    .split(/\s+[—–|-]\s+|\s*[—–|,]\s*|\s+at\s+/)
+    .map((x) => x.replace(/^[\s\-—–,|(]+|[\s\-—–,|)]+$/g, ''))
+    .filter(Boolean)
+}
+
 function parseJobs(lines: string[], linkedin: boolean): ExperienceGuess[] {
   const rows = nonEmpty(lines)
   const jobs: ExperienceGuess[] = []
@@ -144,15 +151,26 @@ function parseJobs(lines: string[], linkedin: boolean): ExperienceGuess[] {
       .replace(m[0], ' ')
       .replace(DURATION_PAREN_RE, ' ')
       .replace(DURATION_RE, ' ')
-    let parts = rest
-      .split(/\s+[—–|-]\s+|\s*[—–|,]\s*/)
-      .map((s) => s.replace(/^[\s\-—–,|(]+|[\s\-—–,|)]+$/g, ''))
-      .filter(Boolean)
+    let parts = splitTitleOrg(rest)
     if (parts.length === 0 && i > 0) {
-      const prev = rows.slice(Math.max(0, i - 2), i).filter((l) => !BULLET_RE.test(l) && !RANGE_RE.test(l))
-      if (prev.length) {
-        descParts.splice(Math.max(0, descParts.length - prev.length))
-        parts = linkedin && prev.length === 2 ? [prev[1], prev[0]] : prev
+      const usable = (j: number) => j >= 0 && !BULLET_RE.test(rows[j]) && !RANGE_RE.test(rows[j])
+      if (linkedin) {
+        const prev = rows.slice(Math.max(0, i - 2), i).filter((l) => !BULLET_RE.test(l) && !RANGE_RE.test(l))
+        if (prev.length) {
+          descParts.splice(Math.max(0, descParts.length - prev.length))
+          parts = prev.length === 2 ? [prev[1], prev[0]] : prev
+        }
+      } else if (usable(i - 1)) {
+        const one = splitTitleOrg(rows[i - 1])
+        const startsBlock = i - 2 === 0 || (i - 3 >= 0 && (BULLET_RE.test(rows[i - 3]) || RANGE_RE.test(rows[i - 3])))
+        const takeTwo = one.length < 2 && usable(i - 2) && (current === null ? i - 2 === 0 : startsBlock)
+        if (takeTwo) {
+          descParts.splice(Math.max(0, descParts.length - 2))
+          parts = [rows[i - 2], rows[i - 1]]
+        } else {
+          descParts.splice(Math.max(0, descParts.length - 1))
+          parts = one
+        }
       }
     }
     flush()

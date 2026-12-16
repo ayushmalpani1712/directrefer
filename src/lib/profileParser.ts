@@ -194,7 +194,9 @@ export function isLikelyLinkedInPdf(text: string): boolean {
   return (
     head.includes('linkedin') ||
     (head.includes('top skills') && head.includes('experience')) ||
-    (/\nexperience\n/.test(head) && /\neducation\n/.test(head))
+    (/\nexperience\n/.test(head) &&
+      /\neducation\n/.test(head) &&
+      (/page \d+ of \d+/.test(text.toLowerCase()) || /\b\d+\s+yrs?\s+\d+\s+mos?\b/.test(head)))
   )
 }
 

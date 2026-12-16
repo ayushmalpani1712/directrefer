@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { detectAndParse } from '@/lib/profileParser'
+import { detectAndParse, isLikelyLinkedInPdf } from '@/lib/profileParser'
 
 const PLAIN = `Asha Rao
 Data Analyst | SQL | Python
@@ -84,5 +84,66 @@ describe('detectAndParse text clean-up', () => {
   it('does not guess a name from free text with no resume headings', () => {
     const p = detectAndParse('Product designer at Kite with five years of experience in fintech apps and design systems.')
     expect(p.fullName).toBeUndefined()
+  })
+})
+
+const TWO_COLUMN = `Rohan Desai
+Data Analyst
+CONTACT
+rohan.d@example.com
+Mumbai, India
+SKILLS
+Python
+SQL
+Power BI
+Excel
+EDUCATION
+B.Sc Statistics
+St. Xavier's College
+2017 – 2020
+
+EXPERIENCE
+Data Analyst, Nimbus Retail
+Aug 2021 – Present
+Built weekly sales dashboards in Power BI
+Automated stock reports with Python
+Junior Analyst, Crest Finance
+Jun 2020 – Jul 2021
+Cleaned loan data for the risk team
+ACHIEVEMENTS
+Top 10, Kaggle Retail Forecasting Challenge 2022`
+
+describe('detectAndParse on a two-column resume read column by column', () => {
+  it('is not mistaken for a LinkedIn export', () => {
+    expect(isLikelyLinkedInPdf(TWO_COLUMN)).toBe(false)
+  })
+
+  const p = detectAndParse(TWO_COLUMN)
+
+  it('splits "Title, Company" when the dates sit on the next line', () => {
+    expect(p.experiences?.value.map((e) => [e.title, e.org, e.period])).toEqual([
+      ['Data Analyst', 'Nimbus Retail', 'Aug 2021 – Present'],
+      ['Junior Analyst', 'Crest Finance', 'Jun 2020 – Jul 2021'],
+    ])
+    expect(p.experiences?.value[0].desc).toBe('Built weekly sales dashboards in Power BI Automated stock reports with Python')
+  })
+
+  it('reads name, headline, skills and education', () => {
+    expect(p.fullName?.value).toBe('Rohan Desai')
+    expect(p.jobTitle?.value).toBe('Data Analyst')
+    expect(p.skills?.value).toEqual(['Python', 'SQL', 'Power BI', 'Excel'])
+    expect(p.education?.value).toEqual([{ school: "St. Xavier's College", degree: 'B.Sc Statistics', startYear: 2017, endYear: 2020 }])
+  })
+})
+
+describe('plain resume with title, company and dates on separate lines', () => {
+  it('reads title and company from the two lines above the dates', () => {
+    const p = detectAndParse(
+      'Experience\nProduct Designer\nKite Studio\nMar 2019 - Present\n• Led the redesign of checkout\nDesigner\nOrbit Labs\n2017 - 2019',
+    )
+    expect(p.experiences?.value.map((e) => [e.title, e.org])).toEqual([
+      ['Product Designer', 'Kite Studio'],
+      ['Designer', 'Orbit Labs'],
+    ])
   })
 })
