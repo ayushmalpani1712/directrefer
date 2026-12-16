@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { profileLink } from '@/lib/safeHref'
 import { isProfessionalVerified, replyHours } from '@/lib/professionalRules'
 import { Link, useNavigate, useParams } from 'react-router'
 import { motion } from 'framer-motion'
@@ -246,12 +247,12 @@ export default function ProfessionalPublic() {
             {hasAcceptedReferral ? (
               <>
                 {pro.linkedinUrl ? (
-                  <a href={pro.linkedinUrl.startsWith('http') ? pro.linkedinUrl : `https://linkedin.com/in/${pro.linkedinUrl}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-primary hover:underline transition-colors"><Linkedin className="h-3.5 w-3.5" /> LinkedIn</a>
+                  <a href={profileLink(pro.linkedinUrl, 'linkedin')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-primary hover:underline transition-colors"><Linkedin className="h-3.5 w-3.5" /> LinkedIn</a>
                 ) : (
                   <span className="flex items-center gap-1.5 text-muted-foreground"><Linkedin className="h-3.5 w-3.5" /> LinkedIn</span>
                 )}
                 {pro.githubUrl ? (
-                  <a href={pro.githubUrl.startsWith('http') ? pro.githubUrl : `https://github.com/${pro.githubUrl}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-primary hover:underline transition-colors"><Globe className="h-3.5 w-3.5" /> Portfolio</a>
+                  <a href={profileLink(pro.githubUrl, 'github')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-primary hover:underline transition-colors"><Globe className="h-3.5 w-3.5" /> Portfolio</a>
                 ) : (
                   <span className="flex items-center gap-1.5 text-muted-foreground"><Globe className="h-3.5 w-3.5" /> Portfolio</span>
                 )}

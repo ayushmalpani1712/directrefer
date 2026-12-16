@@ -1,4 +1,5 @@
 import { useMemo, useState, useRef, useEffect } from 'react'
+import { profileLink } from '@/lib/safeHref'
 import { Link } from 'react-router'
 import { motion } from 'framer-motion'
 import { Briefcase, FileText, BadgeCheck, Award, Download, Pencil, Linkedin, Github, Globe, Trash2, Upload } from 'lucide-react'
@@ -341,7 +342,6 @@ export default function StudentProfile() {
   const countWhere = (match: (status: string) => boolean) => myRequests.filter((r) => match(r.status)).length
   const acceptedCount = countWhere((st) => st === 'accepted')
   const referredCount = countWhere((st) => st === 'referral_submitted' || st === 'application_submitted' || st === 'closed')
-  const linkHref = (value: string, base: string) => (value.startsWith('http') ? value : `${base}${value}`)
   const startEditing = () => { setEditName(s.name); setEditHeadline(s.headline); setEditLocation(s.location); setEditing(true) }
   const fieldLabel = 'text-xs font-medium text-muted-foreground'
   const notSet = <span className="text-xs text-muted-foreground">Not set</span>
@@ -585,16 +585,16 @@ export default function StudentProfile() {
             <ul className="space-y-2 text-sm">
               <li>
                 {s.links.linkedin
-                  ? <a href={linkHref(s.links.linkedin, 'https://linkedin.com/in/')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a>
+                  ? <a href={profileLink(s.links.linkedin, 'linkedin')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a>
                   : <button type="button" onClick={startEditing} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
               </li>
               <li>
                 {s.links.github
-                  ? <a href={linkHref(s.links.github, 'https://github.com/')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-primary"><Github className="h-4 w-4" /> GitHub</a>
+                  ? <a href={profileLink(s.links.github, 'github')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-primary"><Github className="h-4 w-4" /> GitHub</a>
                   : <button type="button" onClick={startEditing} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Github className="h-4 w-4" /> Add GitHub</button>}
               </li>
               {s.links.website && (
-                <li><a href={linkHref(s.links.website, 'https://')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-primary"><Globe className="h-4 w-4" /> Website</a></li>
+                <li><a href={profileLink(s.links.website, 'web')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-primary"><Globe className="h-4 w-4" /> Website</a></li>
               )}
             </ul>
           </ProfileSection>

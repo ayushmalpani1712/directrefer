@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect, useRef } from 'react'
+import { profileLink } from '@/lib/safeHref'
 import { useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import {
@@ -151,8 +152,8 @@ export default function RecruiterProfile() {
   const activeJobs = jobs.filter((j) => j.stage === 'Active')
   const screened = candidates.filter((x) => x.stage === 'Screened')
   const applicants = activeJobs.reduce((sum, j) => sum + (Number(j.applicants) || 0), 0)
-  const linkedinHref = c.linkedin ? (c.linkedin.startsWith('http') ? c.linkedin : `https://${c.linkedin}`) : ''
-  const websiteHref = c.website ? (c.website.startsWith('http') ? c.website : `https://${c.website}`) : ''
+  const linkedinHref = profileLink(c.linkedin, 'web') ?? ''
+  const websiteHref = profileLink(c.website, 'web') ?? ''
 
   const startEdit = () => {
     setEditName(c.name); setEditIndustry(c.industry); setEditSize(c.size); setEditWebsite(c.website); setEditLinkedin(c.linkedin)

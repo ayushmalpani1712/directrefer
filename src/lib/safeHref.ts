@@ -9,3 +9,12 @@ export function safeHref(raw: string | null | undefined): string | undefined {
     return undefined
   }
 }
+
+const PROFILE_BASE = { linkedin: 'https://linkedin.com/in/', github: 'https://github.com/' } as const
+
+export function profileLink(raw: string | null | undefined, kind: 'linkedin' | 'github' | 'web'): string | undefined {
+  const value = (raw ?? '').trim()
+  if (!value) return undefined
+  if (kind !== 'web' && !/[.:/]/.test(value)) return PROFILE_BASE[kind] + encodeURIComponent(value)
+  return safeHref(value)
+}

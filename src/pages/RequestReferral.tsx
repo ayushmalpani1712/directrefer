@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { profileLink } from '@/lib/safeHref'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -466,17 +467,17 @@ export default function RequestReferral() {
                       <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Preview</div>
                       <div className="flex flex-wrap gap-2">
                         {draft.linkedinUrl && (
-                          <a href={draft.linkedinUrl.startsWith('http') ? draft.linkedinUrl : `https://linkedin.com/in/${draft.linkedinUrl}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
+                          <a href={profileLink(draft.linkedinUrl, 'linkedin')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
                             <Linkedin className="h-3.5 w-3.5 text-[#0A66C2]" /> LinkedIn
                           </a>
                         )}
                         {draft.githubUrl && (
-                          <a href={draft.githubUrl.startsWith('http') ? draft.githubUrl : `https://github.com/${draft.githubUrl}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
+                          <a href={profileLink(draft.githubUrl, 'github')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
                             <Github className="h-3.5 w-3.5" /> GitHub
                           </a>
                         )}
                         {draft.portfolioUrl && (
-                          <a href={draft.portfolioUrl.startsWith('http') ? draft.portfolioUrl : `https://${draft.portfolioUrl}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
+                          <a href={profileLink(draft.portfolioUrl, 'web')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
                             <Globe className="h-3.5 w-3.5 text-primary" /> Portfolio
                           </a>
                         )}
@@ -876,17 +877,17 @@ export default function RequestReferral() {
                       <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Preview — what the professional will see</div>
                       <div className="flex flex-wrap gap-2">
                         {draft.linkedinUrl && (
-                          <a href={draft.linkedinUrl.startsWith('http') ? draft.linkedinUrl : `https://linkedin.com/in/${draft.linkedinUrl}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
+                          <a href={profileLink(draft.linkedinUrl, 'linkedin')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
                             <Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn
                           </a>
                         )}
                         {draft.githubUrl && (
-                          <a href={draft.githubUrl.startsWith('http') ? draft.githubUrl : `https://github.com/${draft.githubUrl}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
+                          <a href={profileLink(draft.githubUrl, 'github')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
                             <Github className="h-4 w-4" /> GitHub
                           </a>
                         )}
                         {draft.portfolioUrl && (
-                          <a href={draft.portfolioUrl.startsWith('http') ? draft.portfolioUrl : `https://${draft.portfolioUrl}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
+                          <a href={profileLink(draft.portfolioUrl, 'web')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
                             <Globe className="h-4 w-4 text-primary" /> Portfolio
                           </a>
                         )}

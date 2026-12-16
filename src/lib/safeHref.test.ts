@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { safeHref } from './safeHref'
+import { safeHref, profileLink } from './safeHref'
 
 describe('safeHref', () => {
   it('keeps web links', () => {
@@ -22,5 +22,23 @@ describe('safeHref', () => {
     expect(safeHref('')).toBeUndefined()
     expect(safeHref(null)).toBeUndefined()
     expect(safeHref(undefined)).toBeUndefined()
+  })
+})
+
+describe('profileLink', () => {
+  it('turns a bare handle into the profile address for that site', () => {
+    expect(profileLink('rahul-k', 'linkedin')).toBe('https://linkedin.com/in/rahul-k')
+    expect(profileLink('rahulk', 'github')).toBe('https://github.com/rahulk')
+  })
+  it('keeps full addresses, with or without https', () => {
+    expect(profileLink('https://www.linkedin.com/in/rahul-k', 'linkedin')).toBe('https://www.linkedin.com/in/rahul-k')
+    expect(profileLink('github.com/rahulk', 'github')).toBe('https://github.com/rahulk')
+    expect(profileLink('linkedin.com/in/rahul-k', 'linkedin')).toBe('https://linkedin.com/in/rahul-k')
+    expect(profileLink('rahul.dev', 'web')).toBe('https://rahul.dev/')
+  })
+  it('refuses anything that is not a web link, and empty values', () => {
+    expect(profileLink('javascript:alert(1)', 'linkedin')).toBeUndefined()
+    expect(profileLink('  ', 'github')).toBeUndefined()
+    expect(profileLink(null, 'web')).toBeUndefined()
   })
 })

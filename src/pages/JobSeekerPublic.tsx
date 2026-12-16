@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { safeHref } from '@/lib/safeHref'
+import { safeHref, profileLink } from '@/lib/safeHref'
 import { useParams, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import {
@@ -133,7 +133,7 @@ export default function JobSeekerPublic() {
   const isOwnProfile = user?.id === seeker.id
 
   const validExp = seeker.experience.filter((e) => (e.title && e.title.trim() && e.title.trim() !== '.') || (e.org && e.org.trim() && e.org.trim() !== '.'))
-  const hasLinks = !!(seeker.links.linkedin || safeHref(seeker.links.github) || safeHref(seeker.links.website))
+  const hasLinks = !!(profileLink(seeker.links.linkedin, 'linkedin') || profileLink(seeker.links.github, 'github') || safeHref(seeker.links.website))
   const years = yearsLabel(seeker.experienceYears)
 
   const openConversation = async (draft?: string) => {
@@ -248,13 +248,13 @@ export default function JobSeekerPublic() {
 
           <ProfileSection title="Links" empty={!hasLinks}>
             <div className="space-y-2">
-              {seeker.links.linkedin && (
-                <a href={seeker.links.linkedin.startsWith('http') ? seeker.links.linkedin : `https://${seeker.links.linkedin}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
+              {profileLink(seeker.links.linkedin, 'linkedin') && (
+                <a href={profileLink(seeker.links.linkedin, 'linkedin')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
                   <ExternalLink className="h-3.5 w-3.5" /> LinkedIn
                 </a>
               )}
-              {safeHref(seeker.links.github) && (
-                <a href={safeHref(seeker.links.github)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
+              {profileLink(seeker.links.github, 'github') && (
+                <a href={profileLink(seeker.links.github, 'github')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
                   <Github className="h-3.5 w-3.5" /> GitHub
                 </a>
               )}

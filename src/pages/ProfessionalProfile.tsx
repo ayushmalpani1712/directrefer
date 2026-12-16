@@ -1,4 +1,5 @@
 import { useMemo, useEffect, useRef, useState, useCallback } from 'react'
+import { profileLink } from '@/lib/safeHref'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router'
 import {
@@ -247,8 +248,8 @@ export default function ProfessionalProfile() {
   }
   const years = yearsLabel(p.yearsExp)
   const slotsLeft = Math.max(0, p.maxPerMonth - p.usedThisMonth)
-  const linkedinHref = p.linkedinUrl ? (p.linkedinUrl.startsWith('http') ? p.linkedinUrl : `https://linkedin.com/in/${p.linkedinUrl}`) : ''
-  const githubHref = p.githubUrl ? (p.githubUrl.startsWith('http') ? p.githubUrl : `https://github.com/${p.githubUrl}`) : ''
+  const linkedinHref = profileLink(p.linkedinUrl, 'linkedin') ?? ''
+  const githubHref = profileLink(p.githubUrl, 'github') ?? ''
 
   return (
     <div className="space-y-5">
