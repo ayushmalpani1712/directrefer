@@ -503,7 +503,7 @@ export function detectAndParse(text: string): ParsedProfile {
   const trimmed = text.slice(0, MAX_PARSE_CHARS).trim()
   if (!trimmed) return { source: 'text' }
   if (isLikelyLinkedInPdf(trimmed)) {
-    return { ...parseLinkedInPdfText(trimmed), ...parseResumeSections(trimmed) }
+    return { ...parseLinkedInPdfText(trimmed), ...parseResumeSections(trimmed, { layout: 'linkedin' }) }
   }
   if (trimmed.length <= 300 && /\bat\s+/i.test(trimmed) && !trimmed.includes('\n')) {
     const sentence = parseOneSentence(trimmed)

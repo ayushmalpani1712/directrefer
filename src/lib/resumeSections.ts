@@ -80,7 +80,7 @@ function nonEmpty(lines: string[]): string[] {
   return lines.map((l) => l.trim()).filter(Boolean)
 }
 
-function parseJobs(lines: string[]): ExperienceGuess[] {
+function parseJobs(lines: string[], linkedin: boolean): ExperienceGuess[] {
   const rows = nonEmpty(lines)
   const jobs: ExperienceGuess[] = []
   let current: ExperienceGuess | null = null
@@ -113,7 +113,7 @@ function parseJobs(lines: string[]): ExperienceGuess[] {
       const prev = rows.slice(Math.max(0, i - 2), i).filter((l) => !BULLET_RE.test(l) && !RANGE_RE.test(l))
       if (prev.length) {
         descParts.splice(Math.max(0, descParts.length - prev.length))
-        parts = prev.length === 2 ? [prev[1], prev[0]] : prev
+        parts = linkedin && prev.length === 2 ? [prev[1], prev[0]] : prev
       }
     }
     flush()
@@ -187,13 +187,13 @@ export type ResumeSections = Pick<
   'experiences' | 'certifications' | 'projects' | 'achievements' | 'phone'
 >
 
-export function parseResumeSections(text: string): ResumeSections {
+export function parseResumeSections(text: string, opts?: { layout?: 'linkedin' | 'plain' }): ResumeSections {
   const out: ResumeSections = {}
   const lines = text.slice(0, MAX_PARSE_CHARS).replace(/\r/g, '').split('\n')
   const sections = splitSections(lines)
 
   if (sections.experience) {
-    const jobs = parseJobs(sections.experience)
+    const jobs = parseJobs(sections.experience, opts?.layout === 'linkedin')
     if (jobs.length) out.experiences = { value: jobs.slice(0, 15), confidence: 'high' }
   }
   if (sections.certifications) {
