@@ -17,6 +17,7 @@ import {
 import { GAvatar } from '@/components/ui-kit'
 import { AnnouncementBanner } from '@/components/AnnouncementBanner'
 import { IsThisYouCard } from '@/components/IsThisYouCard'
+import { WelcomePanel } from '@/components/WelcomePanel'
 import { useApp } from '@/context/AppContext'
 import { ROLE_META, ROLE_ROUTE, getMessagesPath } from '@/data/constants'
 import { navFor, isNavActive, type NavItem } from '@/data/nav'
@@ -273,6 +274,7 @@ export default function AppShell() {
         <MobileHeader />
         <main id="main-content" className={cn('mx-auto w-full min-w-0 flex-1 overflow-x-clip pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-4', keyboard.open ? 'pb-[calc(var(--keyboard-inset,0px)+1rem)]' : 'pb-[calc(88px+env(safe-area-inset-bottom,0px))]')}>
           <IsThisYouCard />
+          <WelcomePanel />
           <AnimatedOutlet />
         </main>
         {!keyboard.open && <MobileBottomNav />}
@@ -289,6 +291,7 @@ export default function AppShell() {
         <Topbar />
         <main id="main-content" className="mx-auto w-full min-w-0 max-w-[1240px] min-h-0 overflow-x-clip px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pt-8">
           <IsThisYouCard />
+          <WelcomePanel />
           <AnimatedOutlet />
         </main>
       </SidebarInset>

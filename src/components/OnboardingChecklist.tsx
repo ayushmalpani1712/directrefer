@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { CheckCircle2, Circle, ChevronRight } from 'lucide-react'
-import { Surface } from '@/components/ds'
+import { CheckCircle2, Circle, ChevronRight, Sparkles } from 'lucide-react'
+import { Button, Surface } from '@/components/ds'
+import { SmartFill } from '@/components/SmartFill'
+import { useOnboardingData } from '@/hooks/useOnboardingData'
 import { onboardingFor, type OnboardingData } from '@/lib/onboarding'
 import type { Role } from '@/data/constants'
 import { cn } from '@/lib/utils'
@@ -18,6 +20,9 @@ export function OnboardingChecklist({ role, data, className }: { role: Role; dat
       return false
     }
   })
+  const [smartOpen, setSmartOpen] = useState(false)
+  const real = useOnboardingData()
+  const canImport = (role === 'student' || role === 'professional') && real.role === role && real.realRole === role
   const { items, pct, complete } = onboardingFor(role, data)
   if (hidden || complete || items.length === 0) return null
   const done = items.filter((i) => i.done).length
@@ -79,6 +84,24 @@ export function OnboardingChecklist({ role, data, className }: { role: Role; dat
           </li>
         ))}
       </ul>
+      {canImport && (
+        <>
+          <Button
+            type="button"
+            variant="secondary"
+            block
+            className="mt-3"
+            disabled={!real.loaded}
+            onClick={() => {
+              if (real.loaded) setSmartOpen(true)
+            }}
+          >
+            <Sparkles aria-hidden />
+            Fill from resume or LinkedIn
+          </Button>
+          {real.loaded && <SmartFill open={smartOpen} onOpenChange={setSmartOpen} />}
+        </>
+      )}
     </Surface>
   )
 }

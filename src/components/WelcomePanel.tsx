@@ -1,0 +1,179 @@
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { toast } from 'sonner'
+import { ChevronRight, FileText, Linkedin, PenLine, Upload } from 'lucide-react'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Button } from '@/components/ds'
+import { SmartFill } from '@/components/SmartFill'
+import { useAuth } from '@/context/AuthContext'
+import { useOnboardingData } from '@/hooks/useOnboardingData'
+import { useConfirmCard } from '@/hooks/useConfirmCard'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { onboardingFor } from '@/lib/onboarding'
+import type { ImportMode } from '@/lib/importDraft'
+import { essentialsMissing, readWelcomeState, shouldShowWelcome, snooze, writeWelcomeState } from '@/lib/welcomePanel'
+import { cn } from '@/lib/utils'
+
+const SHOW_DELAY_MS = 1500
+const TITLE = "Let's finish your profile"
+const COMPLETE_TOAST = "You're all set. Your profile is ready for referrals."
+const SUBTITLES: Record<'student' | 'professional', string> = {
+  student: 'Professionals read this before they refer you. Takes about 2 minutes.',
+  professional: 'Candidates read this before they ask you. Takes about 2 minutes.',
+}
+const OPTIONS: { mode: ImportMode; label: string; icon: typeof Upload }[] = [
+  { mode: 'pdf', label: 'Upload resume (PDF or Word)', icon: Upload },
+  { mode: 'text', label: 'Paste resume text', icon: FileText },
+  { mode: 'linkedin', label: 'Use my LinkedIn PDF or text', icon: Linkedin },
+]
+
+const shownThisLoad = new Set<string>()
+
+const optionClass =
+  'focus-ring group flex min-h-11 w-full items-center gap-3 rounded-xl border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-[hsl(var(--surface-hover))] md:min-h-10'
+
+export function WelcomePanel() {
+  const { user } = useAuth()
+  const { role, realRole, loaded, data } = useOnboardingData()
+  const isMobile = useIsMobile()
+  const navigate = useNavigate()
+  const confirmCard = useConfirmCard()
+  const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [smartOpen, setSmartOpen] = useState(false)
+  const [smartMode, setSmartMode] = useState<ImportMode>('pdf')
+  const userId = user?.id ?? null
+
+  const panelRole = role === realRole && (role === 'student' || role === 'professional') ? role : null
+  const missing = panelRole ? essentialsMissing(panelRole, data).length > 0 : false
+  const eligible =
+    !!userId &&
+    !shownThisLoad.has(userId) &&
+    shouldShowWelcome({ realRole, role, loaded, data, state: readWelcomeState(userId), now: Date.now() })
+
+  const latest = useRef({ realRole, role, loaded, data })
+  latest.current = { realRole, role, loaded, data }
+
+  useEffect(() => {
+    if (!eligible || !userId) return
+    const timer = window.setTimeout(() => {
+      if (shownThisLoad.has(userId)) return
+      if (document.querySelector('[role="dialog"]')) return
+      const state = readWelcomeState(userId)
+      if (!shouldShowWelcome({ ...latest.current, state, now: Date.now() })) return
+      shownThisLoad.add(userId)
+      writeWelcomeState(userId, { ...state, shownCount: state.shownCount + 1 })
+      setMounted(true)
+      setOpen(true)
+    }, SHOW_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [eligible, userId])
+
+  const prevMissing = useRef<boolean | null>(null)
+  const toasted = useRef(false)
+  useEffect(() => {
+    if (!loaded || !panelRole) return
+    if (prevMissing.current === true && !missing && !toasted.current) {
+      toasted.current = true
+      toast.success(COMPLETE_TOAST)
+    }
+    prevMissing.current = missing
+  }, [loaded, panelRole, missing])
+
+  if (!userId || !panelRole) return null
+  if (!mounted) return null
+
+  const { pct } = onboardingFor(panelRole, data)
+
+  const close = () => {
+    setOpen(false)
+    writeWelcomeState(userId, snooze(readWelcomeState(userId), Date.now()))
+  }
+
+  const choose = (mode: ImportMode) => {
+    if (!loaded) return
+    setSmartMode(mode)
+    setOpen(false)
+    setSmartOpen(true)
+  }
+
+  const fillMyself = () => {
+    setOpen(false)
+    navigate(panelRole === 'professional' ? '/professional/profile' : '/job-seeker/profile')
+  }
+
+  return (
+    <>
+      <Sheet open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
+        <SheetContent
+          side={isMobile ? 'bottom' : 'right'}
+          className={cn(
+            'gap-0 overflow-y-auto [&>button:last-child]:flex [&>button:last-child]:size-11 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:right-2 [&>button:last-child]:top-2 md:[&>button:last-child]:size-9',
+            isMobile
+              ? 'max-h-[88dvh] rounded-t-2xl pb-[max(1rem,env(safe-area-inset-bottom,0px))]'
+              : 'w-full sm:max-w-[420px]',
+          )}
+        >
+          <SheetHeader className="p-5 pb-3 pr-12">
+            <SheetTitle className="text-lg">{TITLE}</SheetTitle>
+            <SheetDescription>{SUBTITLES[panelRole]}</SheetDescription>
+          </SheetHeader>
+          <div className="flex flex-col gap-4 px-5 pb-5">
+            <div>
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Profile</span>
+                <span className="tabular-nums">{pct}% complete</span>
+              </div>
+              <div
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={pct}
+                aria-label="Profile progress"
+              >
+                <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+              </div>
+            </div>
+
+            {confirmCard.pending && (
+              <section aria-label="Is this you?" className="rounded-xl border border-primary/25 bg-primary/[0.04] p-3">
+                <p className="text-sm font-semibold">Is this you?</p>
+                <p className="truncate text-base font-bold">{confirmCard.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{user?.email} · only you can see this</p>
+                <div className="mt-3 flex gap-2">
+                  <Button type="button" className="flex-1" onClick={() => void confirmCard.confirm()}>
+                    Confirm
+                  </Button>
+                  <Button type="button" variant="secondary" className="flex-1" onClick={confirmCard.dismiss}>
+                    Not now
+                  </Button>
+                </div>
+              </section>
+            )}
+
+            <div className="flex flex-col gap-2">
+              {OPTIONS.map(({ mode, label, icon: Icon }) => (
+                <button key={mode} type="button" className={optionClass} onClick={() => choose(mode)}>
+                  <Icon className="size-4 shrink-0 text-primary" aria-hidden />
+                  <span className="flex-1">{label}</span>
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+                </button>
+              ))}
+              <button type="button" className={optionClass} onClick={fillMyself}>
+                <PenLine className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <span className="flex-1">Fill it in myself</span>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </button>
+            </div>
+
+            <Button type="button" variant="ghost" block onClick={close}>
+              Maybe later
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+      {loaded && <SmartFill open={smartOpen} onOpenChange={setSmartOpen} initialMode={smartMode} />}
+    </>
+  )
+}
