@@ -214,7 +214,7 @@ export function parseResumeSections(text: string, opts?: { layout?: 'linkedin' |
 }
 
 export function mergeExperience(existing: ExperienceGuess[], incoming: ExperienceGuess[]): ExperienceGuess[] {
-  const key = (e: ExperienceGuess) => `${e.title.trim().toLowerCase()}|${e.org.trim().toLowerCase()}`
+  const key = (e: ExperienceGuess) => `${(e.title ?? '').trim().toLowerCase()}|${(e.org ?? '').trim().toLowerCase()}`
   const seen = new Set(existing.map(key))
   const out = [...existing]
   for (const e of incoming) {

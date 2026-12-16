@@ -33,12 +33,16 @@ describe('smartfill review', () => {
   it('keeps existing values unless replace is chosen, and adds to preferred roles', () => {
     const r = buildReview(parsed, ctx)
     expect(r.fields.find((f) => f.key === 'location')?.choice).toBe('keep')
-    expect(r.fields.find((f) => f.key === 'education')?.choice).toBe('keep')
+    expect(r.fields.find((f) => f.key === 'education')).toBeUndefined()
     const patch = buildStudentPatch(r, parsed, student)
     expect(patch).toEqual({
       headline: 'Backend engineer',
       preferredRoles: ['SRE', 'Backend engineer'],
       certifications: ['CKA'],
+      education: [
+        { school: 'IIT', degree: 'BTech', period: '2018', detail: '' },
+        { school: 'BITS', degree: 'MSc', period: '', detail: '' },
+      ],
     })
   })
 
@@ -53,7 +57,7 @@ describe('smartfill review', () => {
     const title = restored.fields.find((f) => f.key === 'jobTitle')
     expect(title?.value).toBe('Backend lead')
     expect(title?.choice).toBe('new')
-    expect(restored.lists[0].items[0].checked).toBe(false)
+    expect(restored.lists.find((l) => l.key === 'certifications')?.items[0].checked).toBe(false)
     expect(toDraftFields(restored)).toContainEqual({ key: 'list:certifications:0', value: '', choice: 'keep' })
   })
 
@@ -86,5 +90,88 @@ describe('smartfill review', () => {
     expect(buildProfessionalPatch(r)).toEqual({})
     const replaced = { ...r, fields: r.fields.map((f) => ({ ...f, choice: 'replace' as const })) }
     expect(buildProfessionalPatch(replaced).yearsExp).toBeGreaterThan(5)
+  })
+
+  it('shows student education as a read-only list and only adds ticked entries', () => {
+    const p: ParsedProfile = {
+      source: 'text',
+      education: { value: [{ school: 'IIT', degree: 'BTech' }, { school: 'BITS', degree: 'MSc', startYear: 2019, endYear: 2021 }], confidence: 'high' },
+    }
+    const r = buildReview(p, ctx)
+    expect(r.fields.some((f) => f.key === 'education')).toBe(false)
+    const row = r.lists.find((l) => l.key === 'education')
+    expect(row?.items.map((i) => [i.label, i.present, i.checked])).toEqual([
+      ['IIT · BTech', true, false],
+      ['BITS · MSc', false, true],
+    ])
+    expect(buildStudentPatch(r, p, student).education).toEqual([
+      { school: 'IIT', degree: 'BTech', period: '2018', detail: '' },
+      { school: 'BITS', degree: 'MSc', period: '2021', detail: '' },
+    ])
+    const unticked = { ...r, lists: r.lists.map((l) => ({ ...l, items: l.items.map((i) => ({ ...i, checked: false })) })) }
+    expect(buildStudentPatch(unticked, p, student).education).toBeUndefined()
+  })
+
+  it('does not show an education row to professionals', () => {
+    const r = buildReview({ source: 'text', education: { value: [{ school: 'IIT' }], confidence: 'high' } }, {
+      role: 'professional',
+      existing: existingValuesFor('professional', undefined, undefined),
+      student: undefined,
+      suggestion: null,
+    })
+    expect(r.fields).toEqual([])
+    expect(r.lists).toEqual([])
+  })
+
+  it('hides student company and start date when imported jobs carry them', () => {
+    const p: ParsedProfile = {
+      source: 'text',
+      company: { value: 'Acme', confidence: 'high' },
+      startDate: { value: '2020-01', confidence: 'high' },
+      experiences: { value: [{ title: 'Engineer', org: 'Acme', period: '2020 - Present', desc: '' }], confidence: 'high' },
+    }
+    const r = buildReview(p, ctx)
+    expect(r.fields.map((f) => f.key)).toEqual([])
+  })
+
+  it('hides student company and start date when experience is already on the profile', () => {
+    const withExp = { ...student, experience: [{ title: 'Dev', org: 'Old', period: '1 yr', desc: '' }] }
+    const p: ParsedProfile = {
+      source: 'text',
+      company: { value: 'Acme', confidence: 'high' },
+      startDate: { value: '2020-01', confidence: 'high' },
+    }
+    const r = buildReview(p, { ...ctx, existing: existingValuesFor('student', undefined, withExp), student: withExp })
+    expect(r.fields.map((f) => f.key)).toEqual([])
+  })
+
+  it('saves an edited student company even without a start date', () => {
+    const p: ParsedProfile = { source: 'text', company: { value: 'Acme', confidence: 'high' } }
+    const r = buildReview(p, ctx)
+    expect(r.fields.map((f) => f.key)).toEqual(['company'])
+    const edited = { ...r, fields: r.fields.map((f) => ({ ...f, value: 'Acme Labs' })) }
+    expect(buildStudentPatch(edited, p, student).experience).toEqual([
+      { title: 'Recent role', org: 'Acme Labs', period: '', desc: '' },
+    ])
+  })
+
+  it('saves an edited student start date when no jobs were imported', () => {
+    const p: ParsedProfile = { source: 'text', startDate: { value: '2020-01', confidence: 'high' } }
+    const r = buildReview(p, ctx)
+    const edited = { ...r, fields: r.fields.map((f) => ({ ...f, value: '2016-01' })) }
+    const exp = buildStudentPatch(edited, p, student).experience
+    expect(exp).toHaveLength(1)
+    expect(Number.parseInt(exp![0].period, 10)).toBeGreaterThanOrEqual(10)
+  })
+
+  it('handles legacy experience rows missing a title or company', () => {
+    const legacy = { ...student, experience: [{ title: 'Dev' } as never, { org: 'Acme' } as never] }
+    const p: ParsedProfile = {
+      source: 'text',
+      experiences: { value: [{ title: 'Dev', org: '', period: '', desc: '' }, { title: 'SRE', org: 'Acme', period: '', desc: '' }], confidence: 'high' },
+    }
+    const r = buildReview(p, { ...ctx, student: legacy })
+    expect(r.lists[0].items.map((i) => i.present)).toEqual([true, false])
+    expect(buildStudentPatch(r, p, legacy).experience).toHaveLength(3)
   })
 })

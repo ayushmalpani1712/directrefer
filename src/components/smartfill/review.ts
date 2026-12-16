@@ -1,4 +1,4 @@
-import type { Confidence, ParsedProfile } from '@/lib/profileParser'
+import type { Confidence, EducationEntry, ParsedProfile } from '@/lib/profileParser'
 import type { StudentProfile } from '@/context/AppContext'
 import type { Professional } from '@/data/constants'
 import type { CompanySuggestion } from '@/lib/companyGuess'
@@ -17,7 +17,7 @@ export interface ReviewField {
   choice: Choice
 }
 
-export type ListKey = 'experiences' | 'certifications' | 'projects' | 'achievements'
+export type ListKey = 'experiences' | 'education' | 'certifications' | 'projects' | 'achievements'
 
 export interface ListItem {
   id: string
@@ -100,8 +100,32 @@ export function existingValuesFor(
   }
 }
 
-const lower = (s: string) => s.trim().toLowerCase()
-const expKey = (e: { title: string; org: string }) => `${lower(e.title)}|${lower(e.org)}`
+const lower = (s: string | undefined | null) => (s ?? '').trim().toLowerCase()
+const expKey = (e: { title?: string; org?: string }) => `${lower(e.title)}|${lower(e.org)}`
+const eduKey = (e: { school?: string; degree?: string }) => `${lower(e.school)}|${lower(e.degree)}`
+
+type StoredEducation = StudentProfile['education'][number]
+
+function toStoredEducation(e: EducationEntry): StoredEducation {
+  return {
+    school: e.school,
+    degree: e.degree ?? '',
+    period: e.endYear ? String(e.endYear) : e.startYear ? String(e.startYear) : '',
+    detail: '',
+  }
+}
+
+export function mergeEducation(existing: StoredEducation[], incoming: EducationEntry[]): StoredEducation[] {
+  const seen = new Set(existing.map(eduKey))
+  const out = [...existing]
+  for (const e of incoming) {
+    const k = eduKey(e)
+    if (!lower(e.school) || seen.has(k)) continue
+    seen.add(k)
+    out.push(toStoredEducation(e))
+  }
+  return out
+}
 
 export function mergeProjects(existing: ProjectGuess[], incoming: ProjectGuess[]): ProjectGuess[] {
   const seen = new Set(existing.map((p) => lower(p.name)))
@@ -130,6 +154,26 @@ function listRows(parsed: ParsedProfile, student: StudentProfile | undefined): L
           id: String(i),
           label: [e.title, e.org].filter((s) => s.trim()).join(' · ') || e.period || 'Role without a title',
           detail: present ? 'Already on your profile' : e.period,
+          present,
+          checked: !present,
+        }
+      }),
+    })
+  }
+  const edu = parsed.education?.value ?? []
+  if (edu.length) {
+    const have = new Set((student?.education ?? []).map(eduKey))
+    rows.push({
+      key: 'education',
+      label: 'Education',
+      confidence: parsed.education!.confidence,
+      items: edu.map((e, i) => {
+        const present = have.has(eduKey(e))
+        const years = e.startYear ? `${e.startYear}${e.endYear ? `-${e.endYear}` : ''}` : e.endYear ? String(e.endYear) : ''
+        return {
+          id: String(i),
+          label: [e.school, e.degree ?? ''].filter((s) => s.trim()).join(' · ') || 'School without a name',
+          detail: present ? 'Already on your profile' : years,
           present,
           checked: !present,
         }
@@ -188,31 +232,17 @@ export function buildReview(parsed: ParsedProfile, ctx: BuildContext): ReviewSta
   push('jobTitle', role === 'student' ? 'Headline / target role' : 'Job title', parsed.jobTitle?.value, parsed.jobTitle?.confidence)
   const companyValue = parsed.company?.value || suggestion?.name
   const companyConfidence: Confidence | undefined = parsed.company ? parsed.company.confidence : suggestion ? 'low' : undefined
-  push('company', role === 'student' ? 'Current company' : 'Company', companyValue, companyConfidence)
+  const studentTenureUsed = role === 'student' && !(parsed.experiences?.value?.length) && !(student?.experience?.length)
+  if (role !== 'student' || studentTenureUsed) {
+    push('company', role === 'student' ? 'Current company' : 'Company', companyValue, companyConfidence)
+  }
   if (role === 'professional') {
     push('summary', 'About / summary', parsed.summary?.value, parsed.summary?.confidence)
   }
   push('location', 'Location', parsed.location?.value, parsed.location?.confidence)
   push('skills', 'Skills', parsed.skills?.value.join(', '), parsed.skills?.confidence)
 
-  if (parsed.education?.value?.length) {
-    const composed = parsed.education.value
-      .map((e) => [e.school, e.degree, e.startYear ? `${e.startYear}${e.endYear ? `-${e.endYear}` : ''}` : '']
-        .filter(Boolean)
-        .join(' — '))
-      .join('\n')
-    const hasEducation = role === 'student' && !!student?.education?.length
-    fields.push({
-      key: 'education',
-      label: 'Education',
-      value: composed,
-      confidence: parsed.education.confidence,
-      existing: role === 'student' ? student?.education?.[0]?.school ?? '' : '',
-      choice: hasEducation ? 'keep' : 'new',
-    })
-  }
-
-  if (parsed.startDate?.value) {
+  if (parsed.startDate?.value && (role !== 'student' || studentTenureUsed)) {
     fields.push({
       key: 'startDate',
       label: 'Started',
@@ -296,16 +326,11 @@ export function buildStudentPatch(r: ReviewState, parsed: ParsedProfile | null, 
     const skills = splitList(byKey.get('skills')!)
     if (skills.length) patch.skills = skills
   }
-  if (byKey.has('education')) {
-    const entries = parsed?.education?.value ?? []
-    if (entries.length) {
-      patch.education = entries.map((e) => ({
-        school: e.school,
-        degree: e.degree ?? '',
-        period: e.endYear ? String(e.endYear) : e.startYear ? String(e.startYear) : '',
-        detail: '',
-      }))
-    }
+  const education = checkedValues<EducationEntry>(r, 'education', parsed?.education?.value)
+  if (education.length) {
+    const current = student.education ?? []
+    const merged = mergeEducation(current, education)
+    if (merged.length !== current.length) patch.education = merged
   }
 
   const experiences = checkedValues<ExperienceGuess>(r, 'experiences', parsed?.experiences?.value)
@@ -313,13 +338,13 @@ export function buildStudentPatch(r: ReviewState, parsed: ParsedProfile | null, 
   if (experiences.length) {
     const merged = mergeExperience(currentExp, experiences)
     if (merged.length !== currentExp.length) patch.experience = merged
-  } else if (byKey.has('startDate') && !currentExp.length) {
-    const months = tenureMonths(byKey.get('startDate')!)
-    const years = Math.max(1, Math.round(parseFloat(months) || 0))
+  } else if (!currentExp.length && (byKey.get('startDate') || byKey.get('company'))) {
+    const start = byKey.get('startDate')
+    const years = start ? Math.max(1, Math.round(parseFloat(tenureMonths(start)) || 0)) : 0
     patch.experience = [{
       title: byKey.get('jobTitle') || 'Recent role',
       org: byKey.get('company') || '',
-      period: `${years} yr${years > 1 ? 's' : ''}`,
+      period: years ? `${years} yr${years > 1 ? 's' : ''}` : '',
       desc: '',
     }]
   }

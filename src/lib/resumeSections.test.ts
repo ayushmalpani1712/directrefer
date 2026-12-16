@@ -107,6 +107,12 @@ describe('detectAndParse', () => {
 describe('merge helpers', () => {
   const jobs = parseResumeSections(FIXTURE).experiences!.value
 
+  it('mergeExperience tolerates legacy rows missing an org or title', () => {
+    const legacy = [{ title: 'Dev' } as never, { org: 'Acme' } as never]
+    const merged = mergeExperience(legacy, [{ title: 'Dev', org: '', period: '', desc: '' }, { title: 'SRE', org: 'Acme', period: '', desc: '' }])
+    expect(merged).toHaveLength(3)
+  })
+
   it('mergeExperience skips duplicates', () => {
     const existing = [{ title: 'software engineer', org: 'ACME CORP', period: '', desc: '' }]
     expect(mergeExperience(existing, jobs)).toHaveLength(2)

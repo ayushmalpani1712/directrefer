@@ -541,7 +541,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved }: SmartFil
                       {assist && <WritingAssist value={f.value} onApply={(v) => updateFields(f.key, { value: v })} />}
                     </div>
                   </div>
-                  {f.key === 'summary' || f.key === 'education' ? (
+                  {f.key === 'summary' ? (
                     <Textarea
                       id={`sf-field-${f.key}`}
                       value={f.value}
