@@ -2,7 +2,7 @@
 import path from "path"
 import react from "@vitejs/plugin-react"
 import { defineConfig, loadEnv, type Plugin } from "vite"
-import { readFileSync, writeFileSync, existsSync } from "fs"
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, createReadStream } from "fs"
 import { buildSitemap, sitemapEntries, type ProfileRow } from "./src/lib/sitemap"
 
 function serviceWorkerBuildId(): Plugin {
@@ -18,6 +18,43 @@ function serviceWorkerBuildId(): Plugin {
       const file = path.join(outDir, "sw.js")
       if (!existsSync(file)) return
       writeFileSync(file, readFileSync(file, "utf8").replaceAll("__BUILD_ID__", id))
+    },
+  }
+}
+
+const OCR_FILES: Record<string, string> = {
+  "worker.min.js": "node_modules/tesseract.js/dist/worker.min.js",
+  "tesseract-core-lstm.wasm.js": "node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js",
+  "tesseract-core-simd-lstm.wasm.js": "node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js",
+  "tesseract-core-relaxedsimd-lstm.wasm.js": "node_modules/tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js",
+  "eng.traineddata.gz": "node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz",
+}
+
+function ocrAssets(): Plugin {
+  let outDir = "dist"
+  let root = process.cwd()
+  let isBuild = false
+  return {
+    name: "ocr-assets",
+    configResolved(config) {
+      root = config.root
+      isBuild = config.command === "build"
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const name = req.url?.startsWith("/ocr/") ? req.url.slice(5).split("?")[0] : ""
+        const src = OCR_FILES[name]
+        if (!src) return next()
+        res.setHeader("Content-Type", name.endsWith(".js") ? "text/javascript" : "application/octet-stream")
+        createReadStream(path.resolve(root, src)).pipe(res)
+      })
+    },
+    closeBundle() {
+      if (!isBuild) return
+      const dir = path.join(outDir, "ocr")
+      mkdirSync(dir, { recursive: true })
+      for (const [name, src] of Object.entries(OCR_FILES)) copyFileSync(path.resolve(root, src), path.join(dir, name))
     },
   }
 }
@@ -62,7 +99,7 @@ function sitemap(mode: string): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  const plugins = [react(), serviceWorkerBuildId(), sitemap(mode)]
+  const plugins = [react(), serviceWorkerBuildId(), sitemap(mode), ocrAssets()]
 
   return {
     plugins,
