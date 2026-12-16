@@ -297,7 +297,7 @@ describe('SmartFill', () => {
     }, { timeout: 1500 })
   })
 
-  it('professional: saves phone, then the referral step pre-fills open positions', async () => {
+  it('professional: never offers or saves an imported phone, then the referral step pre-fills open positions', async () => {
     setApp('professional')
     const onSaved = vi.fn()
     render(<SmartFill open onOpenChange={vi.fn()} onSaved={onSaved} />)
@@ -308,7 +308,8 @@ describe('SmartFill', () => {
       summary: { value: 'I build payments systems', confidence: 'high' },
       experiences: { value: [{ title: 'Intern', org: 'Beta', period: '2019', desc: '' }], confidence: 'high' },
     })
-    expect(screen.getByText('Phone')).toBeInTheDocument()
+    expect(screen.queryByText('Phone')).toBeNull()
+    expect(screen.queryByDisplayValue('+91 98765 43210')).toBeNull()
     expect(screen.queryByRole('checkbox', { name: /Intern · Beta/ })).toBeNull()
     await ui.click(screen.getByRole('checkbox', { name: ACCURACY }))
     await ui.click(screen.getByRole('button', { name: 'Save' }))
@@ -317,7 +318,6 @@ describe('SmartFill', () => {
     await waitFor(() => expect(updateProfessional).toHaveBeenCalledTimes(1))
     expect(updateProfessional.mock.calls[0]).toEqual(['u1', {
       designation: 'Staff engineer',
-      phone: '+91 98765 43210',
       bio: 'I build payments systems',
     }])
     expect(onSaved).not.toHaveBeenCalled()

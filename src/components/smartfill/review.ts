@@ -47,14 +47,13 @@ export interface ExistingValues {
   skills: string
   location: string
   startDate: string
-  phone: string
 }
 
 export const NO_RESULT_MESSAGE =
   "We couldn't find profile details in that. Try pasting the text, or fill it in yourself."
 
 const EMPTY_EXISTING: ExistingValues = {
-  name: '', company: '', jobTitle: '', summary: '', skills: '', location: '', startDate: '', phone: '',
+  name: '', company: '', jobTitle: '', summary: '', skills: '', location: '', startDate: '',
 }
 
 export function tenureMonths(start: string, end = ''): string {
@@ -84,7 +83,6 @@ export function existingValuesFor(
       summary: professional?.bio ?? '',
       skills: (professional?.skills ?? []).join(', '),
       location: professional?.location ?? '',
-      phone: professional?.phone ?? '',
     }
   }
   if (role === 'recruiter') return { ...EMPTY_EXISTING }
@@ -188,7 +186,6 @@ export function buildReview(parsed: ParsedProfile, ctx: BuildContext): ReviewSta
   push('company', role === 'student' ? 'Current company' : 'Company', companyValue, companyConfidence)
   if (role === 'professional') {
     push('summary', 'About / summary', parsed.summary?.value, parsed.summary?.confidence)
-    push('phone', 'Phone', parsed.phone?.value, parsed.phone?.confidence)
   }
   push('location', 'Location', parsed.location?.value, parsed.location?.confidence)
   push('skills', 'Skills', parsed.skills?.value.join(', '), parsed.skills?.confidence)
@@ -345,7 +342,6 @@ export function buildProfessionalPatch(r: ReviewState): Partial<Professional> {
   if (byKey.get('jobTitle')) patch.designation = byKey.get('jobTitle')
   if (byKey.get('summary')) patch.bio = byKey.get('summary')
   if (byKey.get('location')) patch.location = byKey.get('location')
-  if (byKey.get('phone')) patch.phone = byKey.get('phone')
   if (byKey.has('skills')) {
     const skills = splitList(byKey.get('skills')!)
     if (skills.length) patch.skills = skills
