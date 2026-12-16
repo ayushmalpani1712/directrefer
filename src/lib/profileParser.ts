@@ -1,5 +1,6 @@
 import { MAX_PARSE_CHARS, parseResumeSections } from '@/lib/resumeSections'
 import { normalizeResumeText } from '@/lib/resumeNormalize'
+import type { Language } from '@/lib/resumeLists'
 import type { ExperienceGuess, ProjectGuess } from '@/lib/resumeSections'
 
 export type Confidence = 'high' | 'low'
@@ -36,6 +37,7 @@ export interface ParsedProfile {
   projects?: FieldGuess<ProjectGuess[]>
   achievements?: FieldGuess<string[]>
   phone?: FieldGuess
+  languages?: FieldGuess<Language[]>
 }
 
 const MONTHS: Record<string, number> = {
@@ -49,6 +51,7 @@ const STOP_TITLES = new Set([
   'experience', 'education', 'top skills', 'skills', 'summary', 'about',
   'contact', 'recommendations', 'licenses & certifications', 'courses',
   'projects', 'volunteer experience', 'publications', 'honors & awards',
+  'languages', 'certifications', 'honors-awards',
 ])
 
 const COMPANY_SUFFIXES = [
@@ -278,7 +281,17 @@ export function parseLinkedInPdfText(rawText: string): ParsedProfile {
   const profile: ParsedProfile = { source: 'linkedin-pdf' }
   if (email) profile.contactEmail = email
 
-  const head = nonEmpty.slice(0, 8)
+  const mainHeading = trimmed.findIndex((l) => /^(summary|about|experience)$/i.test(l))
+  const headerBlock: string[] = []
+  if (mainHeading > 0) {
+    let i = mainHeading - 1
+    while (i >= 0 && !trimmed[i]) i--
+    while (i >= 0 && trimmed[i] && !STOP_TITLES.has(trimmed[i].toLowerCase())) headerBlock.unshift(trimmed[i--])
+  }
+  const blockName = headerBlock[0]
+  const blockNameOk =
+    !!blockName && blockName.length >= 3 && blockName.length <= 60 && /^[A-Za-z][A-Za-z .'’-]+$/.test(blockName)
+  const head = blockNameOk ? [blockName] : nonEmpty.slice(0, 8)
   const nameCandidate = head.find(
     (l) =>
       l.length >= 3 &&
@@ -293,6 +306,11 @@ export function parseLinkedInPdfText(rawText: string): ParsedProfile {
   if (contactLocation) {
     profile.location = { value: contactLocation, confidence: 'low' }
   }
+  if (blockNameOk && headerBlock[1] && !EMAIL_RE.test(headerBlock[1])) {
+    profile.headline = { value: headerBlock[1], confidence: 'low' }
+  }
+  const blockPlace = blockNameOk ? headerBlock.slice(2).find((l) => /^[A-Za-z .'-]+,\s*[A-Za-z .,'-]+$/.test(l)) : undefined
+  if (blockPlace) profile.location = { value: blockPlace, confidence: 'low' }
 
   const headlineIdx = trimmed.findIndex(
     (l, i) =>
@@ -302,7 +320,7 @@ export function parseLinkedInPdfText(rawText: string): ParsedProfile {
       !/\d{4}/.test(l) &&
       !STOP_TITLES.has(l.toLowerCase()),
   )
-  if (headlineIdx >= 0) {
+  if (headlineIdx >= 0 && !profile.headline) {
     profile.headline = { value: trimmed[headlineIdx], confidence: 'low' }
   }
 
@@ -368,9 +386,11 @@ export function parseLinkedInPdfText(rawText: string): ParsedProfile {
       const rangeLine = lines.find((l) => isMonthYearLine(l))
       const range = rangeLine ? parseDateRange(rangeLine) : null
       const yearLine = lines.find((l) => /^\d{4}\s*(?:–|-|—)?\s*\d{0,4}$/.test(l))
-      const years = yearLine?.match(/(\d{4})\s*(?:–|-|—)?\s*(\d{4})?/)
+      const parenYears = lines.map((l) => l.match(/\((\d{4})\s*(?:–|-|—)?\s*(\d{4})?\)/)).find(Boolean)
+      const years = yearLine?.match(/(\d{4})\s*(?:–|-|—)?\s*(\d{4})?/) ?? parenYears
       const school = lines[0]
-      const degree = lines.slice(1).find((l) => l !== rangeLine && l !== yearLine)
+      const degreeLine = lines.slice(1).find((l) => l !== rangeLine && l !== yearLine)
+      const degree = degreeLine?.replace(/\s*[·•]?\s*\(\d{4}\s*(?:–|-|—)?\s*\d{0,4}\)\s*$/, '').trim() || undefined
       const entry: EducationEntry = { school }
       if (degree) entry.degree = degree
       if (range?.start?.year && range.start.year < 9000) entry.startYear = range.start.year
@@ -512,7 +532,7 @@ export function detectAndParse(text: string): ParsedProfile {
     const sections = parseResumeSections(trimmed, { layout: 'linkedin' })
     const out: ParsedProfile = { ...linkedin, ...sections }
     for (const key of SECTION_FALLBACK_KEYS) {
-      const own = linkedin[key]
+      const own = key === 'skills' ? sections.skills ?? linkedin.skills : linkedin[key]
       ;(out as unknown as Record<string, unknown>)[key] = own ?? sections[key]
       if (out[key] === undefined) delete out[key]
     }

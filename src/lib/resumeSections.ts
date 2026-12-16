@@ -1,4 +1,5 @@
 import type { EducationEntry, FieldGuess, ParsedProfile } from '@/lib/profileParser'
+import { parseLanguageItems, splitCertifications, type Language } from '@/lib/resumeLists'
 
 export const MAX_PARSE_CHARS = 50_000
 
@@ -15,7 +16,7 @@ export interface ProjectGuess {
   tags: string[]
 }
 
-type SectionKey = 'experience' | 'certifications' | 'projects' | 'achievements' | 'skills' | 'education' | 'summary'
+type SectionKey = 'experience' | 'certifications' | 'projects' | 'achievements' | 'skills' | 'education' | 'summary' | 'languages'
 
 const HEADINGS: Record<SectionKey, string[]> = {
   experience: [
@@ -30,8 +31,9 @@ const HEADINGS: Record<SectionKey, string[]> = {
   projects: ['projects', 'academic projects', 'personal projects', 'key projects', 'project work', 'side projects', 'selected projects'],
   achievements: [
     'achievements', 'awards', 'honors & awards', 'accomplishments', 'awards & achievements',
-    'achievements & awards', 'honors', 'honours', 'awards & honors', 'key achievements',
+    'achievements & awards', 'honors', 'honours', 'awards & honors', 'key achievements', 'honors-awards',
   ],
+  languages: ['languages', 'languages known', 'spoken languages', 'language proficiency', 'language skills'],
   skills: [
     'skills', 'top skills', 'technical skills', 'key skills', 'core skills', 'core competencies',
     'skills & tools', 'tools & technologies', 'technologies', 'skill set', 'skillset', 'competencies',
@@ -41,7 +43,7 @@ const HEADINGS: Record<SectionKey, string[]> = {
 }
 
 const OTHER_HEADINGS = [
-  'contact', 'contact information', 'personal details', 'personal information', 'languages',
+  'contact', 'contact information', 'personal details', 'personal information',
   'courses', 'coursework', 'relevant coursework', 'publications', 'volunteer experience', 'volunteering',
   'recommendations', 'interests', 'hobbies', 'hobbies & interests', 'references', 'declaration',
   'positions of responsibility', 'extracurricular activities', 'extra curricular activities', 'links',
@@ -81,11 +83,22 @@ function headingOf(line: string): SectionKey | 'other' | null {
 
 const INLINE_HEADING_RE = /^([^:]{3,40}):\s*(.+)$/
 
-function splitSections(lines: string[]): { sections: Partial<Record<SectionKey, string[]>>; firstHeading: number } {
+const LIST_SECTIONS = new Set<SectionKey>(['skills', 'languages', 'certifications', 'achievements'])
+const PAGE_FOOTER = /^page \d+ of \d+$/i
+
+function splitSections(
+  lines: string[],
+  linkedin = false,
+): { sections: Partial<Record<SectionKey, string[]>>; firstHeading: number } {
   const out: Partial<Record<SectionKey, string[]>> = {}
   let current: SectionKey | null = null
   let firstHeading = -1
   lines.forEach((line, i) => {
+    if (PAGE_FOOTER.test(line.trim())) return
+    if (linkedin && !line.trim() && current && LIST_SECTIONS.has(current)) {
+      current = null
+      return
+    }
     const h = headingOf(line)
     if (h) {
       if (firstHeading < 0) firstHeading = i
@@ -241,6 +254,20 @@ function findPhone(text: string): FieldGuess | undefined {
 
 const SKILL_LABEL_RE = /^[^:]{2,30}:\s*/
 
+const LANGUAGE_LABEL_RE = /^(?:spoken\s+)?languages?(?:\s+known)?\s*:\s*(.+)$/i
+
+function pullSpokenLanguages(lines: string[]): { rest: string[]; languages: Language[] } {
+  const rest: string[] = []
+  const languages: Language[] = []
+  for (const raw of lines) {
+    const m = stripBullet(raw).match(LANGUAGE_LABEL_RE)
+    const found = m ? parseLanguageItems([m[1]]) : []
+    if (found.length) languages.push(...found)
+    else rest.push(raw)
+  }
+  return { rest, languages }
+}
+
 function parseSkills(lines: string[]): string[] {
   const seen = new Set<string>()
   const out: string[] = []
@@ -325,13 +352,13 @@ function parseHeader(lines: string[]): { fullName?: string; headline?: string } 
 export type ResumeSections = Pick<
   ParsedProfile,
   | 'experiences' | 'certifications' | 'projects' | 'achievements' | 'phone'
-  | 'skills' | 'education' | 'summary' | 'fullName' | 'jobTitle'
+  | 'skills' | 'education' | 'summary' | 'fullName' | 'jobTitle' | 'languages'
 >
 
 export function parseResumeSections(text: string, opts?: { layout?: 'linkedin' | 'plain' }): ResumeSections {
   const out: ResumeSections = {}
   const lines = text.slice(0, MAX_PARSE_CHARS).replace(/\r/g, '').split('\n')
-  const { sections, firstHeading } = splitSections(lines)
+  const { sections, firstHeading } = splitSections(lines, opts?.layout === 'linkedin')
 
   if (firstHeading > 0) {
     const header = parseHeader(lines.slice(0, firstHeading))
@@ -342,9 +369,26 @@ export function parseResumeSections(text: string, opts?: { layout?: 'linkedin' |
     const v = nonEmpty(sections.summary).map(stripBullet).join(' ').slice(0, 900)
     if (v) out.summary = { value: v, confidence: 'high' }
   }
+  const languages: Language[] = []
+  const skillLines: string[] = []
   if (sections.skills) {
-    const v = parseSkills(sections.skills)
+    const pulled = pullSpokenLanguages(sections.skills)
+    languages.push(...pulled.languages)
+    skillLines.push(...pulled.rest)
+  }
+  if (sections.languages) {
+    const found = parseLanguageItems(sections.languages)
+    if (found.length) languages.push(...found)
+    else skillLines.push(...sections.languages)
+  }
+  if (skillLines.length) {
+    const v = parseSkills(skillLines)
     if (v.length) out.skills = { value: v, confidence: 'high' }
+  }
+  if (languages.length) {
+    const seen = new Set<string>()
+    const unique = languages.filter((l) => (seen.has(l.name.toLowerCase()) ? false : (seen.add(l.name.toLowerCase()), true)))
+    out.languages = { value: unique, confidence: 'high' }
   }
   if (sections.education) {
     const v = parseEducation(sections.education)
@@ -356,7 +400,7 @@ export function parseResumeSections(text: string, opts?: { layout?: 'linkedin' |
     if (jobs.length) out.experiences = { value: jobs.slice(0, 15), confidence: 'high' }
   }
   if (sections.certifications) {
-    const v = parseList(sections.certifications)
+    const v = splitCertifications(sections.certifications)
     if (v.length) out.certifications = { value: v, confidence: 'high' }
   }
   if (sections.projects) {
