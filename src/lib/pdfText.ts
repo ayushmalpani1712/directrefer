@@ -1,4 +1,6 @@
-const MAX_BYTES = 10 * 1024 * 1024
+export const MAX_RESUME_BYTES = 10 * 1024 * 1024
+export const UNREADABLE_MESSAGE = "Couldn't read that. Add it manually or try another file."
+export const TOO_LARGE_MESSAGE = 'File is larger than 10 MB. Try a smaller export or paste the text instead.'
 const ALLOWED_TYPES = ['application/pdf']
 const ALLOWED_EXT = ['.pdf']
 
@@ -11,10 +13,10 @@ export function validatePdfFile(file: File): { ok: true } | { ok: false; reason:
   const extOk = ALLOWED_EXT.some((ext) => name.endsWith(ext))
   const typeOk = ALLOWED_TYPES.includes(file.type) || (file.type === '' && extOk)
   if (!extOk && !typeOk) {
-    return { ok: false, reason: 'wrong-type', message: "Couldn't read that. Add it manually or try another file." }
+    return { ok: false, reason: 'wrong-type', message: UNREADABLE_MESSAGE }
   }
-  if (file.size > MAX_BYTES) {
-    return { ok: false, reason: 'too-large', message: 'File is larger than 10 MB. Try a smaller export or paste the text instead.' }
+  if (file.size > MAX_RESUME_BYTES) {
+    return { ok: false, reason: 'too-large', message: TOO_LARGE_MESSAGE }
   }
   return { ok: true }
 }
@@ -47,7 +49,7 @@ export async function extractPdfText(file: File): Promise<PdfExtractResult> {
       return {
         ok: false,
         reason: 'no-text',
-        message: "Couldn't read that. Add it manually or try another file.",
+        message: UNREADABLE_MESSAGE,
       }
     }
     return { ok: true, text: cleaned, pages: doc.numPages }
@@ -55,7 +57,7 @@ export async function extractPdfText(file: File): Promise<PdfExtractResult> {
     return {
       ok: false,
       reason: 'unreadable',
-      message: "Couldn't read that. Add it manually or try another file.",
+      message: UNREADABLE_MESSAGE,
     }
   }
 }
