@@ -9,6 +9,7 @@ import {
   ShieldCheck, Wrench, X, Palette, Eye, EyeOff,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
 import { ProgressiveChips } from '@/components/ProgressiveChips'
 import { Button } from '@/components/ui/button'
 import { ExpandableText, StatGrid, StatTile } from '@/components/ds'
@@ -561,6 +562,8 @@ export default function ProfessionalProfile() {
               <button type="button" onClick={startHeaderEdit} className="text-sm text-muted-foreground hover:text-foreground">Add where you work. <span className="text-primary">Edit profile</span></button>
             )}
           </ProfileSection>
+
+          <OtherRoleLanguagesCard role="professional" userId={user?.id} />
 
           <ProfileSection title="Links">
             <ul className="space-y-2 text-sm">

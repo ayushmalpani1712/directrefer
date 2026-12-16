@@ -43,6 +43,7 @@ vi.mock('@/components/ProfileImportButton', () => ({
   },
 }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('@/hooks/useOtherRoleLanguages', () => ({ useOtherRoleLanguages: () => ({ checked: true, available: false, items: [], save: vi.fn() }) }))
 
 import RecruiterProfile from '@/pages/RecruiterProfile'
 

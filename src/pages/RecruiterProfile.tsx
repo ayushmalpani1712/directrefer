@@ -7,6 +7,7 @@ import {
   Briefcase, Check, Clock, Globe, Heart, Info, Linkedin, MapPin, Pencil, Plus, Trophy, Users, X, Palette,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
 import { ProgressiveChips } from '@/components/ProgressiveChips'
 import { Button } from '@/components/ui/button'
 import { cn, getBannerStyle } from '@/lib/utils'
@@ -430,6 +431,8 @@ export default function RecruiterProfile() {
               </li>
             </ul>
           </ProfileSection>
+
+          <OtherRoleLanguagesCard role="recruiter" userId={user?.id} />
 
           <ProfileSection title="Office locations" icon={<MapPin className="h-4 w-4 text-primary" />} action={editAction('locations', () => setEditLocations(locations.join(', ')), 'Edit office locations')}>
             {editingCard === 'locations' ? (

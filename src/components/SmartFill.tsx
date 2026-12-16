@@ -14,6 +14,7 @@ import {
   buildRecruiterPatch,
   buildReview,
   buildStudentPatch,
+  buildLanguagesPatch,
   existingValuesFor,
   formatResumeSize,
   isEmptyReview,
@@ -34,6 +35,7 @@ import { MAX_PARSE_CHARS } from '@/lib/resumeSections'
 import { clearDraft, loadDraft, saveDraft, type ImportDraft, type ImportMode } from '@/lib/importDraft'
 import { updateUserProfile, uploadResume } from '@/lib/db'
 import { linkedInProfileUrl } from '@/lib/linkedinUrl'
+import { useOtherRoleLanguages } from '@/hooks/useOtherRoleLanguages'
 import { suggestCompanyFromEmail, type CompanySuggestion } from '@/lib/companyGuess'
 import { useCompanies } from '@/hooks/useQueryHooks'
 import { useApp } from '@/context/AppContext'
@@ -98,6 +100,8 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
 
   const appRole = (role === 'admin' ? 'student' : role) as Role
   const userId = user?.id
+
+  const otherLanguages = useOtherRoleLanguages(open && appRole !== 'student' ? appRole : null, userId)
 
   const professional = useMemo(
     () => professionals.find((p) => p.id === userId),
@@ -203,7 +207,8 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
       if (m) parsed = { ...parsed, company: { value: m.name, confidence: m.exact ? 'high' : 'low' } }
     }
     parsedRef.current = parsed
-    const ok = openReview(buildReview(parsed, { role: appRole, existing: existingValues, student, suggestion }))
+    const languages = appRole === 'student' ? undefined : otherLanguages.available ? otherLanguages.items : null
+    const ok = openReview(buildReview(parsed, { role: appRole, existing: existingValues, student, suggestion, languages }))
     if (ok && file && appRole === 'student') {
       setResumeFile(file)
       setUseAsResume(!student?.resumeFile)
@@ -326,6 +331,15 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
     return true
   }
 
+  const saveOtherLanguages = async (r: ReviewState) => {
+    if (!otherLanguages.available) return false
+    const next = buildLanguagesPatch(r, parsedRef.current, otherLanguages.items)
+    if (!next) return false
+    if (await otherLanguages.save(next)) return true
+    toast.error('Your details were saved, but your languages could not be saved. Add them on your profile.')
+    return false
+  }
+
   const confirmSave = async () => {
     if (!review || !userId || !accurate) return
     setBusy(true)
@@ -336,6 +350,9 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
         if (Object.keys(patch).length) {
           const ok = await updateProfessional(userId, patch)
           if (!ok) throw new Error('save failed')
+        }
+        const langsSaved = await saveOtherLanguages(review)
+        if (Object.keys(patch).length || langsSaved) {
           finishSaved()
           toast.success('Profile updated')
         } else {
@@ -375,6 +392,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
           await Promise.resolve(updateRecruiter(patch))
           finishSaved()
         }
+        if ((await saveOtherLanguages(review)) && !Object.keys(patch).length) finishSaved()
       }
       toast.success('Profile updated')
       handleClose(false)

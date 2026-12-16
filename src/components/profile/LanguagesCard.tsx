@@ -5,6 +5,8 @@ import { ProfileSection, editInputClass } from '@/components/profile/ProfileShel
 import { LanguageTags } from '@/components/profile/ProfileLists'
 import { formatLanguage, parseStoredLanguage, type Language } from '@/lib/resumeLists'
 import { cn } from '@/lib/utils'
+import { toast } from 'sonner'
+import { useOtherRoleLanguages } from '@/hooks/useOtherRoleLanguages'
 
 const LEVELS = ['Native', 'Fluent', 'Professional', 'Conversational', 'Basic']
 
@@ -116,5 +118,21 @@ export function LanguagesCard({
         <LanguageTags items={items} empty={<p className="text-sm text-muted-foreground">Add the languages you speak.</p>} />
       )}
     </ProfileSection>
+  )
+}
+
+export function OtherRoleLanguagesCard({ role, userId }: { role: 'professional' | 'recruiter'; userId: string | undefined }) {
+  const { available, items, save } = useOtherRoleLanguages(role, userId)
+  if (!available) return null
+  return (
+    <LanguagesCard
+      items={items}
+      onSave={async (next) => {
+        const ok = await save(next)
+        if (ok) toast.success('Languages updated')
+        else toast.error("Couldn't save your languages. Try again.")
+        return ok
+      }}
+    />
   )
 }

@@ -76,6 +76,7 @@ vi.mock('@/lib/db', async (orig) => {
 vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }))
 vi.mock('@/lib/notificationRetry', () => ({ startRetryScheduler: () => undefined }))
 vi.mock('@/hooks/useQueryHooks', () => ({ useCompanies: () => ({ data: [] }) }))
+vi.mock('@/hooks/useOtherRoleLanguages', () => ({ useOtherRoleLanguages: () => ({ checked: true, available: false, items: [], save: vi.fn() }) }))
 vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn() }) }))
 vi.mock('@/lib/profileParser', async (orig) => {
   const actual = await orig<typeof import('@/lib/profileParser')>()

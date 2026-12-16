@@ -1,7 +1,12 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { LanguagesCard } from '@/components/profile/LanguagesCard'
+const langs = vi.hoisted(() => ({ state: { checked: true, available: false, items: [] as string[], save: vi.fn() } }))
+vi.mock('@/hooks/useOtherRoleLanguages', () => ({ useOtherRoleLanguages: () => langs.state }))
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+
+import { LanguagesCard, OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
+import { toast } from 'sonner'
 
 describe('LanguagesCard', () => {
   it('shows language tags and no edit button for visitors', () => {
@@ -52,5 +57,34 @@ describe('LanguagesCard', () => {
   it('shows a prompt when empty for the owner', () => {
     render(<LanguagesCard items={[]} onSave={vi.fn()} />)
     expect(screen.getByText('Add the languages you speak.')).toBeInTheDocument()
+  })
+})
+
+describe('OtherRoleLanguagesCard', () => {
+  it('shows nothing until the profile can store languages', () => {
+    langs.state = { checked: true, available: false, items: [], save: vi.fn() }
+    const { container } = render(<OtherRoleLanguagesCard role="professional" userId="u1" />)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('shows and saves languages once available', async () => {
+    const save = vi.fn().mockResolvedValue(true)
+    langs.state = { checked: true, available: true, items: ['English — Fluent'], save }
+    const ui = userEvent.setup()
+    render(<OtherRoleLanguagesCard role="recruiter" userId="u1" />)
+    expect(screen.getByRole('listitem')).toHaveTextContent('English — Fluent')
+    await ui.click(screen.getByRole('button', { name: 'Edit languages' }))
+    await ui.click(screen.getByRole('button', { name: 'Save' }))
+    expect(save).toHaveBeenCalledWith(['English — Fluent'])
+    expect(toast.success).toHaveBeenCalledWith('Languages updated')
+  })
+
+  it('says so when saving fails', async () => {
+    langs.state = { checked: true, available: true, items: ['English'], save: vi.fn().mockResolvedValue(false) }
+    const ui = userEvent.setup()
+    render(<OtherRoleLanguagesCard role="recruiter" userId="u1" />)
+    await ui.click(screen.getByRole('button', { name: 'Edit languages' }))
+    await ui.click(screen.getByRole('button', { name: 'Save' }))
+    expect(toast.error).toHaveBeenCalledWith("Couldn't save your languages. Try again.")
   })
 })

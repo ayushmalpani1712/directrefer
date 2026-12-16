@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   uploadResume: vi.fn(),
   ocrPdf: vi.fn(),
   updateUserProfile: vi.fn(),
+  langs: { checked: true, available: false, items: [] as string[], save: vi.fn() },
   app: {} as Record<string, unknown>,
 }))
 
@@ -34,6 +35,7 @@ vi.mock('@/context/AppContext', () => ({ useApp: () => mocks.app }))
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1', email: 'ada@example.com' } }) }))
 vi.mock('@/hooks/useQueryHooks', () => ({ useCompanies: () => ({ data: [] }) }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('@/hooks/useOtherRoleLanguages', () => ({ useOtherRoleLanguages: () => mocks.langs }))
 
 import { SmartFill } from '@/components/SmartFill'
 import { saveDraft, loadDraft } from '@/lib/importDraft'
@@ -114,6 +116,7 @@ describe('SmartFill', () => {
     vi.mocked(toast.success).mockClear()
     vi.mocked(toast.error).mockClear()
     setApp('student')
+    mocks.langs = { checked: true, available: false, items: [], save: vi.fn() }
   })
   afterEach(() => vi.useRealTimers())
 
@@ -598,6 +601,49 @@ describe('SmartFill', () => {
       const click = vi.spyOn(input, 'click')
       await ui.click(screen.getByRole('button', { name: 'Upload LinkedIn PDF' }))
       expect(click).toHaveBeenCalled()
+    })
+  })
+
+  describe('languages for professionals and recruiters', () => {
+    const withLangs: ParsedProfile = {
+      source: 'text',
+      fullName: { value: 'Grace Hopper', confidence: 'high' },
+      languages: { value: [{ name: 'English', proficiency: 'Professional' }, { name: 'Hindi', proficiency: 'Native' }], confidence: 'high' },
+    }
+
+    it('offers and saves languages once the profile can store them', async () => {
+      setApp('professional')
+      const save = vi.fn().mockResolvedValue(true)
+      mocks.langs = { checked: true, available: true, items: ['Hindi'], save }
+      render(<SmartFill open onOpenChange={vi.fn()} />)
+      const ui = await parsePasted(withLangs)
+      expect(screen.getByText('English — Professional')).toBeInTheDocument()
+      await ui.click(screen.getByRole('checkbox', { name: ACCURACY }))
+      await ui.click(screen.getByRole('button', { name: 'Save' }))
+      await waitFor(() => expect(save).toHaveBeenCalledWith(['Hindi', 'English — Professional']))
+      const calls = vi.mocked(mocks.app.updateProfessional as (id: string, p: object) => Promise<boolean>).mock.calls
+      expect(calls.every(([, patch]) => !('languages' in patch))).toBe(true)
+      expect(toast.success).toHaveBeenCalledWith('Profile updated')
+    })
+
+    it('leaves languages out while the profile cannot store them', async () => {
+      setApp('recruiter')
+      render(<SmartFill open onOpenChange={vi.fn()} />)
+      await parsePasted(withLangs)
+      expect(screen.queryByText('English — Professional')).toBeNull()
+      expect(mocks.langs.save).not.toHaveBeenCalled()
+    })
+
+    it('keeps the other details when only the languages fail to save', async () => {
+      setApp('recruiter')
+      const save = vi.fn().mockResolvedValue(false)
+      mocks.langs = { checked: true, available: true, items: [], save }
+      render(<SmartFill open onOpenChange={vi.fn()} />)
+      const ui = await parsePasted({ ...withLangs, company: { value: 'Initech', confidence: 'high' } })
+      await ui.click(screen.getByRole('checkbox', { name: ACCURACY }))
+      await ui.click(screen.getByRole('button', { name: 'Save' }))
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Your details were saved, but your languages could not be saved. Add them on your profile.'))
+      expect(mocks.app.updateRecruiter).toHaveBeenCalled()
     })
   })
 })
