@@ -139,7 +139,7 @@ export default function Applications() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <TabsList className="w-full justify-start overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-auto">
+          <TabsList className="w-full justify-start overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-fit">
             {STATUS_TABS.map((tab) => (
               <TabsTrigger key={tab.key} value={tab.key} className="whitespace-nowrap shrink-0 px-2.5 py-2 text-[11px] sm:px-4 sm:py-2.5 sm:text-xs">
                 {tab.label}

@@ -19,8 +19,6 @@ import { JobIllustration } from '@/components/illustrations'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/lib/utils'
-import { useIsMobile } from '@/hooks/use-mobile'
-import { MobileTabs } from '@/components/mobile'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { supabase } from '@/lib/supabase'
@@ -158,7 +156,8 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
         <select
           value={selectedJobId}
           onChange={(e) => setSelectedJobId(e.target.value)}
-          className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
+          aria-label="Select a job"
+          className="min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm sm:min-h-0 sm:w-auto"
         >
           <option value="">Select a job…</option>
           {jobs.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}
@@ -181,16 +180,16 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
       ) : (
         <>
           {selectedAppIds.size > 0 && (
-            <div className="flex items-center gap-2 rounded-lg border border-primary/25 bg-primary/5 p-2.5">
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/25 bg-primary/5 p-2.5">
               <span className="text-xs font-medium text-primary">{selectedAppIds.size} selected</span>
-              <div className="ml-auto flex gap-1.5">
-                <Button size="sm" variant="outline" className="h-7 text-[11px]" onClick={() => setBulkConfirmAction('shortlist')}>
+              <div className="ml-auto flex flex-wrap gap-1.5">
+                <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7" onClick={() => setBulkConfirmAction('shortlist')}>
                   <CheckSquare className="mr-1 h-3 w-3" /> Shortlist All
                 </Button>
-                <Button size="sm" variant="outline" className="h-7 text-[11px] text-rose-600 border-rose-500/30" onClick={() => setBulkConfirmAction('reject')}>
+                <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7 text-rose-600 border-rose-500/30" onClick={() => setBulkConfirmAction('reject')}>
                   <Trash2 className="mr-1 h-3 w-3" /> Reject All
                 </Button>
-                <Button size="sm" variant="outline" className="h-7 text-[11px]" onClick={() => setBulkConfirmAction('export')}>
+                <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7" onClick={() => setBulkConfirmAction('export')}>
                   <FileText className="mr-1 h-3 w-3" /> Export
                 </Button>
               </div>
@@ -199,15 +198,15 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
 
           <div className="space-y-2">
             <div className="flex items-center gap-3 px-1">
-              <button onClick={toggleSelectAll} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
+              <button onClick={toggleSelectAll} aria-label={allSelected ? 'Deselect all applications' : 'Select all applications'} className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground transition-colors sm:m-0 sm:h-auto sm:w-auto">
                 {allSelected ? <CheckSquare className="h-4 w-4 text-primary" /> : <Square className="h-4 w-4" />}
               </button>
               <span className="text-xs text-muted-foreground">{allSelected ? 'Deselect all' : 'Select all'}</span>
             </div>
             {applications.map((app) => (
               <Card key={app.id} className={cn('transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm', selectedAppIds.has(app.id) && 'border-primary/30 bg-primary/[0.02]')}>
-                <CardContent className="flex items-center gap-4 p-4">
-                  <button onClick={() => toggleSelectApp(app.id)} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
+                <CardContent className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap sm:gap-4">
+                  <button onClick={() => toggleSelectApp(app.id)} aria-label={`Select ${app.profiles_job_seeker?.full_name ?? 'application'}`} className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground transition-colors sm:m-0 sm:h-auto sm:w-auto">
                     {selectedAppIds.has(app.id) ? <CheckSquare className="h-4 w-4 text-primary" /> : <Square className="h-4 w-4" />}
                   </button>
                   <GAvatar
@@ -220,29 +219,29 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
                       <span className="text-sm font-semibold">{app.profiles_job_seeker?.full_name ?? 'Unknown'}</span>
                       <StatusBadge status={app.status} size="sm" />
                     </div>
-                    <div className="mt-0.5 text-xs text-muted-foreground">
+                    <div className="mt-0.5 break-all text-xs text-muted-foreground sm:break-normal">
                       {app.profiles_job_seeker?.email} · Applied {new Date(app.submitted_at).toLocaleDateString()}
                     </div>
-                    {app.cover_letter && <p className="mt-1.5 text-xs text-muted-foreground line-clamp-1">{app.cover_letter}</p>}
+                    {app.cover_letter && <p className="mt-1.5 text-xs text-muted-foreground line-clamp-2 sm:line-clamp-1">{app.cover_letter}</p>}
                   </div>
-                  <div className="flex shrink-0 gap-1.5">
+                  <div className="flex w-full shrink-0 flex-wrap justify-end gap-1.5 sm:w-auto">
                     {app.status === 'submitted' && (
-                      <Button size="sm" variant="outline" className="h-7 text-[11px]" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'shortlisted')}>
+                      <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'shortlisted')}>
                         Shortlist
                       </Button>
                     )}
                     {app.status === 'shortlisted' && (
-                      <Button size="sm" variant="outline" className="h-7 text-[11px]" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'interview')}>
+                      <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'interview')}>
                         Interview
                       </Button>
                     )}
                     {app.status === 'interview' && (
-                      <Button size="sm" variant="outline" className="h-7 text-[11px]" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'offered')}>
+                      <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'offered')}>
                         Offer
                       </Button>
                     )}
                     {!['rejected', 'withdrawn', 'offered'].includes(app.status) && (
-                      <Button size="sm" variant="outline" className="h-7 text-[11px] text-rose-600 border-rose-500/30 hover:bg-rose-500/10" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'rejected')}>
+                      <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7 text-rose-600 border-rose-500/30 hover:bg-rose-500/10" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'rejected')}>
                         Reject
                       </Button>
                     )}
@@ -284,11 +283,6 @@ function RecruiterJobsManager() {
   }, [jobs, user, updateJob])
   const [recruiterCompany, setRecruiterCompany] = useState({ name: '', tagline: '', industry: '', size: '', website: '', founded: 0, locations: [] as string[], description: '', benefits: [] as string[], hiringStats: { timeToHire: 0, offerAccept: 0, referralShare: 0, activeJobs: jobs.filter((j) => j.stage === 'Active').length }, responseRate: 0, verified: false })
   const profileLoadedRef = useRef(false)
-  const isMobile = useIsMobile()
-  const [mobileTab, setMobileTab] = useState('postings')
-  const [mobileAppJobId, setMobileAppJobId] = useState('')
-  const [mobileApps, setMobileApps] = useState<Array<{ id: string; status: string; submitted_at: string; cover_letter: string | null; profiles_job_seeker?: { full_name: string; email: string } }>>([])
-  const [mobileAppsLoading, setMobileAppsLoading] = useState(false)
 
   useEffect(() => {
     const loadCompany = async () => {
@@ -327,15 +321,6 @@ function RecruiterJobsManager() {
     }
     loadCompany()
   }, [user])
-
-  useEffect(() => {
-    if (!mobileAppJobId) { setMobileApps([]); return }
-    setMobileAppsLoading(true)
-    import('@/lib/v2/applications').then(({ getJobApplications }) =>
-      getJobApplications(mobileAppJobId).then((apps) => { setMobileApps(apps) })
-    ).catch(() => {})
-      .finally(() => setMobileAppsLoading(false))
-  }, [mobileAppJobId])
 
   const [q, setQ] = useState('')
   const [candidateStages, setCandidateStages] = useState<Record<string, string>>(() => {
@@ -495,298 +480,22 @@ function RecruiterJobsManager() {
 
   if (loading) return <ListSkeleton count={4} />
 
-  if (isMobile) {
-    return (
-      <div className="bg-background">
-        {postingPaused && <PausedNotice action="jobPostings" className="mt-3" />}
-        <div className="flex justify-end pt-3">
-          <Button size="icon" className="h-11 w-11 rounded-full" onClick={() => handlePostJob()} aria-label="Post job" title="Post job">
-            <Plus className="h-5 w-5" aria-hidden="true" />
-          </Button>
-        </div>
-
-        <MobileTabs
-          tabs={[
-            { key: 'postings', label: 'Postings' },
-            { key: 'pipeline', label: 'Pipeline' },
-            { key: 'applications', label: 'Applications' },
-          ]}
-          activeKey={mobileTab}
-          onChange={setMobileTab}
-          className="sticky top-0 z-20 border-b border-border/60 bg-background"
-        />
-
-        {mobileTab === 'postings' && (
-          <div className="py-4 space-y-3">
-            {jobs.filter((j) => {
-              if (j.expires_at && new Date(j.expires_at) < new Date()) return false
-              return j.title.toLowerCase().includes(q.toLowerCase())
-            }).length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border py-12 text-center">
-                <Briefcase className="mx-auto h-10 w-10 text-muted-foreground" />
-                <p className="mt-3 text-sm text-muted-foreground">No job postings yet</p>
-                <Button className="mt-4 rounded-full min-h-11" onClick={() => handlePostJob()}>
-                  <Plus className="mr-1.5 h-4 w-4" /> Post a job
-                </Button>
-              </div>
-            ) : (
-              jobs.filter((j) => {
-                if (j.expires_at && new Date(j.expires_at) < new Date()) return false
-                return j.title.toLowerCase().includes(q.toLowerCase())
-              }).map((j) => (
-                <div key={j.id} className="relative">
-                  <div className="rounded-2xl border border-border/60 bg-card p-4 active:bg-muted/50 transition-colors">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-semibold truncate"><Link to={`/jobs/${j.id}`} className="after:absolute after:inset-0 after:rounded-2xl">{j.title}</Link></h3>
-                          <Badge variant="outline" className={cn(
-                            'shrink-0 text-xs',
-                            j.stage === 'Active' && 'border-emerald-500/25 bg-emerald-500/10 text-emerald-500',
-                            j.stage === 'Paused' && 'border-amber-500/25 bg-amber-500/10 text-amber-500',
-                            j.stage === 'Draft' && 'text-muted-foreground',
-                          )}>{j.stage}</Badge>
-                        </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                          <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {j.location}</span>
-                          <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {j.applicants} applicants</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="relative z-10 mt-3 flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-9 flex-1 text-xs min-h-11"
-                        onClick={() => startEdit(j.id)}
-                      >
-                        <Pencil className="mr-1 h-3.5 w-3.5" /> Edit
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-9 flex-1 text-xs min-h-11"
-                        onClick={() => handlePauseResume(j.id)}
-                      >
-                        {j.stage === 'Active' ? <Pause className="mr-1 h-3.5 w-3.5 text-amber-500" /> : <Play className="mr-1 h-3.5 w-3.5 text-emerald-500" />}
-                        {j.stage === 'Active' ? 'Pause' : j.stage === 'Closed' ? 'Reopen' : j.stage === 'Draft' ? 'Publish' : 'Resume'}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-9 flex-1 text-xs text-destructive min-h-11"
-                        onClick={() => setDeleteTargetId(j.id)}
-                        disabled={j.stage === 'Closed'}
-                      >
-                        <X className="mr-1 h-3.5 w-3.5" /> Close
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        )}
-
-        {mobileTab === 'pipeline' && (
-          <div className="py-4">
-            <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
-              {STAGES.map((stage) => {
-                const cands = allCandidates.filter((c) => candidateStages[c.id] === stage)
-                return (
-                  <button
-                    key={stage}
-                    onClick={() => setMobileStage(stage)}
-                    className={cn(
-                      'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition-colors min-h-11',
-                      mobileStage === stage
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted text-muted-foreground'
-                    )}
-                  >
-                    {stage}
-                    <Badge variant="outline" className={cn('ml-0.5 h-5 min-w-[20px] justify-center text-xs', mobileStage === stage && 'border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground')}>
-                      {cands.length}
-                    </Badge>
-                  </button>
-                )
-              })}
-            </div>
-
-            {(() => {
-              const stage = mobileStage
-              const cands = allCandidates.filter((c) => candidateStages[c.id] === stage)
-              const isAdding = addingToStage === stage
-              const query = addCandidateQuery.toLowerCase()
-              const pool = professionals.filter((p) => {
-                if (candidateStages[p.id]) return false
-                if (query && !p.name.toLowerCase().includes(query) && !p.company.toLowerCase().includes(query)) return false
-                return true
-              })
-              return (
-                <div className="rounded-2xl border border-border/60 bg-card p-4">
-                  <div className="mb-3 flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{stage} · {cands.length}</span>
-                    <Button variant="ghost" size="sm" className="h-11 w-11 p-0 text-primary" onClick={() => { setAddingToStage(isAdding ? null : stage); setAddCandidateQuery('') }}>
-                      {isAdding ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                    </Button>
-                  </div>
-                  {isAdding && (
-                    <div className="mb-3 space-y-2">
-                      <div className="relative">
-                        <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                        <Input value={addCandidateQuery} onChange={(e) => setAddCandidateQuery(e.target.value)} placeholder="Search..." className="h-11 pl-8 text-sm" autoFocus />
-                      </div>
-                      <div className="max-h-48 space-y-1.5 overflow-y-auto rounded-xl border border-border bg-background p-2">
-                        {pool.length === 0 && <p className="py-3 text-center text-xs text-muted-foreground">No candidates available</p>}
-                        {pool.slice(0, 8).map((p) => (
-                          <button key={p.id} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left hover:bg-muted/50 transition-colors min-h-11" onClick={() => addCandidateToStage(p, stage)}>
-                            <GAvatar name={p.name} color={p.gradient} className="h-8 w-8 text-[10px]" />
-                            <div className="min-w-0 flex-1">
-                              <div className="truncate text-sm font-semibold">{p.name}</div>
-                              <div className="truncate text-xs text-muted-foreground">{p.designation} · {p.company}</div>
-                            </div>
-                            <Plus className="h-4 w-4 shrink-0 text-primary" />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {cands.length === 0 && !isAdding ? (
-                    <p className="py-8 text-center text-sm text-muted-foreground">No candidates in this stage</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {cands.map((c) => {
-                        const next = nextStage(stage)
-                        return (
-                          <div key={c.id} className="flex items-center gap-2.5 rounded-xl border border-border bg-background p-3 min-h-11">
-                            <GAvatar name={c.name} color={c.gradient} className="h-9 w-9 text-xs" />
-                            <div className="min-w-0 flex-1">
-                              <div className="truncate text-sm font-semibold">{c.name}</div>
-                              <div className="truncate text-xs text-muted-foreground">{c.role} · {c.company}</div>
-                            </div>
-                            {next && (
-                              <Button variant="ghost" size="sm" className="h-9 shrink-0 text-xs text-primary min-h-11" onClick={() => advanceCandidate(c.id)}>
-                                Move to {next}
-                              </Button>
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  )}
-                </div>
-              )
-            })()}
-          </div>
-        )}
-
-        {mobileTab === 'applications' && (
-          <div className="py-4 space-y-3">
-            <div className="rounded-2xl border border-border/60 bg-card p-4">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Select job</span>
-              <select
-                value={mobileAppJobId}
-                onChange={(e) => setMobileAppJobId(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm min-h-11"
-              >
-                <option value="">Choose a job...</option>
-                {jobs.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}
-              </select>
-            </div>
-
-            {!mobileAppJobId ? (
-              <div className="rounded-2xl border border-dashed border-border py-12 text-center">
-                <Eye className="mx-auto h-10 w-10 text-muted-foreground" />
-                <p className="mt-3 text-sm text-muted-foreground">Select a job to view applications</p>
-              </div>
-            ) : mobileAppsLoading ? (
-              <div className="space-y-3"><ListSkeleton count={3} /></div>
-            ) : mobileApps.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border py-12 text-center">
-                <Users className="mx-auto h-10 w-10 text-muted-foreground" />
-                <p className="mt-3 text-sm text-muted-foreground">No applications yet</p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1">{mobileApps.length} application{mobileApps.length !== 1 ? 's' : ''}</p>
-                {mobileApps.map((app) => (
-                  <div key={app.id} className="rounded-2xl border border-border/60 bg-card p-4">
-                    <div className="flex items-center gap-3">
-                      <GAvatar
-                        name={app.profiles_job_seeker?.full_name ?? 'Candidate'}
-                        color="#3B5FE5"
-                        className="h-10 w-10 shrink-0 text-xs"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold truncate">{app.profiles_job_seeker?.full_name ?? 'Unknown'}</span>
-                          <StatusBadge status={app.status} className="shrink-0" />
-                        </div>
-                        <div className="mt-0.5 text-xs text-muted-foreground">
-                          Applied {new Date(app.submitted_at).toLocaleDateString()}
-                        </div>
-                        {app.cover_letter && <p className="mt-1.5 text-xs text-muted-foreground line-clamp-2">{app.cover_letter}</p>}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        <ConfirmDialog
-          open={deleteTargetId !== null}
-          onOpenChange={(open) => { if (!open) setDeleteTargetId(null) }}
-          title="Close job posting"
-          description="Candidates stop seeing it and can't apply. You can reopen it later."
-          confirmLabel="Close job"
-          onConfirm={handleDelete}
-        />
-        <JobEditModal
-          job={jobs.find((j) => j.id === editJobId) ?? null}
-          onClose={() => setEditJobId(null)}
-          onSave={async (patch) => {
-            if (!editJobId) return false
-            const ok = await updateJob(editJobId, patch)
-            if (ok) toast.success('Job saved')
-            return ok
-          }}
-        />
-
-        <ConfirmDialog
-          open={pauseTargetId !== null}
-          onOpenChange={(open) => { if (!open) setPauseTargetId(null) }}
-          title="Pause job posting"
-          description="This will pause the job posting."
-          confirmLabel="Pause"
-          variant="default"
-          onConfirm={() => {
-            if (pauseTargetId) handlePauseResume(pauseTargetId)
-            setPauseTargetId(null)
-          }}
-        />
-      </div>
-    )
-  }
-
   return (
     <div className="space-y-6">
       {postingPaused && <PausedNotice action="jobPostings" />}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <PageHeader className="mb-0 md:mb-0" title="Jobs & pipeline" description="Manage postings and move candidates through the funnel" />
-        <div className="flex gap-2 relative" ref={templateMenuRef}>
-          <div className="relative">
-            <Button variant="outline" className="rounded-full" onClick={() => setShowTemplateMenu(!showTemplateMenu)}>
+        <div className="relative flex gap-2" ref={templateMenuRef}>
+          <div className="relative flex-1 sm:flex-none">
+            <Button variant="outline" className="h-11 w-full rounded-full sm:h-10 sm:w-auto" onClick={() => setShowTemplateMenu(!showTemplateMenu)}>
               <FileText className="mr-1.5 h-4 w-4" /> Use Template
             </Button>
             {showTemplateMenu && (
-              <div className="absolute right-0 top-full z-50 mt-1 w-64 rounded-xl border border-border bg-background p-1.5 shadow-lg">
+              <div className="absolute left-0 top-full z-50 mt-1 w-64 rounded-xl sm:left-auto sm:right-0 border border-border bg-background p-1.5 shadow-lg">
                 {jobTemplates.map((t) => (
                   <button
                     key={t.title}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted transition-colors"
+                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted transition-colors md:min-h-0"
                     onClick={() => { handlePostJob(t); setShowTemplateMenu(false) }}
                   >
                     <Briefcase className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
@@ -799,12 +508,12 @@ function RecruiterJobsManager() {
               </div>
             )}
           </div>
-          <Button className="rounded-full bg-primary " onClick={() => handlePostJob()}><Plus className="mr-1.5 h-4 w-4" /> Post a job</Button>
+          <Button className="h-11 flex-1 rounded-full bg-primary sm:h-10 sm:flex-none" onClick={() => handlePostJob()}><Plus className="mr-1.5 h-4 w-4" /> Post a job</Button>
         </div>
       </div>
 
       <Tabs defaultValue="jobs">
-        <TabsList>
+        <TabsList className="h-auto w-full justify-start overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:w-fit [&_svg]:hidden sm:[&_svg]:inline-block">
           <TabsTrigger value="jobs"><Briefcase className="mr-1.5 h-4 w-4" /> Job postings</TabsTrigger>
           <TabsTrigger value="pipeline"><Users className="mr-1.5 h-4 w-4" /> Pipeline board</TabsTrigger>
           <TabsTrigger value="applications"><Eye className="mr-1.5 h-4 w-4" /> Applications</TabsTrigger>
@@ -815,15 +524,15 @@ function RecruiterJobsManager() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1 sm:max-w-sm">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search jobs…" className="pl-9" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search jobs…" className="h-11 pl-9 md:h-10" />
             </div>
             {selectedJobIds.size > 0 && (
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground">{selectedJobIds.size} selected</span>
-                <Button size="sm" variant="outline" onClick={() => setBulkAction('pause')}>
+                <Button size="sm" variant="outline" className="h-10 md:h-9" onClick={() => setBulkAction('pause')}>
                   <Pause className="mr-1 h-3.5 w-3.5" /> Pause
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => setBulkAction('close')}>
+                <Button size="sm" variant="outline" className="h-10 md:h-9" onClick={() => setBulkAction('close')}>
                   <CheckSquare className="mr-1 h-3.5 w-3.5" /> Close
                 </Button>
               </div>
@@ -855,7 +564,7 @@ function RecruiterJobsManager() {
             }).map((j, i) => (
               <motion.div key={j.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
                 <Card className="transition-colors hover:border-primary/20">
-                <CardContent className="p-5">
+                <CardContent className="p-4 md:p-5">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                     <div className="flex items-center gap-3">
                       <button
@@ -863,7 +572,7 @@ function RecruiterJobsManager() {
                         aria-label={`Select job ${j.title}`}
                         aria-pressed={selectedJobIds.has(j.id)}
                         title={selectedJobIds.has(j.id) ? 'Deselect job' : 'Select job'}
-                        className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
+                        className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground transition-colors md:m-0 md:h-auto md:w-auto"
                       >
                         {selectedJobIds.has(j.id)
                           ? <CheckSquare className="h-4 w-4 text-primary" />
@@ -874,7 +583,7 @@ function RecruiterJobsManager() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-<span className="font-semibold">{j.title}</span>
+<Link to={`/jobs/${j.id}`} className="font-semibold hover:text-primary transition-colors">{j.title}</Link>
                         <Badge variant="outline" className={cn(
                           j.stage === 'Active' && 'border-emerald-500/25 bg-emerald-500/10 text-emerald-500',
                           j.stage === 'Paused' && 'border-amber-500/25 bg-amber-500/10 text-amber-500',
@@ -898,32 +607,32 @@ function RecruiterJobsManager() {
                         <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> posted {j.postedDaysAgo}d ago</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-6">
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                       <div className="text-center"><div className="text-lg font-bold">{j.applicants}</div><div className="text-[11px] text-muted-foreground">applicants</div></div>
                       <div className="text-center"><div className="text-lg font-bold text-primary">{j.referrals}</div><div className="text-[11px] text-muted-foreground">referrals</div></div>
-                      <div className="flex items-center gap-1">
+                      <div className="ml-auto flex items-center gap-1 sm:ml-0">
                         {(
                           <>
-                            <Button variant="ghost" size="icon" onClick={() => startEdit(j.id)} title="Edit job" aria-label={`Edit job ${j.title}`}>
+                            <Button variant="ghost" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => startEdit(j.id)} title="Edit job" aria-label={`Edit job ${j.title}`}>
                               <Pencil className="h-4 w-4" />
                             </Button>
                             {j.stage === 'Draft' && (
-                              <Button variant="ghost" size="icon" onClick={() => handlePauseResume(j.id)} title="Publish job" aria-label="Publish job">
+                              <Button variant="ghost" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => handlePauseResume(j.id)} title="Publish job" aria-label="Publish job">
                                 <Play className="h-4 w-4 text-emerald-500" />
                               </Button>
                             )}
                             {j.stage === 'Active' && (
-                              <Button variant="ghost" size="icon" onClick={() => setPauseTargetId(j.id)} title="Pause job" aria-label={`Pause job ${j.title}`}>
+                              <Button variant="ghost" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => setPauseTargetId(j.id)} title="Pause job" aria-label={`Pause job ${j.title}`}>
                                 <Pause className="h-4 w-4 text-amber-500" />
                               </Button>
                             )}
                             {(j.stage === 'Paused' || j.stage === 'Closed') && (
-                              <Button variant="ghost" size="icon" onClick={() => handlePauseResume(j.id)} title={j.stage === 'Closed' ? 'Reopen job' : 'Resume job'} aria-label={`${j.stage === 'Closed' ? 'Reopen' : 'Resume'} job ${j.title}`}>
+                              <Button variant="ghost" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => handlePauseResume(j.id)} title={j.stage === 'Closed' ? 'Reopen job' : 'Resume job'} aria-label={`${j.stage === 'Closed' ? 'Reopen' : 'Resume'} job ${j.title}`}>
                                 <Play className="h-4 w-4 text-emerald-500" />
                               </Button>
                             )}
                             {j.stage !== 'Closed' && (
-                              <Button variant="ghost" size="icon" onClick={() => setDeleteTargetId(j.id)} title="Close job" aria-label={`Close job ${j.title}`}>
+                              <Button variant="ghost" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => setDeleteTargetId(j.id)} title="Close job" aria-label={`Close job ${j.title}`}>
                                 <X className="h-4 w-4 text-destructive" />
                               </Button>
                             )}
@@ -960,7 +669,7 @@ function RecruiterJobsManager() {
                     key={stage}
                     onClick={() => setMobileStage(stage)}
                     className={cn(
-                      'flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors',
+                      'flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors',
                       mobileStage === stage
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-muted text-muted-foreground hover:bg-muted/80'
@@ -994,7 +703,7 @@ function RecruiterJobsManager() {
                     <span className="text-sm font-semibold">{stage}</span>
                     <div className="flex items-center gap-1.5">
                       <Badge variant="outline" className="text-xs">{cands.length}</Badge>
-                      <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-primary hover:bg-primary/10" onClick={() => { setAddingToStage(isAdding ? null : stage); setAddCandidateQuery('') }}>
+                      <Button variant="ghost" size="sm" className="h-11 w-11 p-0 text-primary hover:bg-primary/10" aria-label={isAdding ? 'Stop adding candidates' : `Add a candidate to ${stage}`} onClick={() => { setAddingToStage(isAdding ? null : stage); setAddCandidateQuery('') }}>
                         {isAdding ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                       </Button>
                     </div>
@@ -1003,12 +712,12 @@ function RecruiterJobsManager() {
                     <div className="mb-3 space-y-2">
                       <div className="relative">
                         <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                        <Input value={addCandidateQuery} onChange={(e) => setAddCandidateQuery(e.target.value)} placeholder="Search professionals..." className="h-8 pl-8 text-xs" autoFocus />
+                        <Input value={addCandidateQuery} onChange={(e) => setAddCandidateQuery(e.target.value)} placeholder="Search professionals..." className="h-11 pl-8 text-sm" autoFocus />
                       </div>
                       <div className="max-h-48 space-y-1.5 overflow-y-auto rounded-lg border border-border bg-background p-1.5">
                         {pool.length === 0 && <p className="py-3 text-center text-[11px] text-muted-foreground">No available candidates</p>}
                         {pool.slice(0, 8).map((p) => (
-                          <button key={p.id} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-muted/50 transition-colors" onClick={() => addCandidateToStage(p, stage)}>
+                          <button key={p.id} className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-muted/50 transition-colors" onClick={() => addCandidateToStage(p, stage)}>
                             <GAvatar name={p.name} color={p.gradient} className="h-7 w-7 text-[9px]" />
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-xs font-semibold">{p.name}</div>
@@ -1034,7 +743,7 @@ function RecruiterJobsManager() {
                               <div className="truncate text-xs text-muted-foreground">{c.role} · {c.company}</div>
                             </div>
                             {next && (
-                              <Button variant="ghost" size="sm" className="h-7 shrink-0 text-xs text-primary hover:bg-primary/10" onClick={() => advanceCandidate(c.id)}>
+                              <Button variant="ghost" size="sm" className="h-11 shrink-0 text-xs text-primary hover:bg-primary/10" onClick={() => advanceCandidate(c.id)}>
                                 Move to {next}
                               </Button>
                             )}
@@ -1065,7 +774,7 @@ function RecruiterJobsManager() {
                     <span className="text-sm font-semibold">{stage}</span>
                     <div className="flex items-center gap-1.5">
                       <Badge variant="outline" className="text-xs">{cands.length}</Badge>
-                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-primary hover:bg-primary/10" onClick={() => { setAddingToStage(isAdding ? null : stage); setAddCandidateQuery('') }}>
+                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-primary hover:bg-primary/10" aria-label={isAdding ? 'Stop adding candidates' : `Add a candidate to ${stage}`} onClick={() => { setAddingToStage(isAdding ? null : stage); setAddCandidateQuery('') }}>
                         {isAdding ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                       </Button>
                     </div>

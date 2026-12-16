@@ -133,7 +133,7 @@ export function NotificationsPage() {
       </div>
 
       <Tabs value={filter} onValueChange={(v) => { setFilter(v); setPage(1) }}>
-        <TabsList className="h-auto w-full [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden justify-start overflow-x-auto md:w-auto md:flex-wrap">
+        <TabsList className="h-auto w-full [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden justify-start overflow-x-auto md:w-fit md:flex-wrap">
           {['all', 'unread', 'accepted', 'rejected', 'message', 'system'].map((t) => (
             <TabsTrigger key={t} value={t} className="capitalize">{t}</TabsTrigger>
           ))}
