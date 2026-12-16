@@ -20,7 +20,6 @@ import { supabase } from '@/lib/supabase'
 import { profileUrl } from '@/data/constants'
 import { submitApplication } from '@/lib/v2/api'
 import { getSkillGap } from '@/lib/v2/matching'
-import { useMobile } from '@/hooks/use-mobile'
 
 interface JobDetail {
   id: string
@@ -64,7 +63,6 @@ export default function JobDetailPage() {
   const [applying, setApplying] = useState(false)
   const [applied, setApplied] = useState(false)
   const [skillGap, setSkillGap] = useState<{ matching: string[]; missing: string[]; gap_score: number } | null>(null)
-  const isMobile = useMobile()
 
   useEffect(() => {
     if (!id) return
@@ -214,195 +212,55 @@ export default function JobDetailPage() {
     }
   }
 
-  if (loading) return <div className="space-y-6 py-6"><ListSkeleton count={3} /></div>
+  if (loading) return <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8"><ListSkeleton count={3} /></div>
 
   if (!job) {
     return (
-      <EmptyState
+      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8"><EmptyState
         icon={Briefcase}
         title="Job not found"
         description="This job may have been removed or the link may be outdated."
         primaryCtaLabel="Back to jobs"
         primaryCtaHref={role === 'recruiter' ? '/recruiter/jobs' : '/job-seeker/browse-jobs'}
-      />
+      /></div>
     )
   }
 
   const postedDate = new Date(job.posted_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   const daysAgo = Math.floor((Date.now() - new Date(job.posted_at).getTime()) / 86400000)
 
-  if (isMobile) {
-    return (
-      <div className="pb-48">
-        <div className="pt-4 space-y-5">
-          <div>
-            <h1 className="text-[20px] font-bold leading-tight">{job.title}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {job.recruiter_name || 'Company'}{job.location ? ` · ${job.location}` : ''}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">Posted {postedDate} ({daysAgo}d ago)</p>
-          </div>
-
-          <div className="rounded-xl border bg-card p-4">
-            <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Key Details</h2>
-            <div className="grid grid-cols-2 gap-3">
-              {job.salary && (
-                <div className="flex items-center gap-2">
-                  <DollarSign className="h-4 w-4 text-primary shrink-0" />
-                  <span className="text-sm font-medium">{job.salary}</span>
-                </div>
-              )}
-              <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-primary shrink-0" />
-                <span className="text-sm font-medium">{job.location}</span>
-              </div>
-              {extractExperience(job.description) && (
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-primary shrink-0" />
-                  <span className="text-sm font-medium">{extractExperience(job.description)}</span>
-                </div>
-              )}
-              <div className="flex items-center gap-2">
-                <Briefcase className="h-4 w-4 text-primary shrink-0" />
-                <span className="text-sm font-medium">{job.type}</span>
-              </div>
-            </div>
-          </div>
-
-          {skillGap && role === 'student' && (
-            <div className="rounded-xl border bg-card p-4">
-              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Skills Match</h2>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-muted-foreground">Match score</span>
-                <span className={`text-sm font-bold ${skillGap.gap_score >= 70 ? 'text-emerald-500' : skillGap.gap_score >= 40 ? 'text-amber-500' : 'text-rose-500'}`}>
-                  {skillGap.gap_score}%
-                </span>
-              </div>
-              <div className="h-2.5 w-full rounded-full bg-muted overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    skillGap.gap_score >= 70 ? 'bg-emerald-500' : skillGap.gap_score >= 40 ? 'bg-amber-500' : 'bg-rose-500'
-                  }`}
-                  style={{ width: `${skillGap.gap_score}%` }}
-                />
-              </div>
-              {skillGap.matching.length > 0 && (
-                <div className="mt-3">
-                  <p className="text-xs font-medium text-muted-foreground mb-1.5">Required</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {skillGap.matching.map((s) => (
-                      <span key={s} className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-600">{s}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {skillGap.missing.length > 0 && (
-                <div className="mt-2.5">
-                  <p className="text-xs font-medium text-muted-foreground mb-1.5">Missing</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {skillGap.missing.map((s) => (
-                      <span key={s} className="rounded-full bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-600">{s}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {(job.description || job.requirements) && (
-            <div>
-              <h2 className="text-base font-semibold mb-2">About the role</h2>
-              {job.description && (
-                <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap text-muted-foreground text-[13px] leading-relaxed">
-                  {job.description}
-                </div>
-              )}
-              {job.requirements && (
-                <div className="mt-3">
-                  <p className="text-sm font-medium mb-1">Requirements</p>
-                  <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap text-muted-foreground text-[13px] leading-relaxed">
-                    {job.requirements}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {!job.description && !job.requirements && (
-            <div className="flex flex-col items-center justify-center py-8 text-center">
-              <Briefcase className="h-8 w-8 text-muted-foreground/30 mb-2" />
-              <p className="text-sm text-muted-foreground">No detailed description available.</p>
-              <p className="text-xs text-muted-foreground mt-1">Contact the recruiter for more info.</p>
-            </div>
-          )}
-
-          <div className="rounded-xl border bg-card p-4">
-            <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Referral Info</h2>
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10">
-                  <Users className="h-4 w-4 text-emerald-500" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium">{job.referrals} professional{job.referrals !== 1 ? 's' : ''} available for referral</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
-                  <Clock className="h-4 w-4 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium">Avg response: 2 days</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {job.recruiter_id && (
-            <div className="rounded-xl border bg-card p-4">
-              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Company</h2>
-              <Link to={profileUrl('recruiter', job.recruiter_id, job.recruiter_slug)} className="flex items-center gap-3 group">
-                <CompanyChip name={job.recruiter_name || 'Co'} className="h-10 w-10 rounded-xl text-xs" />
-                <div>
-                  <p className="text-sm font-medium group-hover:text-primary transition-colors">{job.recruiter_name || 'Recruiter'}</p>
-                  <p className="text-xs text-muted-foreground">View company profile</p>
-                </div>
-              </Link>
-            </div>
-          )}
-        </div>
-
-        <div className="fixed bottom-[var(--dock-space,calc(64px+env(safe-area-inset-bottom,0px)))] left-0 right-0 z-30 border-t border-border/40 bg-background/95 backdrop-blur-lg">
-          <div className="flex flex-col gap-2 p-4">
-            {role === 'student' && (
-              <>
-                <Button className="w-full h-12 rounded-xl bg-primary text-white shadow-sm" asChild>
-                  <Link to={`/job-seeker/request-referral?role=${encodeURIComponent(job.title)}`}>Request Referral</Link>
-                </Button>
-                <Button variant="outline" className="w-full h-12 rounded-xl" onClick={toggleBookmark} disabled={bookmarkLoading}>
-                  {bookmarked ? <BookmarkCheck className="h-4 w-4 mr-2 text-primary fill-primary" /> : <Bookmark className="h-4 w-4 mr-2" />}
-                  {bookmarked ? 'Saved' : 'Save Job'}
-                </Button>
-              </>
-            )}
-            {role === 'professional' && (
-              <Button className="w-full h-12 rounded-xl bg-primary text-white shadow-sm" asChild>
-                <Link to="/professional/referrals">View referral requests</Link>
-              </Button>
-            )}
-            {safeHref(job.application_url) && (
-              <Button variant="outline" className="w-full h-12 rounded-xl gap-2" asChild>
-                <a href={safeHref(job.application_url)} target="_blank" rel="noopener noreferrer">Apply directly <ExternalLink className="h-3.5 w-3.5" /></a>
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
-    )
-  }
+  const hasSecondaryActions = role === 'student' || !!safeHref(job.application_url)
+  const primaryActions = role === 'student' ? (
+    <>
+      {applied ? (
+        <Button className="w-full" disabled variant="outline">
+          Application Submitted
+        </Button>
+      ) : job.expires_at && new Date(job.expires_at) < new Date() ? (
+        <Button className="w-full" disabled>
+          Applications Closed
+        </Button>
+      ) : (
+        <Button
+          className="w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200"
+          onClick={handleApply}
+          disabled={applying}
+        >
+          {applying ? 'Submitting…' : 'Apply via DirectRefer'}
+        </Button>
+      )}
+      <Button variant="outline" className="w-full" asChild>
+        <Link to={`/job-seeker/request-referral?role=${encodeURIComponent(job.title)}`}>Request Referral</Link>
+      </Button>
+    </>
+  ) : role === 'professional' ? (
+    <Button className="w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
+      <Link to="/professional/referrals">View referral requests</Link>
+    </Button>
+  ) : null
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-36 pt-6 sm:px-6 lg:px-8 lg:pb-10">
       <div className="flex items-center gap-2">
         <Link to={role === 'recruiter' ? '/recruiter/jobs' : '/job-seeker/browse-jobs'} className="text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="h-4 w-4" />
@@ -412,7 +270,7 @@ export default function JobDetailPage() {
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-start gap-4">
               {job.recruiter_id ? (
                 <Link to={profileUrl('recruiter', job.recruiter_id, job.recruiter_slug)}>
@@ -444,13 +302,14 @@ export default function JobDetailPage() {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="h-9 w-9"
+                  className="h-11 w-11 sm:h-9 sm:w-9"
+                  aria-label={bookmarked ? 'Remove from saved jobs' : 'Save job'}
                   onClick={toggleBookmark}
                   disabled={bookmarkLoading}
                 >
                   {bookmarked ? <BookmarkCheck className="h-4 w-4 text-primary fill-primary" /> : <Bookmark className="h-4 w-4" />}
                 </Button>
-                <Button variant="outline" size="icon" className="h-9 w-9" onClick={shareNative}>
+                <Button variant="outline" size="icon" className="h-11 w-11 sm:h-9 sm:w-9" aria-label="Share job" onClick={shareNative}>
                   {copied ? <Copy className="h-4 w-4 text-primary" /> : <Share2 className="h-4 w-4" />}
                 </Button>
               </div>
@@ -497,7 +356,7 @@ export default function JobDetailPage() {
           {job.description && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
               <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-                <CardContent className="p-6">
+                <CardContent className="p-4 sm:p-6">
                   <h2 className="text-base font-semibold">About the role</h2>
                   <Separator className="my-3" />
                   <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap text-muted-foreground">
@@ -511,7 +370,7 @@ export default function JobDetailPage() {
           {job.requirements && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
               <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-                <CardContent className="p-6">
+                <CardContent className="p-4 sm:p-6">
                   <h2 className="text-base font-semibold">Requirements</h2>
                   <Separator className="my-3" />
                   <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap text-muted-foreground">
@@ -536,7 +395,7 @@ export default function JobDetailPage() {
         <div className="space-y-6 lg:sticky lg:top-6">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
             <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-              <CardContent className="p-6 space-y-4">
+              <CardContent className="p-4 sm:p-6 space-y-4">
                 <h2 className="text-base font-semibold">Job details</h2>
                 <Separator />
                 <div className="space-y-3 text-sm">
@@ -548,6 +407,12 @@ export default function JobDetailPage() {
                     <span className="text-muted-foreground">Job type</span>
                     <span className="font-medium">{job.type}</span>
                   </div>
+                  {extractExperience(job.description) && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Experience</span>
+                      <span className="font-medium">{extractExperience(job.description)}</span>
+                    </div>
+                  )}
                   {job.salary && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Salary</span>
@@ -579,41 +444,15 @@ export default function JobDetailPage() {
             </Card>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
+          <motion.div className={hasSecondaryActions ? undefined : 'hidden lg:block'} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
             <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-              <CardContent className="p-6 space-y-3">
+              <CardContent className="p-4 sm:p-6 space-y-3">
                 <h2 className="text-base font-semibold">Actions</h2>
                 <Separator />
+                {primaryActions && <div className="hidden space-y-3 lg:block">{primaryActions}</div>}
                 {role === 'student' && (
-                  <>
-                    {applied ? (
-                      <Button className="w-full" disabled variant="outline">
-                        Application Submitted
-                      </Button>
-                    ) : job.expires_at && new Date(job.expires_at) < new Date() ? (
-                      <Button className="w-full" disabled>
-                        Applications Closed
-                      </Button>
-                    ) : (
-                      <Button
-                        className="w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200"
-                        onClick={handleApply}
-                        disabled={applying}
-                      >
-                        {applying ? 'Submitting…' : 'Apply via DirectRefer'}
-                      </Button>
-                    )}
-                    <Button variant="outline" className="w-full" asChild>
-                      <Link to={`/job-seeker/request-referral?role=${encodeURIComponent(job.title)}`}>Request Referral</Link>
-                    </Button>
-                    <Button variant="outline" className="w-full" asChild>
-                      <Link to="/job-seeker/professionals">Find a Professional</Link>
-                    </Button>
-                  </>
-                )}
-                {role === 'professional' && (
-                  <Button className="w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
-                    <Link to="/professional/referrals">View referral requests</Link>
+                  <Button variant="outline" className="w-full" asChild>
+                    <Link to="/job-seeker/professionals">Find a Professional</Link>
                   </Button>
                 )}
                 {safeHref(job.application_url) && (
@@ -628,7 +467,7 @@ export default function JobDetailPage() {
           {skillGap && role === 'student' && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 }}>
               <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-                <CardContent className="p-6 space-y-3">
+                <CardContent className="p-4 sm:p-6 space-y-3">
                   <h2 className="text-base font-semibold">Skill match</h2>
                   <Separator />
                   <div className="flex items-center justify-between text-sm">
@@ -636,6 +475,12 @@ export default function JobDetailPage() {
                     <span className={`font-bold ${skillGap.gap_score >= 70 ? 'text-emerald-500' : skillGap.gap_score >= 40 ? 'text-amber-500' : 'text-rose-500'}`}>
                       {skillGap.gap_score}%
                     </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${skillGap.gap_score >= 70 ? 'bg-emerald-500' : skillGap.gap_score >= 40 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                      style={{ width: `${skillGap.gap_score}%` }}
+                    />
                   </div>
                   {skillGap.matching.length > 0 && (
                     <div>
@@ -665,7 +510,7 @@ export default function JobDetailPage() {
           {job.recruiter_id && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
               <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-                <CardContent className="p-6">
+                <CardContent className="p-4 sm:p-6">
                   <h2 className="text-base font-semibold mb-3">Posted by</h2>
                   <Link to={profileUrl('recruiter', job.recruiter_id, job.recruiter_slug)} className="flex items-center gap-3 group">
                     <CompanyChip name={job.recruiter_name || 'Co'} className="h-10 w-10 rounded-xl text-xs group-hover:ring-2 group-hover:ring-primary/30 transition-all" />
@@ -680,6 +525,14 @@ export default function JobDetailPage() {
           )}
         </div>
       </div>
+
+      {primaryActions && (
+        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-border/40 bg-background/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-lg lg:hidden">
+          <div className="grid grid-cols-2 gap-2 p-3 [&>*:only-child]:col-span-2 [&_button]:h-11 [&_a]:h-11">
+            {primaryActions}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
