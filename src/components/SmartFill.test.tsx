@@ -33,7 +33,8 @@ import { saveDraft, loadDraft } from '@/lib/importDraft'
 import { toast } from 'sonner'
 
 const ACCURACY = "I've checked these details and they're accurate"
-const NO_RESULT = "We couldn't find profile details in that. Try pasting the text, or fill it in yourself."
+const NO_RESULT = "We couldn't spot profile details like skills, work history or education in that. Paste your resume text instead, or fill it in yourself."
+const SCANNED = 'This PDF has no text we can select. It looks like a scanned image or a design export (for example from Canva). Paste your resume text instead, or upload the original Word file.'
 const LINKEDIN_HELP =
   'On LinkedIn, open your profile → More → Save to PDF, then upload it here. Or copy your About and Experience sections and paste them below.'
 
@@ -179,17 +180,31 @@ describe('SmartFill', () => {
     expect(screen.getByText(NO_RESULT)).toBeInTheDocument()
   })
 
-  it('offers a paste fallback when a PDF has no text', async () => {
-    mocks.extractResumeText.mockResolvedValue({ ok: false, reason: 'no-text', message: "Couldn't read that. Add it manually or try another file." })
+  it('explains a PDF with no text and offers a one-click paste, without saving anything', async () => {
+    mocks.extractResumeText.mockResolvedValue({ ok: false, reason: 'no-text', message: SCANNED })
     const ui = userEvent.setup()
-    const { container } = render(<SmartFill open onOpenChange={vi.fn()} />)
+    render(<SmartFill open onOpenChange={vi.fn()} />)
     const input = document.body.querySelector('input[type="file"]') as HTMLInputElement
     expect(input.accept).toContain('.docx')
     await ui.upload(input, new File(['x'], 'scan.pdf', { type: 'application/pdf' }))
-    expect(await screen.findByText("Couldn't read that. Add it manually or try another file.")).toBeInTheDocument()
-    await ui.click(screen.getByRole('button', { name: 'Paste the text instead' }))
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(SCANNED)
+    expect(alert).toHaveTextContent('Your file stays on this device. Nothing is saved until you press Save.')
+    await ui.click(within(alert).getByRole('button', { name: 'Paste resume text' }))
     expect(screen.getByRole('button', { name: 'Read this text' })).toBeInTheDocument()
-    expect(container).toBeTruthy()
+    await waitFor(() => expect(screen.getByPlaceholderText(/Paste your bio, resume text/)).toHaveFocus())
+  })
+
+  it('shows the paste action next to the no-result message after a file reads but nothing is found', async () => {
+    mocks.extractResumeText.mockResolvedValue({ ok: true, text: 'x', pages: 1 })
+    mocks.detectAndParse.mockReturnValue({ source: 'text' })
+    const ui = userEvent.setup()
+    render(<SmartFill open onOpenChange={vi.fn()} />)
+    const input = document.body.querySelector('input[type="file"]') as HTMLInputElement
+    await ui.upload(input, new File(['x'], 'cv.pdf', { type: 'application/pdf' }))
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(NO_RESULT)
+    expect(within(alert).getByRole('button', { name: 'Paste resume text' })).toBeInTheDocument()
   })
 
   it('job seeker: merges list items without duplicates and never shows phone or summary', async () => {

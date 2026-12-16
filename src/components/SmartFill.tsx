@@ -28,6 +28,7 @@ import {
 import { toast } from 'sonner'
 import { detectAndParse, matchCompany, parseOneSentence, type ParsedProfile } from '@/lib/profileParser'
 import { RESUME_ACCEPT, extractResumeText, validateResumeFile } from '@/lib/resumeFile'
+import { UNREADABLE_MESSAGE } from '@/lib/pdfText'
 import { MAX_PARSE_CHARS } from '@/lib/resumeSections'
 import { clearDraft, loadDraft, saveDraft, type ImportDraft, type ImportMode } from '@/lib/importDraft'
 import { uploadResume } from '@/lib/db'
@@ -70,6 +71,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
   const { role, professionals, student, updateProfessional, updateStudent, updateRecruiter, setStudentResume } = useApp()
   const { data: companies } = useCompanies()
   const fileRef = useRef<HTMLInputElement>(null)
+  const pasteRef = useRef<HTMLTextAreaElement>(null)
   const [mode, setMode] = useState<ImportMode>(initialMode ?? 'pdf')
   const [step, setStep] = useState<Step>('input')
   const [busy, setBusy] = useState(false)
@@ -240,7 +242,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
       }
       runParse(result.text, 'pdf', check.kind === 'pdf' ? file : null)
     } catch {
-      showError("Couldn't read that. Add it manually or try another file.", true)
+      showError(UNREADABLE_MESSAGE, true)
       setFileName('')
     } finally {
       setBusy(false)
@@ -251,6 +253,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
     setMode('text')
     setError(null)
     setPasteFallback(false)
+    requestAnimationFrame(() => pasteRef.current?.focus())
   }
 
   const updateFields = (key: string, change: { value?: string; choice?: Choice }) => {
@@ -388,6 +391,8 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
   const pasteBox = (
     <div className="space-y-2">
       <Textarea
+        ref={pasteRef}
+        aria-label="Resume or profile text"
         value={pasteText}
         onChange={(e) => setPasteText(e.target.value)}
         placeholder="Paste your bio, resume text, or LinkedIn About section…"
@@ -508,15 +513,23 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
             )}
 
             {error && (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
-                <div className="flex items-start gap-2">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                  <p className="text-xs leading-relaxed text-muted-foreground">{error}</p>
+              <div role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                  <div className="flex flex-1 items-start gap-2">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
+                    <p className="text-xs leading-relaxed text-foreground">{error}</p>
+                  </div>
+                  {pasteFallback && mode !== 'text' && mode !== 'linkedin' && (
+                    <Button type="button" className="h-11 shrink-0 sm:h-9" onClick={switchToPaste}>
+                      <FileText className="mr-1.5 h-4 w-4" aria-hidden />
+                      Paste resume text
+                    </Button>
+                  )}
                 </div>
-                {pasteFallback && mode !== 'text' && mode !== 'linkedin' && (
-                  <Button type="button" variant="outline" className="mt-2 h-11 w-full" onClick={switchToPaste}>
-                    Paste the text instead
-                  </Button>
+                {pasteFallback && (
+                  <p className="mt-2 text-[11px] text-muted-foreground">
+                    Your file stays on this device. Nothing is saved until you press Save.
+                  </p>
                 )}
               </div>
             )}

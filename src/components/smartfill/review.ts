@@ -55,7 +55,7 @@ export interface RecruiterExisting {
 }
 
 export const NO_RESULT_MESSAGE =
-  "We couldn't find profile details in that. Try pasting the text, or fill it in yourself."
+  "We couldn't spot profile details like skills, work history or education in that. Paste your resume text instead, or fill it in yourself."
 
 const EMPTY_EXISTING: ExistingValues = {
   name: '', company: '', jobTitle: '', summary: '', skills: '', location: '', startDate: '',
