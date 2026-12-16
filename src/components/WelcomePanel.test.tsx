@@ -72,6 +72,7 @@ beforeEach(() => {
   localStorage.clear()
   mocks.onboarding = { role: 'student', realRole: 'student', loaded: true, data: { name: 'Ada' } }
   mocks.confirm.pending = false
+  mocks.confirm.companyGuess = null
   mocks.mobile = false
   vi.mocked(toast.success).mockClear()
   mocks.smartFill.mockClear()
@@ -243,5 +244,58 @@ describe('WelcomePanel', () => {
     render(ui())
     advance(2000)
     expect(screen.queryByText(TITLE)).not.toBeInTheDocument()
+  })
+
+  it('shows the guessed company that Confirm will save, marked self-declared', () => {
+    freshUser()
+    mocks.confirm.pending = true
+    mocks.confirm.companyGuess = 'Acme Corp'
+    render(ui())
+    advance(1500)
+    const section = screen.getByRole('region', { name: 'Is this you?' })
+    expect(section).toHaveTextContent('Acme Corp')
+    expect(section).toHaveTextContent('Self-declared')
+    expect(section).toHaveTextContent('suggested from your work email')
+  })
+
+  it('does not show a company line when there is no guess', () => {
+    freshUser()
+    mocks.confirm.pending = true
+    render(ui())
+    advance(1500)
+    expect(screen.queryByText('Self-declared')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['input', () => document.createElement('input')],
+    ['textarea', () => document.createElement('textarea')],
+    ['select', () => document.createElement('select')],
+    ['contenteditable', () => {
+      const el = document.createElement('div')
+      el.setAttribute('contenteditable', 'true')
+      el.tabIndex = 0
+      return el
+    }],
+  ])('does not open or count a show while the user is typing in a %s', (_name, make) => {
+    const id = freshUser()
+    const field = make()
+    document.body.appendChild(field)
+    field.focus()
+    expect(document.activeElement).toBe(field)
+    render(ui())
+    advance(2000)
+    expect(screen.queryByText(TITLE)).not.toBeInTheDocument()
+    expect(readWelcomeState(id).shownCount).toBe(0)
+    field.remove()
+  })
+
+  it('does not put initial focus on Confirm', () => {
+    freshUser()
+    mocks.confirm.pending = true
+    render(ui())
+    advance(1500)
+    const confirm = screen.getByRole('button', { name: 'Confirm' })
+    expect(document.activeElement).not.toBe(confirm)
+    expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
   })
 })

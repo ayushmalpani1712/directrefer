@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { ChevronRight, FileText, Linkedin, PenLine, Upload } from 'lucide-react'
+import { BadgeCheck, ChevronRight, FileText, Linkedin, PenLine, Upload } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ds'
 import { SmartFill } from '@/components/SmartFill'
@@ -29,6 +29,13 @@ const OPTIONS: { mode: ImportMode; label: string; icon: typeof Upload }[] = [
 
 const shownThisLoad = new Set<string>()
 
+function isTyping(): boolean {
+  const el = document.activeElement
+  if (!(el instanceof HTMLElement)) return false
+  if (el.matches('input, textarea, select')) return true
+  return el.isContentEditable || !!el.closest('[contenteditable]:not([contenteditable="false"])')
+}
+
 const optionClass =
   'focus-ring group flex min-h-11 w-full items-center gap-3 rounded-xl border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-[hsl(var(--surface-hover))] md:min-h-10'
 
@@ -42,6 +49,7 @@ export function WelcomePanel() {
   const [mounted, setMounted] = useState(false)
   const [smartOpen, setSmartOpen] = useState(false)
   const [smartMode, setSmartMode] = useState<ImportMode>('pdf')
+  const contentRef = useRef<HTMLDivElement>(null)
   const userId = user?.id ?? null
 
   const panelRole = role === realRole && (role === 'student' || role === 'professional') ? role : null
@@ -59,6 +67,7 @@ export function WelcomePanel() {
     const timer = window.setTimeout(() => {
       if (shownThisLoad.has(userId)) return
       if (document.querySelector('[role="dialog"]')) return
+      if (isTyping()) return
       const state = readWelcomeState(userId)
       if (!shouldShowWelcome({ ...latest.current, state, now: Date.now() })) return
       shownThisLoad.add(userId)
@@ -106,9 +115,15 @@ export function WelcomePanel() {
     <>
       <Sheet open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
         <SheetContent
+          ref={contentRef}
+          tabIndex={-1}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault()
+            contentRef.current?.focus()
+          }}
           side={isMobile ? 'bottom' : 'right'}
           className={cn(
-            'gap-0 overflow-y-auto [&>button:last-child]:flex [&>button:last-child]:size-11 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:right-2 [&>button:last-child]:top-2 md:[&>button:last-child]:size-9',
+            'gap-0 overflow-y-auto outline-none [&>button:last-child]:flex [&>button:last-child]:size-11 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:right-2 [&>button:last-child]:top-2 md:[&>button:last-child]:size-9',
             isMobile
               ? 'max-h-[88dvh] rounded-t-2xl pb-[max(1rem,env(safe-area-inset-bottom,0px))]'
               : 'w-full sm:max-w-[420px]',
@@ -141,6 +156,16 @@ export function WelcomePanel() {
                 <p className="text-sm font-semibold">Is this you?</p>
                 <p className="truncate text-base font-bold">{confirmCard.name}</p>
                 <p className="truncate text-xs text-muted-foreground">{user?.email} · only you can see this</p>
+                {confirmCard.companyGuess && (
+                  <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+                    <BadgeCheck className="h-3.5 w-3.5 text-emerald-500" />
+                    <span className="font-medium">{confirmCard.companyGuess}</span>
+                    <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600">
+                      Self-declared
+                    </span>
+                    <span className="text-muted-foreground">suggested from your work email</span>
+                  </p>
+                )}
                 <div className="mt-3 flex gap-2">
                   <Button type="button" className="flex-1" onClick={() => void confirmCard.confirm()}>
                     Confirm
