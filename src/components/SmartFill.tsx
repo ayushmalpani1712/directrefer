@@ -21,6 +21,7 @@ import {
   toDraftFields,
   type Choice,
   type ListKey,
+  type RecruiterExisting,
   type ReviewState,
   type Role,
 } from '@/components/smartfill/review'
@@ -61,9 +62,10 @@ export interface SmartFillProps {
   onOpenChange: (open: boolean) => void
   initialMode?: ImportMode
   onSaved?: () => void
+  recruiterExisting?: RecruiterExisting
 }
 
-export function SmartFill({ open, onOpenChange, initialMode, onSaved }: SmartFillProps) {
+export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterExisting }: SmartFillProps) {
   const { user } = useAuth()
   const { role, professionals, student, updateProfessional, updateStudent, updateRecruiter, setStudentResume } = useApp()
   const { data: companies } = useCompanies()
@@ -96,8 +98,8 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved }: SmartFil
   )
 
   const existingValues = useMemo(
-    () => existingValuesFor(appRole, professional, student),
-    [appRole, professional, student],
+    () => existingValuesFor(appRole, professional, student, recruiterExisting),
+    [appRole, professional, student, recruiterExisting],
   )
 
   const roleSuggestions = useMemo(() => {

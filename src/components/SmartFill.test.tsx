@@ -75,7 +75,7 @@ function makePro(over: Partial<Professional> = {}): Professional {
   }
 }
 
-function setApp(role: 'student' | 'professional', over: Record<string, unknown> = {}) {
+function setApp(role: 'student' | 'professional' | 'recruiter', over: Record<string, unknown> = {}) {
   mocks.app = {
     role,
     professionals: role === 'professional' ? [makePro()] : [],
@@ -420,5 +420,41 @@ describe('SmartFill', () => {
     await ui.click(screen.getByRole('button', { name: 'Save' }))
     const updateProfessional = mocks.app.updateProfessional as ReturnType<typeof vi.fn>
     expect(updateProfessional).toHaveBeenCalledTimes(1)
+  })
+
+  it('recruiter: keeps the current company and job title unless Replace is chosen', async () => {
+    setApp('recruiter')
+    const onSaved = vi.fn()
+    const onOpenChange = vi.fn()
+    render(<SmartFill open onOpenChange={onOpenChange} onSaved={onSaved} recruiterExisting={{ company: 'Acme', jobTitle: 'Talent Lead' }} />)
+    const ui = await parsePasted({
+      source: 'text',
+      company: { value: 'Globex', confidence: 'high' },
+      jobTitle: { value: 'Head of Hiring', confidence: 'high' },
+    })
+    expect(screen.getByText('Current: Acme')).toBeInTheDocument()
+    expect(screen.getByText('Current: Talent Lead')).toBeInTheDocument()
+    for (const b of screen.getAllByRole('button', { name: 'Keep current' })) expect(b).toHaveAttribute('aria-pressed', 'true')
+    await ui.click(screen.getByRole('checkbox', { name: ACCURACY }))
+    await ui.click(screen.getByRole('button', { name: 'Save' }))
+    const updateRecruiter = mocks.app.updateRecruiter as ReturnType<typeof vi.fn>
+    expect(updateRecruiter).not.toHaveBeenCalled()
+  })
+
+  it('recruiter: Replace writes the new company and calls onSaved', async () => {
+    setApp('recruiter')
+    const onSaved = vi.fn()
+    render(<SmartFill open onOpenChange={vi.fn()} onSaved={onSaved} recruiterExisting={{ company: 'Acme', jobTitle: '' }} />)
+    const ui = await parsePasted({
+      source: 'text',
+      company: { value: 'Globex', confidence: 'high' },
+      jobTitle: { value: 'Head of Hiring', confidence: 'high' },
+    })
+    await ui.click(screen.getByRole('button', { name: 'Replace' }))
+    await ui.click(screen.getByRole('checkbox', { name: ACCURACY }))
+    await ui.click(screen.getByRole('button', { name: 'Save' }))
+    const updateRecruiter = mocks.app.updateRecruiter as ReturnType<typeof vi.fn>
+    await waitFor(() => expect(updateRecruiter).toHaveBeenCalledWith({ company_name: 'Globex', job_title: 'Head of Hiring' }))
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1))
   })
 })

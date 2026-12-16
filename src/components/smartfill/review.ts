@@ -49,6 +49,11 @@ export interface ExistingValues {
   startDate: string
 }
 
+export interface RecruiterExisting {
+  company: string
+  jobTitle: string
+}
+
 export const NO_RESULT_MESSAGE =
   "We couldn't find profile details in that. Try pasting the text, or fill it in yourself."
 
@@ -77,6 +82,7 @@ export function existingValuesFor(
   role: Role,
   professional: Professional | undefined,
   student: StudentProfile | undefined,
+  recruiter?: RecruiterExisting,
 ): ExistingValues {
   if (role === 'professional') {
     return {
@@ -90,7 +96,9 @@ export function existingValuesFor(
       startDate: yearsLabel(professional?.yearsExp ?? 0),
     }
   }
-  if (role === 'recruiter') return { ...EMPTY_EXISTING }
+  if (role === 'recruiter') {
+    return { ...EMPTY_EXISTING, company: recruiter?.company?.trim() ?? '', jobTitle: recruiter?.jobTitle?.trim() ?? '' }
+  }
   return {
     ...EMPTY_EXISTING,
     name: student?.name ?? '',

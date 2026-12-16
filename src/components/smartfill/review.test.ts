@@ -4,6 +4,7 @@ import type { ParsedProfile } from '@/lib/profileParser'
 import {
   applyDraftFields,
   buildProfessionalPatch,
+  buildRecruiterPatch,
   buildReview,
   buildStudentPatch,
   existingValuesFor,
@@ -173,5 +174,37 @@ describe('smartfill review', () => {
     const r = buildReview(p, { ...ctx, student: legacy })
     expect(r.lists[0].items.map((i) => i.present)).toEqual([true, false])
     expect(buildStudentPatch(r, p, legacy).experience).toHaveLength(3)
+  })
+})
+
+describe('smartfill review for recruiters', () => {
+  const recruiterParsed: ParsedProfile = {
+    source: 'text',
+    company: { value: 'Globex', confidence: 'high' },
+    jobTitle: { value: 'Head of Hiring', confidence: 'high' },
+  }
+
+  it('reads current company and job title so rows default to keep', () => {
+    const existing = existingValuesFor('recruiter', undefined, undefined, { company: 'Acme', jobTitle: 'Talent Lead' })
+    expect(existing.company).toBe('Acme')
+    expect(existing.jobTitle).toBe('Talent Lead')
+    const r = buildReview(recruiterParsed, { role: 'recruiter', existing, student: undefined, suggestion: null })
+    expect(r.fields.find((f) => f.key === 'company')).toMatchObject({ choice: 'keep', existing: 'Acme' })
+    expect(r.fields.find((f) => f.key === 'jobTitle')).toMatchObject({ choice: 'keep', existing: 'Talent Lead' })
+    expect(buildRecruiterPatch(r)).toEqual({})
+  })
+
+  it('writes the new values only when replace is chosen', () => {
+    const existing = existingValuesFor('recruiter', undefined, undefined, { company: 'Acme', jobTitle: 'Talent Lead' })
+    const r = buildReview(recruiterParsed, { role: 'recruiter', existing, student: undefined, suggestion: null })
+    const replaced = { ...r, fields: r.fields.map((f) => ({ ...f, choice: 'replace' as const })) }
+    expect(buildRecruiterPatch(replaced)).toEqual({ company_name: 'Globex', job_title: 'Head of Hiring' })
+  })
+
+  it('treats a recruiter with no saved values as new', () => {
+    const existing = existingValuesFor('recruiter', undefined, undefined, { company: '', jobTitle: '' })
+    const r = buildReview(recruiterParsed, { role: 'recruiter', existing, student: undefined, suggestion: null })
+    expect(r.fields.find((f) => f.key === 'company')?.choice).toBe('new')
+    expect(buildRecruiterPatch(r)).toEqual({ company_name: 'Globex', job_title: 'Head of Hiring' })
   })
 })
