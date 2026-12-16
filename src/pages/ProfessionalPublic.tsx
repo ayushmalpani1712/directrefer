@@ -103,7 +103,7 @@ export default function ProfessionalPublic() {
               .maybeSingle()
           : supabase
               .from('public_profiles')
-              .select('full_name, city, state, country, linkedin, slug, verified, professional_verified, work_email_verified, banner_theme')
+              .select('full_name, city, state, country, has_linkedin, slug, verified, professional_verified, work_email_verified, banner_theme')
               .eq('id', userId)
               .maybeSingle()
         const { data: userData } = (await userQuery) as unknown as {
@@ -112,6 +112,7 @@ export default function ProfessionalPublic() {
             city?: string | null
             state?: string | null
             linkedin?: string | null
+            has_linkedin?: boolean | null
             slug?: string | null
             verified?: boolean | null
             professional_verified?: boolean | null
@@ -121,7 +122,7 @@ export default function ProfessionalPublic() {
         }
         const locationParts = [userData?.city, userData?.state].filter(Boolean).join(', ')
         setBannerTheme(userData?.banner_theme ?? null)
-        setViewerLinkedin(userData?.linkedin ?? null)
+        setViewerLinkedin(userData?.linkedin ?? (userData?.has_linkedin ? 'linked' : null))
         setWorkEmailVerified(!!userData?.work_email_verified)
         let companyVisible = data.hide_company !== true
         let contact: { email?: string | null; mobile?: string | null } | null = null

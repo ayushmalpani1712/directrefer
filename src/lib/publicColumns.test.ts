@@ -1,7 +1,10 @@
-import grantSql from '../../database/72-professional-anon-columns.sql?raw'
-import viewSql from '../../database/73-professional-public-view.sql?raw'
+import grantSqlRaw from '../../database/72-professional-anon-columns.sql?raw'
+import viewSqlRaw from '../../database/73-professional-public-view.sql?raw'
 import { describe, expect, it } from 'vitest'
 import { PROFESSIONAL_PUBLIC_COLUMNS, PROFESSIONAL_PUBLIC_VIEW } from '@/lib/publicColumns'
+
+const grantSql = grantSqlRaw.replace(/\r\n/g, '\n')
+const viewSql = viewSqlRaw.replace(/\r\n/g, '\n')
 
 const granted = (grantSql.match(/GRANT SELECT \(([^)]+)\)\s+ON public\.profiles_professional TO anon/i)?.[1] ?? '')
   .split(',')
