@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { MapPin, Pencil, Palette, Share2, Download, CheckCircle2, X } from 'lucide-react'
+import { MapPin, Palette, Share2, Download, CheckCircle2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
@@ -8,7 +8,7 @@ import { TrustBadge } from '@/components/TrustBadge'
 import { BannerColorModal } from '@/components/BannerColorModal'
 import { WritingAssist } from '@/components/WritingAssist'
 import { EditField, editInputClass } from '@/components/profile/ProfileShell'
-import { getBannerStyle } from '@/lib/utils'
+import { getBannerStyle, getProfileTheme } from '@/lib/utils'
 import type { StudentProfile } from '@/context/AppContext'
 
 interface ProfileHeaderProps {
@@ -27,7 +27,6 @@ interface ProfileHeaderProps {
   setEditGithub: (v: string) => void
   handleSaveProfile: () => void
   handleCancelEdit: () => void
-  startEditing: () => void
   openToWork: boolean
   onToggleOpenToWork: (v: boolean) => void
   bannerTheme: string | null
@@ -47,7 +46,7 @@ export function ProfileHeader({
   editing,
   editName, editHeadline, editLocation, editLinkedin, editGithub,
   setEditName, setEditHeadline, setEditLocation, setEditLinkedin, setEditGithub,
-  handleSaveProfile, handleCancelEdit, startEditing,
+  handleSaveProfile, handleCancelEdit,
   openToWork, onToggleOpenToWork,
   bannerTheme, onBannerThemeChange,
   onResumeDownload,
@@ -67,7 +66,7 @@ export function ProfileHeader({
   }
 
   return (
-    <section className="surface w-full overflow-hidden">
+    <section id="profile-header" className="surface w-full scroll-mt-24 overflow-hidden">
       <div className="relative h-16 sm:h-20" style={bs.style}>
         <div className="absolute inset-0 bg-grid opacity-10" aria-hidden />
         <button
@@ -84,7 +83,7 @@ export function ProfileHeader({
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
             <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
-              <GAvatar name={s.name} color={s.gradient} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />
+              <GAvatar name={s.name} color={getProfileTheme(bannerTheme).color} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -112,9 +111,6 @@ export function ProfileHeader({
                 <span className={openToWork ? 'text-success' : 'text-muted-foreground'}>Open to work</span>
               </label>
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <Button variant="outline" size="sm" className="rounded-full" onClick={startEditing}>
-                  <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile
-                </Button>
                 <Button variant="ghost" size="sm" className="h-8 w-8 rounded-full p-0 text-muted-foreground" onClick={share} aria-label="Copy public profile link" title="Copy public profile link">
                   <Share2 className="h-4 w-4" />
                 </Button>

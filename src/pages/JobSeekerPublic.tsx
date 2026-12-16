@@ -152,7 +152,7 @@ export default function JobSeekerPublic() {
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <ProfileHero
           bannerStyle={getBannerStyle(userId, bannerTheme).style}
-          avatar={<GAvatar name={seeker.name} color={getProfileTheme(bannerTheme).avatar} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />}
+          avatar={<GAvatar name={seeker.name} color={getProfileTheme(bannerTheme).color} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />}
           title={seeker.name}
           subtitle={<>
             {seeker.headline && <span className="min-w-0 break-words">{seeker.headline}</span>}

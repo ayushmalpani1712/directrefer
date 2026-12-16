@@ -343,7 +343,13 @@ export default function StudentProfile() {
   const countWhere = (match: (status: string) => boolean) => myRequests.filter((r) => match(r.status)).length
   const acceptedCount = countWhere((st) => st === 'accepted')
   const referredCount = countWhere((st) => st === 'referral_submitted' || st === 'application_submitted' || st === 'closed')
-  const startEditing = () => { setEditName(s.name); setEditHeadline(s.headline); setEditLocation(s.location); setEditing(true) }
+  const startEditing = () => {
+    setEditName(s.name)
+    setEditHeadline(s.headline)
+    setEditLocation(s.location)
+    setEditing(true)
+    requestAnimationFrame(() => document.getElementById('profile-header')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }))
+  }
   const fieldLabel = 'text-xs font-medium text-muted-foreground'
   const notSet = <span className="text-xs text-muted-foreground">Not set</span>
   const editLink = (label: string, onClick: () => void) => (
@@ -372,7 +378,6 @@ export default function StudentProfile() {
           setEditGithub={setEditGithub}
           handleSaveProfile={handleSaveProfile}
           handleCancelEdit={handleCancelEdit}
-          startEditing={startEditing}
           openToWork={openToWork}
           onToggleOpenToWork={async (v) => {
             setOpenToWork(v)
@@ -587,7 +592,7 @@ export default function StudentProfile() {
             </ProfileSection>
           </div>
 
-          <ProfileSection title="Links">
+          <ProfileSection title="Links" action={!editing && editLink('Edit name, headline, location and links', startEditing)}>
             <ul className="space-y-2 text-sm">
               <li>
                 {s.links.linkedin
