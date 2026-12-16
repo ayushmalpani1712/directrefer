@@ -80,4 +80,54 @@ describe('pageItemsToText', () => {
   it('falls back to joining with spaces when positions are missing', () => {
     expect(pageItemsToText([{ str: 'Senior' }, { str: 'Engineer' }], 0).trim()).toBe('Senior Engineer')
   })
+
+  it('reads a LinkedIn sidebar page by columns even when the main column has wide ragged-right space', () => {
+    const left: Array<[string, number, number]> = [
+      ['Contact', 790, 45], ['priya.sharma@example.com', 775, 134], ['Top Skills', 726, 56], ['Equity Research', 710, 77],
+      ['Financial Modeling', 697, 88], ['Languages', 660, 63], ['English (Full Professional)', 644, 122],
+      ['Hindi (Native or Bilingual)', 631, 119], ['Certifications', 607, 77], ['NISM Series V-A: Mutual', 592, 116],
+    ]
+    const right: Array<[string, number, number]> = [
+      ['Priya Sharma', 802, 128], ['Equity Research Analyst at Kotak Securities', 786, 204], ['Summary', 749, 55],
+      ['Equity research analyst covering banking and NBFC stocks for institutional clients', 733, 379],
+      ['Experience', 698, 64], ['Kotak Securities', 682, 82], ['Equity Research Analyst', 669, 114],
+      ['June 2021 - Present (3 years 7 months)', 655, 185], ['Education', 572, 58],
+      ['Bachelor of Commerce - BCom, Finance (2016 - 2019)', 543, 261],
+    ]
+    const text = pageItemsToText(
+      [...left.map(([s, y, w]) => item(s, 31.5, y, w, 10.5)), ...right.map(([s, y, w]) => item(s, 192, y, w, 10.5))],
+      596,
+    )
+    expect(text).not.toContain(' | ')
+    const lines = text.split('\n').filter(Boolean)
+    expect(lines.indexOf('NISM Series V-A: Mutual')).toBeLessThan(lines.indexOf('Priya Sharma'))
+    expect(lines.slice(lines.indexOf('Priya Sharma'), lines.indexOf('Priya Sharma') + 2)).toEqual([
+      'Priya Sharma',
+      'Equity Research Analyst at Kotak Securities',
+    ])
+  })
+
+  it('joins a long item that wrapped onto a second, more tightly spaced line', () => {
+    const rows: Array<[string, number, number]> = [
+      ['Certifications', 620, 70], ['NISM Series V-A: Mutual', 600, 116], ['Fund Distributors', 588, 80],
+      ['NISM Series VIII: Equity', 574.5, 113], ['Derivatives', 562.5, 52], ['CFA Level 1', 549, 55], ['Six Sigma Green Belt', 535.5, 95],
+    ]
+    const text = pageItemsToText(rows.map(([s, y, w]) => item(s, 31.5, y, w, 10.5)), 596)
+    expect(text.split('\n').filter(Boolean)).toEqual([
+      'Certifications',
+      'NISM Series V-A: Mutual Fund Distributors',
+      'NISM Series VIII: Equity Derivatives',
+      'CFA Level 1',
+      'Six Sigma Green Belt',
+    ])
+  })
+
+  it('keeps evenly spaced lines apart even when they fill the column', () => {
+    const rows: Array<[string, number, number]> = [
+      ['English (Full Professional)', 644, 122], ['Hindi (Native or Bilingual)', 630.5, 119],
+      ['Marathi (Limited Working)', 617, 118], ['Tamil (Elementary)', 603.5, 85], ['Kannada (Elementary)', 590, 95],
+    ]
+    const text = pageItemsToText(rows.map(([s, y, w]) => item(s, 31.5, y, w, 10.5)), 596)
+    expect(text.split('\n').filter(Boolean)).toHaveLength(5)
+  })
 })

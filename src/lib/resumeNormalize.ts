@@ -28,6 +28,7 @@ export function normalizeResumeText(raw: string): string {
       const bulleted = DECORATIVE_BULLET.test(spaced) ? spaced.replace(DECORATIVE_BULLET, '• ') : spaced
       return bulleted.replace(/[ \t]+/g, ' ')
     })
+    .filter((line) => !/^page \d+ of \d+$/i.test(line))
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()

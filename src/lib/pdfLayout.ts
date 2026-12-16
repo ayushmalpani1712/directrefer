@@ -65,12 +65,45 @@ function lineText(line: Line): string {
   return out.replace(/\s+/g, ' ').trim()
 }
 
+function median(values: number[]): number {
+  const v = [...values].sort((a, b) => a - b)
+  return v[Math.floor(v.length / 2)]
+}
+
+function softWrapTest(lines: Line[]): (prev: Line, next: Line) => boolean {
+  const gaps: number[] = []
+  for (let i = 1; i < lines.length; i++) {
+    const a = lines[i - 1]
+    const b = lines[i]
+    const gap = a.y - b.y
+    if (Math.abs(a.h - b.h) <= 0.5 && gap > 0 && gap <= Math.max(a.h, b.h) * 2.2) gaps.push(gap)
+  }
+  if (gaps.length < 4) return () => false
+  const pitch = median(gaps)
+  const left = Math.min(...lines.map((l) => l.boxes[0].x))
+  const right = Math.max(...lines.map((l) => l.boxes[l.boxes.length - 1].x + l.boxes[l.boxes.length - 1].w))
+  const fullFrom = left + (right - left) * 0.75
+  return (prev, next) => {
+    const end = prev.boxes[prev.boxes.length - 1]
+    return (
+      Math.abs(prev.h - next.h) <= 0.5 &&
+      prev.y - next.y < pitch * 0.95 &&
+      end.x + end.w >= fullFrom &&
+      Math.abs(prev.boxes[0].x - next.boxes[0].x) <= prev.h &&
+      !lineText(prev).includes(' | ') &&
+      !lineText(next).includes(' | ')
+    )
+  }
+}
+
 function linesToText(lines: Line[]): string {
   const out: string[] = []
+  const wrapped = softWrapTest(lines)
   let prev: Line | null = null
   for (const l of lines) {
     if (prev && prev.y - l.y > Math.max(prev.h, l.h) * 2.2) out.push('')
-    out.push(lineText(l))
+    if (prev && out[out.length - 1] && wrapped(prev, l)) out[out.length - 1] += ` ${lineText(l)}`
+    else out.push(lineText(l))
     prev = l
   }
   return out.join('\n')
@@ -82,19 +115,23 @@ function findGutter(boxes: Box[], pageWidth: number): number | null {
   const from = pageWidth * 0.2
   const to = pageWidth * 0.8
   const allowed = Math.max(1, Math.floor(boxes.length * 0.1))
-  let best: { start: number; end: number } | null = null
+  const runs: { start: number; end: number }[] = []
   let runStart: number | null = null
   for (let x = from; x <= to + step; x += step) {
     const covering = x > to ? Infinity : boxes.filter((b) => b.x < x && b.x + b.w > x).length
     if (covering <= allowed) {
       if (runStart === null) runStart = x
     } else if (runStart !== null) {
-      if (!best || x - runStart > best.end - best.start) best = { start: runStart, end: x }
+      runs.push({ start: runStart, end: x })
       runStart = null
     }
   }
-  if (!best || best.end - best.start < pageWidth * 0.03) return null
-  return (best.start + best.end) / 2
+  const textOnBothSides = (r: { start: number; end: number }) =>
+    boxes.filter((b) => b.x + b.w <= r.start).length >= 3 && boxes.filter((b) => b.x >= r.end - step).length >= 3
+  const best = runs
+    .filter((r) => r.end - r.start >= pageWidth * 0.03 && textOnBothSides(r))
+    .sort((a, b) => b.end - b.start - (a.end - a.start))[0]
+  return best ? (best.start + best.end) / 2 : null
 }
 
 function looksLikeColumns(left: Box[], right: Box[]): boolean {

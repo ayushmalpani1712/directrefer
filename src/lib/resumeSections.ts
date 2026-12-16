@@ -139,6 +139,8 @@ function splitTitleOrg(text: string): string[] {
     .filter(Boolean)
 }
 
+const JOB_PLACE_RE = /^(?:[A-Z][\p{L} .'-]{1,40}(?:,\s*[A-Z][\p{L} .'-]{1,40}){1,3}|[A-Z][\p{L} .'-]{1,40}\s(?:Area|Region)|Remote|Hybrid|On-site)(?:\s*\((?:Remote|Hybrid|On-site)\))?$/u
+
 function parseJobs(lines: string[], linkedin: boolean): ExperienceGuess[] {
   const rows = nonEmpty(lines)
   const jobs: ExperienceGuess[] = []
@@ -156,7 +158,8 @@ function parseJobs(lines: string[], linkedin: boolean): ExperienceGuess[] {
     const line = rows[i]
     const m = BULLET_RE.test(line) ? null : line.match(RANGE_RE)
     if (!m) {
-      if (current) descParts.push(stripBullet(line))
+      const placeAfterDates = linkedin && i > 0 && RANGE_RE.test(rows[i - 1]) && JOB_PLACE_RE.test(line)
+      if (current && !placeAfterDates) descParts.push(stripBullet(line))
       continue
     }
     const period = m[0].trim()

@@ -66,6 +66,7 @@ describe('LinkedIn "Save to PDF" export with the sidebar first', () => {
       ['Equity Research Analyst', 'Kotak Securities'],
       ['Analyst Intern', 'HDFC Bank'],
     ])
+    expect(p.experiences?.value[0].desc).toBe('')
     expect(p.education?.value[0]).toMatchObject({ school: 'University of Mumbai', startYear: 2016, endYear: 2019 })
   })
 })
@@ -100,5 +101,12 @@ describe('plain resumes with languages and clubbed certifications', () => {
       { name: 'English', proficiency: 'Professional' },
       { name: 'Marathi', proficiency: 'Native' },
     ])
+  })
+})
+
+describe('LinkedIn export recognised by its page footer', () => {
+  it('still counts as a LinkedIn export after page footers are cleaned away', () => {
+    const p = detectAndParse('Asha Rao\nProduct Manager\nExperience\nAcme\nProduct Manager\nMarch 2020 - Present\nEducation\nIIT Delhi\nPage 1 of 2')
+    expect(p.source).toBe('linkedin-pdf')
   })
 })

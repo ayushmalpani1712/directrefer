@@ -30,4 +30,8 @@ describe('normalizeResumeText', () => {
   it('maps the minus sign to a hyphen in date ranges', () => {
     expect(normalizeResumeText('2020 − 2022')).toBe('2020 - 2022')
   })
+
+  it('drops page footers like "Page 1 of 2"', () => {
+    expect(normalizeResumeText('Education\nUniversity of Mumbai\n\nPage 1 of 2\nBCom\n  page 2 of 2  ')).toBe('Education\nUniversity of Mumbai\n\nBCom')
+  })
 })

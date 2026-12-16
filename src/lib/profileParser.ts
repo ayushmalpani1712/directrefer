@@ -525,9 +525,11 @@ export function mergeParsed(base: ParsedProfile, incoming: ParsedProfile): Parse
 const SECTION_FALLBACK_KEYS = ['fullName', 'jobTitle', 'summary', 'skills', 'education'] as const
 
 export function detectAndParse(text: string): ParsedProfile {
-  const trimmed = normalizeResumeText(text.slice(0, MAX_PARSE_CHARS))
+  const raw = text.slice(0, MAX_PARSE_CHARS)
+  const trimmed = normalizeResumeText(raw)
   if (!trimmed) return { source: 'text' }
-  if (isLikelyLinkedInPdf(trimmed)) {
+  const footers = (raw.match(/^\s*page \d+ of \d+\s*$/gim) ?? []).join('\n')
+  if (isLikelyLinkedInPdf(footers ? `${trimmed}\n${footers}` : trimmed)) {
     const linkedin = parseLinkedInPdfText(trimmed)
     const sections = parseResumeSections(trimmed, { layout: 'linkedin' })
     const out: ParsedProfile = { ...linkedin, ...sections }
