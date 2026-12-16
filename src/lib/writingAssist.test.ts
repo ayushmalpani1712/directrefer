@@ -26,7 +26,15 @@ describe('assist', () => {
   })
 
   it('improves verbs', () => {
-    expect(assist('i worked on the payments app', 'improve')).toBe('I built the payments app.')
+    expect(assist('i worked on the payments app', 'improve')).toBe('I contributed to the payments app.')
+  })
+
+  it('keeps meaning when improving verbs', () => {
+    expect(assist('I did not finish the course', 'improve')).toContain('did not')
+    expect(assist('I made sure tests pass', 'improve')).toContain('made sure')
+    const worked = assist('I worked on testing', 'improve')
+    expect(worked).toContain('contributed to testing')
+    expect(worked).not.toContain('built')
   })
 
   it('makes text professional', () => {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -20,6 +20,7 @@ interface WritingAssistProps {
 export function WritingAssist({ value, onApply, maxLength }: WritingAssistProps) {
   const [open, setOpen] = useState(false)
   const [suggestion, setSuggestion] = useState<string | null>(null)
+  const useButtonRef = useRef<HTMLButtonElement>(null)
   const disabled = value.trim().length < 3
 
   function handleOpenChange(next: boolean) {
@@ -29,6 +30,7 @@ export function WritingAssist({ value, onApply, maxLength }: WritingAssistProps)
 
   function choose(action: AssistAction) {
     setSuggestion(assist(value, action, { maxLength }))
+    requestAnimationFrame(() => useButtonRef.current?.focus())
   }
 
   function use() {
@@ -46,12 +48,11 @@ export function WritingAssist({ value, onApply, maxLength }: WritingAssistProps)
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 p-2">
         {suggestion === null ? (
-          <div role="menu" className="flex flex-col">
+          <div role="group" aria-label="Writing suggestions" className="flex flex-col">
             {OPTIONS.map((o) => (
               <button
                 key={o.action}
                 type="button"
-                role="menuitem"
                 onClick={() => choose(o.action)}
                 className="flex h-11 w-full items-center rounded-md px-3 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none md:h-9"
               >
@@ -65,7 +66,7 @@ export function WritingAssist({ value, onApply, maxLength }: WritingAssistProps)
             <p className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-md bg-muted/50 p-2 text-sm">{suggestion || value}</p>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" size="sm" className="h-11 md:h-8" onClick={() => handleOpenChange(false)}>Cancel</Button>
-              <Button type="button" size="sm" className="h-11 md:h-8" onClick={use}>Use</Button>
+              <Button ref={useButtonRef} type="button" size="sm" className="h-11 md:h-8" onClick={use}>Use</Button>
             </div>
           </div>
         )}

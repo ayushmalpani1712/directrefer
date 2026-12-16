@@ -1,10 +1,7 @@
 export type AssistAction = 'improve' | 'grammar' | 'professional' | 'concise'
 
 export const VERB_SWAPS: Record<string, string> = {
-  'worked on': 'built',
-  'helped': 'supported',
-  'made': 'created',
-  'did': 'completed',
+  'worked on': 'contributed to',
 }
 
 export const CASUAL_SWAPS: Record<string, string> = {
