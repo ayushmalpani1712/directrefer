@@ -1,4 +1,5 @@
 import { useMemo, useEffect, useRef, useState, useCallback } from 'react'
+import { saveBannerTheme, saveShowOnFind } from '@/lib/profileSettings'
 import { profileLink } from '@/lib/safeHref'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router'
@@ -241,9 +242,9 @@ export default function ProfessionalProfile() {
   const toggleOpen = async (v: boolean) => { setOpen(v); const ok = await toggleProfessionalOpenForReferrals(v); if (ok) toast.success(v ? 'Now accepting referral requests' : 'Referral requests paused') }
   const toggleWork = async (v: boolean) => { setIsOpenToWork(v); const ok = await toggleProfessionalOpenToWork(v); if (ok) toast.success(v ? 'You are now visible in search' : 'Profile hidden from search') }
   const toggleShowOnFind = async (v: boolean) => {
+    if (!user?.id) return
     setShowOnFind(v)
-    const { error } = await supabase.from('profiles_professional').update({ show_on_find: v }).eq('user_id', user?.id)
-    if (error) { setShowOnFind(!v); toast.error('Failed to update visibility') }
+    if (!(await saveShowOnFind(user.id, v))) { setShowOnFind(!v); toast.error('Failed to update visibility') }
     else toast.success(v ? 'You are now visible in search' : 'Hidden from search results')
   }
   const years = yearsLabel(p.yearsExp)
@@ -270,7 +271,7 @@ export default function ProfessionalProfile() {
           open={bannerModalOpen}
           onOpenChange={setBannerModalOpen}
           value={bannerTheme}
-          onChange={async (g) => { setBannerTheme(g); if (user?.id) await supabase.from('users').update({ banner_theme: g }).eq('id', user.id) }}
+          onChange={async (g) => { const prev = bannerTheme; setBannerTheme(g); if (user?.id && !(await saveBannerTheme(user.id, g))) { setBannerTheme(prev); toast.error('Couldn’t save your banner. Try again.') } }}
         />
 
         <div className="px-5 pb-5 sm:px-6 sm:pb-6">

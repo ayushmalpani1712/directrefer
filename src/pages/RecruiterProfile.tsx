@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect, useRef } from 'react'
+import { saveBannerTheme } from '@/lib/profileSettings'
 import { profileLink } from '@/lib/safeHref'
 import { useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
@@ -216,7 +217,7 @@ export default function RecruiterProfile() {
           open={bannerModalOpen}
           onOpenChange={setBannerModalOpen}
           value={bannerTheme}
-          onChange={async (g) => { setBannerTheme(g); if (user?.id) await supabase.from('users').update({ banner_theme: g }).eq('id', user.id) }}
+          onChange={async (g) => { const prev = bannerTheme; setBannerTheme(g); if (user?.id && !(await saveBannerTheme(user.id, g))) { setBannerTheme(prev); toast.error('Couldn’t save your banner. Try again.') } }}
         />
         <div className="px-5 pb-5 sm:px-6 sm:pb-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
