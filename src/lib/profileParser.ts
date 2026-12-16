@@ -1,3 +1,6 @@
+import { MAX_PARSE_CHARS, parseResumeSections } from '@/lib/resumeSections'
+import type { ExperienceGuess, ProjectGuess } from '@/lib/resumeSections'
+
 export type Confidence = 'high' | 'low'
 
 export interface FieldGuess<T = string> {
@@ -27,6 +30,11 @@ export interface ParsedProfile {
   yearsExperience?: FieldGuess<number>
   education?: FieldGuess<EducationEntry[]>
   contactEmail?: string
+  experiences?: FieldGuess<ExperienceGuess[]>
+  certifications?: FieldGuess<string[]>
+  projects?: FieldGuess<ProjectGuess[]>
+  achievements?: FieldGuess<string[]>
+  phone?: FieldGuess
 }
 
 const MONTHS: Record<string, number> = {
@@ -492,12 +500,14 @@ export function mergeParsed(base: ParsedProfile, incoming: ParsedProfile): Parse
 }
 
 export function detectAndParse(text: string): ParsedProfile {
-  const trimmed = text.trim()
+  const trimmed = text.slice(0, MAX_PARSE_CHARS).trim()
   if (!trimmed) return { source: 'text' }
-  if (isLikelyLinkedInPdf(trimmed)) return parseLinkedInPdfText(trimmed)
+  if (isLikelyLinkedInPdf(trimmed)) {
+    return { ...parseLinkedInPdfText(trimmed), ...parseResumeSections(trimmed) }
+  }
   if (trimmed.length <= 300 && /\bat\s+/i.test(trimmed) && !trimmed.includes('\n')) {
     const sentence = parseOneSentence(trimmed)
     if (sentence.company || sentence.jobTitle) return sentence
   }
-  return parseBioText(trimmed)
+  return { ...parseBioText(trimmed), ...parseResumeSections(trimmed) }
 }
