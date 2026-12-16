@@ -7,7 +7,9 @@ vi.mock('pdfjs-dist', () => ({
   getDocument,
 }))
 
-import { validatePdfFile, extractPdfText } from '@/lib/pdfText'
+import { validatePdfFile, extractPdfText, SCANNED_PDF_MESSAGE, UNREADABLE_MESSAGE } from '@/lib/pdfText'
+
+const LONG = 'Built reporting dashboards for the sales team and cut weekly report time in half.'
 
 function makeFile(name: string, type: string, bytes: number): File {
   return new File([new Uint8Array(bytes)], name, { type })
@@ -58,7 +60,7 @@ describe('extractPdfText', () => {
       promise: Promise.resolve({
         numPages: 1,
         getPage: () => Promise.resolve({
-          getTextContent: () => Promise.resolve({ items: [{ str: 'Senior' }, { str: 'Engineer' }] }),
+          getTextContent: () => Promise.resolve({ items: [{ str: 'Senior' }, { str: 'Engineer' }, { str: LONG }] }),
         }),
       }),
     }))
@@ -67,6 +69,39 @@ describe('extractPdfText', () => {
     if (r.ok) {
       expect(r.text).toContain('Senior Engineer')
       expect(r.pages).toBe(1)
+    }
+  })
+
+  it('keeps line breaks from the page layout so headings stay on their own line', async () => {
+    const at = (str: string, y: number) => ({ str, transform: [10, 0, 0, 10, 50, y], width: str.length * 5, height: 10 })
+    getDocument.mockImplementation(() => ({
+      promise: Promise.resolve({
+        numPages: 1,
+        getPage: () => Promise.resolve({
+          view: [0, 0, 600, 800],
+          getTextContent: () => Promise.resolve({ items: [at('Asha Rao', 780), at('Experience', 760), at(LONG, 745)] }),
+        }),
+      }),
+    }))
+    const r = await extractPdfText(makeFile('cv.pdf', 'application/pdf', 50))
+    expect(r.ok).toBe(true)
+    if (r.ok) expect(r.text.split('\n').slice(0, 2)).toEqual(['Asha Rao', 'Experience'])
+  })
+
+  it('treats a PDF with almost no text as a scanned image or design export', async () => {
+    getDocument.mockImplementation(() => ({
+      promise: Promise.resolve({
+        numPages: 2,
+        getPage: () => Promise.resolve({
+          getTextContent: () => Promise.resolve({ items: [{ str: 'Page 1' }] }),
+        }),
+      }),
+    }))
+    const r = await extractPdfText(makeFile('canva.pdf', 'application/pdf', 50))
+    expect(r.ok).toBe(false)
+    if (!r.ok) {
+      expect(r.reason).toBe('no-text')
+      expect(r.message).toBe(SCANNED_PDF_MESSAGE)
     }
   })
 
@@ -90,6 +125,9 @@ describe('extractPdfText', () => {
     }))
     const r = await extractPdfText(makeFile('broken.pdf', 'application/pdf', 50))
     expect(r.ok).toBe(false)
-    if (!r.ok) expect(r.reason).toBe('unreadable')
+    if (!r.ok) {
+      expect(r.reason).toBe('unreadable')
+      expect(r.message).toBe(UNREADABLE_MESSAGE)
+    }
   })
 })

@@ -7,6 +7,7 @@ vi.mock('mammoth/mammoth.browser', () => ({
 }))
 
 import { validateResumeFile, extractResumeText, RESUME_ACCEPT } from '@/lib/resumeFile'
+import { DOCX_NO_TEXT_MESSAGE } from '@/lib/docxText'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
@@ -41,9 +42,13 @@ describe('validateResumeFile', () => {
 
 describe('extractResumeText', () => {
   it('reads docx text through mammoth', async () => {
-    mammothState.value = 'Jane Doe\nEngineer'
+    mammothState.value = 'Jane Doe\nEngineer\nBuilt reporting dashboards for the sales team at Zeta Labs.'
     const f = new File(['x'], 'cv.docx', { type: DOCX })
-    expect(await extractResumeText(f)).toEqual({ ok: true, text: 'Jane Doe\nEngineer', pages: 1 })
+    expect(await extractResumeText(f)).toEqual({
+      ok: true,
+      text: 'Jane Doe\nEngineer\nBuilt reporting dashboards for the sales team at Zeta Labs.',
+      pages: 1,
+    })
   })
   it('returns no-text for an empty docx', async () => {
     mammothState.value = '  \n '
@@ -51,5 +56,15 @@ describe('extractResumeText', () => {
     const r = await extractResumeText(f)
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.reason).toBe('no-text')
+  })
+  it('explains a docx with almost no text', async () => {
+    mammothState.value = 'Jane Doe'
+    const f = new File(['x'], 'cv.docx', { type: DOCX })
+    const r = await extractResumeText(f)
+    expect(r.ok).toBe(false)
+    if (!r.ok) {
+      expect(r.reason).toBe('no-text')
+      expect(r.message).toBe(DOCX_NO_TEXT_MESSAGE)
+    }
   })
 })
