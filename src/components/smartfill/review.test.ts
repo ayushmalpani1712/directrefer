@@ -7,6 +7,7 @@ import {
   buildRecruiterPatch,
   buildReview,
   buildStudentPatch,
+  buildLanguagesPatch,
   existingValuesFor,
   formatResumeSize,
   toDraftFields,
@@ -206,5 +207,39 @@ describe('smartfill review for recruiters', () => {
     const r = buildReview(recruiterParsed, { role: 'recruiter', existing, student: undefined, suggestion: null })
     expect(r.fields.find((f) => f.key === 'company')?.choice).toBe('new')
     expect(buildRecruiterPatch(r)).toEqual({ company_name: 'Globex', job_title: 'Head of Hiring' })
+  })
+})
+
+describe('smartfill review: languages', () => {
+  const withLangs: ParsedProfile = {
+    source: 'text',
+    languages: { value: [{ name: 'English', proficiency: 'Professional' }, { name: 'Hindi', proficiency: 'Native' }], confidence: 'high' },
+  }
+
+  it('job seeker: lists languages on their own and adds only new ones on save', () => {
+    const s = { ...student, languages: ['Hindi'] }
+    const r = buildReview(withLangs, { ...ctx, student: s, languages: s.languages })
+    const row = r.lists.find((l) => l.key === 'languages')
+    expect(row?.label).toBe('Languages')
+    expect(row?.items.map((i) => [i.label, i.present, i.checked])).toEqual([
+      ['English — Professional', false, true],
+      ['Hindi — Native', true, false],
+    ])
+    expect(r.lists.find((l) => l.key === 'certifications')).toBeUndefined()
+    expect(buildStudentPatch(r, withLangs, s).languages).toEqual(['Hindi', 'English — Professional'])
+    expect(buildLanguagesPatch(r, withLangs, s.languages)).toEqual(['Hindi', 'English — Professional'])
+  })
+
+  it('professional and recruiter: offers languages only when their profile can store them', () => {
+    const pro = { role: 'professional' as const, existing: existingValuesFor('professional', undefined, undefined), student: undefined, suggestion: null }
+    expect(buildReview(withLangs, pro).lists).toEqual([])
+    const r = buildReview(withLangs, { ...pro, languages: [] })
+    expect(r.lists.map((l) => l.key)).toEqual(['languages'])
+    expect(buildLanguagesPatch(r, withLangs, [])).toEqual(['English — Professional', 'Hindi — Native'])
+  })
+
+  it('returns no languages patch when nothing new is ticked', () => {
+    const r = buildReview(withLangs, { ...ctx, languages: ['English', 'Hindi'] })
+    expect(buildLanguagesPatch(r, withLangs, ['English', 'Hindi'])).toBeNull()
   })
 })

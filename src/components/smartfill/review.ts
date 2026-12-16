@@ -4,6 +4,7 @@ import type { Professional } from '@/data/constants'
 import type { CompanySuggestion } from '@/lib/companyGuess'
 import type { ImportDraft } from '@/lib/importDraft'
 import { mergeExperience, mergeStrings, type ExperienceGuess, type ProjectGuess } from '@/lib/resumeSections'
+import { formatLanguage, mergeLanguages, parseStoredLanguage, type Language } from '@/lib/resumeLists'
 
 export type Role = 'student' | 'professional' | 'recruiter'
 export type Choice = 'keep' | 'replace' | 'new'
@@ -17,7 +18,7 @@ export interface ReviewField {
   choice: Choice
 }
 
-export type ListKey = 'experiences' | 'education' | 'certifications' | 'projects' | 'achievements'
+export type ListKey = 'experiences' | 'education' | 'certifications' | 'projects' | 'achievements' | 'languages'
 
 export interface ListItem {
   id: string
@@ -220,11 +221,34 @@ function listRows(parsed: ParsedProfile, student: StudentProfile | undefined): L
   return rows
 }
 
+function languageRow(parsed: ParsedProfile, current: string[]): ListRow | null {
+  const values = parsed.languages?.value ?? []
+  if (!values.length) return null
+  const have = new Set(current.map((c) => parseStoredLanguage(c).name.toLowerCase()))
+  return {
+    key: 'languages',
+    label: 'Languages',
+    confidence: parsed.languages!.confidence,
+    items: values.map((l, i) => {
+      const present = have.has(l.name.toLowerCase())
+      return { id: String(i), label: formatLanguage(l), detail: present ? 'Already on your profile' : '', present, checked: !present }
+    }),
+  }
+}
+
+export function buildLanguagesPatch(r: ReviewState, parsed: ParsedProfile | null, current: string[]): string[] | null {
+  const picked = checkedValues<Language>(r, 'languages', parsed?.languages?.value)
+  if (!picked.length) return null
+  const merged = mergeLanguages(current, picked)
+  return merged.join('\n') === current.join('\n') ? null : merged
+}
+
 export interface BuildContext {
   role: Role
   existing: ExistingValues
   student: StudentProfile | undefined
   suggestion: CompanySuggestion | null
+  languages?: string[] | null
 }
 
 export function buildReview(parsed: ParsedProfile, ctx: BuildContext): ReviewState {
@@ -261,7 +285,13 @@ export function buildReview(parsed: ParsedProfile, ctx: BuildContext): ReviewSta
     })
   }
 
-  return { fields, lists: role === 'student' ? listRows(parsed, student) : [] }
+  const lists = role === 'student' ? listRows(parsed, student) : []
+  const currentLanguages = role === 'student' ? ctx.languages ?? student?.languages ?? [] : ctx.languages
+  if (currentLanguages) {
+    const row = languageRow(parsed, currentLanguages)
+    if (row) lists.push(row)
+  }
+  return { fields, lists }
 }
 
 export function isEmptyReview(r: ReviewState): boolean {
@@ -369,6 +399,8 @@ export function buildStudentPatch(r: ReviewState, parsed: ParsedProfile | null, 
     const merged = mergeStrings(current, values)
     if (merged.length !== current.length) patch[key] = merged
   }
+  const languages = buildLanguagesPatch(r, parsed, student.languages ?? [])
+  if (languages) patch.languages = languages
   return patch
 }
 
