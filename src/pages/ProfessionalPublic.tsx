@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { profileLink } from '@/lib/safeHref'
+import { PROFESSIONAL_PUBLIC_SELECT } from '@/lib/publicColumns'
 import { isProfessionalVerified, replyHours } from '@/lib/professionalRules'
 import { Link, useNavigate, useParams } from 'react-router'
 import { motion } from 'framer-motion'
@@ -90,7 +91,7 @@ export default function ProfessionalPublic() {
         setUserId(userId)
         const { data } = await supabase
           .from('profiles_professional')
-          .select('*')
+          .select(PROFESSIONAL_PUBLIC_SELECT)
           .eq('user_id', userId)
           .maybeSingle()
         if (!data) { setLoadingData(false); return }
