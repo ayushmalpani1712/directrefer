@@ -1,4 +1,4 @@
-import type { FieldGuess, ParsedProfile } from '@/lib/profileParser'
+import type { EducationEntry, FieldGuess, ParsedProfile } from '@/lib/profileParser'
 
 export const MAX_PARSE_CHARS = 50_000
 
@@ -15,19 +15,36 @@ export interface ProjectGuess {
   tags: string[]
 }
 
-type SectionKey = 'experience' | 'certifications' | 'projects' | 'achievements'
+type SectionKey = 'experience' | 'certifications' | 'projects' | 'achievements' | 'skills' | 'education' | 'summary'
 
 const HEADINGS: Record<SectionKey, string[]> = {
-  experience: ['experience', 'work experience', 'employment', 'professional experience'],
-  certifications: ['certifications', 'licenses & certifications', 'certificates'],
-  projects: ['projects'],
-  achievements: ['achievements', 'awards', 'honors & awards', 'accomplishments'],
+  experience: [
+    'experience', 'work experience', 'employment', 'professional experience', 'work history',
+    'employment history', 'career history', 'relevant experience', 'industry experience',
+    'internships', 'internship', 'internship experience', 'experience & internships',
+  ],
+  certifications: [
+    'certifications', 'certification', 'licenses & certifications', 'certificates',
+    'certifications & licenses', 'courses & certifications', 'certifications & courses', 'licenses',
+  ],
+  projects: ['projects', 'academic projects', 'personal projects', 'key projects', 'project work', 'side projects', 'selected projects'],
+  achievements: [
+    'achievements', 'awards', 'honors & awards', 'accomplishments', 'awards & achievements',
+    'achievements & awards', 'honors', 'honours', 'awards & honors', 'key achievements',
+  ],
+  skills: [
+    'skills', 'top skills', 'technical skills', 'key skills', 'core skills', 'core competencies',
+    'skills & tools', 'tools & technologies', 'technologies', 'skill set', 'skillset', 'competencies',
+  ],
+  education: ['education', 'academic background', 'educational qualifications', 'qualifications', 'academics', 'education & training'],
+  summary: ['summary', 'professional summary', 'profile summary', 'career summary', 'about me', 'about', 'profile', 'objective', 'career objective'],
 }
 
 const OTHER_HEADINGS = [
-  'education', 'skills', 'top skills', 'summary', 'about', 'contact', 'languages',
-  'courses', 'publications', 'volunteer experience', 'recommendations', 'interests',
-  'references', 'objective', 'profile',
+  'contact', 'contact information', 'personal details', 'personal information', 'languages',
+  'courses', 'coursework', 'relevant coursework', 'publications', 'volunteer experience', 'volunteering',
+  'recommendations', 'interests', 'hobbies', 'hobbies & interests', 'references', 'declaration',
+  'positions of responsibility', 'extracurricular activities', 'extra curricular activities', 'links',
 ]
 
 const HEADING_LOOKUP = new Map<string, SectionKey | 'other'>()
@@ -38,9 +55,10 @@ for (const h of OTHER_HEADINGS) {
   if (!HEADING_LOOKUP.has(h)) HEADING_LOOKUP.set(h, 'other')
 }
 
-const DATE_PART = '(?:[A-Za-z]{3,9}\\.?\\s+)?'
+const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
+const DATE_PART = `(?:${MONTH}\\.?,?\\s+|\\d{1,2}\\s?[/.]\\s?)?`
 const RANGE_RE = new RegExp(
-  `${DATE_PART}(?:19|20)\\d{2}\\s*[-–—]\\s*(?:${DATE_PART}(?:19|20)\\d{2}|present|current|now)`,
+  `${DATE_PART}(?:19|20)\\d{2}\\s*(?:[-–—]|to)\\s*(?:${DATE_PART}(?:19|20)\\d{2}|present|current|now|till date|date)`,
   'i',
 )
 const DURATION_PAREN_RE = /\(\s*\d+\s*(?:yrs?|years?|mos?|months?)\b[^)]*\)/gi
@@ -48,28 +66,49 @@ const DURATION_RE = /\b\d+\s*(?:yrs?|years?)(?:\s+\d+\s*(?:mos?|months?))?\b|\b\
 const BULLET_RE = /^\s*[-•*·▪●◦]\s+/
 const PHONE_RE = /\+?\d[\d\s-]{8,14}\d/g
 
-function headingOf(line: string): SectionKey | 'other' | null {
-  const key = line.trim().replace(/[:]+$/, '').trim().toLowerCase()
-  return HEADING_LOOKUP.get(key) ?? null
+function headingKey(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')
+    .replace(/\s+and\s+/g, ' & ')
+    .replace(/\s+/g, ' ')
 }
 
-function splitSections(lines: string[]): Partial<Record<SectionKey, string[]>> {
+function headingOf(line: string): SectionKey | 'other' | null {
+  if (line.length > 60) return null
+  return HEADING_LOOKUP.get(headingKey(line)) ?? null
+}
+
+const INLINE_HEADING_RE = /^([^:]{3,40}):\s*(.+)$/
+
+function splitSections(lines: string[]): { sections: Partial<Record<SectionKey, string[]>>; firstHeading: number } {
   const out: Partial<Record<SectionKey, string[]>> = {}
   let current: SectionKey | null = null
-  for (const line of lines) {
+  let firstHeading = -1
+  lines.forEach((line, i) => {
     const h = headingOf(line)
     if (h) {
+      if (firstHeading < 0) firstHeading = i
       if (h === 'other') {
         current = null
       } else {
         current = h
         out[h] = out[h] ?? []
       }
-      continue
+      return
+    }
+    const inline = line.trim().match(INLINE_HEADING_RE)
+    const inlineKey = inline ? headingOf(inline[1]) : null
+    if (inline && inlineKey && inlineKey !== 'other') {
+      if (firstHeading < 0) firstHeading = i
+      current = inlineKey
+      out[inlineKey] = out[inlineKey] ?? []
+      out[inlineKey]!.push(inline[2])
+      return
     }
     if (current) out[current]!.push(line)
-  }
-  return out
+  })
+  return { sections: out, firstHeading }
 }
 
 function stripBullet(line: string): string {
@@ -182,15 +221,117 @@ function findPhone(text: string): FieldGuess | undefined {
   return undefined
 }
 
+const SKILL_LABEL_RE = /^[^:]{2,30}:\s*/
+
+function parseSkills(lines: string[]): string[] {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const raw of nonEmpty(lines)) {
+    const line = stripBullet(raw).replace(SKILL_LABEL_RE, '')
+    for (const part of line.split(/\s*[,;|•·]\s*/)) {
+      const v = part.trim().replace(/\.$/, '')
+      if (!v || v.length > 40 || !/[\p{L}\p{N}]/u.test(v)) continue
+      const k = v.toLowerCase()
+      if (seen.has(k)) continue
+      seen.add(k)
+      out.push(v)
+    }
+  }
+  return out.slice(0, 30)
+}
+
+const SCHOOL_RE = /\b(?:universit\w*|college|institute|school|academy|polytechnic|vidyalaya|iit|nit|iiit|bits)\b/i
+const DEGREE_RE =
+  /\b(?:b\.?\s?tech|m\.?\s?tech|b\.?\s?sc|m\.?\s?sc|bca|mca|mba|bba|b\.?\s?com|m\.?\s?com|ph\.?\s?d|bachelor\w*|master\w*|diploma|associate\w*|class\s*(?:x|xii|10|12)|1[02]th|hsc|ssc)\b|\b[BM]\.E\.?(?=\s|,|$)/i
+const YEAR_RE = /\b(?:19|20)\d{2}\b/g
+
+function parseEducation(lines: string[]): EducationEntry[] {
+  const out: EducationEntry[] = []
+  let cur: EducationEntry | null = null
+  const flush = () => {
+    if (cur?.school) out.push(cur)
+    cur = null
+  }
+  for (const raw of nonEmpty(lines)) {
+    const line = stripBullet(raw)
+    const years = (line.match(YEAR_RE) ?? []).map(Number)
+    const parts = line
+      .replace(YEAR_RE, ' ')
+      .split(/\s*[|,;—–()]\s*|\s+-\s+/)
+      .map((x) => x.replace(/^[\s\-:]+|[\s\-:]+$/g, '').trim())
+      .filter((x) => x.length > 1)
+    const school = parts.find((x) => SCHOOL_RE.test(x))
+    const degree = parts.find((x) => x !== school && DEGREE_RE.test(x))
+    if (school) {
+      if (cur?.school) flush()
+      cur = cur ?? { school: '' }
+      cur.school = school
+    }
+    if (degree) {
+      if (cur?.degree && cur.school) flush()
+      cur = cur ?? { school: '' }
+      cur.degree = degree
+    }
+    if (years.length && cur) {
+      const lo = Math.min(...years)
+      const hi = Math.max(...years)
+      if (lo !== hi) cur.startYear = lo
+      cur.endYear = hi
+    }
+  }
+  flush()
+  return out.slice(0, 5)
+}
+
+const NAME_RE = /^[\p{L}][\p{L}.'’-]*(?:\s[\p{L}][\p{L}.'’-]*){1,3}$/u
+const CONTACT_RE = /@|https?:|www\.|linkedin\.com|github\.com/i
+const PLACE_RE = /^[\p{L} .'-]+,\s*[\p{L} .'-]+$/u
+
+function parseHeader(lines: string[]): { fullName?: string; headline?: string } {
+  const rows = nonEmpty(lines).slice(0, 6)
+  const nameIdx = rows.findIndex((l) => l.length <= 40 && NAME_RE.test(l))
+  if (nameIdx < 0) return {}
+  const headline = rows
+    .slice(nameIdx + 1)
+    .find(
+      (l) =>
+        l.length >= 4 &&
+        l.length <= 100 &&
+        !CONTACT_RE.test(l) &&
+        l.replace(/\D/g, '').length < 7 &&
+        !PLACE_RE.test(l),
+    )
+  return { fullName: rows[nameIdx], headline }
+}
+
 export type ResumeSections = Pick<
   ParsedProfile,
-  'experiences' | 'certifications' | 'projects' | 'achievements' | 'phone'
+  | 'experiences' | 'certifications' | 'projects' | 'achievements' | 'phone'
+  | 'skills' | 'education' | 'summary' | 'fullName' | 'jobTitle'
 >
 
 export function parseResumeSections(text: string, opts?: { layout?: 'linkedin' | 'plain' }): ResumeSections {
   const out: ResumeSections = {}
   const lines = text.slice(0, MAX_PARSE_CHARS).replace(/\r/g, '').split('\n')
-  const sections = splitSections(lines)
+  const { sections, firstHeading } = splitSections(lines)
+
+  if (firstHeading > 0) {
+    const header = parseHeader(lines.slice(0, firstHeading))
+    if (header.fullName) out.fullName = { value: header.fullName, confidence: 'low' }
+    if (header.headline) out.jobTitle = { value: header.headline, confidence: 'low' }
+  }
+  if (sections.summary) {
+    const v = nonEmpty(sections.summary).map(stripBullet).join(' ').slice(0, 900)
+    if (v) out.summary = { value: v, confidence: 'high' }
+  }
+  if (sections.skills) {
+    const v = parseSkills(sections.skills)
+    if (v.length) out.skills = { value: v, confidence: 'high' }
+  }
+  if (sections.education) {
+    const v = parseEducation(sections.education)
+    if (v.length) out.education = { value: v, confidence: 'low' }
+  }
 
   if (sections.experience) {
     const jobs = parseJobs(sections.experience, opts?.layout === 'linkedin')
