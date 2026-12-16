@@ -87,7 +87,7 @@ function DashboardTab() {
   return (
     <div className="space-y-4">
       <div>
-        <div className="text-sm text-muted-foreground">Good morning</div>
+        <div className="text-sm text-muted-foreground">Good Morning</div>
         <div className="font-display text-lg font-bold text-foreground">Your referrals at a glance</div>
       </div>
       <div className="rounded-xl border border-primary/20 bg-primary/10 p-4">
