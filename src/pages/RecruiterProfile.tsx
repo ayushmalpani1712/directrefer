@@ -60,6 +60,7 @@ export default function RecruiterProfile() {
   const [editLocations, setEditLocations] = useState('')
   const [savingHeader, setSavingHeader] = useState(false)
   const [savingAbout, setSavingAbout] = useState(false)
+  const aboutBefore = useRef<string | null>(null)
   const [jobTitle, setJobTitle] = useState('')
   const [recruiterLoaded, setRecruiterLoaded] = useState(false)
 
@@ -232,7 +233,11 @@ export default function RecruiterProfile() {
   )
   const saveRow = (onSave: () => void, saving?: boolean) => (
     <div className="flex justify-end gap-2">
-      <Button variant="outline" size="sm" className="rounded-full" onClick={() => setEditingCard(null)}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
+      <Button variant="outline" size="sm" className="rounded-full" onClick={() => {
+        if (editingCard === 'about' && aboutBefore.current !== null) setDescription(aboutBefore.current)
+        aboutBefore.current = null
+        setEditingCard(null)
+      }}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
       <Button size="sm" className="rounded-full" disabled={saving} onClick={onSave}><Check className="mr-1 h-3.5 w-3.5" /> {saving ? 'Saving...' : 'Save'}</Button>
     </div>
   )
@@ -321,7 +326,7 @@ export default function RecruiterProfile() {
       <OwnerColumns
         railLabel="Company details and activity"
         main={<>
-          <ProfileSection title={`About ${c.name || 'your company'}`} icon={<Info className="h-4 w-4 text-primary" />} action={editAction('about', () => setEditHighlights(highlights.join(', ')), 'Edit about')}>
+          <ProfileSection title={`About ${c.name || 'your company'}`} icon={<Info className="h-4 w-4 text-primary" />} action={editAction('about', () => { setEditHighlights(highlights.join(', ')); aboutBefore.current = description }, 'Edit about')}>
             {editingCard === 'about' ? (
               <div className="space-y-4">
                 <EditField label="Company overview">

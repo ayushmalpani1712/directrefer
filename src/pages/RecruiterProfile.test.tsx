@@ -109,4 +109,17 @@ describe('RecruiterProfile import button', () => {
     expect(lastProps().recruiterExisting).toEqual({ company: 'Globex', jobTitle: 'Head of Hiring' })
     expect(screen.getByPlaceholderText(/Tell candidates what your company does/)).toHaveValue('Typed but not saved')
   })
+
+  it('Cancel on About puts back the saved overview', async () => {
+    mocks.recruiterResults = [{ data: { company_name: 'Acme', job_title: 'Talent Lead', company_description: 'Saved overview' }, error: null }]
+    renderPage()
+    await waitFor(() => expect(screen.getByText('Saved overview')).toBeInTheDocument())
+    fireEvent.click(screen.getByRole('button', { name: 'Edit about' }))
+    fireEvent.change(screen.getByPlaceholderText(/Tell candidates what your company does/), { target: { value: 'Typed but not saved' } })
+    fireEvent.click(screen.getByRole('button', { name: /Cancel/ }))
+    expect(screen.getByText('Saved overview')).toBeInTheDocument()
+    expect(screen.queryByText('Typed but not saved')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Edit about' }))
+    expect(screen.getByPlaceholderText(/Tell candidates what your company does/)).toHaveValue('Saved overview')
+  })
 })
