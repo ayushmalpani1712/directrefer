@@ -13,7 +13,8 @@ import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { MatchScore } from '@/components/MatchScore'
 import { ReferralProgress } from '@/components/ReferralProgress'
 import { supabase } from '@/lib/supabase'
-import { applicationUrlSupported, professionalCollegeSupported } from '@/lib/db'
+import { applicationUrlSupported } from '@/lib/db'
+import { PROFESSIONAL_PUBLIC_VIEW } from '@/lib/publicColumns'
 import { SocialShareButtons } from '@/components/SocialShareButtons'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -160,10 +161,7 @@ export default function ReferralJobs() {
     let cancelled = false
     async function load() {
       try {
-        const [applyOk, collegeOk] = await Promise.all([
-          applicationUrlSupported(),
-          professionalCollegeSupported(),
-        ])
+        const applyOk = await applicationUrlSupported()
         if (cancelled) return
 
         const [jobsRes, refsRes] = await Promise.all([
@@ -174,8 +172,8 @@ export default function ReferralJobs() {
             .order('posted_at', { ascending: false })
             .limit(100),
           supabase
-            .from('profiles_professional')
-            .select(`user_id, job_title, company_name, skills, open_for_referrals${collegeOk ? ', college' : ''}`),
+            .from(PROFESSIONAL_PUBLIC_VIEW)
+            .select('user_id, job_title, company_name, skills, open_for_referrals, college'),
         ])
 
         if (cancelled) return
