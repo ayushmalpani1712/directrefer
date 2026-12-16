@@ -48,6 +48,9 @@ export interface ExistingValues {
   skills: string
   location: string
   startDate: string
+  linkedin: string
+  github: string
+  website: string
 }
 
 export interface RecruiterExisting {
@@ -60,6 +63,7 @@ export const NO_RESULT_MESSAGE =
 
 const EMPTY_EXISTING: ExistingValues = {
   name: '', company: '', jobTitle: '', summary: '', skills: '', location: '', startDate: '',
+  linkedin: '', github: '', website: '',
 }
 
 export function tenureMonths(start: string, end = ''): string {
@@ -95,6 +99,8 @@ export function existingValuesFor(
       skills: (professional?.skills ?? []).join(', '),
       location: professional?.location ?? '',
       startDate: yearsLabel(professional?.yearsExp ?? 0),
+      linkedin: professional?.linkedinUrl ?? '',
+      github: professional?.githubUrl ?? '',
     }
   }
   if (role === 'recruiter') {
@@ -106,7 +112,15 @@ export function existingValuesFor(
     jobTitle: student?.headline ?? '',
     skills: (student?.skills ?? []).join(', '),
     location: student?.location ?? '',
+    linkedin: student?.links?.linkedin ?? '',
+    github: student?.links?.github ?? '',
+    website: student?.links?.website ?? '',
   }
+}
+
+const sameLink = (a: string, b: string) => {
+  const norm = (u: string) => u.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '')
+  return !!a.trim() && norm(a) === norm(b)
 }
 
 const lower = (s: string | undefined | null) => (s ?? '').trim().toLowerCase()
@@ -285,6 +299,16 @@ export function buildReview(parsed: ParsedProfile, ctx: BuildContext): ReviewSta
     })
   }
 
+  if (role !== 'recruiter') {
+    const links = parsed.links?.value ?? {}
+    const linkKeys = role === 'student' ? (['linkedin', 'github', 'website'] as const) : (['linkedin', 'github'] as const)
+    const labels = { linkedin: 'LinkedIn', github: 'GitHub', website: 'Website' }
+    for (const key of linkKeys) {
+      const value = links[key]
+      if (value && !sameLink(existing[key], value)) push(key, labels[key], value, parsed.links!.confidence)
+    }
+  }
+
   const lists = role === 'student' ? listRows(parsed, student) : []
   const currentLanguages = role === 'student' ? ctx.languages ?? student?.languages ?? [] : ctx.languages
   if (currentLanguages) {
@@ -360,6 +384,14 @@ export function buildStudentPatch(r: ReviewState, parsed: ParsedProfile | null, 
   }
   const location = byKey.get('location')
   if (location) patch.location = location
+  if (byKey.get('linkedin') || byKey.get('github') || byKey.get('website')) {
+    const links = student.links ?? { linkedin: '', github: '', website: '' }
+    patch.links = {
+      linkedin: byKey.get('linkedin') || links.linkedin,
+      github: byKey.get('github') || links.github,
+      website: byKey.get('website') || links.website,
+    }
+  }
   if (byKey.has('skills')) {
     const skills = splitList(byKey.get('skills')!)
     if (skills.length) patch.skills = skills
@@ -412,6 +444,8 @@ export function buildProfessionalPatch(r: ReviewState): Partial<Professional> {
   if (byKey.get('jobTitle')) patch.designation = byKey.get('jobTitle')
   if (byKey.get('summary')) patch.bio = byKey.get('summary')
   if (byKey.get('location')) patch.location = byKey.get('location')
+  if (byKey.get('linkedin')) patch.linkedinUrl = byKey.get('linkedin')
+  if (byKey.get('github')) patch.githubUrl = byKey.get('github')
   if (byKey.has('skills')) {
     const skills = splitList(byKey.get('skills')!)
     if (skills.length) patch.skills = skills

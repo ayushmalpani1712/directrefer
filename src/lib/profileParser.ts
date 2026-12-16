@@ -1,6 +1,7 @@
 import { MAX_PARSE_CHARS, parseResumeSections } from '@/lib/resumeSections'
 import { normalizeResumeText } from '@/lib/resumeNormalize'
 import type { Language } from '@/lib/resumeLists'
+import { extractResumeLinks, type ResumeLinks } from '@/lib/resumeLinks'
 import type { ExperienceGuess, ProjectGuess } from '@/lib/resumeSections'
 
 export type Confidence = 'high' | 'low'
@@ -38,6 +39,7 @@ export interface ParsedProfile {
   achievements?: FieldGuess<string[]>
   phone?: FieldGuess
   languages?: FieldGuess<Language[]>
+  links?: FieldGuess<ResumeLinks>
 }
 
 const MONTHS: Record<string, number> = {
@@ -525,6 +527,12 @@ export function mergeParsed(base: ParsedProfile, incoming: ParsedProfile): Parse
 const SECTION_FALLBACK_KEYS = ['fullName', 'jobTitle', 'summary', 'skills', 'education'] as const
 
 export function detectAndParse(text: string): ParsedProfile {
+  const parsed = parseWithoutLinks(text)
+  const links = extractResumeLinks(text.slice(0, MAX_PARSE_CHARS))
+  return Object.keys(links).length ? { ...parsed, links: { value: links, confidence: 'high' } } : parsed
+}
+
+function parseWithoutLinks(text: string): ParsedProfile {
   const raw = text.slice(0, MAX_PARSE_CHARS)
   const trimmed = normalizeResumeText(raw)
   if (!trimmed) return { source: 'text' }

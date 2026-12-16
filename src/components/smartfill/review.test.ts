@@ -243,3 +243,39 @@ describe('smartfill review: languages', () => {
     expect(buildLanguagesPatch(r, withLangs, ['English', 'Hindi'])).toBeNull()
   })
 })
+
+describe('smartfill review: links', () => {
+  const withLinks: ParsedProfile = {
+    source: 'text',
+    links: { value: { linkedin: 'https://www.linkedin.com/in/ada', github: 'https://github.com/ada', website: 'https://ada.dev' }, confidence: 'high' },
+  }
+
+  it('job seeker: offers new links and adds them to the existing ones on save', () => {
+    const s = { ...student, links: { linkedin: '', github: '', website: 'https://old.site' } }
+    const r = buildReview(withLinks, { ...ctx, existing: existingValuesFor('student', undefined, s), student: s })
+    expect(r.fields.filter((f) => ['linkedin', 'github', 'website'].includes(f.key)).map((f) => [f.label, f.choice])).toEqual([
+      ['LinkedIn', 'new'],
+      ['GitHub', 'new'],
+      ['Website', 'keep'],
+    ])
+    expect(buildStudentPatch(r, withLinks, s).links).toEqual({ linkedin: 'https://www.linkedin.com/in/ada', github: 'https://github.com/ada', website: 'https://old.site' })
+  })
+
+  it('hides a link that is already on the profile in another form', () => {
+    const s = { ...student, links: { linkedin: 'linkedin.com/in/ada/', github: '', website: '' } }
+    const r = buildReview(withLinks, { ...ctx, existing: existingValuesFor('student', undefined, s), student: s })
+    expect(r.fields.find((f) => f.key === 'linkedin')).toBeUndefined()
+  })
+
+  it('professional: offers LinkedIn and GitHub, not a website', () => {
+    const pro = { name: 'Grace', linkedinUrl: '', githubUrl: '' } as never
+    const r = buildReview(withLinks, { role: 'professional', existing: existingValuesFor('professional', pro, undefined), student: undefined, suggestion: null })
+    expect(r.fields.map((f) => f.key)).toEqual(['linkedin', 'github'])
+    expect(buildProfessionalPatch(r)).toEqual({ linkedinUrl: 'https://www.linkedin.com/in/ada', githubUrl: 'https://github.com/ada' })
+  })
+
+  it('recruiter: leaves links out', () => {
+    const r = buildReview(withLinks, { role: 'recruiter', existing: existingValuesFor('recruiter', undefined, undefined), student: undefined, suggestion: null })
+    expect(r.fields).toEqual([])
+  })
+})
