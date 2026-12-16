@@ -65,6 +65,23 @@ describe('parseResumeSections', () => {
   })
 })
 
+describe('LinkedIn job layout', () => {
+  const text = 'Experience\nAcme Corp\nSenior Engineer\nJanuary 2021 - Present (3 years 2 months)\nBangalore, India\nBeta Ltd\nIntern\nJune 2019 - May 2020 (1 year)'
+
+  it('ignores durations and reads company then title', () => {
+    const jobs = parseResumeSections(text).experiences!.value
+    expect(jobs).toHaveLength(2)
+    expect(jobs[0]).toMatchObject({ title: 'Senior Engineer', org: 'Acme Corp' })
+    expect(jobs[1]).toMatchObject({ title: 'Intern', org: 'Beta Ltd' })
+    for (const j of jobs) expect(j.title.toLowerCase()).not.toMatch(/year|month/)
+  })
+
+  it('ignores unparenthesised durations', () => {
+    const jobs = parseResumeSections('Experience\nAcme Corp\nEngineer\n2021 - 2023 3 yrs 2 mos').experiences!.value
+    expect(jobs[0]).toMatchObject({ title: 'Engineer', org: 'Acme Corp' })
+  })
+})
+
 describe('detectAndParse', () => {
   it('caps input length', () => {
     const t = performance.now()

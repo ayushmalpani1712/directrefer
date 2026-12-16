@@ -43,6 +43,8 @@ const RANGE_RE = new RegExp(
   `${DATE_PART}(?:19|20)\\d{2}\\s*[-–—]\\s*(?:${DATE_PART}(?:19|20)\\d{2}|present|current|now)`,
   'i',
 )
+const DURATION_PAREN_RE = /\(\s*\d+\s*(?:yrs?|years?|mos?|months?)\b[^)]*\)/gi
+const DURATION_RE = /\b\d+\s*(?:yrs?|years?)(?:\s+\d+\s*(?:mos?|months?))?\b|\b\d+\s*(?:mos?|months?)\b/gi
 const BULLET_RE = /^\s*[-•*·▪●◦]\s+/
 const PHONE_RE = /\+?\d[\d\s-]{8,14}\d/g
 
@@ -98,17 +100,23 @@ function parseJobs(lines: string[]): ExperienceGuess[] {
       if (current) descParts.push(stripBullet(line))
       continue
     }
-    flush()
     const period = m[0].trim()
-    const rest = line.replace(m[0], ' ')
+    const rest = line
+      .replace(m[0], ' ')
+      .replace(DURATION_PAREN_RE, ' ')
+      .replace(DURATION_RE, ' ')
     let parts = rest
       .split(/\s+[—–|-]\s+|\s*[—–|,]\s*/)
       .map((s) => s.replace(/^[\s\-—–,|(]+|[\s\-—–,|)]+$/g, ''))
       .filter(Boolean)
     if (parts.length === 0 && i > 0) {
       const prev = rows.slice(Math.max(0, i - 2), i).filter((l) => !BULLET_RE.test(l) && !RANGE_RE.test(l))
-      parts = prev
+      if (prev.length) {
+        descParts.splice(Math.max(0, descParts.length - prev.length))
+        parts = prev.length === 2 ? [prev[1], prev[0]] : prev
+      }
     }
+    flush()
     current = { title: parts[0] ?? '', org: parts[1] ?? '', period, desc: '' }
   }
   flush()
