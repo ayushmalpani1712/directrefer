@@ -24,6 +24,8 @@ import {
   type Message,
   type Job,
   type AppNotification,
+  toDbRole,
+  fromDbRole,
 } from '@/data/constants'
 
 // ── Helpers ─────────────────────────────────────────────────────
@@ -1444,14 +1446,9 @@ export async function banUser(userId: string): Promise<boolean> {
 
 export async function updateUserRole(userId: string, newRole: string): Promise<boolean> {
   try {
-    const roleMap: Record<string, string> = {
-      student: 'job_seeker',
-      professional: 'professional',
-      recruiter: 'recruiter',
-    }
     const { error } = await supabase
       .from('users')
-      .update({ role: roleMap[newRole] || newRole })
+      .update({ role: toDbRole(newRole) })
       .eq('id', userId)
     return !error
   } catch {
@@ -1792,18 +1789,12 @@ export async function fetchAllUsersFull(): Promise<AdminUserFull[]> {
       const profile = profileMap.get(u.id)
       const createdDate = u.created_at || new Date().toISOString()
       const daysInactive = Math.floor((Date.now() - new Date(createdDate).getTime()) / 86_400_000)
-      const roleMap: Record<string, string> = {
-        job_seeker: 'student',
-        professional: 'professional',
-        recruiter: 'recruiter',
-        admin: 'admin',
-      }
       return {
         id: u.id,
         slug: u.slug || undefined,
         name: u.full_name || 'Unknown',
         email: u.email || '',
-        role: roleMap[u.role] || u.role,
+        role: fromDbRole(u.role),
         company: profile?.company_name || null,
         lastActive: createdDate,
         daysInactive,
@@ -1974,18 +1965,11 @@ export async function fetchUserDetail(userId: string): Promise<AdminUserDetail |
       .single()
     if (error || !user) return null
 
-    const roleMap: Record<string, string> = {
-      job_seeker: 'student',
-      professional: 'professional',
-      recruiter: 'recruiter',
-      admin: 'admin',
-    }
-
     const base: AdminUserDetail = {
       id: user.id,
       full_name: user.full_name || '',
       email: user.email || '',
-      role: roleMap[user.role] || user.role,
+      role: fromDbRole(user.role),
       status: user.status || 'active',
       verified: user.verified || false,
       city: user.city,

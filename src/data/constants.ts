@@ -52,6 +52,14 @@ const ROUTE_ROLE_MAP: Record<string, Role> = {
   admin: 'admin',
 }
 
+export function toDbRole(role: string): string {
+  return role === 'student' ? 'job_seeker' : role
+}
+
+export function fromDbRole(role: string): string {
+  return role === 'job_seeker' ? 'student' : role
+}
+
 export function toRouteRole(rawRole?: string | null): Role {
   return ROUTE_ROLE_MAP[rawRole ?? ''] ?? 'student'
 }

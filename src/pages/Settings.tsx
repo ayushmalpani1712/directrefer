@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils'
 import { hideCompanySupported } from '@/lib/db'
 import { PushToggle } from '@/components/settings/PushToggle'
 import { PageHeader } from '@/components/ds'
+import { toDbRole } from '@/data/constants'
 
 interface Session {
   id: string
@@ -926,7 +927,7 @@ const ROLE_LABELS: Record<string, string> = {
 function RoleSwitchCard() {
   const { role } = useApp()
   const { user } = useAuth()
-  const current = role === 'student' ? 'job_seeker' : role
+  const current = toDbRole(role)
   const [rows, setRows] = useState<RoleChangeRow[]>([])
   const [target, setTarget] = useState('')
   const [submitting, setSubmitting] = useState(false)
