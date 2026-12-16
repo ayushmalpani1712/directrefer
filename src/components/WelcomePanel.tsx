@@ -1,6 +1,6 @@
+import { profileCompleteToast } from '@/lib/profileToast'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { toast } from 'sonner'
 import { BadgeCheck, ChevronRight, FileText, Linkedin, PenLine, Upload } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ds'
@@ -84,7 +84,7 @@ export function WelcomePanel() {
     if (!loaded || !panelRole) return
     if (prevMissing.current === true && !missing && !toasted.current) {
       toasted.current = true
-      toast.success(COMPLETE_TOAST)
+      profileCompleteToast(COMPLETE_TOAST)
     }
     prevMissing.current = missing
   }, [loaded, panelRole, missing])
@@ -108,6 +108,7 @@ export function WelcomePanel() {
 
   const fillMyself = () => {
     setOpen(false)
+    writeWelcomeState(userId, snooze(readWelcomeState(userId), Date.now()))
     navigate(panelRole === 'professional' ? '/professional/profile' : '/job-seeker/profile')
   }
 

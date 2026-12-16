@@ -1,3 +1,4 @@
+import { profileSavedToast } from '@/lib/profileToast'
 import { WritingAssist } from '@/components/WritingAssist'
 import { useMemo, useEffect, useRef, useState, useCallback } from 'react'
 import { saveBannerTheme, saveShowOnFind } from '@/lib/profileSettings'
@@ -242,7 +243,7 @@ export default function ProfessionalProfile() {
     await saveProfileSnapshot(fields)
     setEditingHeader(false)
     markSaved()
-    toast.success('Profile saved')
+    profileSavedToast('Profile saved')
   }
   const toggleOpen = async (v: boolean) => { setOpen(v); const ok = await toggleProfessionalOpenForReferrals(v); if (ok) toast.success(v ? 'Now accepting referral requests' : 'Referral requests paused') }
   const toggleWork = async (v: boolean) => { setIsOpenToWork(v); const ok = await toggleProfessionalOpenToWork(v); if (ok) toast.success(v ? 'You are now visible in search' : 'Profile hidden from search') }

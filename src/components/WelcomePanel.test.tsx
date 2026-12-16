@@ -122,6 +122,17 @@ describe('WelcomePanel', () => {
     expect(Math.abs(s.snoozedUntil - (Date.now() + SNOOZE_MS))).toBeLessThan(5000)
   })
 
+  it('Fill it in myself also snoozes, so the panel does not come straight back', () => {
+    const id = freshUser()
+    render(ui())
+    advance(1500)
+    fireEvent.click(screen.getByRole('button', { name: /Fill it in myself/ }))
+    advance(1000)
+    expect(screen.queryByText(TITLE)).not.toBeInTheDocument()
+    const s = readWelcomeState(id)
+    expect(Math.abs(s.snoozedUntil - (Date.now() + SNOOZE_MS))).toBeLessThan(5000)
+  })
+
   it('increments shownCount once per slide-in, even under StrictMode and rerenders', () => {
     const id = freshUser()
     const { rerender } = render(<StrictMode>{ui()}</StrictMode>)
@@ -152,7 +163,7 @@ describe('WelcomePanel', () => {
     rerender(ui())
     rerender(ui())
     expect(toast.success).toHaveBeenCalledTimes(1)
-    expect(toast.success).toHaveBeenCalledWith(TOAST)
+    expect(toast.success).toHaveBeenCalledWith(TOAST, { id: 'profile-save' })
     mocks.onboarding = { ...mocks.onboarding, data: { name: 'Ada' } }
     rerender(ui())
     mocks.onboarding = { ...mocks.onboarding, data: COMPLETE_STUDENT }

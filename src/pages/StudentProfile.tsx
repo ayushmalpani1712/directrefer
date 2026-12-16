@@ -1,3 +1,4 @@
+import { profileSavedToast } from '@/lib/profileToast'
 import { useMemo, useState, useRef, useEffect } from 'react'
 import { profileLink } from '@/lib/safeHref'
 import { Link } from 'react-router'
@@ -154,7 +155,7 @@ export default function StudentProfile() {
     if (!ok) return
     setEditing(false)
     markSaved()
-    toast.success('Profile updated')
+    profileSavedToast('Profile updated')
   }
 
   function handleCancelEdit() {

@@ -623,7 +623,7 @@ describe('SmartFill', () => {
       await waitFor(() => expect(save).toHaveBeenCalledWith(['Hindi', 'English — Professional']))
       const calls = vi.mocked(mocks.app.updateProfessional as (id: string, p: object) => Promise<boolean>).mock.calls
       expect(calls.every(([, patch]) => !('languages' in patch))).toBe(true)
-      expect(toast.success).toHaveBeenCalledWith('Profile updated')
+      expect(toast.success).toHaveBeenCalledWith('Profile updated', { id: 'profile-save' })
     })
 
     it('leaves languages out while the profile cannot store them', async () => {

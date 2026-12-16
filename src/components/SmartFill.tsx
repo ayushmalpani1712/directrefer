@@ -1,3 +1,4 @@
+import { profileSavedToast } from '@/lib/profileToast'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, Check, FileText, History, Linkedin, Loader2, PenLine, ScanText, Sparkles, Upload } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -354,7 +355,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
         const langsSaved = await saveOtherLanguages(review)
         if (Object.keys(patch).length || langsSaved) {
           finishSaved()
-          toast.success('Profile updated')
+          profileSavedToast('Profile updated')
         } else {
           cancelDraftTimer()
           clearDraft(userId)
@@ -382,7 +383,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
           return
         }
         if (!hasPatch) finishSaved()
-        if (uploaded) toast.success('Profile updated')
+        if (uploaded) profileSavedToast('Profile updated')
         else toast.error('Your details were saved, but the resume upload failed.')
         handleClose(false)
         return
@@ -394,7 +395,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
         }
         if ((await saveOtherLanguages(review)) && !Object.keys(patch).length) finishSaved()
       }
-      toast.success('Profile updated')
+      profileSavedToast('Profile updated')
       handleClose(false)
     } catch {
       setError("Couldn't save those changes. Nothing was saved — try again or add details manually.")
