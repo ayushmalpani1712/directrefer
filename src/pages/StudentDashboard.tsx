@@ -7,6 +7,7 @@ import { OnboardingChecklist } from '@/components/OnboardingChecklist'
 import { ActivityList, ReferralRow, firstName, greeting } from '@/components/dashboard/parts'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
+import { useOnboardingData } from '@/hooks/useOnboardingData'
 import { profileUrl } from '@/data/constants'
 import { recommendJobsForCandidate, type JobRecommendation } from '@/lib/v2/matching'
 
@@ -16,6 +17,7 @@ const ACCEPTED = new Set(['accepted', 'referral_submitted', 'application_submitt
 export default function StudentDashboard() {
   const { visibleProfessionals: professionals, student, bookmarks, requests, activity, loading } = useApp()
   const { user } = useAuth()
+  const onboarding = useOnboardingData()
   const [jobRecs, setJobRecs] = useState<JobRecommendation[] | null>(null)
 
   useEffect(() => {
@@ -66,17 +68,7 @@ export default function StudentDashboard() {
         </>}
       />
 
-      <OnboardingChecklist
-        role="student"
-        data={{
-          name: student.name,
-          headline: student.headline,
-          skills: student.skills,
-          experienceCount: student.experience?.length ?? 0,
-          hasResume: !!student.resumeFile?.name,
-          requestCount: mine.length,
-        }}
-      />
+      <OnboardingChecklist role="student" data={onboarding.data} />
 
       {loading ? (
         <SkeletonTiles count={4} />

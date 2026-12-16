@@ -11,6 +11,7 @@ import { ProRequestsChart } from '@/components/dashboard/ProRequestsChart'
 import { ReferralRow, firstName, greeting } from '@/components/dashboard/parts'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
+import { useOnboardingData } from '@/hooks/useOnboardingData'
 import { getMessagesPath, type ReferralRequest } from '@/data/constants'
 import { generateInviteCode, fetchUserInviteStats, getInviteUrl } from '@/lib/invites'
 
@@ -56,6 +57,7 @@ function PendingRow({ r, onAccept, onDecline, busy }: { r: ReferralRequest; onAc
 export default function ProfessionalDashboard() {
   const { professionals, conversations, requests, setRequestStatus, student, loading, role } = useApp()
   const { user } = useAuth()
+  const onboarding = useOnboardingData()
   const [inviteCode, setInviteCode] = useState<string | null>(null)
   const [inviteStats, setInviteStats] = useState<{ totalInvites: number; successfulSignups: number } | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -137,17 +139,7 @@ export default function ProfessionalDashboard() {
         }
       />
 
-      <OnboardingChecklist
-        role="professional"
-        data={{
-          company: me?.company,
-          bio: me?.bio,
-          skills: me?.skills,
-          openPositions: me?.openPositions,
-          referralPolicy: me?.referralPolicy,
-          openForReferrals: me?.openForReferrals,
-        }}
-      />
+      <OnboardingChecklist role="professional" data={onboarding.data} />
 
       {loading ? (
         <SkeletonTiles count={4} />

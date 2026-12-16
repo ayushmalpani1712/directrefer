@@ -64,3 +64,8 @@ export function onboardingFor(role: Role, data: OnboardingData): OnboardingResul
   const pct = items.length ? Math.round((done / items.length) * 100) : 100
   return { items, pct, complete: done === items.length, next: items.find((i) => !i.done) }
 }
+
+export const ESSENTIAL_IDS: Record<'student' | 'professional', string[]> = {
+  student: ['headline', 'skills', 'experience', 'resume'],
+  professional: ['company', 'bio', 'skills', 'positions', 'policy'],
+}
