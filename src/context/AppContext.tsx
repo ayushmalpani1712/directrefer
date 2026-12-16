@@ -80,6 +80,7 @@ interface AppState {
   role: Role
   setRole: (r: Role) => void
   roleLoaded: boolean
+  ownProfileLoaded: boolean
   roleUnknown: boolean
   isAdmin: boolean
   viewingAs: Role
@@ -216,6 +217,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [demoMode, setDemoMode] = useState(false)
   const [npsOpen, setNpsOpen] = useState(false)
   const [roleLoaded, setRoleLoaded] = useState(false)
+  const [ownProfileLoaded, setOwnProfileLoaded] = useState(false)
   const [roleUnknown, setRoleUnknown] = useState(false)
   const [viewingAs, setViewingAsState] = useState<Role>(() => readViewingAs())
 
@@ -305,9 +307,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setIsAdmin(false)
       setAuthed(false)
       setRoleLoaded(false)
+      setOwnProfileLoaded(false)
       return
     }
     const currentUser = user
+    setOwnProfileLoaded(false)
 
     // Clear all mutable state immediately on user change to prevent
     // stale data from a previous account bleeding into the new session.
@@ -332,7 +336,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           .eq('id', userId)
           .maybeSingle(),
       ])
-      const { fetchProfessionals, fetchReferrals, fetchConversations, fetchCandidates, fetchBookmarks, fetchNotifications, fetchJobs } = dbModule
+      const { fetchProfessionals, fetchOwnProfessional, fetchReferrals, fetchConversations, fetchCandidates, fetchBookmarks, fetchNotifications, fetchJobs } = dbModule
+      let ownRead = false
 
       // users.role is the single source of truth for routing. No metadata
       // fallback and no default: a missing row or an unrecognised value marks
@@ -389,11 +394,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
               .eq('user_id', userId)
               .maybeSingle()) as { data: Record<string, unknown> | null; error: unknown })
             const first = await read()
-            if (first.data || first.error) return first.data
+            if (first.error) return null
+            if (first.data) {
+              ownRead = true
+              return first.data
+            }
             await supabase
               .from('profiles_job_seeker')
               .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true })
-            return (await read()).data
+            const second = await read()
+            ownRead = !second.error
+            return second.data
           })()
         : mappedRole === 'professional'
           ? (async () => {
@@ -407,6 +418,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 await supabase
                   .from('profiles_recruiter')
                   .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true })
+                ownRead = true
                 return null
               })()
             : Promise.resolve(null)
@@ -419,15 +431,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
         profilePromise,
       ])
 
-      if (profs.status === 'fulfilled' && profs.value.length > 0) setProfessionals(profs.value)
-
-      // Ensure the current professional user is always in the array.
-      // fetchProfessionals runs in parallel with the profile upsert, so the user's
-      // row may not exist yet when the query executes.
+      const list = profs.status === 'fulfilled' ? profs.value : []
       if (mappedRole === 'professional') {
-        setProfessionals((prev) => {
-          if (prev.some((p) => p.id === userId)) return prev
-          return [...prev, {
+        if (list.some((p) => p.id === userId)) {
+          ownRead = true
+          setProfessionals(list)
+        } else {
+          const direct = await fetchOwnProfessional(userId).catch(() => ({ ok: false, professional: null }))
+          ownRead = direct.ok
+          setProfessionals([...list, direct.professional ?? {
             id: userId,
             name: displayName,
             designation: '', company: '', industry: '', location: locationParts || '',
@@ -439,9 +451,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
             badges: [], gradient: GRADIENTS[0], phone: '', whatsapp: '',
             email: currentUser.email ?? '', hiringTimeline: [],
             referralDuration: '', linkedinUrl: '', githubUrl: '',
-          }]
-        })
+          }])
+        }
+      } else if (list.length > 0) {
+        setProfessionals(list)
       }
+      setOwnProfileLoaded(ownRead)
+
       if (refs.status === 'fulfilled') {
         setRequests(refs.value)
         // Seed requestTimestamps from DB-loaded referrals so referralsSentToday
@@ -1539,6 +1555,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setIsAdmin(false)
     setDemoMode(false)
     setRoleLoaded(false)
+    setOwnProfileLoaded(false)
     setRole('student')
     persistViewingAs('admin')
     setViewingAsState('admin')
@@ -1584,6 +1601,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     role,
     setRole,
     roleLoaded,
+    ownProfileLoaded,
     roleUnknown,
     isAdmin,
     viewingAs,
@@ -1667,7 +1685,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     npsOpen,
     setNpsOpen,
   }), [
-    role, roleLoaded, roleUnknown, authed, loading, logout, isAdmin, viewingAs, setViewingAs, professionals, updateProfessional, updateRecruiter,
+    role, roleLoaded, ownProfileLoaded, roleUnknown, authed, loading, logout, isAdmin, viewingAs, setViewingAs, professionals, updateProfessional, updateRecruiter,
     student, updateStudent, addStudentCertification, removeStudentCertification, addStudentAchievement, removeStudentAchievement, addStudentProject, removeStudentProject, replaceStudentProject, addStudentSkill, removeStudentSkill, addStudentExperience, removeStudentExperience, addStudentEducation, removeStudentEducation, setStudentResume, removeStudentResume,
     bookmarks, toggleBookmark, savedCandidates, toggleCandidate,
     requests, addRequest, loadThread, referralAction, setRequestStatus, advancePipelineStage, submitReferral, cancelReferral, updateApplicationStatus, referralsSentToday, canSendReferral, nextReferralReset,

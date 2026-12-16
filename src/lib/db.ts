@@ -147,20 +147,129 @@ function buildLocation(
 
 // ── Professionals ───────────────────────────────────────────────
 
+type ProUserRow = { id: string; full_name: string; city: string | null; state: string | null; country: string | null; verified: boolean; professional_verified?: boolean | null; work_email_verified?: boolean | null; created_at: string; linkedin: string | null; slug: string | null }
+
+type ProProfileRow = {
+  company_name: string
+  job_title: string
+  department: string | null
+  hide_company?: boolean
+  years_experience: number
+  open_for_referrals: boolean
+  is_open_to_work: boolean
+  referral_capacity: number
+  referrals_used: number
+  referral_policy: string | null
+  bio: string | null
+  skills: string[]
+  open_positions: string[] | string | null
+  response_rate: number
+  avg_reply_hours: number
+  success_rate: number
+  rating: number
+  review_count: number
+  github_url: string | null
+  avatar_color: string | null
+  college: string | null
+}
+
+const PRO_USER_JOIN = ', users!inner(id, full_name, city, state, country, verified, professional_verified, work_email_verified, created_at, linkedin, slug)'
+
+async function professionalSelect(): Promise<{ select: string; showOnFind: boolean; hideCompany: boolean }> {
+  const baseProfessionalSelect = 'user_id, company_name, job_title, department, years_experience, open_for_referrals, is_open_to_work, referral_capacity, referrals_used, referral_policy, bio, skills, open_positions, response_rate, avg_reply_hours, success_rate, rating, review_count, github_url, avatar_color'
+  const collegeSupported = await professionalCollegeSupported()
+  const showOnFind = await showOnFindSupported()
+  const hideCompany = await hideCompanySupported()
+  const select = (collegeSupported ? baseProfessionalSelect + ', college' : baseProfessionalSelect)
+    + (showOnFind ? ', show_on_find' : '')
+    + (hideCompany ? ', hide_company' : '')
+  return { select: select + PRO_USER_JOIN, showOnFind, hideCompany }
+}
+
+function mapProfessionalRow(row: ProUserRow, profile: ProProfileRow | undefined, companyHidden: boolean): Professional {
+  const openPositionsRaw = profile?.open_positions
+  let openPositions: string[] = []
+  try {
+    openPositions = typeof openPositionsRaw === 'string'
+      ? JSON.parse(openPositionsRaw)
+      : Array.isArray(openPositionsRaw)
+        ? openPositionsRaw
+        : []
+  } catch { openPositions = [] }
+
+  const pro: Professional = {
+    id: row.id,
+    slug: row.slug || undefined,
+    name: row.full_name,
+    designation: profile?.job_title ?? '',
+    company: companyHidden ? '' : profile?.company_name ?? '',
+    industry: profile?.department ?? 'Technology',
+    location: buildLocation(row.city, row.state, row.country),
+    yearsExp: profile?.years_experience ?? 0,
+    skills: normalizeSkills(profile?.skills),
+    responseRate: Number(profile?.response_rate ?? 0),
+    avgReplyHours: replyHours(profile?.avg_reply_hours),
+    referralsCompleted: profile?.referrals_used ?? 0,
+    rating: Number(profile?.rating ?? 0),
+    reviews: profile?.review_count ?? 0,
+    verified: isProfessionalVerified(row),
+    openForReferrals: profile?.open_for_referrals ?? false,
+    isOpenToWork: profile?.is_open_to_work ?? false,
+    maxPerMonth: profile?.referral_capacity ?? 5,
+    usedThisMonth: profile?.referrals_used ?? 0,
+    successRate: Number(profile?.success_rate ?? 0),
+    followers: 0,
+    joinedDaysAgo: daysSince(row.created_at),
+    activityScore: 0,
+    referralPolicy: profile?.referral_policy ?? '',
+    openPositions,
+    bio: profile?.bio ?? '',
+    badges: [],
+    gradient: (profile?.avatar_color as string) || avatarColor(row.id),
+    phone: '',
+    whatsapp: '',
+    email: '',
+    hiringTimeline: [
+      { stage: 'Referral request', duration: 'Within 24 hours' },
+      { stage: 'Profile review', duration: '1–2 days' },
+      { stage: 'Referral submitted', duration: '2–3 days' },
+      { stage: 'Hiring manager review', duration: '1–2 weeks' },
+    ],
+    referralDuration: 'Active',
+    linkedinUrl: row.linkedin ?? '',
+    githubUrl: profile?.github_url ?? '',
+    college: profile?.college ?? undefined,
+  }
+  const rep = calculateReputationScore(pro)
+  pro.activityScore = rep.score
+  pro.badges = rep.badges
+  return pro
+}
+
+async function attachTrustScores(professionals: Professional[]): Promise<void> {
+  try {
+    const { fetchTrustScores } = await import('@/lib/v2/api')
+    const trustScores = await fetchTrustScores(professionals.map((p: Professional) => p.id))
+    for (const pro of professionals) {
+      const ts = trustScores.get(pro.id)
+      if (ts) {
+        pro.trustScore = ts.score
+        pro.trustTier = ts.tier
+      }
+    }
+  } catch {
+    void 0
+  }
+}
+
 export async function fetchProfessionals(currentUserId?: string, opts: { limit?: number; offset?: number } = {}): Promise<Professional[]> {
   const limit = opts.limit ?? 500
   const offset = opts.offset ?? 0
   try {
-    const baseProfessionalSelect = 'user_id, company_name, job_title, department, years_experience, open_for_referrals, is_open_to_work, referral_capacity, referrals_used, referral_policy, bio, skills, open_positions, response_rate, avg_reply_hours, success_rate, rating, review_count, github_url, avatar_color'
-    const collegeSupported = await professionalCollegeSupported()
-    const showOnFind = await showOnFindSupported()
-    const hideCompany = await hideCompanySupported()
-    const professionalSelect = (collegeSupported ? baseProfessionalSelect + ', college' : baseProfessionalSelect)
-      + (showOnFind ? ', show_on_find' : '')
-      + (hideCompany ? ', hide_company' : '')
+    const { select, showOnFind, hideCompany } = await professionalSelect()
     const allProfilesRes = await supabase
       .from('profiles_professional')
-      .select(professionalSelect + ', users!inner(id, full_name, city, state, country, verified, professional_verified, work_email_verified, created_at, linkedin, slug)')
+      .select(select)
       .order('user_id')
       .range(offset, offset + limit - 1) as { data: Record<string, unknown>[] | null; error: unknown }
 
@@ -170,7 +279,6 @@ export async function fetchProfessionals(currentUserId?: string, opts: { limit?:
       ? allProfilesRes.data.filter((p) => p.show_on_find !== false)
       : allProfilesRes.data
 
-    type ProUserRow = { id: string; full_name: string; city: string | null; state: string | null; country: string | null; verified: boolean; professional_verified?: boolean | null; work_email_verified?: boolean | null; created_at: string; linkedin: string | null; slug: string | null }
     const usersRes = { data: filteredProfiles.map((p) => p.users as ProUserRow).filter(Boolean) }
 
     let companyRevealIds = new Set<string>()
@@ -189,113 +297,36 @@ export async function fetchProfessionals(currentUserId?: string, opts: { limit?:
     }
 
     const professionals = usersRes.data.map((row): Professional => {
-      const profile = profileMap.get(row.id) as {
-        company_name: string
-        job_title: string
-        department: string | null
-        hide_company?: boolean
-        years_experience: number
-        open_for_referrals: boolean
-        is_open_to_work: boolean
-        referral_capacity: number
-        referrals_used: number
-        referral_policy: string | null
-        bio: string | null
-        skills: string[]
-        open_positions: string[] | string | null
-        response_rate: number
-        avg_reply_hours: number
-        success_rate: number
-        rating: number
-        review_count: number
-        github_url: string | null
-        avatar_color: string | null
-        college: string | null
-      } | undefined
-
-      const openPositionsRaw = profile?.open_positions
-      let openPositions: string[] = []
-      try {
-        openPositions = typeof openPositionsRaw === 'string'
-          ? JSON.parse(openPositionsRaw)
-          : Array.isArray(openPositionsRaw)
-            ? openPositionsRaw
-            : []
-      } catch { openPositions = [] }
-
-      return (() => {
-        const pro: Professional = {
-          id: row.id,
-          slug: row.slug || undefined,
-          name: row.full_name,
-          designation: profile?.job_title ?? '',
-          company: hideCompany && profile?.hide_company === true && !companyRevealIds.has(row.id)
-            ? ''
-            : profile?.company_name ?? '',
-          industry: profile?.department ?? 'Technology',
-          location: buildLocation(row.city, row.state, row.country),
-          yearsExp: profile?.years_experience ?? 0,
-          skills: normalizeSkills(profile?.skills),
-          responseRate: Number(profile?.response_rate ?? 0),
-          avgReplyHours: replyHours(profile?.avg_reply_hours),
-          referralsCompleted: profile?.referrals_used ?? 0,
-          rating: Number(profile?.rating ?? 0),
-          reviews: profile?.review_count ?? 0,
-          verified: isProfessionalVerified(row),
-          openForReferrals: profile?.open_for_referrals ?? false,
-          isOpenToWork: profile?.is_open_to_work ?? false,
-          maxPerMonth: profile?.referral_capacity ?? 5,
-          usedThisMonth: profile?.referrals_used ?? 0,
-          successRate: Number(profile?.success_rate ?? 0),
-          followers: 0,
-          joinedDaysAgo: daysSince(row.created_at),
-          activityScore: 0,
-          referralPolicy: profile?.referral_policy ?? '',
-          openPositions,
-          bio: profile?.bio ?? '',
-          badges: [],
-          gradient: (profile?.avatar_color as string) || avatarColor(row.id),
-          phone: '',
-          whatsapp: '',
-          email: '',
-          hiringTimeline: [
-            { stage: 'Referral request', duration: 'Within 24 hours' },
-            { stage: 'Profile review', duration: '1–2 days' },
-            { stage: 'Referral submitted', duration: '2–3 days' },
-            { stage: 'Hiring manager review', duration: '1–2 weeks' },
-          ],
-          referralDuration: 'Active',
-          linkedinUrl: row.linkedin ?? '',
-          githubUrl: profile?.github_url ?? '',
-          college: profile?.college ?? undefined,
-        }
-        // Calculate reputation from genuine activity
-        const rep = calculateReputationScore(pro)
-        pro.activityScore = rep.score
-        pro.badges = rep.badges
-        return pro
-      })()
+      const profile = profileMap.get(row.id) as ProProfileRow | undefined
+      const companyHidden = hideCompany && profile?.hide_company === true && row.id !== currentUserId && !companyRevealIds.has(row.id)
+      return mapProfessionalRow(row, profile, companyHidden)
     })
 
-    // Batch fetch trust scores for all professionals
-    try {
-      const { fetchTrustScores } = await import('@/lib/v2/api')
-      const trustScores = await fetchTrustScores(professionals.map((p: Professional) => p.id))
-      for (const pro of professionals) {
-        const ts = trustScores.get(pro.id)
-        if (ts) {
-          pro.trustScore = ts.score
-          pro.trustTier = ts.tier
-        }
-      }
-    } catch {
-      // Trust scores are optional — continue without them
-    }
+    await attachTrustScores(professionals)
 
     return professionals
   } catch (err) {
     console.error('fetchProfessionals failed:', err)
     return []
+  }
+}
+
+export async function fetchOwnProfessional(userId: string): Promise<{ ok: boolean; professional: Professional | null }> {
+  try {
+    const { select } = await professionalSelect()
+    const res = await supabase
+      .from('profiles_professional')
+      .select(select)
+      .eq('user_id', userId)
+      .maybeSingle() as { data: Record<string, unknown> | null; error: unknown }
+    if (res.error) return { ok: false, professional: null }
+    const user = res.data?.users as ProUserRow | undefined
+    if (!res.data || !user) return { ok: true, professional: null }
+    const professional = mapProfessionalRow(user, res.data as unknown as ProProfileRow, false)
+    await attachTrustScores([professional])
+    return { ok: true, professional }
+  } catch {
+    return { ok: false, professional: null }
   }
 }
 

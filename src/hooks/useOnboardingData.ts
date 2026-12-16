@@ -5,7 +5,7 @@ import type { Role } from '@/data/constants'
 import type { OnboardingData } from '@/lib/onboarding'
 
 export function useOnboardingData(): { role: Role; realRole: Role; loaded: boolean; data: OnboardingData } {
-  const { role: realRole, viewingAs, roleLoaded, loading, student, professionals, requests } = useApp()
+  const { role: realRole, viewingAs, roleLoaded, ownProfileLoaded, loading, student, professionals, requests } = useApp()
   const { user } = useAuth()
   const role: Role = realRole === 'admin' ? viewingAs : realRole
   const me = professionals.find((p) => p.id === user?.id)
@@ -30,5 +30,5 @@ export function useOnboardingData(): { role: Role; realRole: Role; loaded: boole
           requestCount,
         }
 
-  return { role, realRole, loaded: roleLoaded && !loading, data }
+  return { role, realRole, loaded: roleLoaded && !loading && ownProfileLoaded, data }
 }
