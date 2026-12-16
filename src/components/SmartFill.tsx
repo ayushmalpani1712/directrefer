@@ -1,34 +1,39 @@
-import { useMemo, useRef, useState } from 'react'
-import { AlertTriangle, Check, FileText, Loader2, PenLine, Sparkles, Upload } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AlertTriangle, Check, FileText, History, Linkedin, Loader2, PenLine, Sparkles, Upload } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
-import { cn } from '@/lib/utils'
-import { toast } from 'sonner'
+import { WritingAssist } from '@/components/WritingAssist'
+import { ReviewLists } from '@/components/smartfill/ReviewLists'
+import { ProfessionalStep } from '@/components/smartfill/ProfessionalStep'
 import {
-  detectAndParse,
-  matchCompany,
-  parseOneSentence,
-  type Confidence,
-  type ParsedProfile,
-} from '@/lib/profileParser'
-import { extractPdfText, validatePdfFile } from '@/lib/pdfText'
+  NO_RESULT_MESSAGE,
+  applyDraftFields,
+  buildProfessionalPatch,
+  buildRecruiterPatch,
+  buildReview,
+  buildStudentPatch,
+  existingValuesFor,
+  formatResumeSize,
+  isEmptyReview,
+  tenureMonths,
+  toDraftFields,
+  type Choice,
+  type ListKey,
+  type ReviewState,
+  type Role,
+} from '@/components/smartfill/review'
+import { toast } from 'sonner'
+import { detectAndParse, matchCompany, parseOneSentence, type ParsedProfile } from '@/lib/profileParser'
+import { RESUME_ACCEPT, extractResumeText, validateResumeFile } from '@/lib/resumeFile'
+import { MAX_PARSE_CHARS } from '@/lib/resumeSections'
+import { clearDraft, loadDraft, saveDraft, type ImportDraft, type ImportMode } from '@/lib/importDraft'
+import { uploadResume } from '@/lib/db'
 import { suggestCompanyFromEmail, type CompanySuggestion } from '@/lib/companyGuess'
 import { useCompanies } from '@/hooks/useQueryHooks'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
-
-type Role = 'student' | 'professional' | 'recruiter'
-
-interface ReviewField {
-  key: string
-  label: string
-  value: string
-  confidence: Confidence
-  existing: string
-  choice: 'keep' | 'replace' | 'new'
-}
 
 const ROLE_LABELS: Record<Role, string> = {
   student: 'Job Seeker',
@@ -36,79 +41,64 @@ const ROLE_LABELS: Record<Role, string> = {
   recruiter: 'Recruiter',
 }
 
-function tenureMonths(start: string, end = ''): string {
-  if (!start) return ''
-  const [y1, m1] = start.split('-').map(Number)
-  const now = new Date()
-  const y2 = end ? Number(end.split('-')[0]) : now.getFullYear()
-  const m2 = end ? Number(end.split('-')[1]) : now.getMonth() + 1
-  const months = (y2 - y1) * 12 + (m2 - m1)
-  if (months < 0) return ''
-  const y = Math.floor(months / 12)
-  const m = months % 12
-  return [y ? `${y} yr${y > 1 ? 's' : ''}` : '', m ? `${m} mo` : ''].filter(Boolean).join(' ') || '0 mo'
-}
+const LINKEDIN_HELP =
+  'On LinkedIn, open your profile → More → Save to PDF, then upload it here. Or copy your About and Experience sections and paste them below.'
+const ACCURACY_LABEL = "I've checked these details and they're accurate"
+const RESUME_LABEL = 'Also use this file as my resume'
+const DRAFT_DELAY_MS = 500
+
+const MODES: { mode: ImportMode; label: string; icon: typeof Upload }[] = [
+  { mode: 'pdf', label: 'PDF or Word', icon: Upload },
+  { mode: 'text', label: 'Paste', icon: FileText },
+  { mode: 'linkedin', label: 'LinkedIn', icon: Linkedin },
+  { mode: 'line', label: 'One line', icon: PenLine },
+]
+
+type Step = 'input' | 'review' | 'professional'
 
 export interface SmartFillProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  initialMode?: ImportMode
+  onSaved?: () => void
 }
 
-export function SmartFill({ open, onOpenChange }: SmartFillProps) {
+export function SmartFill({ open, onOpenChange, initialMode, onSaved }: SmartFillProps) {
   const { user } = useAuth()
-  const { role, professionals, student, updateProfessional, updateStudent, updateRecruiter } = useApp()
+  const { role, professionals, student, updateProfessional, updateStudent, updateRecruiter, setStudentResume } = useApp()
   const { data: companies } = useCompanies()
   const fileRef = useRef<HTMLInputElement>(null)
-  const [mode, setMode] = useState<'pdf' | 'text' | 'line'>('pdf')
+  const [mode, setMode] = useState<ImportMode>(initialMode ?? 'pdf')
+  const [step, setStep] = useState<Step>('input')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [pasteFallback, setPasteFallback] = useState(false)
   const [pasteText, setPasteText] = useState('')
   const [lineText, setLineText] = useState('')
-  const [fields, setFields] = useState<ReviewField[] | null>(null)
+  const [review, setReview] = useState<ReviewState | null>(null)
+  const [accurate, setAccurate] = useState(false)
   const [companySuggestion, setCompanySuggestion] = useState<CompanySuggestion | null>(null)
   const [fileName, setFileName] = useState('')
+  const [resumeFile, setResumeFile] = useState<File | null>(null)
+  const [useAsResume, setUseAsResume] = useState(false)
+  const [pendingDraft, setPendingDraft] = useState<ImportDraft | null>(null)
+  const [importedTitle, setImportedTitle] = useState('')
   const parsedRef = useRef<ParsedProfile | null>(null)
+  const savedRef = useRef(false)
+  const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const appRole = (role === 'admin' ? 'student' : role) as Role
+  const userId = user?.id
 
   const professional = useMemo(
-    () => professionals.find((p) => p.id === user?.id),
-    [professionals, user?.id],
+    () => professionals.find((p) => p.id === userId),
+    [professionals, userId],
   )
 
-  const existingValues = useMemo(() => {
-    if (appRole === 'professional') {
-      return {
-        name: professional?.name ?? '',
-        company: professional?.company ?? '',
-        jobTitle: professional?.designation ?? '',
-        summary: professional?.bio ?? '',
-        skills: (professional?.skills ?? []).join(', '),
-        location: professional?.location ?? '',
-        startDate: '',
-      }
-    }
-    if (appRole === 'recruiter') {
-      return {
-        name: '',
-        company: '',
-        jobTitle: '',
-        summary: '',
-        skills: '',
-        location: '',
-        startDate: '',
-      }
-    }
-    return {
-      name: student?.name ?? '',
-      company: '',
-      jobTitle: student?.headline ?? '',
-      summary: '',
-      skills: (student?.skills ?? []).join(', '),
-      location: student?.location ?? '',
-      startDate: '',
-    }
-  }, [appRole, professional, student])
+  const existingValues = useMemo(
+    () => existingValuesFor(appRole, professional, student),
+    [appRole, professional, student],
+  )
 
   const roleSuggestions = useMemo(() => {
     const set = new Set<string>()
@@ -122,222 +112,224 @@ export function SmartFill({ open, onOpenChange }: SmartFillProps) {
     [companies],
   )
 
+  useEffect(() => {
+    if (!open) return
+    setMode(initialMode ?? 'pdf')
+    setPendingDraft(userId ? loadDraft(userId, Date.now()) : null)
+  }, [open, initialMode, userId])
+
+  const cancelDraftTimer = () => {
+    if (draftTimer.current) clearTimeout(draftTimer.current)
+    draftTimer.current = null
+  }
+
+  useEffect(() => {
+    if (step !== 'review' || !review || !userId) return
+    const parsed = parsedRef.current
+    if (!parsed) return
+    cancelDraftTimer()
+    draftTimer.current = setTimeout(() => {
+      draftTimer.current = null
+      saveDraft(userId, { savedAt: Date.now(), mode, parsed, fields: toDraftFields(review) })
+    }, DRAFT_DELAY_MS)
+    return cancelDraftTimer
+  }, [review, step, mode, userId])
+
   const reset = () => {
-    setFields(null)
+    cancelDraftTimer()
+    setStep('input')
+    setReview(null)
+    setAccurate(false)
     setError(null)
+    setPasteFallback(false)
     setPasteText('')
     setLineText('')
     setFileName('')
+    setResumeFile(null)
+    setUseAsResume(false)
     setCompanySuggestion(null)
+    setImportedTitle('')
     setBusy(false)
   }
 
   const handleClose = (next: boolean) => {
-    if (!next) reset()
+    if (!next) {
+      reset()
+      if (savedRef.current) {
+        savedRef.current = false
+        onSaved?.()
+      }
+    }
     onOpenChange(next)
   }
 
-  const buildFields = (parsed: ParsedProfile, suggestion: CompanySuggestion | null) => {
-    const out: ReviewField[] = []
-    const push = (
-      key: keyof typeof existingValues,
-      label: string,
-      value: string | undefined,
-      confidence: Confidence | undefined,
-    ) => {
-      if (!value || !value.trim()) return
-      const existing = existingValues[key] ?? ''
-      out.push({
-        key,
-        label,
-        value: value.trim(),
-        confidence: confidence ?? 'low',
-        existing,
-        choice: existing ? 'keep' : 'new',
-      })
-    }
-
-    push('name', appRole === 'student' ? 'Full name' : 'Full name', parsed.fullName?.value, parsed.fullName?.confidence)
-    push('jobTitle', appRole === 'student' ? 'Headline / target role' : 'Job title', parsed.jobTitle?.value, parsed.jobTitle?.confidence)
-    const companyValue = parsed.company?.value || suggestion?.name
-    const companyConfidence: Confidence | undefined = parsed.company
-      ? parsed.company.confidence
-      : suggestion
-        ? 'low'
-        : undefined
-    push('company', appRole === 'student' ? 'Current company' : 'Company', companyValue, companyConfidence)
-    push('summary', 'About / summary', parsed.summary?.value, parsed.summary?.confidence)
-    push('location', 'Location', parsed.location?.value, parsed.location?.confidence)
-
-    const skillsValue = parsed.skills?.value.join(', ')
-    push('skills', 'Skills', skillsValue, parsed.skills?.confidence)
-
-    if (parsed.education?.value?.length) {
-      const composed = parsed.education.value
-        .map((e) => [e.school, e.degree, e.startYear ? `${e.startYear}${e.endYear ? `-${e.endYear}` : ''}` : '']
-          .filter(Boolean)
-          .join(' — '))
-        .join('\n')
-      out.push({
-        key: 'education',
-        label: 'Education',
-        value: composed,
-        confidence: parsed.education.confidence,
-        existing: appRole === 'student' ? student?.education?.[0]?.school ?? '' : '',
-        choice: appRole === 'student' && student?.education?.length ? 'keep' : 'new',
-      })
-    }
-
-    if (parsed.startDate?.value) {
-      out.push({
-        key: 'startDate',
-        label: 'Started',
-        value: parsed.startDate.value,
-        confidence: parsed.startDate.confidence,
-        existing: existingValues.startDate,
-        choice: existingValues.startDate ? 'keep' : 'new',
-      })
-    }
-
-    if (!out.length) {
-      setError("Couldn't find profile fields in that. Paste a line like “Backend engineer at Infosys, 3 years, Pune” or add details manually.")
-      return
-    }
-    setFields(out)
+  const showError = (message: string, offerPaste: boolean) => {
+    setError(message)
+    setPasteFallback(offerPaste)
   }
 
-  const runParse = (text: string, source: 'pdf' | 'text' | 'line') => {
-    const suggestion =
-      suggestCompanyFromEmail(user?.email, companies ?? []) ?? null
+  const openReview = (next: ReviewState) => {
+    if (isEmptyReview(next)) {
+      showError(NO_RESULT_MESSAGE, true)
+      return false
+    }
+    setError(null)
+    setPasteFallback(false)
+    setAccurate(false)
+    setReview(next)
+    setStep('review')
+    return true
+  }
+
+  const runParse = (text: string, source: 'pdf' | 'text' | 'line', file: File | null = null) => {
+    const suggestion = suggestCompanyFromEmail(user?.email, companies ?? []) ?? null
     setCompanySuggestion(suggestion)
-    let parsed = source === 'line' ? parseOneSentence(text) : detectAndParse(text)
+    const input = text.slice(0, MAX_PARSE_CHARS)
+    let parsed = source === 'line' ? parseOneSentence(input) : detectAndParse(input)
     if (parsed.company?.value) {
       const m = matchCompany(parsed.company.value, companyNames)
-      if (m) {
-        parsed = { ...parsed, company: { value: m.name, confidence: m.exact ? 'high' : 'low' } }
-      }
+      if (m) parsed = { ...parsed, company: { value: m.name, confidence: m.exact ? 'high' : 'low' } }
     }
     parsedRef.current = parsed
-    buildFields(parsed, suggestion)
+    const ok = openReview(buildReview(parsed, { role: appRole, existing: existingValues, student, suggestion }))
+    if (ok && file && appRole === 'student') {
+      setResumeFile(file)
+      setUseAsResume(!student?.resumeFile)
+    }
+  }
+
+  const continueDraft = () => {
+    if (!pendingDraft) return
+    parsedRef.current = pendingDraft.parsed
+    setMode(pendingDraft.mode)
+    setCompanySuggestion(null)
+    setPendingDraft(null)
+    try {
+      const base = buildReview(pendingDraft.parsed, { role: appRole, existing: existingValues, student, suggestion: null })
+      openReview(applyDraftFields(base, pendingDraft.fields))
+    } catch {
+      if (userId) clearDraft(userId)
+      parsedRef.current = null
+      showError(NO_RESULT_MESSAGE, true)
+    }
+  }
+
+  const discardDraft = () => {
+    if (userId) clearDraft(userId)
+    setPendingDraft(null)
   }
 
   const onFile = async (file: File) => {
     setError(null)
-    const check = validatePdfFile(file)
+    setPasteFallback(false)
+    const check = validateResumeFile(file)
     if (!check.ok) {
-      setError(check.message)
+      showError(check.message, true)
       return
     }
     setBusy(true)
     setFileName(file.name)
     try {
-      const result = await extractPdfText(file)
+      const result = await extractResumeText(file)
       if (!result.ok) {
-        setError(result.message)
+        showError(result.message, true)
         setFileName('')
         return
       }
-      runParse(result.text, 'pdf')
+      runParse(result.text, 'pdf', check.kind === 'pdf' ? file : null)
     } catch {
-      setError("Couldn't read that. Add it manually or try another file.")
+      showError("Couldn't read that. Add it manually or try another file.", true)
       setFileName('')
     } finally {
       setBusy(false)
     }
   }
 
-  const setChoice = (key: string, choice: ReviewField['choice']) => {
-    setFields((prev) =>
-      prev ? prev.map((f) => (f.key === key ? { ...f, choice } : f)) : prev,
+  const switchToPaste = () => {
+    setMode('text')
+    setError(null)
+    setPasteFallback(false)
+  }
+
+  const updateFields = (key: string, change: { value?: string; choice?: Choice }) => {
+    setReview((prev) =>
+      prev ? { ...prev, fields: prev.fields.map((f) => (f.key === key ? { ...f, ...change } : f)) } : prev,
     )
   }
 
-  const setFieldValue = (key: string, value: string) => {
-    setFields((prev) =>
-      prev ? prev.map((f) => (f.key === key ? { ...f, value } : f)) : prev,
+  const toggleItem = (key: ListKey, id: string, checked: boolean) => {
+    setReview((prev) =>
+      prev
+        ? {
+            ...prev,
+            lists: prev.lists.map((row) =>
+              row.key === key ? { ...row, items: row.items.map((i) => (i.id === id ? { ...i, checked } : i)) } : row,
+            ),
+          }
+        : prev,
     )
+  }
+
+  const finishSaved = () => {
+    cancelDraftTimer()
+    if (userId) clearDraft(userId)
+    savedRef.current = true
+  }
+
+  const saveResume = async (file: File) => {
+    if (!userId) return
+    const result = await uploadResume(userId, file)
+    if (!result) {
+      toast.error('Your details were saved, but the resume upload failed. Try again from your profile.')
+      return
+    }
+    setStudentResume({
+      name: result.name,
+      size: formatResumeSize(result.size),
+      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      url: result.url,
+    })
   }
 
   const confirmSave = async () => {
-    if (!fields || !user) return
-    const picked = fields.filter((f) => f.choice !== 'keep')
-    if (!picked.length) {
-      handleClose(false)
-      return
-    }
+    if (!review || !userId || !accurate) return
     setBusy(true)
     setError(null)
-    const byKey = new Map(picked.map((f) => [f.key, f.value.trim()]))
     try {
       if (appRole === 'professional') {
-        const patch: Record<string, unknown> = {}
-        if (byKey.has('name')) patch.name = byKey.get('name')
-        if (byKey.has('company')) patch.company = byKey.get('company')
-        if (byKey.has('jobTitle')) patch.designation = byKey.get('jobTitle')
-        if (byKey.has('summary')) patch.bio = byKey.get('summary')
-        if (byKey.has('location')) patch.location = byKey.get('location')
-        if (byKey.has('skills')) {
-          patch.skills = byKey
-            .get('skills')!
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean)
+        const patch = buildProfessionalPatch(review)
+        if (Object.keys(patch).length) {
+          const ok = await updateProfessional(userId, patch)
+          if (!ok) throw new Error('save failed')
+          finishSaved()
+          toast.success('Profile updated')
+        } else {
+          cancelDraftTimer()
+          clearDraft(userId)
         }
-        if (byKey.has('startDate')) {
-          const months = tenureMonths(byKey.get('startDate')!)
-          const years = parseFloat(months) || 0
-          if (years) patch.yearsExp = Math.round(years)
+        setImportedTitle(review.fields.find((f) => f.key === 'jobTitle')?.value.trim() ?? '')
+        setStep('professional')
+        return
+      }
+      if (appRole === 'student') {
+        const patch = buildStudentPatch(review, parsedRef.current, student)
+        const file = useAsResume ? resumeFile : null
+        if (!Object.keys(patch).length && !file) {
+          handleClose(false)
+          return
         }
-        const ok = await updateProfessional(user.id, patch)
-        if (!ok) throw new Error('save failed')
-      } else if (appRole === 'student') {
-        const patch: Record<string, unknown> = {}
-        if (byKey.has('name')) patch.name = byKey.get('name')
-        if (byKey.has('jobTitle')) {
-          patch.headline = byKey.get('jobTitle')
-          patch.preferredRoles = [byKey.get('jobTitle')!]
+        if (Object.keys(patch).length) {
+          const ok = await updateStudent(patch)
+          if (!ok) throw new Error('save failed')
         }
-        if (byKey.has('location')) patch.location = byKey.get('location')
-        if (byKey.has('skills')) {
-          patch.skills = byKey
-            .get('skills')!
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean)
-        }
-        if (byKey.has('education')) {
-          const entries = parsedRef.current?.education?.value ?? []
-          if (entries.length) {
-            patch.education = entries.map((e) => ({
-              school: e.school,
-              degree: e.degree ?? '',
-              period: e.endYear ? String(e.endYear) : e.startYear ? String(e.startYear) : '',
-              detail: '',
-            }))
-          }
-        }
-        if (byKey.has('startDate')) {
-          const months = tenureMonths(byKey.get('startDate')!)
-          const years = Math.max(1, Math.round(parseFloat(months) || 0))
-          const current = student?.experience ?? []
-          if (!current.length) {
-            patch.experience = [
-              {
-                title: byKey.get('jobTitle') || 'Recent role',
-                org: byKey.get('company') || '',
-                period: `${years} yr${years > 1 ? 's' : ''}`,
-                desc: '',
-              },
-            ]
-          }
-        }
-        const ok = await updateStudent(patch)
-        if (!ok) throw new Error('save failed')
+        finishSaved()
+        if (file) await saveResume(file)
       } else {
-        const patch: Record<string, unknown> = {}
-        if (byKey.has('company')) patch.company_name = byKey.get('company')
-        if (byKey.has('jobTitle')) patch.job_title = byKey.get('jobTitle')
-        if (Object.keys(patch).length) await Promise.resolve(updateRecruiter(patch))
+        const patch = buildRecruiterPatch(review)
+        if (Object.keys(patch).length) {
+          await Promise.resolve(updateRecruiter(patch))
+          finishSaved()
+        }
       }
       toast.success('Profile updated')
       handleClose(false)
@@ -348,107 +340,143 @@ export function SmartFill({ open, onOpenChange }: SmartFillProps) {
     }
   }
 
+  const saveProfessionalStep = async (patch: Parameters<typeof updateProfessional>[1]) => {
+    if (!userId) return
+    if (!Object.keys(patch).length) {
+      handleClose(false)
+      return
+    }
+    setBusy(true)
+    setError(null)
+    try {
+      const ok = await updateProfessional(userId, patch)
+      if (!ok) throw new Error('save failed')
+      savedRef.current = true
+      toast.success('Referral details saved')
+      handleClose(false)
+    } catch {
+      setError("Couldn't save those changes. Try again, or skip for now.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const fileButton = (
+    <Button type="button" className="h-11 w-full" disabled={busy} onClick={() => fileRef.current?.click()}>
+      {busy ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Reading…
+        </>
+      ) : (
+        <>
+          <Upload className="mr-2 h-4 w-4" /> Choose a resume (PDF or Word, max 10 MB)
+        </>
+      )}
+    </Button>
+  )
+
+  const pasteBox = (
+    <div className="space-y-2">
+      <Textarea
+        value={pasteText}
+        onChange={(e) => setPasteText(e.target.value)}
+        placeholder="Paste your bio, resume text, or LinkedIn About section…"
+        className="min-h-[140px] text-sm"
+      />
+      <Button
+        type="button"
+        className="h-11 w-full"
+        disabled={busy || !pasteText.trim()}
+        onClick={() => runParse(pasteText, 'text')}
+      >
+        Read this text
+      </Button>
+    </div>
+  )
+
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-primary" /> Smart fill
+            <Sparkles className="h-4 w-4 text-primary" /> {step === 'professional' ? 'Referral details' : 'Smart fill'}
           </DialogTitle>
           <DialogDescription>
-            Fill your {ROLE_LABELS[appRole]} card from a resume or a sentence. Everything stays in your
-            browser until you press Confirm.
+            {step === 'professional'
+              ? 'One last step. You can skip it and come back later.'
+              : `Fill your ${ROLE_LABELS[appRole]} card from a resume or a sentence. Nothing is saved until you press Save.`}
           </DialogDescription>
         </DialogHeader>
 
-        {!fields && (
+        <input
+          ref={fileRef}
+          type="file"
+          accept={RESUME_ACCEPT}
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (f) void onFile(f)
+          }}
+        />
+
+        {step === 'input' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-3 gap-2">
-              <Button
-                type="button"
-                variant={mode === 'pdf' ? 'default' : 'outline'}
-                size="sm"
-                className="h-11"
-                onClick={() => setMode('pdf')}
-              >
-                <Upload className="mr-1.5 h-4 w-4" /> PDF
-              </Button>
-              <Button
-                type="button"
-                variant={mode === 'text' ? 'default' : 'outline'}
-                size="sm"
-                className="h-11"
-                onClick={() => setMode('text')}
-              >
-                <FileText className="mr-1.5 h-4 w-4" /> Paste
-              </Button>
-              <Button
-                type="button"
-                variant={mode === 'line' ? 'default' : 'outline'}
-                size="sm"
-                className="h-11"
-                onClick={() => setMode('line')}
-              >
-                <PenLine className="mr-1.5 h-4 w-4" /> One line
-              </Button>
+            {pendingDraft && (
+              <div className="rounded-xl border border-border/60 bg-muted/40 p-3">
+                <p className="flex items-center gap-2 text-sm">
+                  <History className="h-4 w-4 shrink-0 text-primary" /> You have an unfinished import on this device.
+                </p>
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                  <Button type="button" className="h-11 flex-1" onClick={continueDraft}>
+                    Continue where you left off
+                  </Button>
+                  <Button type="button" variant="outline" className="h-11 sm:w-28" onClick={discardDraft}>
+                    Discard
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {MODES.map(({ mode: m, label, icon: Icon }) => (
+                <Button
+                  key={m}
+                  type="button"
+                  variant={mode === m ? 'default' : 'outline'}
+                  size="sm"
+                  className="h-11"
+                  aria-pressed={mode === m}
+                  onClick={() => {
+                    setMode(m)
+                    setError(null)
+                    setPasteFallback(false)
+                  }}
+                >
+                  <Icon className="mr-1.5 h-4 w-4" /> {label}
+                </Button>
+              ))}
             </div>
 
             {mode === 'pdf' && (
               <div className="space-y-2">
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0]
-                    e.target.value = ''
-                    if (f) void onFile(f)
-                  }}
-                />
-                <Button
-                  type="button"
-                  className="h-11 w-full"
-                  disabled={busy}
-                  onClick={() => fileRef.current?.click()}
-                >
-                  {busy ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Reading…
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="mr-2 h-4 w-4" /> Choose a LinkedIn “Save to PDF” or resume (max 10 MB)
-                    </>
-                  )}
-                </Button>
-                {fileName && !busy && !error && (
-                  <p className="text-xs text-muted-foreground">{fileName}</p>
-                )}
+                {fileButton}
+                {fileName && !busy && !error && <p className="text-xs text-muted-foreground">{fileName}</p>}
                 <p className="text-[11px] text-muted-foreground">
-                  The file never leaves this device. DOCX isn’t supported yet — export as PDF or use Paste.
+                  The file is read on this device. It is only uploaded if you choose to use it as your resume.
                 </p>
               </div>
             )}
 
-            {mode === 'text' && (
-              <div className="space-y-2">
-                <Textarea
-                  value={pasteText}
-                  onChange={(e) => setPasteText(e.target.value)}
-                  placeholder="Paste your bio, resume text, or LinkedIn About section…"
-                  className="min-h-[140px] text-sm"
-                />
-                <Button
-                  type="button"
-                  className="h-11 w-full"
-                  disabled={busy || !pasteText.trim()}
-                  onClick={() => runParse(pasteText, 'text')}
-                >
-                  Read this text
-                </Button>
+            {mode === 'linkedin' && (
+              <div className="space-y-3">
+                <p className="text-xs leading-relaxed text-muted-foreground">{LINKEDIN_HELP}</p>
+                {fileButton}
+                {pasteBox}
               </div>
             )}
+
+            {mode === 'text' && pasteBox}
 
             {mode === 'line' && (
               <div className="space-y-2">
@@ -470,65 +498,94 @@ export function SmartFill({ open, onOpenChange }: SmartFillProps) {
             )}
 
             {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                <p className="text-xs leading-relaxed text-muted-foreground">{error}</p>
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <p className="text-xs leading-relaxed text-muted-foreground">{error}</p>
+                </div>
+                {pasteFallback && mode !== 'text' && mode !== 'linkedin' && (
+                  <Button type="button" variant="outline" className="mt-2 h-11 w-full" onClick={switchToPaste}>
+                    Paste the text instead
+                  </Button>
+                )}
               </div>
             )}
           </div>
         )}
 
-        {fields && (
+        {step === 'review' && review && (
           <div className="space-y-3">
             <p className="text-xs text-muted-foreground">
-              Nothing saves until you press Confirm. Fields marked “Check this” were guessed — review
-              them first.
+              Nothing saves until you press Save. Fields marked “Check this” were guessed — review them first.
             </p>
-            {fields.map((f) => (
-              <div key={f.key} className="rounded-xl border border-border/60 p-3">
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold">{f.label}</span>
-                  {f.confidence === 'low' && (
-                    <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-600">
-                      Check this
-                    </span>
+            {review.fields.map((f) => {
+              const assist = (f.key === 'jobTitle' && appRole === 'student') || f.key === 'summary'
+              return (
+                <div key={f.key} className="rounded-xl border border-border/60 p-3">
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <label htmlFor={`sf-field-${f.key}`} className="text-xs font-semibold">{f.label}</label>
+                    <div className="flex items-center gap-1">
+                      {f.confidence === 'low' && (
+                        <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-600">
+                          Check this
+                        </span>
+                      )}
+                      {assist && <WritingAssist value={f.value} onApply={(v) => updateFields(f.key, { value: v })} />}
+                    </div>
+                  </div>
+                  {f.key === 'summary' || f.key === 'education' ? (
+                    <Textarea
+                      id={`sf-field-${f.key}`}
+                      value={f.value}
+                      onChange={(e) => updateFields(f.key, { value: e.target.value })}
+                      className="min-h-[88px] text-sm"
+                    />
+                  ) : (
+                    <Input
+                      id={`sf-field-${f.key}`}
+                      value={f.value}
+                      onChange={(e) => updateFields(f.key, { value: e.target.value })}
+                      className="h-11 text-sm"
+                      list={f.key === 'company' ? 'sf-companies' : f.key === 'jobTitle' ? 'sf-roles' : undefined}
+                    />
+                  )}
+                  {f.key === 'startDate' && (
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      Tenure: {tenureMonths(f.value) || '—'} (computed, never typed)
+                    </p>
+                  )}
+                  {f.existing && (
+                    <>
+                      <p className="mt-2 truncate text-[11px] text-muted-foreground">Current: {f.existing}</p>
+                      <div role="group" aria-label={`${f.label}: keep or replace`} className="mt-1.5 flex gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={f.choice === 'keep' ? 'default' : 'outline'}
+                          className="h-11 flex-1 text-xs"
+                          aria-pressed={f.choice === 'keep'}
+                          onClick={() => updateFields(f.key, { choice: 'keep' })}
+                        >
+                          Keep current
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={f.choice === 'replace' ? 'default' : 'outline'}
+                          className="h-11 flex-1 text-xs"
+                          aria-pressed={f.choice === 'replace'}
+                          onClick={() => updateFields(f.key, { choice: 'replace' })}
+                        >
+                          Replace
+                        </Button>
+                      </div>
+                    </>
                   )}
                 </div>
-                <Input
-                  value={f.value}
-                  onChange={(e) => setFieldValue(f.key, e.target.value)}
-                  className="h-9 text-sm"
-                  list={f.key === 'company' ? 'sf-companies' : f.key === 'jobTitle' ? 'sf-roles' : undefined}
-                />
-                {f.key === 'startDate' && (
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    Tenure: {tenureMonths(f.value) || '—'} (computed, never typed)
-                  </p>
-                )}
-                {f.existing && (
-                  <div className="mt-2 flex gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={f.choice === 'keep' ? 'default' : 'outline'}
-                      className="h-8 flex-1 text-xs"
-                      onClick={() => setChoice(f.key, 'keep')}
-                    >
-                      Keep current
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={f.choice === 'replace' ? 'default' : 'outline'}
-                      className="h-8 flex-1 text-xs"
-                      onClick={() => setChoice(f.key, 'replace')}
-                    >
-                      Replace
-                    </Button>
-                  </div>
-                )}
-              </div>
-            ))}
+              )
+            })}
+
+            <ReviewLists lists={review.lists} onToggle={toggleItem} />
 
             <datalist id="sf-companies">
               {companyNames.map((n) => (
@@ -547,6 +604,37 @@ export function SmartFill({ open, onOpenChange }: SmartFillProps) {
               </p>
             )}
 
+            {appRole === 'student' && resumeFile && (
+              <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-border/60 p-3">
+                <input
+                  type="checkbox"
+                  checked={useAsResume}
+                  onChange={(e) => setUseAsResume(e.target.checked)}
+                  aria-label={RESUME_LABEL}
+                  aria-describedby="sf-resume-detail"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm">{RESUME_LABEL}</span>
+                  <span id="sf-resume-detail" className="block break-words text-xs text-muted-foreground">
+                    {student?.resumeFile?.name
+                      ? `This replaces your current resume (${student.resumeFile.name}).`
+                      : resumeFile.name}
+                  </span>
+                </span>
+              </label>
+            )}
+
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl bg-muted/40 p-3">
+              <input
+                type="checkbox"
+                checked={accurate}
+                onChange={(e) => setAccurate(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+              />
+              <span className="text-sm">{ACCURACY_LABEL}</span>
+            </label>
+
             {error && (
               <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/5 p-3">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
@@ -560,25 +648,45 @@ export function SmartFill({ open, onOpenChange }: SmartFillProps) {
                 variant="outline"
                 className="h-11 flex-1"
                 disabled={busy}
-                onClick={() => setFields(null)}
+                onClick={() => {
+                  cancelDraftTimer()
+                  setReview(null)
+                  setStep('input')
+                  setError(null)
+                }}
               >
                 Back
               </Button>
               <Button
                 type="button"
-                className={cn('h-11 flex-1')}
-                disabled={busy}
+                className="h-11 flex-1"
+                disabled={busy || !accurate}
                 onClick={() => void confirmSave()}
               >
-                {busy ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Check className="mr-2 h-4 w-4" />
-                )}
-                Confirm
+                {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
+                Save
               </Button>
             </div>
           </div>
+        )}
+
+        {step === 'professional' && (
+          <>
+            <ProfessionalStep
+              existingPositions={professional?.openPositions ?? []}
+              existingPolicy={professional?.referralPolicy ?? ''}
+              importedTitle={importedTitle}
+              busy={busy}
+              onSave={(patch) => void saveProfessionalStep(patch)}
+              onSkip={() => handleClose(false)}
+            />
+            {error && (
+              <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/5 p-3">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+                <p className="text-xs leading-relaxed text-muted-foreground">{error}</p>
+              </div>
+            )}
+          </>
         )}
       </DialogContent>
     </Dialog>

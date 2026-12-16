@@ -1,0 +1,371 @@
+import type { Confidence, ParsedProfile } from '@/lib/profileParser'
+import type { StudentProfile } from '@/context/AppContext'
+import type { Professional } from '@/data/constants'
+import type { CompanySuggestion } from '@/lib/companyGuess'
+import type { ImportDraft } from '@/lib/importDraft'
+import { mergeExperience, mergeStrings, type ExperienceGuess, type ProjectGuess } from '@/lib/resumeSections'
+
+export type Role = 'student' | 'professional' | 'recruiter'
+export type Choice = 'keep' | 'replace' | 'new'
+
+export interface ReviewField {
+  key: string
+  label: string
+  value: string
+  confidence: Confidence
+  existing: string
+  choice: Choice
+}
+
+export type ListKey = 'experiences' | 'certifications' | 'projects' | 'achievements'
+
+export interface ListItem {
+  id: string
+  label: string
+  detail: string
+  present: boolean
+  checked: boolean
+}
+
+export interface ListRow {
+  key: ListKey
+  label: string
+  confidence: Confidence
+  items: ListItem[]
+}
+
+export interface ReviewState {
+  fields: ReviewField[]
+  lists: ListRow[]
+}
+
+export interface ExistingValues {
+  name: string
+  company: string
+  jobTitle: string
+  summary: string
+  skills: string
+  location: string
+  startDate: string
+  phone: string
+}
+
+export const NO_RESULT_MESSAGE =
+  "We couldn't find profile details in that. Try pasting the text, or fill it in yourself."
+
+const EMPTY_EXISTING: ExistingValues = {
+  name: '', company: '', jobTitle: '', summary: '', skills: '', location: '', startDate: '', phone: '',
+}
+
+export function tenureMonths(start: string, end = ''): string {
+  if (!start) return ''
+  const [y1, m1] = start.split('-').map(Number)
+  const now = new Date()
+  const y2 = end ? Number(end.split('-')[0]) : now.getFullYear()
+  const m2 = end ? Number(end.split('-')[1]) : now.getMonth() + 1
+  const months = (y2 - y1) * 12 + (m2 - m1)
+  if (months < 0) return ''
+  const y = Math.floor(months / 12)
+  const m = months % 12
+  return [y ? `${y} yr${y > 1 ? 's' : ''}` : '', m ? `${m} mo` : ''].filter(Boolean).join(' ') || '0 mo'
+}
+
+export function existingValuesFor(
+  role: Role,
+  professional: Professional | undefined,
+  student: StudentProfile | undefined,
+): ExistingValues {
+  if (role === 'professional') {
+    return {
+      ...EMPTY_EXISTING,
+      name: professional?.name ?? '',
+      company: professional?.company ?? '',
+      jobTitle: professional?.designation ?? '',
+      summary: professional?.bio ?? '',
+      skills: (professional?.skills ?? []).join(', '),
+      location: professional?.location ?? '',
+      phone: professional?.phone ?? '',
+    }
+  }
+  if (role === 'recruiter') return { ...EMPTY_EXISTING }
+  return {
+    ...EMPTY_EXISTING,
+    name: student?.name ?? '',
+    jobTitle: student?.headline ?? '',
+    skills: (student?.skills ?? []).join(', '),
+    location: student?.location ?? '',
+  }
+}
+
+const lower = (s: string) => s.trim().toLowerCase()
+const expKey = (e: { title: string; org: string }) => `${lower(e.title)}|${lower(e.org)}`
+
+export function mergeProjects(existing: ProjectGuess[], incoming: ProjectGuess[]): ProjectGuess[] {
+  const seen = new Set(existing.map((p) => lower(p.name)))
+  const out = [...existing]
+  for (const p of incoming) {
+    const k = lower(p.name)
+    if (!k || seen.has(k)) continue
+    seen.add(k)
+    out.push(p)
+  }
+  return out
+}
+
+function listRows(parsed: ParsedProfile, student: StudentProfile | undefined): ListRow[] {
+  const rows: ListRow[] = []
+  const exp = parsed.experiences?.value ?? []
+  if (exp.length) {
+    const have = new Set((student?.experience ?? []).map(expKey))
+    rows.push({
+      key: 'experiences',
+      label: 'Experience',
+      confidence: parsed.experiences!.confidence,
+      items: exp.map((e, i) => {
+        const present = have.has(expKey(e))
+        return {
+          id: String(i),
+          label: [e.title, e.org].filter((s) => s.trim()).join(' · ') || e.period || 'Role without a title',
+          detail: present ? 'Already on your profile' : e.period,
+          present,
+          checked: !present,
+        }
+      }),
+    })
+  }
+  const strings = (key: 'certifications' | 'achievements', label: string, current: string[]) => {
+    const values = parsed[key]?.value ?? []
+    if (!values.length) return
+    const have = new Set(current.map(lower))
+    rows.push({
+      key,
+      label,
+      confidence: parsed[key]!.confidence,
+      items: values.map((v, i) => {
+        const present = have.has(lower(v))
+        return { id: String(i), label: v, detail: present ? 'Already on your profile' : '', present, checked: !present }
+      }),
+    })
+  }
+  strings('certifications', 'Certifications', student?.certifications ?? [])
+  const projects = parsed.projects?.value ?? []
+  if (projects.length) {
+    const have = new Set((student?.projects ?? []).map((p) => lower(p.name)))
+    rows.push({
+      key: 'projects',
+      label: 'Projects',
+      confidence: parsed.projects!.confidence,
+      items: projects.map((p, i) => {
+        const present = have.has(lower(p.name))
+        return { id: String(i), label: p.name, detail: present ? 'Already on your profile' : p.desc, present, checked: !present }
+      }),
+    })
+  }
+  strings('achievements', 'Achievements', student?.achievements ?? [])
+  return rows
+}
+
+export interface BuildContext {
+  role: Role
+  existing: ExistingValues
+  student: StudentProfile | undefined
+  suggestion: CompanySuggestion | null
+}
+
+export function buildReview(parsed: ParsedProfile, ctx: BuildContext): ReviewState {
+  const { role, existing, student, suggestion } = ctx
+  const fields: ReviewField[] = []
+  const push = (key: keyof ExistingValues, label: string, value: string | undefined, confidence: Confidence | undefined) => {
+    if (!value || !value.trim()) return
+    const current = existing[key] ?? ''
+    fields.push({ key, label, value: value.trim(), confidence: confidence ?? 'low', existing: current, choice: current ? 'keep' : 'new' })
+  }
+
+  push('name', 'Full name', parsed.fullName?.value, parsed.fullName?.confidence)
+  push('jobTitle', role === 'student' ? 'Headline / target role' : 'Job title', parsed.jobTitle?.value, parsed.jobTitle?.confidence)
+  const companyValue = parsed.company?.value || suggestion?.name
+  const companyConfidence: Confidence | undefined = parsed.company ? parsed.company.confidence : suggestion ? 'low' : undefined
+  push('company', role === 'student' ? 'Current company' : 'Company', companyValue, companyConfidence)
+  if (role === 'professional') {
+    push('summary', 'About / summary', parsed.summary?.value, parsed.summary?.confidence)
+    push('phone', 'Phone', parsed.phone?.value, parsed.phone?.confidence)
+  }
+  push('location', 'Location', parsed.location?.value, parsed.location?.confidence)
+  push('skills', 'Skills', parsed.skills?.value.join(', '), parsed.skills?.confidence)
+
+  if (parsed.education?.value?.length) {
+    const composed = parsed.education.value
+      .map((e) => [e.school, e.degree, e.startYear ? `${e.startYear}${e.endYear ? `-${e.endYear}` : ''}` : '']
+        .filter(Boolean)
+        .join(' — '))
+      .join('\n')
+    const hasEducation = role === 'student' && !!student?.education?.length
+    fields.push({
+      key: 'education',
+      label: 'Education',
+      value: composed,
+      confidence: parsed.education.confidence,
+      existing: role === 'student' ? student?.education?.[0]?.school ?? '' : '',
+      choice: hasEducation ? 'keep' : 'new',
+    })
+  }
+
+  if (parsed.startDate?.value) {
+    fields.push({
+      key: 'startDate',
+      label: 'Started',
+      value: parsed.startDate.value,
+      confidence: parsed.startDate.confidence,
+      existing: existing.startDate,
+      choice: existing.startDate ? 'keep' : 'new',
+    })
+  }
+
+  return { fields, lists: role === 'student' ? listRows(parsed, student) : [] }
+}
+
+export function isEmptyReview(r: ReviewState): boolean {
+  return !r.fields.length && !r.lists.length
+}
+
+const LIST_PREFIX = 'list:'
+
+export function toDraftFields(r: ReviewState): ImportDraft['fields'] {
+  return [
+    ...r.fields.map((f) => ({ key: f.key, value: f.value, choice: f.choice })),
+    ...r.lists.flatMap((row) =>
+      row.items.map((i) => ({ key: `${LIST_PREFIX}${row.key}:${i.id}`, value: '', choice: (i.checked ? 'new' : 'keep') as Choice })),
+    ),
+  ]
+}
+
+const CHOICES: readonly Choice[] = ['keep', 'replace', 'new']
+
+export function applyDraftFields(r: ReviewState, saved: ImportDraft['fields']): ReviewState {
+  const byKey = new Map<string, { value: string; choice: Choice }>()
+  for (const s of saved) {
+    if (!s || typeof s.key !== 'string' || typeof s.value !== 'string' || !CHOICES.includes(s.choice)) continue
+    byKey.set(s.key, { value: s.value, choice: s.choice })
+  }
+  const fields = r.fields.map((f) => {
+    const s = byKey.get(f.key)
+    if (!s) return f
+    const choice: Choice = f.existing ? (s.choice === 'replace' ? 'replace' : 'keep') : 'new'
+    return { ...f, value: s.value, choice }
+  })
+  const lists = r.lists.map((row) => ({
+    ...row,
+    items: row.items.map((i) => {
+      const s = byKey.get(`${LIST_PREFIX}${row.key}:${i.id}`)
+      return s ? { ...i, checked: s.choice !== 'keep' } : i
+    }),
+  }))
+  return { fields, lists }
+}
+
+function picked(r: ReviewState): Map<string, string> {
+  return new Map(r.fields.filter((f) => f.choice !== 'keep').map((f) => [f.key, f.value.trim()]))
+}
+
+function splitList(v: string): string[] {
+  return v.split(',').map((s) => s.trim()).filter(Boolean)
+}
+
+function checkedValues<T>(r: ReviewState, key: ListKey, source: T[] | undefined): T[] {
+  const row = r.lists.find((l) => l.key === key)
+  if (!row || !source) return []
+  return row.items.filter((i) => i.checked).map((i) => source[Number(i.id)]).filter((v): v is T => v !== undefined)
+}
+
+export function buildStudentPatch(r: ReviewState, parsed: ParsedProfile | null, student: StudentProfile): Partial<StudentProfile> {
+  const byKey = picked(r)
+  const patch: Partial<StudentProfile> = {}
+  const name = byKey.get('name')
+  if (name) patch.name = name
+  const title = byKey.get('jobTitle')
+  if (title) {
+    patch.headline = title
+    const roles = mergeStrings(student.preferredRoles ?? [], [title])
+    if (roles.length !== (student.preferredRoles ?? []).length) patch.preferredRoles = roles
+  }
+  const location = byKey.get('location')
+  if (location) patch.location = location
+  if (byKey.has('skills')) {
+    const skills = splitList(byKey.get('skills')!)
+    if (skills.length) patch.skills = skills
+  }
+  if (byKey.has('education')) {
+    const entries = parsed?.education?.value ?? []
+    if (entries.length) {
+      patch.education = entries.map((e) => ({
+        school: e.school,
+        degree: e.degree ?? '',
+        period: e.endYear ? String(e.endYear) : e.startYear ? String(e.startYear) : '',
+        detail: '',
+      }))
+    }
+  }
+
+  const experiences = checkedValues<ExperienceGuess>(r, 'experiences', parsed?.experiences?.value)
+  const currentExp = student.experience ?? []
+  if (experiences.length) {
+    const merged = mergeExperience(currentExp, experiences)
+    if (merged.length !== currentExp.length) patch.experience = merged
+  } else if (byKey.has('startDate') && !currentExp.length) {
+    const months = tenureMonths(byKey.get('startDate')!)
+    const years = Math.max(1, Math.round(parseFloat(months) || 0))
+    patch.experience = [{
+      title: byKey.get('jobTitle') || 'Recent role',
+      org: byKey.get('company') || '',
+      period: `${years} yr${years > 1 ? 's' : ''}`,
+      desc: '',
+    }]
+  }
+
+  const projects = checkedValues<ProjectGuess>(r, 'projects', parsed?.projects?.value)
+  if (projects.length) {
+    const merged = mergeProjects(student.projects ?? [], projects)
+    if (merged.length !== (student.projects ?? []).length) patch.projects = merged
+  }
+  for (const key of ['certifications', 'achievements'] as const) {
+    const values = checkedValues<string>(r, key, parsed?.[key]?.value)
+    if (!values.length) continue
+    const current = student[key] ?? []
+    const merged = mergeStrings(current, values)
+    if (merged.length !== current.length) patch[key] = merged
+  }
+  return patch
+}
+
+export function buildProfessionalPatch(r: ReviewState): Partial<Professional> {
+  const byKey = picked(r)
+  const patch: Partial<Professional> = {}
+  if (byKey.get('name')) patch.name = byKey.get('name')
+  if (byKey.get('company')) patch.company = byKey.get('company')
+  if (byKey.get('jobTitle')) patch.designation = byKey.get('jobTitle')
+  if (byKey.get('summary')) patch.bio = byKey.get('summary')
+  if (byKey.get('location')) patch.location = byKey.get('location')
+  if (byKey.get('phone')) patch.phone = byKey.get('phone')
+  if (byKey.has('skills')) {
+    const skills = splitList(byKey.get('skills')!)
+    if (skills.length) patch.skills = skills
+  }
+  if (byKey.has('startDate')) {
+    const years = parseFloat(tenureMonths(byKey.get('startDate')!)) || 0
+    if (years) patch.yearsExp = Math.round(years)
+  }
+  return patch
+}
+
+export function buildRecruiterPatch(r: ReviewState): Record<string, unknown> {
+  const byKey = picked(r)
+  const patch: Record<string, unknown> = {}
+  if (byKey.get('company')) patch.company_name = byKey.get('company')
+  if (byKey.get('jobTitle')) patch.job_title = byKey.get('jobTitle')
+  return patch
+}
+
+export function formatResumeSize(bytes: number): string {
+  const sizeKB = bytes / 1024
+  return sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${Math.round(sizeKB)} KB`
+}
