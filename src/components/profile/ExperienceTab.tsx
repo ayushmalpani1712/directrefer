@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { WritingAssist } from '@/components/WritingAssist'
 import { Card, CardContent } from '@/components/ui/card'
 import { Pencil, Trash2, Building2, Plus } from 'lucide-react'
 
@@ -72,6 +73,7 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
             <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Organization *" value={org} onChange={(e) => setOrg(e.target.value)} />
             <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Period (e.g. Jan 2024 - Present)" value={period} onChange={(e) => setPeriod(e.target.value)} />
             <textarea className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary resize-none" rows={2} placeholder="Description" value={desc} onChange={(e) => setDesc(e.target.value)} />
+<div className="flex justify-end"><WritingAssist value={desc} onApply={setDesc} /></div>
             <div className="flex gap-2">
               <Button size="sm" onClick={handleAdd}>Add</Button>
               <Button size="sm" variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
@@ -109,6 +111,7 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
                       <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Organization *" value={org} onChange={(e) => setOrg(e.target.value)} />
                       <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Period (e.g. Jan 2024 - Present)" value={period} onChange={(e) => setPeriod(e.target.value)} />
                       <textarea className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary resize-none" rows={2} placeholder="Description" value={desc} onChange={(e) => setDesc(e.target.value)} />
+<div className="flex justify-end"><WritingAssist value={desc} onApply={setDesc} /></div>
                       <div className="flex gap-2">
                         <Button size="sm" onClick={handleSaveEdit}>Save</Button>
                         <Button size="sm" variant="ghost" onClick={() => { setEditIndex(null); setTitle(''); setOrg(''); setPeriod(''); setDesc('') }}>Cancel</Button>

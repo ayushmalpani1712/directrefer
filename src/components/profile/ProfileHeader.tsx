@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch'
 import { GAvatar } from '@/components/ui-kit'
 import { TrustBadge } from '@/components/TrustBadge'
 import { BannerColorModal } from '@/components/BannerColorModal'
+import { WritingAssist } from '@/components/WritingAssist'
 import { EditField, editInputClass } from '@/components/profile/ProfileShell'
 import { getBannerStyle } from '@/lib/utils'
 import type { StudentProfile } from '@/context/AppContext'
@@ -130,6 +131,7 @@ export function ProfileHeader({
               <EditField label="Location"><input className={editInputClass} placeholder="e.g. Pune, India" value={editLocation} onChange={(e) => setEditLocation(e.target.value)} /></EditField>
               <div className="sm:col-span-2">
                 <EditField label="Headline"><input className={editInputClass} placeholder="e.g. Software Engineer | React & Node.js" value={editHeadline} onChange={(e) => setEditHeadline(e.target.value)} /></EditField>
+                <div className="mt-1 flex justify-end"><WritingAssist value={editHeadline} onApply={setEditHeadline} maxLength={120} /></div>
               </div>
               <EditField label="LinkedIn"><input className={editInputClass} placeholder="e.g. linkedin.com/in/yourname" value={editLinkedin} onChange={(e) => setEditLinkedin(e.target.value)} /></EditField>
               <EditField label="GitHub"><input className={editInputClass} placeholder="e.g. github.com/yourname" value={editGithub} onChange={(e) => setEditGithub(e.target.value)} /></EditField>

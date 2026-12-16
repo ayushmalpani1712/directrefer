@@ -1,3 +1,4 @@
+import { WritingAssist } from '@/components/WritingAssist'
 import { useMemo, useEffect, useRef, useState, useCallback } from 'react'
 import { saveBannerTheme, saveShowOnFind } from '@/lib/profileSettings'
 import { profileLink } from '@/lib/safeHref'
@@ -351,6 +352,7 @@ export default function ProfessionalProfile() {
             {editingAbout ? (
               <div className="space-y-3">
                 <Textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={4} className="resize-none text-sm leading-relaxed" />
+                <div className="flex justify-end"><WritingAssist value={bio} onApply={setBio} /></div>
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" size="sm" className="rounded-full" onClick={() => { setBio(ME.bio); setEditingAbout(false) }}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
                   <Button size="sm" className="rounded-full" onClick={async () => { const ok = await updateProfessional(ME.id, { bio }); if (!ok) return; await saveProfileSnapshot({ bio }); setEditingAbout(false); toast.success('About section saved') }}><Check className="mr-1 h-3.5 w-3.5" /> Save</Button>
