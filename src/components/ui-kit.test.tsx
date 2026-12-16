@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { StatCard, CompanyChip, GAvatar, Stars, EmptyState, SectionHeader } from '@/components/ui-kit'
+import { CompanyChip, GAvatar, Stars, EmptyState, SectionHeader } from '@/components/ui-kit'
 import { Inbox } from 'lucide-react'
 
 vi.mock('react-router', () => ({
@@ -10,40 +10,6 @@ vi.mock('react-router', () => ({
     </a>
   ),
 }))
-
-describe('StatCard', () => {
-  it('renders value and label', () => {
-    render(<StatCard icon={Inbox} label="Total" value={42} />)
-    expect(screen.getByText('42')).toBeInTheDocument()
-    expect(screen.getByText('Total')).toBeInTheDocument()
-  })
-
-  it('renders delta badge when provided', () => {
-    render(<StatCard icon={Inbox} label="Total" value={10} delta={12} />)
-    expect(screen.getByText('12%')).toBeInTheDocument()
-  })
-
-  it('renders negative delta with correct styling', () => {
-    render(<StatCard icon={Inbox} label="Total" value={10} delta={-5} />)
-    expect(screen.getByText('5%')).toBeInTheDocument()
-  })
-
-  it('renders deltaLabel when provided', () => {
-    render(<StatCard icon={Inbox} label="Total" value={10} deltaLabel="last month" />)
-    expect(screen.getByText(/last month/)).toBeInTheDocument()
-  })
-
-  it('wraps in Link when href is provided', () => {
-    render(<StatCard icon={Inbox} label="Total" value={10} href="/dashboard" />)
-    const link = screen.getByTestId('mock-link')
-    expect(link).toHaveAttribute('href', '/dashboard')
-  })
-
-  it('does not wrap in Link when href is omitted', () => {
-    render(<StatCard icon={Inbox} label="Total" value={10} />)
-    expect(screen.queryByTestId('mock-link')).not.toBeInTheDocument()
-  })
-})
 
 describe('CompanyChip', () => {
   it('renders single initial from a single word', () => {

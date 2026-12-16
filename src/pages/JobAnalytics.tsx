@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react'
 import { Clock, Filter, Users, Trophy, Briefcase } from 'lucide-react'
 import { toast } from 'sonner'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { StatCard } from '@/components/ui-kit'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
@@ -12,7 +11,7 @@ import {
   LazyResponsiveContainer, LazyTooltip, LazyXAxis, LazyYAxis, LazyLegend,
 } from '@/components/Charts'
 import { EmptyState } from '@/components/ui-kit'
-import { PageHeader } from '@/components/ds'
+import { PageHeader, StatGrid, StatTile } from '@/components/ds'
 
 const TICK = { fill: '#9A9BA8', fontSize: 12 } as const
 
@@ -145,12 +144,12 @@ export default function JobAnalytics() {
     <div className="space-y-6">
       <PageHeader className="mb-0 md:mb-0" title="Job Analytics" description="Per-job performance metrics for your listings" />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={Users} label="Total applications" value={totalApps} />
-        <StatCard icon={Clock} label="Avg response time" value={`${avgResponse}d`} />
-        <StatCard icon={Filter} label="Screening pass rate" value={`${passRate}%`} />
-        <StatCard icon={Trophy} label="Top job" value={topJob?.title?.slice(0, 18) || '--'} />
-      </div>
+      <StatGrid>
+        <StatTile icon={Users} label="Total applications" value={totalApps} />
+        <StatTile icon={Clock} label="Avg response time" value={`${avgResponse}d`} />
+        <StatTile icon={Filter} label="Screening pass rate" value={`${passRate}%`} />
+        <StatTile icon={Trophy} label="Top job" value={topJob?.title?.slice(0, 18) || '--'} />
+      </StatGrid>
 
       {jobStats.length === 0 ? (
         <EmptyState

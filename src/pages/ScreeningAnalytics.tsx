@@ -2,11 +2,10 @@ import { useState, useEffect, useCallback } from 'react'
 import { Users, CheckCircle2, XCircle, Clock } from 'lucide-react'
 import { toast } from 'sonner'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { StatCard } from '@/components/ui-kit'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
-import { PageHeader } from '@/components/ds'
+import { PageHeader, StatGrid, StatTile } from '@/components/ds'
 import {
   LazyBarChart, LazyBar, LazyCartesianGrid,
   LazyResponsiveContainer, LazyTooltip, LazyXAxis, LazyYAxis, LazyLegend,
@@ -131,12 +130,12 @@ export default function ScreeningAnalytics() {
     <div className="space-y-6">
       <PageHeader className="mb-0 md:mb-0" title="Screening Analytics" description="Metrics and insights for candidate screening performance" />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={Users} label="Total screenings" value={total} />
-        <StatCard icon={CheckCircle2} label="Pass rate" value={`${passRate}%`} />
-        <StatCard icon={XCircle} label="Fail rate" value={`${failRate}%`} />
-        <StatCard icon={Clock} label="Avg review time" value={avgReviewHours > 0 ? `${avgReviewHours}h` : '--'} />
-      </div>
+      <StatGrid>
+        <StatTile icon={Users} label="Total screenings" value={total} />
+        <StatTile icon={CheckCircle2} label="Pass rate" value={`${passRate}%`} />
+        <StatTile icon={XCircle} label="Fail rate" value={`${failRate}%`} />
+        <StatTile icon={Clock} label="Avg review time" value={avgReviewHours > 0 ? `${avgReviewHours}h` : '--'} />
+      </StatGrid>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="lg:col-span-2">

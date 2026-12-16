@@ -1,7 +1,6 @@
 import { type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ArrowDownRight, ArrowUpRight, Star, type LucideIcon } from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
+import { Star, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EmptyState as DsEmptyState } from '@/components/ds/States'
 import { Button as DsButton } from '@/components/ds/Button'
@@ -44,41 +43,6 @@ export function Stars({ value, className }: { value: number; className?: string 
       ))}
     </span>
   )
-}
-
-// ── Stat card ───────────────────────────────────────────────
-export function StatCard({
-  icon: Icon, label, value, delta, deltaLabel, spark, delay: _delay, href,
-}: {
-  icon: LucideIcon; label: string; value: string | number; delta?: number; deltaLabel?: string; spark?: ReactNode; delay?: number; href?: string
-}) {
-  const inner = (
-    <div className="h-full transition-all duration-200">
-      <Card className={cn('flex h-full flex-col transition-all duration-200', href && 'hover:border-border/80 hover:translate-y-[-1px]')}>
-        <CardContent className="flex flex-1 flex-col p-5">
-          <div className="flex items-start justify-between">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Icon className="h-[18px] w-[18px]" />
-            </div>
-            <div className="min-h-[22px] min-w-[60px]">
-            {delta !== undefined && (
-              <span className={cn('inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-medium', delta >= 0 ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500')}>
-                {delta >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                {Math.abs(delta)}%
-              </span>
-            )}
-            </div>
-          </div>
-          <div className="mt-3 truncate text-[30px] font-mono font-semibold leading-none tabular-nums text-foreground">{value}</div>
-          <div className="mt-1.5 truncate text-[14px] text-muted-foreground">{label}{deltaLabel ? <span className="text-muted-foreground"> · {deltaLabel}</span> : null}</div>
-          {spark && <div className="mt-3">{spark}</div>}
-        </CardContent>
-      </Card>
-    </div>
-  )
-
-  if (href) return <Link to={href} className="block">{inner}</Link>
-  return inner
 }
 
 // ── Section header ──────────────────────────────────────────

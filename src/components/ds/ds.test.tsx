@@ -75,4 +75,14 @@ describe('StatTile', () => {
     expect(screen.getByText('Accepted')).toBeInTheDocument()
     expect(screen.getByText('4')).toBeInTheDocument()
   })
+  it('shows a rise or fall against the previous period when given one', () => {
+    const { rerender } = render(<StatTile label="Applications" value={10} delta={12} />)
+    expect(screen.getByText('12%')).toHaveAccessibleName('Up 12%')
+    rerender(<StatTile label="Applications" value={10} delta={-5} />)
+    expect(screen.getByText('5%')).toHaveAccessibleName('Down 5%')
+  })
+  it('shows no change chip without a delta', () => {
+    render(<StatTile label="Applications" value={10} />)
+    expect(screen.queryByText(/%$/)).not.toBeInTheDocument()
+  })
 })
