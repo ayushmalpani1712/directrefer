@@ -22,6 +22,8 @@ import { mergeSkills } from '@/lib/skills'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
+import { ProfileImportButton } from '@/components/ProfileImportButton'
+import { useOnboardingData } from '@/hooks/useOnboardingData'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { useProfileDraft, draftDiffers } from '@/hooks/useProfileDraft'
 import { type Professional, profileUrl } from '@/data/constants'
@@ -34,6 +36,7 @@ import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 export default function ProfessionalProfile() {
   const { professionals, updateProfessional, student, toggleProfessionalOpenForReferrals, toggleProfessionalOpenToWork } = useApp()
   const { user } = useAuth()
+  const { loaded: ownProfileReady } = useOnboardingData()
   const loading = usePageLoading(450)
   const fallback: Professional = {
     id: user?.id ?? '',
@@ -308,6 +311,7 @@ export default function ProfessionalProfile() {
                 <Button size="sm" variant="outline" className="rounded-full" onClick={startHeaderEdit}>
                   <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile
                 </Button>
+                <ProfileImportButton role="professional" loaded={ownProfileReady} />
               </div>
             )}
           </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { MapPin, Pencil, Palette, Share2, Download, CheckCircle2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -34,6 +34,7 @@ interface ProfileHeaderProps {
   onBannerThemeChange: (g: string | null) => void
   resumeFile?: StudentProfile['resumeFile']
   onResumeDownload: () => void
+  importAction?: ReactNode
 }
 
 export function publicProfileLink(origin: string, userId: string): string {
@@ -50,6 +51,7 @@ export function ProfileHeader({
   openToWork, onToggleOpenToWork,
   bannerTheme, onBannerThemeChange,
   onResumeDownload,
+  importAction,
 }: ProfileHeaderProps) {
   const [bannerModalOpen, setBannerModalOpen] = useState(false)
   const bs = getBannerStyle(userId, bannerTheme)
@@ -120,6 +122,7 @@ export function ProfileHeader({
                   <Download className="h-4 w-4" />
                 </Button>
               </div>
+              {importAction}
             </div>
           )}
         </div>

@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useRef } from 'react'
+import { useCallback, useMemo, useState, useEffect, useRef } from 'react'
 import { saveBannerTheme } from '@/lib/profileSettings'
 import { profileLink } from '@/lib/safeHref'
 import { useNavigate } from 'react-router'
@@ -21,6 +21,7 @@ import { usePageLoading } from '@/hooks/usePageLoading'
 import { useProfileDraft, draftDiffers } from '@/hooks/useProfileDraft'
 import { supabase } from '@/lib/supabase'
 import { ProfileSkeleton } from '@/components/ui/skeleton'
+import { ProfileImportButton } from '@/components/ProfileImportButton'
 
 
 export default function RecruiterProfile() {
@@ -42,56 +43,6 @@ export default function RecruiterProfile() {
       .then(({ data }) => setBannerTheme(data?.banner_theme ?? null))
   }, [user?.id])
 
-  useEffect(() => {
-    const loadCompany = async () => {
-      if (!user) return
-      if (profileLoadedRef.current) return
-      profileLoadedRef.current = true
-      try {
-        const [{ data }, { data: userRow }] = await Promise.all([
-          supabase
-            .from('profiles_recruiter')
-            .select('*')
-            .eq('user_id', user.id)
-            .maybeSingle(),
-          supabase
-            .from('users')
-            .select('linkedin')
-            .eq('id', user.id)
-            .maybeSingle(),
-        ])
-        if (data) {
-          setRecruiterCompany((prev) => ({
-            ...prev,
-            name: data.company_name ?? prev.name,
-            linkedin: userRow?.linkedin ?? prev.linkedin,
-            industry: data.hiring_department ?? prev.industry,
-            size: data.company_size ?? prev.size,
-            website: data.company_website ?? prev.website,
-            description: data.company_description ?? prev.description,
-            highlights: data.company_highlights ?? prev.highlights,
-            hiringStats: {
-              timeToHire: data.time_to_hire ?? prev.hiringStats.timeToHire,
-              offerAccept: data.offer_accept_rate ?? prev.hiringStats.offerAccept,
-              referralShare: data.referral_share ?? prev.hiringStats.referralShare,
-              activeJobs: jobs.filter((j) => j.stage === 'Active').length,
-            },
-          }))
-          if (data.company_description) setDescription(data.company_description)
-          if (data.company_highlights) setHighlights(data.company_highlights)
-          if (Array.isArray(data.benefits) && data.benefits.length > 0) setBenefits(data.benefits)
-          if (Array.isArray(data.office_locations) && data.office_locations.length > 0) setLocations(data.office_locations)
-        }
-      } catch (err) {
-        console.error('Failed to load recruiter profile:', err)
-        toast.error('Failed to load company profile')
-      } finally {
-        setCompanyReady(true)
-      }
-    }
-    loadCompany()
-  }, [user])
-
   const [editing, setEditing] = useState(false)
   const [description, setDescription] = useState(c.description)
   const [editName, setEditName] = useState(c.name)
@@ -108,6 +59,66 @@ export default function RecruiterProfile() {
   const [editLocations, setEditLocations] = useState('')
   const [savingHeader, setSavingHeader] = useState(false)
   const [savingAbout, setSavingAbout] = useState(false)
+  const [jobTitle, setJobTitle] = useState('')
+  const [recruiterLoaded, setRecruiterLoaded] = useState(false)
+
+  const loadCompany = useCallback(async () => {
+    if (!user) return
+    try {
+      const [{ data, error }, { data: userRow }] = await Promise.all([
+        supabase
+          .from('profiles_recruiter')
+          .select('*')
+          .eq('user_id', user.id)
+          .maybeSingle(),
+        supabase
+          .from('users')
+          .select('linkedin')
+          .eq('id', user.id)
+          .maybeSingle(),
+      ])
+      if (error) throw error
+      if (data) {
+        setRecruiterCompany((prev) => ({
+          ...prev,
+          name: data.company_name ?? prev.name,
+          linkedin: userRow?.linkedin ?? prev.linkedin,
+          industry: data.hiring_department ?? prev.industry,
+          size: data.company_size ?? prev.size,
+          website: data.company_website ?? prev.website,
+          description: data.company_description ?? prev.description,
+          highlights: data.company_highlights ?? prev.highlights,
+          hiringStats: {
+            timeToHire: data.time_to_hire ?? prev.hiringStats.timeToHire,
+            offerAccept: data.offer_accept_rate ?? prev.hiringStats.offerAccept,
+            referralShare: data.referral_share ?? prev.hiringStats.referralShare,
+            activeJobs: jobs.filter((j) => j.stage === 'Active').length,
+          },
+        }))
+        setJobTitle(data.job_title ?? '')
+        if (data.company_description) setDescription(data.company_description)
+        if (data.company_highlights) setHighlights(data.company_highlights)
+        if (Array.isArray(data.benefits) && data.benefits.length > 0) setBenefits(data.benefits)
+        if (Array.isArray(data.office_locations) && data.office_locations.length > 0) setLocations(data.office_locations)
+      }
+      setRecruiterLoaded(true)
+    } catch (err) {
+      setRecruiterLoaded(false)
+      console.error('Failed to load recruiter profile:', err)
+      toast.error('Failed to load company profile')
+    } finally {
+      setCompanyReady(true)
+    }
+  }, [user, jobs])
+
+  useEffect(() => {
+    if (!user) return
+    if (profileLoadedRef.current) return
+    profileLoadedRef.current = true
+    void loadCompany()
+  }, [user, loadCompany])
+
+  const recruiterExisting = useMemo(() => ({ company: c.name, jobTitle }), [c.name, jobTitle])
 
   const draftFields = useMemo(() => ({
     name: editName, industry: editIndustry, size: editSize, website: editWebsite, linkedin: editLinkedin,
@@ -237,6 +248,12 @@ export default function RecruiterProfile() {
             {!editing && (
               <div className="flex flex-wrap items-center gap-2 md:shrink-0">
                 <Button size="sm" variant="outline" className="rounded-full" onClick={startEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile</Button>
+                <ProfileImportButton
+                  role="recruiter"
+                  loaded={recruiterLoaded}
+                  recruiterExisting={recruiterExisting}
+                  onSaved={() => { void loadCompany() }}
+                />
               </div>
             )}
           </div>

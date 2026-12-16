@@ -17,6 +17,8 @@ import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
+import { ProfileImportButton } from '@/components/ProfileImportButton'
+import { useOnboardingData } from '@/hooks/useOnboardingData'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { useProfileDraft, draftDiffers } from '@/hooks/useProfileDraft'
 import { uploadResume, deleteResume } from '@/lib/db'
@@ -44,6 +46,7 @@ export default function StudentProfile() {
     toggleStudentOpenToWork,
   } = useApp()
   const { user } = useAuth()
+  const { loaded: ownProfileReady } = useOnboardingData()
   const [profileTab, setProfileTab] = useState('about')
   const goToSection = (section: SidebarSection) => {
     if (section === 'top') { window.scrollTo({ top: 0, behavior: scrollBehavior() }); return }
@@ -381,6 +384,7 @@ export default function StudentProfile() {
           bannerTheme={bannerTheme}
           onBannerThemeChange={(g) => { setBannerTheme(g); updateStudent({ bannerTheme: g }) }}
           onResumeDownload={handleDownloadResume}
+          importAction={<ProfileImportButton role="student" loaded={ownProfileReady} />}
         />
       </motion.div>
 
