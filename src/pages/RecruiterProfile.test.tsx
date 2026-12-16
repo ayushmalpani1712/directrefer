@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, waitFor, act } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 
 type Result = { data: Record<string, unknown> | null; error: unknown }
@@ -90,5 +90,22 @@ describe('RecruiterProfile import button', () => {
     })
     await waitFor(() => expect(lastProps().recruiterExisting).toEqual({ company: 'Globex', jobTitle: 'Head of Hiring' }))
     expect(mocks.recruiterReads).toBe(2)
+  })
+  it('refreshing after an import keeps unsaved About text and updates the company name', async () => {
+    mocks.recruiterResults = [
+      { data: { company_name: 'Acme', job_title: 'Talent Lead', company_description: 'Old overview' }, error: null },
+      { data: { company_name: 'Globex', job_title: 'Head of Hiring', company_description: 'Server overview' }, error: null },
+    ]
+    renderPage()
+    await waitFor(() => expect(lastProps().loaded).toBe(true))
+    fireEvent.click(screen.getByRole('button', { name: 'Edit about' }))
+    const about = screen.getByPlaceholderText(/Tell candidates what your company does/)
+    fireEvent.change(about, { target: { value: 'Typed but not saved' } })
+    await act(async () => {
+      ;(lastProps().onSaved as () => void)()
+    })
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Globex'))
+    expect(lastProps().recruiterExisting).toEqual({ company: 'Globex', jobTitle: 'Head of Hiring' })
+    expect(screen.getByPlaceholderText(/Tell candidates what your company does/)).toHaveValue('Typed but not saved')
   })
 })

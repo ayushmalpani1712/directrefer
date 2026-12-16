@@ -118,6 +118,27 @@ export default function RecruiterProfile() {
     void loadCompany()
   }, [user, loadCompany])
 
+  const refreshIdentity = useCallback(async () => {
+    if (!user) return
+    try {
+      const { data, error } = await supabase
+        .from('profiles_recruiter')
+        .select('company_name, job_title')
+        .eq('user_id', user.id)
+        .maybeSingle()
+      if (error) throw error
+      if (data) {
+        setRecruiterCompany((prev) => ({ ...prev, name: data.company_name ?? prev.name }))
+        setJobTitle(data.job_title ?? '')
+      }
+      setRecruiterLoaded(true)
+    } catch (err) {
+      setRecruiterLoaded(false)
+      console.error('Failed to refresh recruiter profile:', err)
+      toast.error('Failed to load company profile')
+    }
+  }, [user])
+
   const recruiterExisting = useMemo(() => ({ company: c.name, jobTitle }), [c.name, jobTitle])
 
   const draftFields = useMemo(() => ({
@@ -151,9 +172,15 @@ export default function RecruiterProfile() {
     setEditSize((prev) => prev === c.size ? prev : c.size)
     setEditWebsite((prev) => prev === c.website ? prev : c.website)
     setEditLinkedin((prev) => prev === c.linkedin ? prev : c.linkedin)
+  }, [c.name, c.industry, c.size, c.website, c.linkedin])
+
+  useEffect(() => {
     setDescription((prev) => prev === c.description ? prev : c.description)
+  }, [c.description])
+
+  useEffect(() => {
     setHighlights((prev) => prev === c.highlights ? prev : c.highlights)
-  }, [c.name, c.industry, c.size, c.website, c.linkedin, c.description, c.highlights])
+  }, [c.highlights])
 
   if (loading) {
     return (
@@ -252,7 +279,7 @@ export default function RecruiterProfile() {
                   role="recruiter"
                   loaded={recruiterLoaded}
                   recruiterExisting={recruiterExisting}
-                  onSaved={() => { void loadCompany() }}
+                  onSaved={() => { void refreshIdentity() }}
                 />
               </div>
             )}
