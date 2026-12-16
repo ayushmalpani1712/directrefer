@@ -23,7 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DataCard } from '@/components/ui/card-primitives'
-import { EmptyState } from '@/components/ui/empty-state'
+import { EmptyState } from '@/components/ds'
 import { RECRUITER_VISIBLE } from '@/data/constants'
 import {
   fetchAllUsersFull,

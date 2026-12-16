@@ -137,6 +137,25 @@ describe('EmptyState', () => {
     const { container } = render(<EmptyState icon={Inbox} title="Empty" description="No items" />)
     expect(container.querySelector('.mt-4 button')).not.toBeInTheDocument()
   })
+
+  it('draws with the design-system empty state and turns CTA props into buttons', () => {
+    const onSecondary = vi.fn()
+    const { container } = render(
+      <EmptyState
+        icon={Inbox}
+        title="Empty"
+        description="No items"
+        primaryCtaLabel="Browse jobs"
+        primaryCtaHref="/jobs"
+        secondaryCtaLabel="Clear filters"
+        onSecondaryCtaClick={onSecondary}
+      />,
+    )
+    expect(container.firstElementChild?.className).toContain('rounded-card')
+    expect(screen.getByRole('link', { name: 'Browse jobs' })).toHaveAttribute('href', '/jobs')
+    screen.getByRole('button', { name: 'Clear filters' }).click()
+    expect(onSecondary).toHaveBeenCalled()
+  })
 })
 
 describe('SectionHeader', () => {

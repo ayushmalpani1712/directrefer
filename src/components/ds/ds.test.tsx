@@ -50,6 +50,14 @@ describe('EmptyState', () => {
     expect(screen.getByText('Ask a professional.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Find professionals' })).toBeInTheDocument()
   })
+  it('shows a custom illustration in place of the icon', () => {
+    render(<EmptyState title="No jobs" illustration={<svg data-testid="art" />} />)
+    expect(screen.getByTestId('art')).toBeInTheDocument()
+  })
+  it('can drop the dashed border for inline use', () => {
+    const { container } = render(<EmptyState title="Nothing" bordered={false} />)
+    expect(container.firstElementChild?.className).not.toContain('border-dashed')
+  })
 })
 
 describe('PageHeader', () => {

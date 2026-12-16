@@ -10,12 +10,16 @@ interface EmptyStateProps {
   action?: React.ReactNode
   className?: string
   compact?: boolean
+  illustration?: React.ReactNode
+  bordered?: boolean
 }
 
-export function EmptyState({ icon: Icon, title, description, action, className, compact }: EmptyStateProps) {
+export function EmptyState({ icon: Icon, title, description, action, className, compact, illustration, bordered = true }: EmptyStateProps) {
   return (
-    <div className={cn('flex flex-col items-center justify-center text-center', compact ? 'px-4 py-8' : 'rounded-card border border-dashed border-[hsl(var(--surface-border))] px-6 py-14', className)}>
-      {Icon && (
+    <div className={cn('flex flex-col items-center justify-center text-center', compact ? 'px-4 py-8' : cn('rounded-card px-6 py-14', bordered && 'border border-dashed border-[hsl(var(--surface-border))]'), className)}>
+      {illustration ? (
+        <div className="mb-4">{illustration}</div>
+      ) : Icon && (
         <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-inset ring-primary/20">
           <Icon className="size-5 text-primary" aria-hidden />
         </div>

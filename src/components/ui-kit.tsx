@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 import { ArrowDownRight, ArrowUpRight, Star, type LucideIcon } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { EmptyState as DsEmptyState } from '@/components/ds/States'
+import { Button as DsButton } from '@/components/ds/Button'
 import { initials, avatarColor } from '@/data/constants'
 import { readableInk } from '@/lib/contrast'
 
@@ -132,52 +134,36 @@ export function EmptyState({
   bordered = true,
   className,
 }: EmptyStateProps) {
-  const hasPrimary = primaryCtaLabel && (primaryCtaHref || onPrimaryCtaClick)
-
   const primaryButton = primaryCtaLabel && primaryCtaHref ? (
-    <Button className="rounded-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
+    <DsButton asChild>
       <Link to={primaryCtaHref}>{primaryCtaLabel}</Link>
-    </Button>
+    </DsButton>
   ) : primaryCtaLabel && onPrimaryCtaClick ? (
-    <Button className="rounded-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" onClick={onPrimaryCtaClick}>
-      {primaryCtaLabel}
-    </Button>
+    <DsButton onClick={onPrimaryCtaClick}>{primaryCtaLabel}</DsButton>
   ) : null
 
   const secondaryButton = secondaryCtaLabel && onSecondaryCtaClick ? (
-    <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={onSecondaryCtaClick}>
-      {secondaryCtaLabel}
-    </Button>
+    <DsButton variant="ghost" onClick={onSecondaryCtaClick}>{secondaryCtaLabel}</DsButton>
   ) : null
 
+  const actions = action || primaryButton || secondaryButton ? (
+    <>
+      {action}
+      {primaryButton}
+      {secondaryButton}
+    </>
+  ) : undefined
+
   return (
-    <div
-      className={cn(
-        'flex flex-col items-center justify-center rounded-2xl py-16 text-center animate-in fade-in slide-in-from-bottom-3 duration-400 fill-mode-both',
-        bordered && 'border border-dashed border-border/60',
-        className,
-      )}
-    >
-      {illustration ? (
-        <div className="relative">{illustration}</div>
-      ) : Icon ? (
-        <div className="relative">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/8">
-            <Icon className="h-7 w-7 text-primary/60" />
-          </div>
-          <div className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 border-background bg-primary/20" />
-        </div>
-      ) : null}
-      <h3 className="mt-5 text-[15px] font-semibold text-foreground">{title}</h3>
-      <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-muted-foreground">{description}</p>
-      {(action || hasPrimary || secondaryButton) && (
-        <div className="mt-5 flex flex-col items-center gap-2.5 sm:flex-row">
-          {action}
-          {primaryButton}
-          {secondaryButton}
-        </div>
-      )}
-    </div>
+    <DsEmptyState
+      icon={Icon}
+      illustration={illustration}
+      title={title}
+      description={description}
+      action={actions}
+      bordered={bordered}
+      className={className}
+    />
   )
 }
 
