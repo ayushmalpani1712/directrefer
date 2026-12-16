@@ -32,7 +32,8 @@ import { UNREADABLE_MESSAGE } from '@/lib/pdfText'
 import { ocrPdf, type OcrProgress } from '@/lib/pdfOcr'
 import { MAX_PARSE_CHARS } from '@/lib/resumeSections'
 import { clearDraft, loadDraft, saveDraft, type ImportDraft, type ImportMode } from '@/lib/importDraft'
-import { uploadResume } from '@/lib/db'
+import { updateUserProfile, uploadResume } from '@/lib/db'
+import { linkedInProfileUrl } from '@/lib/linkedinUrl'
 import { suggestCompanyFromEmail, type CompanySuggestion } from '@/lib/companyGuess'
 import { useCompanies } from '@/hooks/useQueryHooks'
 import { useApp } from '@/context/AppContext'
@@ -90,6 +91,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
   const [useAsResume, setUseAsResume] = useState(false)
   const [pendingDraft, setPendingDraft] = useState<ImportDraft | null>(null)
   const [importedTitle, setImportedTitle] = useState('')
+  const [linkState, setLinkState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
   const parsedRef = useRef<ParsedProfile | null>(null)
   const savedRef = useRef(false)
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -158,6 +160,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
     setUseAsResume(false)
     setCompanySuggestion(null)
     setImportedTitle('')
+    setLinkState('idle')
     setBusy(false)
   }
 
@@ -422,24 +425,93 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
     </Button>
   )
 
+  const pastedLink = useMemo(() => linkedInProfileUrl(pasteText), [pasteText])
+
+  const saveLinkedInLink = async () => {
+    if (!pastedLink) return
+    setLinkState('saving')
+    let ok = false
+    try {
+      if (appRole === 'student') {
+        ok = await updateStudent({ links: { ...(student?.links ?? { github: '', website: '' }), linkedin: pastedLink } })
+      } else if (appRole === 'professional') {
+        ok = !!userId && (await updateProfessional(userId, { linkedinUrl: pastedLink }))
+      } else {
+        ok = !!userId && (await updateUserProfile(userId, { linkedin: pastedLink }))
+      }
+    } catch {
+      ok = false
+    }
+    if (!ok) {
+      setLinkState('failed')
+      return
+    }
+    savedRef.current = true
+    setPasteText('')
+    setMode('linkedin')
+    setLinkState('saved')
+  }
+
+  const pasteSections = () => {
+    setPasteText('')
+    setLinkState('idle')
+    setMode('linkedin')
+    setTimeout(() => pasteRef.current?.focus(), 0)
+  }
+
+  const linkNotice = pastedLink && (
+    <div role="status" className="space-y-3 rounded-xl border border-border bg-muted/40 p-3 text-sm">
+      <p className="leading-relaxed">
+        LinkedIn doesn't let other sites open your profile, so we can't read it from the link. We can save{' '}
+        <span className="break-all font-medium">{pastedLink}</span> to your profile, and you can fill the rest from your LinkedIn PDF (Profile → More → Save to PDF) or by pasting the sections.
+      </p>
+      {linkState === 'failed' && <p className="text-xs text-destructive">Couldn't save your LinkedIn link. Try again.</p>}
+      <div className="flex flex-col gap-2">
+        <Button type="button" className="h-11 w-full" disabled={linkState === 'saving'} onClick={() => void saveLinkedInLink()}>
+          {linkState === 'saving' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Linkedin className="mr-2 h-4 w-4" />}
+          Save LinkedIn URL & Continue
+        </Button>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Button type="button" variant="outline" className="h-11" disabled={busy} onClick={() => fileRef.current?.click()}>
+            <Upload className="mr-2 h-4 w-4" /> Upload LinkedIn PDF
+          </Button>
+          <Button type="button" variant="outline" className="h-11" onClick={pasteSections}>
+            <FileText className="mr-2 h-4 w-4" /> Paste copied profile sections
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+
   const pasteBox = (
     <div className="space-y-2">
       <Textarea
         ref={pasteRef}
         aria-label="Resume or profile text"
         value={pasteText}
-        onChange={(e) => setPasteText(e.target.value)}
+        onChange={(e) => {
+          setPasteText(e.target.value)
+          if (linkState !== 'saving') setLinkState('idle')
+        }}
         placeholder="Paste your bio, resume text, or LinkedIn About section…"
         className="min-h-[140px] text-sm"
       />
-      <Button
-        type="button"
-        className="h-11 w-full"
-        disabled={busy || !pasteText.trim()}
-        onClick={() => runParse(pasteText, 'text')}
-      >
-        Read this text
-      </Button>
+      {linkState === 'saved' && !pastedLink && (
+        <p role="status" className="flex items-start gap-1.5 text-xs text-muted-foreground">
+          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+          LinkedIn link saved. Now upload your LinkedIn PDF or paste your profile sections.
+        </p>
+      )}
+      {linkNotice || (
+        <Button
+          type="button"
+          className="h-11 w-full"
+          disabled={busy || !pasteText.trim()}
+          onClick={() => runParse(pasteText, 'text')}
+        >
+          Read this text
+        </Button>
+      )}
     </div>
   )
 

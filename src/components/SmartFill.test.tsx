@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   extractResumeText: vi.fn(),
   uploadResume: vi.fn(),
   ocrPdf: vi.fn(),
+  updateUserProfile: vi.fn(),
   app: {} as Record<string, unknown>,
 }))
 
@@ -28,7 +29,7 @@ vi.mock('@/lib/resumeFile', async (orig) => {
   return { ...actual, extractResumeText: mocks.extractResumeText }
 })
 
-vi.mock('@/lib/db', () => ({ uploadResume: mocks.uploadResume }))
+vi.mock('@/lib/db', () => ({ uploadResume: mocks.uploadResume, updateUserProfile: mocks.updateUserProfile }))
 vi.mock('@/context/AppContext', () => ({ useApp: () => mocks.app }))
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1', email: 'ada@example.com' } }) }))
 vi.mock('@/hooks/useQueryHooks', () => ({ useCompanies: () => ({ data: [] }) }))
@@ -525,5 +526,78 @@ describe('SmartFill', () => {
     const updateRecruiter = mocks.app.updateRecruiter as ReturnType<typeof vi.fn>
     await waitFor(() => expect(updateRecruiter).toHaveBeenCalledWith({ company_name: 'Globex', job_title: 'Head of Hiring' }))
     await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1))
+  })
+
+  describe('a pasted LinkedIn profile link', () => {
+    const LINK = 'https://www.linkedin.com/in/ada-lovelace/?utm_source=share'
+    const SAVED = 'https://www.linkedin.com/in/ada-lovelace'
+
+    async function pasteLink(mode: 'linkedin' | 'text' = 'linkedin') {
+      const ui = userEvent.setup()
+      render(<SmartFill open onOpenChange={vi.fn()} initialMode={mode} />)
+      fireEvent.change(screen.getByRole('textbox', { name: 'Resume or profile text' }), { target: { value: LINK } })
+      return ui
+    }
+
+    it('explains that the link cannot be opened and offers three ways on', async () => {
+      await pasteLink()
+      const note = screen.getByRole('status')
+      expect(note).toHaveTextContent("LinkedIn doesn't let other sites open your profile")
+      expect(note).toHaveTextContent(SAVED)
+      expect(within(note).getByRole('button', { name: 'Save LinkedIn URL & Continue' })).toBeEnabled()
+      expect(within(note).getByRole('button', { name: 'Upload LinkedIn PDF' })).toBeEnabled()
+      expect(within(note).getByRole('button', { name: 'Paste copied profile sections' })).toBeEnabled()
+      expect(screen.queryByRole('button', { name: 'Read this text' })).toBeNull()
+      expect(mocks.detectAndParse).not.toHaveBeenCalled()
+    })
+
+    it('saves nothing until the save button is pressed', async () => {
+      const ui = await pasteLink()
+      expect(mocks.app.updateStudent).not.toHaveBeenCalled()
+      await ui.click(screen.getByRole('button', { name: 'Save LinkedIn URL & Continue' }))
+      expect(mocks.app.updateStudent).toHaveBeenCalledWith({ links: { linkedin: SAVED, github: '', website: '' } })
+      expect(await screen.findByText('LinkedIn link saved. Now upload your LinkedIn PDF or paste your profile sections.')).toBeInTheDocument()
+      expect(screen.getByRole('textbox', { name: 'Resume or profile text' })).toHaveValue('')
+    })
+
+    it('saves to the professional profile', async () => {
+      setApp('professional')
+      const ui = await pasteLink('text')
+      await ui.click(screen.getByRole('button', { name: 'Save LinkedIn URL & Continue' }))
+      expect(mocks.app.updateProfessional).toHaveBeenCalledWith('u1', { linkedinUrl: SAVED })
+    })
+
+    it('saves to the recruiter account', async () => {
+      setApp('recruiter')
+      mocks.updateUserProfile.mockResolvedValue(true)
+      const ui = await pasteLink()
+      await ui.click(screen.getByRole('button', { name: 'Save LinkedIn URL & Continue' }))
+      expect(mocks.updateUserProfile).toHaveBeenCalledWith('u1', { linkedin: SAVED })
+    })
+
+    it('keeps the link and says so when saving fails', async () => {
+      setApp('student', { updateStudent: vi.fn(async () => false) })
+      const ui = await pasteLink()
+      await ui.click(screen.getByRole('button', { name: 'Save LinkedIn URL & Continue' }))
+      expect(await screen.findByText("Couldn't save your LinkedIn link. Try again.")).toBeInTheDocument()
+      expect(screen.getByRole('textbox', { name: 'Resume or profile text' })).toHaveValue(LINK)
+    })
+
+    it('Paste copied profile sections clears the link and focuses the text box', async () => {
+      const ui = await pasteLink('text')
+      await ui.click(screen.getByRole('button', { name: 'Paste copied profile sections' }))
+      const box = screen.getByRole('textbox', { name: 'Resume or profile text' })
+      expect(box).toHaveValue('')
+      expect(box).toHaveFocus()
+      expect(screen.getByRole('button', { name: 'LinkedIn' })).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    it('Upload LinkedIn PDF opens the file picker', async () => {
+      const ui = await pasteLink()
+      const input = document.querySelector('input[type="file"]') as HTMLInputElement
+      const click = vi.spyOn(input, 'click')
+      await ui.click(screen.getByRole('button', { name: 'Upload LinkedIn PDF' }))
+      expect(click).toHaveBeenCalled()
+    })
   })
 })
