@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { fetchContactDetails, findCompanyUserByEmail } from '@/lib/privateFields'
 
 export type TeamRole = 'owner' | 'admin' | 'recruiter' | 'viewer'
 
@@ -22,18 +23,23 @@ export interface CompanyMember {
 
 // ── Queries ────────────────────────────────────────────────────────────────
 
+async function withMemberEmails(members: CompanyMember[]): Promise<CompanyMember[]> {
+  const contacts = await fetchContactDetails(members.map((m) => m.user_id))
+  return members.map((m) => (m.user ? { ...m, user: { ...m.user, email: contacts.get(m.user_id)?.email ?? '' } } : m))
+}
+
 export async function getCompanyMembers(companyId: string): Promise<CompanyMember[]> {
   const { data, error } = await supabase
     .from('company_members')
     .select(`
       *,
-      user:users!company_members_user_id_fkey(id, full_name, email, avatar_url)
+      user:users!company_members_user_id_fkey(id, full_name, avatar_url)
     `)
     .eq('company_id', companyId)
     .order('invited_at', { ascending: true })
 
   if (error) throw error
-  return (data ?? []) as CompanyMember[]
+  return withMemberEmails((data ?? []) as CompanyMember[])
 }
 
 export async function inviteMember(
@@ -42,11 +48,8 @@ export async function inviteMember(
   role: TeamRole,
   invitedBy: string,
 ): Promise<CompanyMember | null> {
-  const { data: user } = await supabase
-    .from('users')
-    .select('id')
-    .eq('email', email)
-    .maybeSingle()
+  const foundId = await findCompanyUserByEmail(companyId, email)
+  const user = foundId ? { id: foundId } : null
 
   if (!user) {
     throw new Error('No user found with that email address')
@@ -75,12 +78,12 @@ export async function inviteMember(
     })
     .select(`
       *,
-      user:users!company_members_user_id_fkey(id, full_name, email, avatar_url)
+      user:users!company_members_user_id_fkey(id, full_name, avatar_url)
     `)
     .single()
 
   if (error) throw error
-  return data as CompanyMember
+  return (await withMemberEmails([data as CompanyMember]))[0]
 }
 
 export async function removeMember(memberId: string): Promise<void> {

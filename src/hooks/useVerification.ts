@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
+import { fetchMyPrivateProfile } from '@/lib/privateFields'
 import { useAuth } from '@/context/AuthContext'
 
 export type VerificationTab = 'email_otp' | 'id_card'
@@ -38,9 +39,13 @@ export function useVerification() {
     try {
       const { data } = await supabase
         .from('users')
-        .select('professional_verified, recruiter_verified, work_email_verified, work_email, work_verification_method, id_card_url')
+        .select('professional_verified, recruiter_verified, work_email_verified, work_verification_method')
         .eq('id', user.id)
         .maybeSingle()
+        .then(async (r) => {
+          const own = (await fetchMyPrivateProfile())?.account
+          return { ...r, data: r.data ? { ...r.data, work_email: (own?.work_email as string | null) ?? null, id_card_url: (own?.id_card_url as string | null) ?? null } : r.data }
+        })
 
       if (!data) {
         setStatus({

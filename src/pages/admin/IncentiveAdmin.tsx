@@ -75,7 +75,7 @@ export default function IncentiveAdmin() {
 
       if (userIds.length > 0) {
         const { data: users } = await supabase
-          .from('users')
+          .from('admin_users')
           .select('id, full_name, email')
           .in('id', userIds)
 

@@ -23,6 +23,7 @@ import { useTrustScore } from '@/hooks/useTrustScore'
 import { useApp } from '@/context/AppContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { supabase } from '@/lib/supabase'
+import { fetchContactDetails } from '@/lib/privateFields'
 import { getMessagesPath, calculateReputationScore, BADGE_DEFINITIONS, type Professional } from '@/data/constants'
 import { useAuth } from '@/context/AuthContext'
 import { getBannerStyle, getProfileTheme } from '@/lib/utils'
@@ -139,8 +140,8 @@ export default function ProfessionalPublic() {
         }
         if (accepted) {
           companyVisible = true
-          const { data: c } = await supabase.from('users').select('email, mobile').eq('id', userId).maybeSingle()
-          contact = c
+          const c = (await fetchContactDetails([userId])).get(userId)
+          contact = c ? { email: c.email, mobile: c.mobile } : null
         }
         setContactUnlocked(accepted)
         setPro({

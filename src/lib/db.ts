@@ -1198,7 +1198,6 @@ export async function updateJobSeekerProfile(
         .from('profiles_job_seeker')
         .update(updates)
         .eq('user_id', userId)
-        .select()
       if (error) {
         console.error('Update job seeker profile error:', error)
         throw new Error(`Failed to update job seeker profile: ${error.message}`)
@@ -1208,7 +1207,6 @@ export async function updateJobSeekerProfile(
       const { error } = await supabase
         .from('profiles_job_seeker')
         .insert({ user_id: userId, ...updates })
-        .select()
       if (error) {
         console.error('Insert job seeker profile error:', error)
         throw new Error(`Failed to create job seeker profile: ${error.message}`)
@@ -1756,7 +1754,7 @@ export async function fetchReportsWithUsers(): Promise<ReportWithUsers[]> {
 
     const userIds = [...new Set([...reports.map((r) => r.target_id), ...reports.map((r) => r.reporter_id)])]
     const { data: users } = await supabase
-      .from('users')
+      .from('admin_users')
       .select('id, full_name, email, role')
       .in('id', userIds)
 
@@ -1792,7 +1790,7 @@ export interface AdminUserFull extends AdminUser {
 export async function fetchAllUsersFull(): Promise<AdminUserFull[]> {
   try {
     const { data: users, error } = await supabase
-      .from('users')
+      .from('admin_users')
       .select('id, full_name, email, role, created_at, status, slug')
       .order('created_at', { ascending: false })
     if (error || !users) return []
@@ -1990,7 +1988,7 @@ export interface AdminUserDetail {
 export async function fetchUserDetail(userId: string): Promise<AdminUserDetail | null> {
   try {
     const { data: user, error } = await supabase
-      .from('users')
+      .from('admin_users')
       .select('id, full_name, email, role, city, state, country, status, created_at, verified, linkedin, avatar_url')
       .eq('id', userId)
       .single()

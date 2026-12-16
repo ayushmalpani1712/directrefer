@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { fetchMyPrivateProfile } from '@/lib/privateFields'
 
 type Filter = { kind: 'eq'; column: string } | { kind: 'or'; columns: string[] }
 
@@ -31,7 +32,14 @@ export async function collectMyData(userId: string): Promise<MyDataExport> {
   const data: Record<string, unknown[]> = {}
   const unavailable: string[] = []
 
+  const own = await fetchMyPrivateProfile()
+
   await Promise.all(EXPORT_SOURCES.map(async (s) => {
+    if (own && (s.key === 'account' || s.key === 'job_seeker_profile')) {
+      const row = own[s.key]
+      data[s.key] = row ? [row] : []
+      return
+    }
     const base = supabase.from(s.table).select('*')
     const q = s.filter.kind === 'eq'
       ? base.eq(s.filter.column, userId)

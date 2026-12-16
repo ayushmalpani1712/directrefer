@@ -84,7 +84,7 @@ export default function ReviewerScoring() {
 
       const [candidatesRes, criteriaRes, jobsRes, profilesRes] = await Promise.all([
         candidateIds.length > 0
-          ? supabase.from('users').select('id, full_name, email').in('id', candidateIds)
+          ? supabase.from('admin_users').select('id, full_name, email').in('id', candidateIds)
           : { data: [] },
         criteriaIds.length > 0
           ? supabase.from('screening_criteria').select('id, name').in('id', criteriaIds)

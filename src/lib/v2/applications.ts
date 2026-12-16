@@ -6,6 +6,7 @@
 // ============================================================================
 
 import { supabase } from '@/lib/supabase'
+import { fetchContactDetails } from '@/lib/privateFields'
 import { toast } from 'sonner'
 import { logClientError } from '@/lib/log'
 import { recordStateTransition } from './state-history'
@@ -152,14 +153,14 @@ export async function getJobApplications(
   const candidateIds = [...new Set(apps.map((a) => a.candidate_id).filter(Boolean))]
   if (candidateIds.length === 0) return apps
 
-  const { data: profilesData } = await supabase
-    .from('users')
-    .select('id, full_name, email')
-    .in('id', candidateIds)
+  const [{ data: profilesData }, contacts] = await Promise.all([
+    supabase.from('users').select('id, full_name').in('id', candidateIds),
+    fetchContactDetails(candidateIds),
+  ])
 
   const byUser = new Map<string, { full_name: string; email: string }>()
-  for (const p of (profilesData ?? []) as { id: string; full_name?: string; email?: string }[]) {
-    byUser.set(p.id, { full_name: p.full_name ?? '', email: p.email ?? '' })
+  for (const p of (profilesData ?? []) as { id: string; full_name?: string }[]) {
+    byUser.set(p.id, { full_name: p.full_name ?? '', email: contacts.get(p.id)?.email ?? '' })
   }
 
   return apps.map((a) => ({ ...a, profiles_job_seeker: byUser.get(a.candidate_id) }))

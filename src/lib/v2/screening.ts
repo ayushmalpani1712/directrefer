@@ -93,11 +93,11 @@ async function evaluateCriterion(
   candidateId: string,
   criterion: ScreeningCriteria
 ): Promise<ScreeningAttempt> {
-  const { data: seekerProfile } = await supabase
+  const { data: seekerProfile } = (await supabase
     .from('profiles_job_seeker')
-    .select('*')
+    .select('user_id, education, experience_years')
     .eq('user_id', candidateId)
-    .maybeSingle()
+    .maybeSingle()) as unknown as { data: { user_id: string; education: string | null; experience_years: number | null; resume_text?: string } | null }
 
   let passed = true
   let score = 100

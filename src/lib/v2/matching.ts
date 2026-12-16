@@ -9,6 +9,20 @@
 import { supabase } from '@/lib/supabase'
 import { getTrustScore, type TrustScore, type TrustTier } from './trust-score'
 
+const SEEKER_MATCH_COLUMNS = 'user_id, education, experience_years, is_open_to_work, skills'
+
+type SeekerMatchRow = {
+  user_id: string
+  education: string | null
+  experience_years: number | null
+  is_open_to_work: boolean | null
+  skills: string[] | null
+  full_name?: string
+  email?: string
+  location?: string
+  open_to_work?: boolean
+}
+
 const TIER_ORDER: Record<TrustTier, number> = {
   unverified: 0,
   provisional: 1,
@@ -184,11 +198,11 @@ export async function findMatchesForJobSeeker(
   limit = 10,
   minTrustTier?: TrustTier
 ): Promise<MatchResult[]> {
-  const { data: seekerProfile } = await supabase
+  const { data: seekerProfile } = (await supabase
     .from('profiles_job_seeker')
-    .select('*')
+    .select(SEEKER_MATCH_COLUMNS)
     .eq('user_id', candidateId)
-    .single()
+    .single()) as unknown as { data: SeekerMatchRow | null }
 
   if (!seekerProfile) throw new Error('Job seeker profile not found')
 
@@ -355,10 +369,10 @@ export async function findMatchesForProfessional(
     jobSkillsMap.set(row.job_id, arr)
   }
 
-  const { data: seekers } = await supabase
+  const { data: seekers } = (await supabase
     .from('profiles_job_seeker')
-    .select('*')
-    .eq('is_open_to_work', true)
+    .select(SEEKER_MATCH_COLUMNS)
+    .eq('is_open_to_work', true)) as unknown as { data: SeekerMatchRow[] | null }
 
   if (!seekers) return []
 

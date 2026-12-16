@@ -47,7 +47,7 @@ export default function AdminApprovals() {
 
       const userIds = [...new Set(vrData.map(r => r.user_id))]
       const { data: users } = await supabase
-        .from('users')
+        .from('admin_users')
         .select('id, full_name, email, avatar_url')
         .in('id', userIds)
 
@@ -284,11 +284,17 @@ function RoleChangeRequestsSection() {
     try {
       const { data, error } = await supabase
         .from('role_change_requests')
-        .select('id, user_id, from_role, to_role, status, created_at, reviewed_at, user:users(full_name, email)')
+        .select('id, user_id, from_role, to_role, status, created_at, reviewed_at')
         .order('created_at', { ascending: false })
       if (error) throw error
-      setRows(((data ?? []) as Array<RoleChangeRequestRow & { user: { full_name: string; email: string } | Array<{ full_name: string; email: string }> | null }>).map(r => {
-        const u = Array.isArray(r.user) ? r.user[0] : r.user
+      const reqs = (data ?? []) as RoleChangeRequestRow[]
+      const ids = [...new Set(reqs.map((r) => r.user_id))]
+      const { data: people } = ids.length
+        ? await supabase.from('admin_users').select('id, full_name, email').in('id', ids)
+        : { data: [] }
+      const byId = new Map(((people ?? []) as Array<{ id: string; full_name: string; email: string }>).map((p) => [p.id, p]))
+      setRows(reqs.map(r => {
+        const u = byId.get(r.user_id)
         return {
           ...r,
           full_name: u?.full_name ?? 'Unknown',

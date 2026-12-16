@@ -132,13 +132,13 @@ export default function AdminSettings() {
     try {
       const [noTermsRes, retentionRes] = await Promise.all([
         supabase
-          .from('users')
+          .from('admin_users')
           .select('id, full_name, email, created_at')
           .is('terms_accepted_at', null)
           .order('created_at', { ascending: false })
           .limit(100),
         supabase
-          .from('users')
+          .from('admin_users')
           .select('id, full_name, email, data_retention_until')
           .not('data_retention_until', 'is', null)
           .order('data_retention_until', { ascending: true })
@@ -208,9 +208,9 @@ export default function AdminSettings() {
   const handleExportUserData = async (userId: string, email: string) => {
     try {
       const [userRes, proRes, seekerRes, recRes, refsRes] = await Promise.all([
-        supabase.from('users').select('*').eq('id', userId).single(),
+        supabase.from('admin_users').select('*').eq('id', userId).single(),
         supabase.from('profiles_professional').select('*').eq('user_id', userId).maybeSingle(),
-        supabase.from('profiles_job_seeker').select('*').eq('user_id', userId).maybeSingle(),
+        supabase.from('admin_job_seekers').select('*').eq('user_id', userId).maybeSingle(),
         supabase.from('profiles_recruiter').select('*').eq('user_id', userId).maybeSingle(),
         supabase.from('referrals').select('*').or(`requester_id.eq.${userId},professional_id.eq.${userId}`),
       ])

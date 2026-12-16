@@ -18,7 +18,11 @@ vi.mock('@/lib/supabase', () => {
     }
     return q
   }
-  return { supabase: { from: (t: string) => make(t) } }
+  const rpc = (name: string) => {
+    queries.push({ table: `rpc:${name}`, filter: 'u1 (auth.uid)' })
+    return Promise.resolve({ data: { account: { id: 'u1', email: 'me@example.com' }, job_seeker_profile: null }, error: null })
+  }
+  return { supabase: { from: (t: string) => make(t), rpc } }
 })
 
 import { collectMyData, EXPORT_SOURCES } from './exportMyData'
@@ -39,5 +43,13 @@ describe('collectMyData', () => {
     const out = await collectMyData('u1')
     expect(out.unavailable).toContain('job_alerts')
     expect(out.data.job_alerts).toEqual([])
+  })
+  it('takes the account and job seeker rows from my_private_profile, not the tables', async () => {
+    queries.length = 0
+    const out = await collectMyData('u1')
+    expect(queries.some((q) => q.table === 'rpc:my_private_profile')).toBe(true)
+    expect(queries.some((q) => q.table === 'users' || q.table === 'profiles_job_seeker')).toBe(false)
+    expect(out.data.account).toEqual([{ id: 'u1', email: 'me@example.com' }])
+    expect(out.data.job_seeker_profile).toEqual([])
   })
 })

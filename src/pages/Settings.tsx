@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
+import { fetchMyPrivateProfile } from '@/lib/privateFields'
 import { isPwnedPassword } from '@/lib/hibp'
 import { checkPasswordReuse, recordPasswordHistory } from '@/lib/passwordHistory'
 import { cn } from '@/lib/utils'
@@ -58,9 +59,13 @@ function useVerification() {
     try {
       const { data } = await supabase
         .from('users')
-        .select('professional_verified, recruiter_verified, work_email_verified, work_email, work_verification_method, id_card_url')
+        .select('professional_verified, recruiter_verified, work_email_verified, work_verification_method')
         .eq('id', user.id)
         .maybeSingle()
+        .then(async (r) => {
+          const own = (await fetchMyPrivateProfile())?.account
+          return { ...r, data: r.data ? { ...r.data, work_email: (own?.work_email as string | null) ?? null, id_card_url: (own?.id_card_url as string | null) ?? null } : r.data }
+        })
       if (!data) {
         setStatus({
           professionalVerified: false, recruiterVerified: false, workEmailVerified: false,
