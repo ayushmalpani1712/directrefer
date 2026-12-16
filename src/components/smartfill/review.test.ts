@@ -72,4 +72,19 @@ describe('smartfill review', () => {
     expect(formatResumeSize(2048)).toBe('2 KB')
     expect(formatResumeSize(3 * 1024 * 1024)).toBe('3.0 MB')
   })
+
+  it('professional years of experience default to keep and are only written on replace', () => {
+    const r = buildReview({ source: 'text', startDate: { value: '2015-01', confidence: 'high' } }, {
+      role: 'professional',
+      existing: existingValuesFor('professional', { yearsExp: 5 } as never, undefined),
+      student: undefined,
+      suggestion: null,
+    })
+    const row = r.fields.find((f) => f.key === 'startDate')
+    expect(row?.existing).toBe('5 yrs')
+    expect(row?.choice).toBe('keep')
+    expect(buildProfessionalPatch(r)).toEqual({})
+    const replaced = { ...r, fields: r.fields.map((f) => ({ ...f, choice: 'replace' as const })) }
+    expect(buildProfessionalPatch(replaced).yearsExp).toBeGreaterThan(5)
+  })
 })

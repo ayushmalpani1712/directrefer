@@ -30,6 +30,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 import { SmartFill } from '@/components/SmartFill'
 import { saveDraft, loadDraft } from '@/lib/importDraft'
+import { toast } from 'sonner'
 
 const ACCURACY = "I've checked these details and they're accurate"
 const NO_RESULT = "We couldn't find profile details in that. Try pasting the text, or fill it in yourself."
@@ -101,6 +102,8 @@ describe('SmartFill', () => {
     mocks.detectAndParse.mockReset()
     mocks.extractResumeText.mockReset()
     mocks.uploadResume.mockReset()
+    vi.mocked(toast.success).mockClear()
+    vi.mocked(toast.error).mockClear()
     setApp('student')
   })
   afterEach(() => vi.useRealTimers())
@@ -275,6 +278,64 @@ describe('SmartFill', () => {
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       url: 'https://x/resumes/u1/resume.pdf',
     })
+  })
+
+  it('job seeker: a failed resume upload with nothing else to save is not reported as saved', async () => {
+    mocks.extractResumeText.mockResolvedValue({ ok: true, text: 'resume', pages: 1 })
+    mocks.uploadResume.mockResolvedValue(null)
+    mocks.detectAndParse.mockReturnValue({ source: 'text', jobTitle: { value: 'Staff engineer', confidence: 'low' } })
+    const onSaved = vi.fn()
+    const onOpenChange = vi.fn()
+    const ui = userEvent.setup()
+    render(<SmartFill open onOpenChange={onOpenChange} onSaved={onSaved} />)
+    await ui.upload(document.body.querySelector('input[type="file"]') as HTMLInputElement, new File(['%PDF'], 'cv.pdf', { type: 'application/pdf' }))
+    expect(await screen.findByRole('checkbox', { name: 'Also use this file as my resume' })).toBeChecked()
+    await waitFor(() => expect(loadDraft('u1', Date.now())).not.toBeNull(), { timeout: 1500 })
+    await ui.click(screen.getByRole('checkbox', { name: ACCURACY }))
+    await ui.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(mocks.uploadResume).toHaveBeenCalledTimes(1))
+    expect(await screen.findByText(/resume upload failed/i)).toBeInTheDocument()
+    expect(mocks.app.updateStudent).not.toHaveBeenCalled()
+    expect(toast.success).not.toHaveBeenCalled()
+    expect(onSaved).not.toHaveBeenCalled()
+    expect(onOpenChange).not.toHaveBeenCalledWith(false)
+    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument()
+    expect(loadDraft('u1', Date.now())).not.toBeNull()
+  })
+
+  it('job seeker: fields saved but resume upload failed shows only the partial message', async () => {
+    mocks.extractResumeText.mockResolvedValue({ ok: true, text: 'resume', pages: 1 })
+    mocks.uploadResume.mockResolvedValue(null)
+    mocks.detectAndParse.mockReturnValue({ source: 'text', location: { value: 'Pune', confidence: 'high' } })
+    const onSaved = vi.fn()
+    const ui = userEvent.setup()
+    render(<SmartFill open onOpenChange={vi.fn()} onSaved={onSaved} />)
+    await ui.upload(document.body.querySelector('input[type="file"]') as HTMLInputElement, new File(['%PDF'], 'cv.pdf', { type: 'application/pdf' }))
+    await screen.findByRole('checkbox', { name: 'Also use this file as my resume' })
+    await ui.click(screen.getByRole('checkbox', { name: ACCURACY }))
+    await ui.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1))
+    expect(mocks.app.updateStudent).toHaveBeenCalledWith({ location: 'Pune' })
+    expect(toast.error).toHaveBeenCalledWith('Your details were saved, but the resume upload failed.')
+    expect(toast.success).not.toHaveBeenCalled()
+    expect(mocks.app.setStudentResume).not.toHaveBeenCalled()
+  })
+
+  it('professional: years of experience are kept unless Replace is chosen', async () => {
+    setApp('professional', { professionals: [makePro({ yearsExp: 5 })] })
+    render(<SmartFill open onOpenChange={vi.fn()} />)
+    const ui = await parsePasted({
+      source: 'text',
+      startDate: { value: '2015-01', confidence: 'high' },
+      location: { value: 'Pune', confidence: 'high' },
+    })
+    expect(screen.getByText('Current: 5 yrs')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Keep current' })).toHaveAttribute('aria-pressed', 'true')
+    await ui.click(screen.getByRole('checkbox', { name: ACCURACY }))
+    await ui.click(screen.getByRole('button', { name: 'Save' }))
+    const updateProfessional = mocks.app.updateProfessional as ReturnType<typeof vi.fn>
+    await waitFor(() => expect(updateProfessional).toHaveBeenCalledTimes(1))
+    expect(updateProfessional.mock.calls[0]).toEqual(['u1', { location: 'Pune' }])
   })
 
   it('job seeker with a resume already: the resume box starts unticked', async () => {

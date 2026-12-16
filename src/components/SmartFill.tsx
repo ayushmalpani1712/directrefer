@@ -276,19 +276,17 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved }: SmartFil
     savedRef.current = true
   }
 
-  const saveResume = async (file: File) => {
-    if (!userId) return
+  const saveResume = async (file: File): Promise<boolean> => {
+    if (!userId) return false
     const result = await uploadResume(userId, file)
-    if (!result) {
-      toast.error('Your details were saved, but the resume upload failed. Try again from your profile.')
-      return
-    }
+    if (!result) return false
     setStudentResume({
       name: result.name,
       size: formatResumeSize(result.size),
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       url: result.url,
     })
+    return true
   }
 
   const confirmSave = async () => {
@@ -318,12 +316,22 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved }: SmartFil
           handleClose(false)
           return
         }
-        if (Object.keys(patch).length) {
+        const hasPatch = Object.keys(patch).length > 0
+        if (hasPatch) {
           const ok = await updateStudent(patch)
           if (!ok) throw new Error('save failed')
+          finishSaved()
         }
-        finishSaved()
-        if (file) await saveResume(file)
+        const uploaded = file ? await saveResume(file) : true
+        if (!uploaded && !hasPatch) {
+          setError("The resume upload failed, so nothing was saved. Try again, or untick the resume box.")
+          return
+        }
+        if (!hasPatch) finishSaved()
+        if (uploaded) toast.success('Profile updated')
+        else toast.error('Your details were saved, but the resume upload failed.')
+        handleClose(false)
+        return
       } else {
         const patch = buildRecruiterPatch(review)
         if (Object.keys(patch).length) {

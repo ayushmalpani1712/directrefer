@@ -69,6 +69,10 @@ export function tenureMonths(start: string, end = ''): string {
   return [y ? `${y} yr${y > 1 ? 's' : ''}` : '', m ? `${m} mo` : ''].filter(Boolean).join(' ') || '0 mo'
 }
 
+function yearsLabel(years: number): string {
+  return years > 0 ? `${years} yr${years > 1 ? 's' : ''}` : ''
+}
+
 export function existingValuesFor(
   role: Role,
   professional: Professional | undefined,
@@ -83,6 +87,7 @@ export function existingValuesFor(
       summary: professional?.bio ?? '',
       skills: (professional?.skills ?? []).join(', '),
       location: professional?.location ?? '',
+      startDate: yearsLabel(professional?.yearsExp ?? 0),
     }
   }
   if (role === 'recruiter') return { ...EMPTY_EXISTING }
