@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import { StatusBadge } from '@/components/ds'
 import { motion } from 'framer-motion'
 import { Gift, Trophy, TrendingUp, Star, Clock, CircleDollarSign } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -27,15 +28,6 @@ function getNextTier(points: number) {
   const nextIdx = TIER_THRESHOLDS.indexOf(current) + 1
   const next = nextIdx < TIER_THRESHOLDS.length ? TIER_THRESHOLDS[nextIdx] : null
   return { current, next }
-}
-
-function statusColor(s: string) {
-  switch (s) {
-    case 'pending': return 'bg-amber-500/10 text-amber-600 border-amber-500/25'
-    case 'approved': return 'bg-emerald-500/10 text-emerald-600 border-emerald-500/25'
-    case 'paid': return 'bg-primary/10 text-primary border-primary/25'
-    default: return ''
-  }
 }
 
 function typeIcon(t: string) {
@@ -191,7 +183,7 @@ export function IncentiveTracker() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-semibold capitalize">{inc.incentive_type}</span>
-                          <Badge className={cn('text-xs', statusColor(inc.status))}>{inc.status}</Badge>
+                          <StatusBadge status={inc.status} size="sm" />
                         </div>
                         <div className="text-xs text-muted-foreground">
                           {inc.incentive_type === 'monetary' ? `$${inc.amount}` : `${inc.amount} pts`}
@@ -254,7 +246,7 @@ export function IncentiveTracker() {
                             {inc.incentive_type === 'monetary' ? `$${inc.amount}` : `${inc.amount} pts`}
                           </td>
                           <td className="px-4 py-3">
-                            <Badge className={cn('text-xs', statusColor(inc.status))}>{inc.status}</Badge>
+                            <StatusBadge status={inc.status} size="sm" />
                           </td>
                           <td className="px-4 py-3 text-muted-foreground">
                             {new Date(inc.created_at).toLocaleDateString()}

@@ -4,10 +4,9 @@ import { Briefcase, Calendar, Building2, FileText, XCircle, Search, Clock, Star,
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { DataCard } from '@/components/ui/card-primitives'
-import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { EmptyState } from '@/components/ui-kit'
-import { PageHeader } from '@/components/ds'
+import { PageHeader, StatusBadge, statusLabel } from '@/components/ds'
 import { useAuth } from '@/context/AuthContext'
 import { useMobile } from '@/hooks/use-mobile'
 import { toast } from 'sonner'
@@ -23,7 +22,7 @@ const STATUS_TABS: { key: string; label: string }[] = [
   { key: 'interview', label: 'Interview' },
   { key: 'offered', label: 'Offered' },
   { key: 'accepted', label: 'Accepted' },
-  { key: 'rejected', label: 'Rejected' },
+  { key: 'rejected', label: statusLabel('rejected') },
   { key: 'withdrawn', label: 'Withdrawn' },
 ]
 
@@ -38,34 +37,12 @@ const MOBILE_STATUS_TABS: { key: string; label: string }[] = [
   { key: 'referred', label: 'Referred' },
 ]
 
-const STATUS_STYLES: Record<ApplicationStatus, { label: string; cls: string; dot: string }> = {
-  submitted: { label: 'Submitted', cls: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25', dot: 'bg-blue-500' },
-  screening: { label: 'Screening', cls: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25', dot: 'bg-amber-500' },
-  shortlisted: { label: 'Shortlisted', cls: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25', dot: 'bg-emerald-500' },
-  interview: { label: 'Interview', cls: 'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/25', dot: 'bg-violet-500' },
-  offered: { label: 'Offered', cls: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25', dot: 'bg-emerald-500' },
-  accepted: { label: 'Accepted', cls: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25', dot: 'bg-emerald-500' },
-  rejected: { label: 'Rejected', cls: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25', dot: 'bg-rose-500' },
-  withdrawn: { label: 'Withdrawn', cls: 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/25', dot: 'bg-slate-500' },
-}
-
 function formatDate(dateStr: string): string {
   try {
     return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   } catch {
     return dateStr
   }
-}
-
-function AppStatusBadge({ status }: { status: ApplicationStatus }) {
-  const s = STATUS_STYLES[status]
-  if (!s) return <Badge variant="outline">{status}</Badge>
-  return (
-    <Badge variant="outline" className={cn('gap-1.5 font-medium', s.cls)}>
-      <span className={cn('h-1.5 w-1.5 rounded-full', s.dot)} />
-      {s.label}
-    </Badge>
-  )
 }
 
 interface JobInfo {
@@ -262,7 +239,7 @@ export default function Applications() {
                       </div>
 
                       <div className="flex shrink-0 flex-col items-end gap-1.5">
-                        <AppStatusBadge status={app.status} />
+                        <StatusBadge status={app.status} />
                         <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
                           <Calendar className="h-3 w-3" />
                           {formatDate(app.submitted_at)}
@@ -386,7 +363,7 @@ export default function Applications() {
                             <Calendar className="h-3.5 w-3.5" />
                             {formatDate(app.submitted_at)}
                           </div>
-                          <AppStatusBadge status={app.status} />
+                          <StatusBadge status={app.status} />
                           {app.status === 'screening' && (
                             <Button
                               size="sm"

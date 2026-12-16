@@ -1,36 +1,13 @@
 import { cn } from '@/lib/utils'
+import { statusLabel, statusTone, type StatusTone } from '@/lib/statusLabels'
+
+export { statusLabel }
 import type { ReferralStatus } from '@/data/constants'
 import type { ApplicationStatus } from '@/lib/v2/applications'
 
-type Tone = 'neutral' | 'info' | 'progress' | 'success' | 'warning' | 'danger'
-
 export type BadgeStatus = ReferralStatus | ApplicationStatus | 'active' | 'paused' | 'draft' | 'pending' | 'approved' | 'suspended'
 
-const STATUS: Record<string, { label: string; tone: Tone }> = {
-  requested: { label: 'Requested', tone: 'info' },
-  under_review: { label: 'Under review', tone: 'progress' },
-  accepted: { label: 'Accepted', tone: 'success' },
-  declined: { label: 'Declined', tone: 'danger' },
-  referral_submitted: { label: 'Referral submitted', tone: 'success' },
-  application_submitted: { label: 'Applied', tone: 'success' },
-  closed: { label: 'Closed', tone: 'neutral' },
-  expired: { label: 'Expired', tone: 'neutral' },
-  withdrawn: { label: 'Withdrawn', tone: 'neutral' },
-  submitted: { label: 'Submitted', tone: 'info' },
-  screening: { label: 'Screening', tone: 'progress' },
-  shortlisted: { label: 'Shortlisted', tone: 'success' },
-  interview: { label: 'Interview', tone: 'warning' },
-  offered: { label: 'Offered', tone: 'success' },
-  rejected: { label: 'Not selected', tone: 'danger' },
-  active: { label: 'Active', tone: 'success' },
-  paused: { label: 'Paused', tone: 'warning' },
-  draft: { label: 'Draft', tone: 'neutral' },
-  pending: { label: 'Pending', tone: 'warning' },
-  approved: { label: 'Approved', tone: 'success' },
-  suspended: { label: 'Suspended', tone: 'danger' },
-}
-
-const TONE: Record<Tone, string> = {
+const TONE: Record<StatusTone, string> = {
   neutral: 'bg-muted text-muted-foreground ring-foreground/10',
   info: 'bg-info/10 text-info ring-info/20',
   progress: 'bg-primary/10 text-primary ring-primary/20',
@@ -39,12 +16,8 @@ const TONE: Record<Tone, string> = {
   danger: 'bg-error/10 text-error ring-error/20',
 }
 
-export function statusLabel(status: string): string {
-  return STATUS[status]?.label ?? status.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
-}
-
 export function StatusBadge({ status, size = 'md', className }: { status: BadgeStatus | string; size?: 'sm' | 'md'; className?: string }) {
-  const meta = STATUS[status] ?? { label: statusLabel(status), tone: 'neutral' as Tone }
+  const meta = { label: statusLabel(status), tone: statusTone(status) }
   return (
     <span
       className={cn(

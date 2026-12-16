@@ -1,18 +1,11 @@
 import type { TimelineStep } from '@/components/ds/Timeline'
 import type { ReferralStatus } from '@/data/constants'
 import type { ReferralActor } from './referralFlow'
+import { statusLabel } from './statusLabels'
 import { referralNextStep, type NextStepContext } from './referralNextStep'
 
 const HAPPY: ReferralStatus[] = ['requested', 'under_review', 'accepted', 'referral_submitted', 'application_submitted', 'closed']
-const FAILED: Partial<Record<ReferralStatus, string>> = { declined: 'Declined', withdrawn: 'Withdrawn' }
-const LABEL: Partial<Record<ReferralStatus, string>> = {
-  requested: 'Requested',
-  under_review: 'Under review',
-  accepted: 'Accepted',
-  referral_submitted: 'Referral submitted',
-  application_submitted: 'Applied',
-  closed: 'Closed',
-}
+const FAILED: ReferralStatus[] = ['declined', 'withdrawn']
 
 export interface TimelineInput {
   status: ReferralStatus
@@ -29,12 +22,11 @@ export function referralTimeline({ status, createdAt, history = [], actor, ctx }
   const reached = new Set(history.map((h) => h.new_value))
   const detail = actor ? referralNextStep(status, actor, ctx) ?? undefined : undefined
 
-  const failed = FAILED[status]
-  if (failed) {
+  if (FAILED.includes(status)) {
     const before = HAPPY.filter((s) => s === 'requested' || (s !== 'closed' && reached.has(s)))
     return [
-      ...before.map((s) => ({ key: s, label: LABEL[s]!, state: 'done' as const, at: at.get(s) })),
-      { key: status, label: failed, state: 'failed', at: at.get(status), detail },
+      ...before.map((s) => ({ key: s, label: statusLabel(s), state: 'done' as const, at: at.get(s) })),
+      { key: status, label: statusLabel(status), state: 'failed', at: at.get(status), detail },
     ]
   }
 
@@ -42,6 +34,6 @@ export function referralTimeline({ status, createdAt, history = [], actor, ctx }
   return HAPPY.filter((s) => s !== 'under_review' || status === 'under_review' || reached.has(s)).map((s) => {
     const i = HAPPY.indexOf(s)
     const state = status === 'closed' || i < idx ? 'done' : i === idx ? 'current' : 'upcoming'
-    return { key: s, label: LABEL[s]!, state, at: state === 'upcoming' ? undefined : at.get(s), detail: state === 'current' ? detail : undefined }
+    return { key: s, label: statusLabel(s), state, at: state === 'upcoming' ? undefined : at.get(s), detail: state === 'current' ? detail : undefined }
   })
 }

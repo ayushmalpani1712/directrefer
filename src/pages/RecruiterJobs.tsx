@@ -20,14 +20,14 @@ import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { MobileTabs, MobileStatusBadge } from '@/components/mobile'
+import { MobileTabs } from '@/components/mobile'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { supabase } from '@/lib/supabase'
 import { jobTemplates, type JobTemplate } from '@/data/jobTemplates'
 import BrowseJobs from '@/pages/BrowseJobs'
 import { JobEditModal } from '@/components/jobs/JobEditModal'
-import { PageHeader } from '@/components/ds'
+import { PageHeader, StatusBadge } from '@/components/ds'
 
 const STAGE_COLORS: Record<string, string> = {
   Applied: 'border-t-slate-400',
@@ -150,19 +150,6 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
     setBulkConfirmAction(null)
   }
 
-  const statusColor = (s: string) => {
-    switch (s) {
-      case 'submitted': return 'bg-blue-500/10 text-blue-600 border-blue-500/25'
-      case 'screening': return 'bg-amber-500/10 text-amber-600 border-amber-500/25'
-      case 'shortlisted': return 'bg-emerald-500/10 text-emerald-600 border-emerald-500/25'
-      case 'interview': return 'bg-purple-500/10 text-purple-600 border-purple-500/25'
-      case 'offered': return 'bg-primary/10 text-primary border-primary/25'
-      case 'rejected': return 'bg-rose-500/10 text-rose-600 border-rose-500/25'
-      case 'withdrawn': return 'bg-muted text-muted-foreground'
-      default: return ''
-    }
-  }
-
   const allSelected = applications.length > 0 && selectedAppIds.size === applications.length
 
   return (
@@ -231,7 +218,7 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-semibold">{app.profiles_job_seeker?.full_name ?? 'Unknown'}</span>
-                      <Badge className={cn('text-xs', statusColor(app.status))}>{app.status}</Badge>
+                      <StatusBadge status={app.status} size="sm" />
                     </div>
                     <div className="mt-0.5 text-xs text-muted-foreground">
                       {app.profiles_job_seeker?.email} · Applied {new Date(app.submitted_at).toLocaleDateString()}
@@ -734,11 +721,7 @@ function RecruiterJobsManager() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-semibold truncate">{app.profiles_job_seeker?.full_name ?? 'Unknown'}</span>
-                          {(['submitted', 'screening', 'shortlisted', 'accepted', 'rejected', 'withdrawn'] as string[]).includes(app.status) ? (
-                            <MobileStatusBadge status={app.status as 'submitted' | 'screening' | 'shortlisted' | 'accepted' | 'rejected' | 'withdrawn'} className="shrink-0" />
-                          ) : (
-                            <Badge variant="outline" className="shrink-0 text-xs">{app.status}</Badge>
-                          )}
+                          <StatusBadge status={app.status} className="shrink-0" />
                         </div>
                         <div className="mt-0.5 text-xs text-muted-foreground">
                           Applied {new Date(app.submitted_at).toLocaleDateString()}

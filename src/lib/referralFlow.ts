@@ -1,4 +1,5 @@
 import type { ReferralStatus, PipelineStage } from '@/data/constants'
+import { statusLabel } from '@/lib/statusLabels'
 
 export type ReferralAction = 'review' | 'accept' | 'decline' | 'submit' | 'mark_applied' | 'close' | 'cancel'
 export type ReferralActor = 'requester' | 'professional'
@@ -26,12 +27,12 @@ const RULES: Record<ReferralAction, Rule> = {
 }
 
 export const REFERRAL_STEPS: { status: ReferralStatus; label: string }[] = [
-  { status: 'requested', label: 'Requested' },
-  { status: 'under_review', label: 'Under review' },
-  { status: 'accepted', label: 'Accepted' },
-  { status: 'referral_submitted', label: 'Referral submitted' },
-  { status: 'application_submitted', label: 'Applied' },
-  { status: 'closed', label: 'Closed' },
+  { status: 'requested', label: statusLabel('requested') },
+  { status: 'under_review', label: statusLabel('under_review') },
+  { status: 'accepted', label: statusLabel('accepted') },
+  { status: 'referral_submitted', label: statusLabel('referral_submitted') },
+  { status: 'application_submitted', label: statusLabel('application_submitted') },
+  { status: 'closed', label: statusLabel('closed') },
 ]
 
 export function nextState(current: ReferralStatus, action: ReferralAction, actor: ReferralActor): FlowState | null {

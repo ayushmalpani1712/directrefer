@@ -1,3 +1,4 @@
+import { statusLabel } from '@/lib/statusLabels'
 // ─────────────────────────────────────────────────────────────
 // Direct Refer — types, constants & helpers
 // All data now lives in Supabase. This file only exports
@@ -253,24 +254,13 @@ export function calculateMatchScore(
 }
 
 export const PIPELINE_STAGES: { key: PipelineStage; label: string; description: string }[] = [
-  { key: 'requested', label: 'Requested', description: 'Your referral request has been sent' },
-  { key: 'under_review', label: 'Under Review', description: 'The professional is reviewing your profile' },
-  { key: 'accepted', label: 'Accepted', description: 'Your request has been accepted' },
-  { key: 'referral_submitted', label: 'Referral Submitted', description: 'The professional has submitted your referral' },
-  { key: 'application_submitted', label: 'Application Submitted', description: 'You have applied for the position' },
-  { key: 'closed', label: 'Closed', description: 'The referral process is complete' },
+  { key: 'requested', label: statusLabel('requested'), description: 'Your referral request has been sent' },
+  { key: 'under_review', label: statusLabel('under_review'), description: 'The professional is reviewing your profile' },
+  { key: 'accepted', label: statusLabel('accepted'), description: 'Your request has been accepted' },
+  { key: 'referral_submitted', label: statusLabel('referral_submitted'), description: 'The professional has submitted your referral' },
+  { key: 'application_submitted', label: statusLabel('application_submitted'), description: 'You have applied for the position' },
+  { key: 'closed', label: statusLabel('closed'), description: 'The referral process is complete' },
 ]
-
-export const STATUS_META: Record<ReferralStatus, { label: string; color: string; icon: string; description: string }> = {
-  requested: { label: 'Requested', color: 'bg-blue-500/10 text-blue-400 border-blue-500/20', icon: 'Send', description: 'Waiting for the professional to review' },
-  under_review: { label: 'Under Review', color: 'bg-amber-500/10 text-amber-400 border-amber-500/20', icon: 'Clock', description: 'The professional is reviewing your request' },
-  accepted: { label: 'Accepted', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20', icon: 'CheckCircle2', description: 'The professional has agreed to refer you' },
-  declined: { label: 'Declined', color: 'bg-rose-500/10 text-rose-400 border-rose-500/20', icon: 'XCircle', description: 'The professional declined your request' },
-  withdrawn: { label: 'Withdrawn', color: 'bg-slate-500/10 text-slate-400 border-slate-500/20', icon: 'XCircle', description: 'You withdrew this request' },
-  referral_submitted: { label: 'Referral Submitted', color: 'bg-violet-500/10 text-violet-400 border-violet-500/20', icon: 'FileCheck', description: 'The referral has been submitted to the company' },
-  application_submitted: { label: 'Application Submitted', color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20', icon: 'Send', description: 'You have applied for the position' },
-  closed: { label: 'Closed', color: 'bg-slate-500/10 text-slate-400 border-slate-500/20', icon: 'CheckCircle2', description: 'This referral process is complete' },
-}
 
 export const DECLINE_REASONS = [
   { value: 'not_fit', label: 'Not a fit for the role' },
