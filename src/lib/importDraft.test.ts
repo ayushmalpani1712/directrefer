@@ -72,4 +72,21 @@ describe('import draft autosave', () => {
     expect(loadDraft('user-a', NOW)).toBeNull()
     expect(() => clearDraft('user-a')).not.toThrow()
   })
+
+  it('returns null when parsed is missing or not an object', () => {
+    localStorage.setItem('dr_import_draft_user-a', JSON.stringify({ savedAt: NOW, mode: 'pdf', fields: [] }))
+    expect(loadDraft('user-a', NOW)).toBeNull()
+    localStorage.setItem('dr_import_draft_user-a', JSON.stringify({ savedAt: NOW, mode: 'pdf', parsed: null, fields: [] }))
+    expect(loadDraft('user-a', NOW)).toBeNull()
+    localStorage.setItem('dr_import_draft_user-a', JSON.stringify({ savedAt: NOW, mode: 'pdf', parsed: 'x', fields: [] }))
+    expect(loadDraft('user-a', NOW)).toBeNull()
+    localStorage.setItem('dr_import_draft_user-a', JSON.stringify({ savedAt: NOW, mode: 'pdf', parsed: [], fields: [] }))
+    expect(loadDraft('user-a', NOW)).toBeNull()
+  })
+
+  it('treats a draft saved in the future as expired and removes it', () => {
+    saveDraft('user-a', draft(NOW + DAY))
+    expect(loadDraft('user-a', NOW)).toBeNull()
+    expect(localStorage.getItem('dr_import_draft_user-a')).toBeNull()
+  })
 })

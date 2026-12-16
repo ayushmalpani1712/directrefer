@@ -20,6 +20,9 @@ function isDraft(v: unknown): v is ImportDraft {
   return (
     typeof d.savedAt === 'number' &&
     IMPORT_MODES.includes(d.mode as ImportMode) &&
+    typeof d.parsed === 'object' &&
+    d.parsed !== null &&
+    !Array.isArray(d.parsed) &&
     Array.isArray(d.fields)
   )
 }
@@ -38,7 +41,7 @@ export function loadDraft(userId: string, now: number): ImportDraft | null {
     if (!raw) return null
     const parsed: unknown = JSON.parse(raw)
     if (!isDraft(parsed)) return null
-    if (now - parsed.savedAt > DRAFT_TTL_MS) {
+    if (parsed.savedAt > now || now - parsed.savedAt > DRAFT_TTL_MS) {
       clearDraft(userId)
       return null
     }
