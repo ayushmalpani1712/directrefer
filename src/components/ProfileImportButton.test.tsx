@@ -78,6 +78,6 @@ describe('ProfileImportButton', () => {
 
   it('has a phone-sized touch target', () => {
     render(<ProfileImportButton role="student" loaded />)
-    expect(screen.getByRole('button', { name: LABEL }).className).toMatch(/\bh-11\b/)
+    expect(screen.getByRole('button', { name: LABEL }).className).toMatch(/\btap-target\b/)
   })
 })
