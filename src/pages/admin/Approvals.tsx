@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { safeHref } from '@/lib/safeHref'
+import { isStoredFileLink, openStoredFile } from '@/lib/fileUrl'
 import { CheckCircle2, XCircle, Clock, Loader2, BadgeCheck, Shield, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -174,16 +175,15 @@ export default function AdminApprovals() {
                         Work: {r.work_email}
                       </span>
                     )}
-                    {r.request_type === 'id_card' && safeHref(r.id_card_url) && (
-                      <a
-                        href={safeHref(r.id_card_url)}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    {r.request_type === 'id_card' && r.id_card_url && (isStoredFileLink(r.id_card_url) || safeHref(r.id_card_url)) && (
+                      <button
+                        type="button"
+                        onClick={() => { void openStoredFile(r.id_card_url as string).catch((err) => toast.error(err instanceof Error ? err.message : 'Could not open this file')) }}
                         className="flex items-center gap-1 text-primary hover:underline"
                       >
                         <ExternalLink className="h-3 w-3" />
                         View ID Card
-                      </a>
+                      </button>
                     )}
                     <span className="flex items-center gap-1">
                       <Clock className="h-3 w-3" />

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { toast } from 'sonner'
+import { storedFileLink } from '@/lib/fileUrl'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { MigrationReadiness } from '@/components/MigrationReadiness'
 import { Badge } from '@/components/ui/badge'
@@ -34,6 +35,8 @@ interface Session {
   device: string
   isCurrent: boolean
 }
+
+const ID_CARD_EXTENSIONS: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/webp': 'webp', 'application/pdf': 'pdf' }
 
 function useVerification() {
   const { user } = useAuth()
@@ -98,11 +101,19 @@ function useVerification() {
     if (!user) return { error: 'Not authenticated' }
     setLoading(true)
     try {
-      const { data, error } = await supabase.rpc('send_work_email_otp', { p_user_id: user.id, p_email: email })
-      if (error) throw error
-      return data?.success
-        ? (setOtpSent(true), setWorkEmail(email), { success: true, message: data.message })
-        : { error: data?.message || 'Failed to send OTP' }
+      const { data: sessionData } = await supabase.auth.getSession()
+      const token = sessionData.session?.access_token
+      if (!token) return { error: 'Your session expired. Sign in again.' }
+      const res = await fetch('/api/work-email-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ email }),
+      })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) return { error: body?.error || 'We could not send the code. Try again.' }
+      setOtpSent(true)
+      setWorkEmail(email)
+      return { success: true, message: body?.message as string | undefined }
     } catch (err) {
       return { error: err instanceof Error ? err.message : 'Failed to send OTP' }
     } finally {
@@ -130,19 +141,17 @@ function useVerification() {
     if (!user) return { error: 'Not authenticated' }
     setLoading(true)
     try {
-      const ext = file.name.split('.').pop() || 'jpg'
+      const ext = ID_CARD_EXTENSIONS[file.type]
+      if (!ext) return { error: 'Only PNG, JPG, WebP, or PDF files are allowed.' }
+      if (file.size > 10 * 1024 * 1024) return { error: 'File must be under 10MB.' }
       const path = `${user.id}/id-card-${Date.now()}.${ext}`
       const { error: uploadError } = await supabase.storage
         .from('id-cards')
-        .upload(path, file, { contentType: file.type, upsert: true })
+        .upload(path, file, { contentType: file.type, upsert: false })
       if (uploadError) throw uploadError
-      const { data: urlData, error: urlError } = await supabase.storage
-        .from('id-cards')
-        .createSignedUrl(path, 3600)
-      if (urlError || !urlData?.signedUrl) throw new Error('Failed to get upload URL')
       const { error: insertError } = await supabase
         .from('verification_requests')
-        .insert({ user_id: user.id, request_type: 'id_card', id_card_url: urlData.signedUrl, status: 'pending' })
+        .insert({ user_id: user.id, request_type: 'id_card', id_card_url: storedFileLink('id-cards', path), status: 'pending' })
       if (insertError) throw insertError
       await fetchStatus()
       return { success: true, message: 'ID card submitted for review. You will be notified once approved.' }
@@ -207,8 +216,7 @@ function VerificationModal({
     if (result.error) {
       setMessage({ type: 'error', message: result.error })
     } else {
-      setMessage({ type: 'success', message: result.message || 'OTP sent!' })
-      toast.success('OTP sent! For demo, check the console or use the code shown.')
+      setMessage({ type: 'success', message: result.message || 'Code sent. Check your work inbox.' })
     }
   }
 
@@ -308,7 +316,7 @@ function VerificationModal({
                         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Check className="mr-1.5 h-4 w-4" /> Verify</>}
                       </Button>
                     </div>
-                    <p className="text-xs text-muted-foreground">Code expires in 10 minutes. For this demo, the OTP is shown in the toast notification.</p>
+                    <p className="text-xs text-muted-foreground">Code expires in 10 minutes. Check your work inbox, including spam.</p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -784,9 +792,16 @@ export default function Settings() {
       onConfirm={async () => {
         setDeleting(true)
         try {
-          const { error } = await supabase.rpc('delete_my_account')
-          if (error) {
-            toast.error(error.message || 'Failed to delete account. Please contact support.')
+          const { data: sessionData } = await supabase.auth.getSession()
+          const token = sessionData.session?.access_token
+          if (!token) {
+            toast.error('Your session expired. Sign in again to delete your account.')
+            return
+          }
+          const res = await fetch('/api/delete-account', { method: 'POST', headers: { Authorization: `Bearer ${token}` } })
+          if (!res.ok) {
+            const body = await res.json().catch(() => ({}))
+            toast.error(body?.error || 'Failed to delete account. Please contact support.')
             return
           }
           logout()

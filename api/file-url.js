@@ -1,7 +1,7 @@
 import { authenticate, handleCors, checkRateLimit } from './_lib.js';
 
 const SIGNED_URL_SECONDS = 600;
-const ALLOWED_BUCKETS = new Set(['resumes', 'video-interviews']);
+const ALLOWED_BUCKETS = new Set(['resumes', 'video-interviews', 'id-cards']);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function parseStorageRef(input) {
@@ -27,19 +27,7 @@ export function parseStorageRef(input) {
   return { bucket, path };
 }
 
-async function shareConversation(supabase, a, b) {
-  const { data } = await supabase
-    .from('conversations')
-    .select('id')
-    .or(`and(user_a_id.eq.${a},user_b_id.eq.${b}),and(user_a_id.eq.${b},user_b_id.eq.${a})`)
-    .is('deleted_at', null)
-    .limit(1);
-  return !!data?.length;
-}
-
-async function canReadOwnersFile(supabase, callerId, ownerId) {
-  if (callerId === ownerId) return true;
-
+async function hasReferralOrApplication(supabase, callerId, ownerId) {
   const { data: referral } = await supabase
     .from('referrals')
     .select('id')
@@ -56,19 +44,31 @@ async function canReadOwnersFile(supabase, callerId, ownerId) {
     .eq('jobs.recruiter_id', callerId)
     .is('deleted_at', null)
     .limit(1);
-  if (applications?.length) return true;
-
-  return shareConversation(supabase, callerId, ownerId);
+  return !!applications?.length;
 }
 
-async function canReadLegacyChatFile(supabase, callerId, path) {
+function messageFilePath(content) {
+  let url = content;
+  try {
+    const parsed = JSON.parse(content);
+    if (parsed && typeof parsed.url === 'string') url = parsed.url;
+  } catch {
+    url = content;
+  }
+  return parseStorageRef(url)?.path ?? null;
+}
+
+async function wasSentInCallersChat(supabase, callerId, path, ownerId) {
   const { data: messages } = await supabase
     .from('messages')
-    .select('conversation_id')
+    .select('conversation_id, sender_id, content')
     .eq('kind', 'file')
     .ilike('content', `%${path.replace(/[%_\\]/g, '\\$&')}%`)
-    .limit(20);
-  const ids = [...new Set((messages || []).map((m) => m.conversation_id))];
+    .limit(50);
+  const ids = [...new Set((messages || [])
+    .filter((m) => (ownerId ? m.sender_id === ownerId : m.sender_id !== callerId))
+    .filter((m) => messageFilePath(m.content) === path)
+    .map((m) => m.conversation_id))];
   if (!ids.length) return false;
   const { data: convs } = await supabase
     .from('conversations')
@@ -79,19 +79,23 @@ async function canReadLegacyChatFile(supabase, callerId, path) {
   return !!convs?.length;
 }
 
-export async function canReadFile(supabase, caller, { path }) {
+export async function canReadFile(supabase, caller, { bucket, path }) {
   if (caller.role === 'admin') return true;
   const parts = path.split('/');
 
+  if (bucket === 'id-cards') return parts.length >= 2 && parts[0] === caller.id;
+
   if (parts[0] === 'chat') {
     if (parts.length >= 3 && UUID.test(parts[1])) {
-      return canReadOwnersFile(supabase, caller.id, parts[1]);
+      if (parts[1] === caller.id) return true;
+      return wasSentInCallersChat(supabase, caller.id, path, parts[1]);
     }
-    return canReadLegacyChatFile(supabase, caller.id, path);
+    return wasSentInCallersChat(supabase, caller.id, path, null);
   }
 
   if (parts.length >= 2 && UUID.test(parts[0])) {
-    return canReadOwnersFile(supabase, caller.id, parts[0]);
+    if (parts[0] === caller.id) return true;
+    return hasReferralOrApplication(supabase, caller.id, parts[0]);
   }
   return false;
 }

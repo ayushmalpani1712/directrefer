@@ -57,7 +57,7 @@ describe('parseStorageRef', () => {
 
   it('refuses other buckets, path tricks and junk', () => {
     const base = 'https://x.supabase.co/storage/v1/object/'
-    expect(parseStorageRef(`${base}id-cards/${OWNER}/id.png`)).toBeNull()
+    expect(parseStorageRef(`${base}avatars/${OWNER}/a.png`)).toBeNull()
     expect(parseStorageRef(`${base}resumes/${OWNER}/../${STRANGER}/cv.pdf`)).toBeNull()
     expect(parseStorageRef(`${base}resumes/${OWNER}/%2e%2e/x.pdf`)).toBeNull()
     expect(parseStorageRef(42)).toBeNull()
@@ -81,9 +81,9 @@ describe('canReadFile', () => {
     expect(await canReadFile(db, { id: PRO, role: 'professional' }, resume)).toBe(true)
   })
 
-  it('lets someone in a conversation with the owner read the file', async () => {
+  it('does not open a resume just because the two people have a chat', async () => {
     const db = fakeDb({ conversations: [{ id: 'c1', user_a_id: OWNER, user_b_id: PRO }] })
-    expect(await canReadFile(db, { id: PRO, role: 'professional' }, resume)).toBe(true)
+    expect(await canReadFile(db, { id: PRO, role: 'professional' }, resume)).toBe(false)
   })
 
   it('refuses a stranger with no referral, application or conversation', async () => {
@@ -98,17 +98,46 @@ describe('canReadFile', () => {
     expect(await canReadFile(fakeDb({}), { id: OWNER, role: 'student' }, { bucket: 'resumes', path: 'misc/cv.pdf' })).toBe(false)
   })
 
-  it('lets chat participants read a new-style chat file, and refuses others', async () => {
+  it('lets people in the chat where the owner sent a file read it, and refuses others', async () => {
     const file = { bucket: 'resumes', path: `chat/${OWNER}/123_abc.pdf` }
-    const db = fakeDb({ conversations: [{ id: 'c1', user_a_id: OWNER, user_b_id: PRO }] })
+    const db = fakeDb({
+      messages: [{ conversation_id: 'c1', sender_id: OWNER, kind: 'file', content: JSON.stringify({ url: `https://x.supabase.co/storage/v1/object/resumes/chat/${OWNER}/123_abc.pdf` }) }],
+      conversations: [{ id: 'c1', user_a_id: OWNER, user_b_id: PRO }, { id: 'c2', user_a_id: OWNER, user_b_id: STRANGER }],
+    })
     expect(await canReadFile(db, { id: PRO, role: 'professional' }, file)).toBe(true)
     expect(await canReadFile(db, { id: STRANGER, role: 'professional' }, file)).toBe(false)
+  })
+
+  it('refuses a chat file the owner never sent, even if someone pasted its path into a chat', async () => {
+    const file = { bucket: 'resumes', path: `chat/${OWNER}/123_abc.pdf` }
+    const db = fakeDb({
+      messages: [{ conversation_id: 'c2', sender_id: STRANGER, kind: 'file', content: JSON.stringify({ url: `resumes/chat/${OWNER}/123_abc.pdf` }) }],
+      conversations: [{ id: 'c2', user_a_id: OWNER, user_b_id: STRANGER }],
+    })
+    expect(await canReadFile(db, { id: STRANGER, role: 'professional' }, file)).toBe(false)
+  })
+
+  it('refuses a chat file whose path only partly matches', async () => {
+    const file = { bucket: 'resumes', path: `chat/${OWNER}/1.pdf` }
+    const db = fakeDb({
+      messages: [{ conversation_id: 'c1', sender_id: OWNER, kind: 'file', content: JSON.stringify({ url: `resumes/chat/${OWNER}/1.pdf.bak` }) }],
+      conversations: [{ id: 'c1', user_a_id: OWNER, user_b_id: PRO }],
+    })
+    expect(await canReadFile(db, { id: PRO, role: 'professional' }, file)).toBe(false)
+  })
+
+  it('lets only the owner and admins open ID cards', async () => {
+    const card = { bucket: 'id-cards', path: `${OWNER}/id-card-1.png` }
+    const db = fakeDb({ referrals: [{ id: 'r1', requester_id: OWNER, professional_id: PRO }] })
+    expect(await canReadFile(db, { id: OWNER, role: 'professional' }, card)).toBe(true)
+    expect(await canReadFile(db, { id: STRANGER, role: 'admin' }, card)).toBe(true)
+    expect(await canReadFile(db, { id: PRO, role: 'professional' }, card)).toBe(false)
   })
 
   it('checks the conversation for old chat files without a user id in the path', async () => {
     const file = { bucket: 'resumes', path: 'chat/123_abc.pdf' }
     const db = fakeDb({
-      messages: [{ conversation_id: 'c1', kind: 'file', content: '{"url":".../resumes/chat/123_abc.pdf"}' }],
+      messages: [{ conversation_id: 'c1', sender_id: OWNER, kind: 'file', content: '{"url":"https://x.supabase.co/storage/v1/object/resumes/chat/123_abc.pdf"}' }],
       conversations: [{ id: 'c1', user_a_id: OWNER, user_b_id: PRO }],
     })
     expect(await canReadFile(db, { id: PRO, role: 'professional' }, file)).toBe(true)
