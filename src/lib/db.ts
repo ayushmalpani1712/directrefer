@@ -717,6 +717,8 @@ export async function findOrCreateConversation(userId1: string, userId2: string,
       .single()
 
     if (error || !data) {
+      const refusal = friendlyDbMessage(error)
+      if (refusal && error?.code === 'P0001') throw new FriendlyDbError(refusal)
       // Race condition: another concurrent call may have inserted first.
       // Retry the lookup to catch the duplicate.
       const retry = await findPair()
@@ -726,6 +728,7 @@ export async function findOrCreateConversation(userId1: string, userId2: string,
     }
     return data.id
   } catch (err) {
+    if (err instanceof FriendlyDbError) throw err
     console.error('findOrCreateConversation failed:', err)
     return null
   }

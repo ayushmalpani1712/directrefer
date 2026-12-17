@@ -1431,7 +1431,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const { findOrCreateConversation, fetchConversations } = await loadDb()
     if (!user) return null
     const activeRole = roleRef.current
-    const convId = await findOrCreateConversation(user.id, targetUserId, activeRole)
+    let convId: string | null = null
+    try {
+      convId = await findOrCreateConversation(user.id, targetUserId, activeRole)
+    } catch (err) {
+      toast.error(err instanceof Error && err.message ? err.message : 'Failed to start conversation')
+      return null
+    }
     if (!convId) {
       toast.error('Failed to start conversation')
       return null
