@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  Shield, Clock, Megaphone, ToggleLeft, Globe, Mail, FileText,
+  Shield, Megaphone, ToggleLeft, Globe, Mail, FileText,
   Briefcase, MessageSquare, Wrench, ExternalLink, Plus, Send, Trash2, Award,
   ShieldCheck, Filter,
 } from 'lucide-react'
@@ -22,12 +22,11 @@ import { manualOverrideTrustScore, type TrustTier } from '@/lib/v2/trust-score'
 import { supabase } from '@/lib/supabase'
 import { screeningTemplates } from '@/data/screeningTemplates'
 
-type SettingsTab = 'feature-flags' | 'rate-limits' | 'auto-deletion' | 'announcements' | 'trust-scores' | 'gdpr' | 'screening-criteria'
+type SettingsTab = 'feature-flags' | 'rate-limits' | 'announcements' | 'trust-scores' | 'gdpr' | 'screening-criteria'
 
 const SETTINGS_TABS: { key: SettingsTab; label: string; icon: typeof Shield }[] = [
   { key: 'feature-flags', label: 'Feature Flags', icon: ToggleLeft },
   { key: 'rate-limits', label: 'Rate Limits', icon: Shield },
-  { key: 'auto-deletion', label: 'Auto-Deletion', icon: Clock },
   { key: 'announcements', label: 'Announcements', icon: Megaphone },
   { key: 'trust-scores', label: 'Trust Scores', icon: Award },
   { key: 'screening-criteria', label: 'Screening Criteria', icon: Filter },
@@ -38,15 +37,6 @@ export default function AdminSettings() {
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('feature-flags')
   const [settings, setSettings] = useState<Record<string, unknown>>({})
   const [maintenanceMessage, setMaintenanceMessage] = useState('We are currently performing scheduled maintenance. Please check back later.')
-  const [retentionDays, setRetentionDays] = useState(180)
-  const [notifyBefore, setNotifyBefore] = useState(30)
-  const [cleanupEnabled, setCleanupEnabled] = useState(true)
-  const [rateLimitTarget, setRateLimitTarget] = useState<string | null>(null)
-  const [rateLimits, setRateLimits] = useState([
-    { role: 'Student', limit: 3, window: '24 hours', description: 'Maximum referral requests per day' },
-    { role: 'Professional', limit: 10, window: '24 hours', description: 'Maximum referrals processed per day' },
-    { role: 'Recruiter', limit: 20, window: '24 hours', description: 'Maximum candidate messages per day' },
-  ])
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
   const [showNewAnnouncement, setShowNewAnnouncement] = useState(false)
   const [newAnnTitle, setNewAnnTitle] = useState('')
@@ -74,14 +64,7 @@ export default function AdminSettings() {
     try {
       const s = await fetchPlatformSettings()
       setSettings(s)
-      setRetentionDays(Number(s.retention_days) || 180)
-      setNotifyBefore(Number(s.notify_before_deletion) || 30)
-      setCleanupEnabled(s.auto_deletion_enabled !== false)
       if (s.maintenance_message) setMaintenanceMessage(String(s.maintenance_message))
-      setRateLimits((prev) => prev.map((rl) => ({
-        ...rl,
-        limit: Number(s[`rate_limit_${rl.role.toLowerCase()}`]) || rl.limit,
-      })))
     } catch {
       toast.error('Failed to load settings')
     }
@@ -257,7 +240,7 @@ export default function AdminSettings() {
   }
 
   useEffect(() => {
-    if (settingsTab === 'feature-flags' || settingsTab === 'rate-limits' || settingsTab === 'auto-deletion') loadSettings()
+    if (settingsTab === 'feature-flags') loadSettings()
     if (settingsTab === 'announcements') loadAnnouncements()
     if (settingsTab === 'trust-scores') loadTrustScores()
     if (settingsTab === 'gdpr') loadGdprData()
@@ -273,11 +256,6 @@ export default function AdminSettings() {
     } else {
       toast.error('Failed to save setting')
     }
-  }
-
-  const handleSaveRateLimit = async (role: string, limit: number) => {
-    const key = `rate_limit_${role.toLowerCase()}`
-    await handleSaveSetting(key, limit)
   }
 
   const handleCreateAnnouncement = async () => {
@@ -411,63 +389,12 @@ export default function AdminSettings() {
       )}
 
       {settingsTab === 'rate-limits' && (
-        <div className="space-y-4">
-          <Card className="">
-            <CardHeader><CardTitle className="text-base">Referral Rate Limits</CardTitle></CardHeader>
-            <CardContent className="pt-2">
-              <p className="mb-4 text-sm text-muted-foreground">Enforce rate limits per role.</p>
-              <div className="space-y-3">
-                {rateLimits.map((rl) => (
-                  <div key={rl.role} className="flex items-center justify-between rounded-xl border border-border p-4">
-                    <div>
-                      <div className="text-sm font-semibold">{rl.role}</div>
-                      <div className="text-xs text-muted-foreground">{rl.description}</div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Badge variant="outline" className="text-sm">{rl.limit} per {rl.window}</Badge>
-                      <Button variant="ghost" size="sm" onClick={() => setRateLimitTarget(rl.role)}>Edit</Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {settingsTab === 'auto-deletion' && (
-        <div className="space-y-4">
-          <Card className="">
-            <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Clock className="h-4 w-4 text-primary" /> Auto-Deletion Settings</CardTitle></CardHeader>
-            <CardContent className="space-y-4 pt-2">
-              <div className="flex items-center justify-between rounded-xl border border-border p-4">
-                <div>
-                  <div className="text-sm font-medium">Enable auto-deletion</div>
-                  <div className="text-xs text-muted-foreground">Automatically delete inactive accounts</div>
-                </div>
-                <Switch checked={cleanupEnabled} onCheckedChange={async (v) => { await handleSaveSetting('auto_deletion_enabled', v); setCleanupEnabled(v) }} />
-              </div>
-              <div className="flex items-center justify-between rounded-xl border border-border p-4">
-                <div>
-                  <div className="text-sm font-medium">Retention period</div>
-                  <div className="text-xs text-muted-foreground">Days of inactivity before deletion</div>
-                </div>
-                <select value={retentionDays} onChange={(e) => { setRetentionDays(Number(e.target.value)); handleSaveSetting('retention_days', Number(e.target.value)) }} className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm">
-                  <option value={90}>90 days</option><option value={120}>120 days</option><option value={150}>150 days</option><option value={180}>180 days</option><option value={365}>365 days</option>
-                </select>
-              </div>
-              <div className="flex items-center justify-between rounded-xl border border-border p-4">
-                <div>
-                  <div className="text-sm font-medium">Notify before deletion</div>
-                  <div className="text-xs text-muted-foreground">Send notification N days before deletion</div>
-                </div>
-                <select value={notifyBefore} onChange={(e) => { setNotifyBefore(Number(e.target.value)); handleSaveSetting('notify_before_deletion', Number(e.target.value)) }} className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm">
-                  <option value={7}>7 days</option><option value={14}>14 days</option><option value={30}>30 days</option><option value={60}>60 days</option>
-                </select>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        <Card className="">
+          <CardHeader><CardTitle className="text-base">Referral Rate Limits</CardTitle></CardHeader>
+          <CardContent className="pt-2">
+            <p className="text-sm text-muted-foreground">Referral requests: 10 per hour, 30 per day per person (set in the database).</p>
+          </CardContent>
+        </Card>
       )}
 
       {settingsTab === 'announcements' && (
@@ -771,17 +698,6 @@ export default function AdminSettings() {
         </div>
       )}
 
-      <ConfirmDialog open={rateLimitTarget !== null} onOpenChange={(o) => { if (!o) setRateLimitTarget(null) }} title="Update rate limit" description={`Update the rate limit for ${rateLimitTarget ?? ''} users.`} confirmLabel="Update" variant="default" onConfirm={() => {
-        if (!rateLimitTarget) return
-        const increments: Record<string, number[]> = { Student: [1, 3, 5, 10], Professional: [5, 10, 15, 25], Recruiter: [10, 20, 30, 50] }
-        const steps = increments[rateLimitTarget] || [5, 10, 15, 25]
-        const rl = rateLimits.find((r) => r.role === rateLimitTarget)
-        const currentIdx = rl ? steps.indexOf(rl.limit) : 0
-        const nextLimit = steps[(currentIdx + 1) % steps.length]
-        setRateLimits((prev) => prev.map((r) => r.role === rateLimitTarget ? { ...r, limit: nextLimit } : r))
-        handleSaveRateLimit(rateLimitTarget, nextLimit)
-        setRateLimitTarget(null)
-      }} />
       <ConfirmDialog open={deleteAnnId !== null} onOpenChange={(o) => { if (!o) setDeleteAnnId(null) }} title="Delete announcement" description="This will permanently delete this announcement." confirmLabel="Delete" onConfirm={handleDeleteAnnouncement} />
     </div>
   )
