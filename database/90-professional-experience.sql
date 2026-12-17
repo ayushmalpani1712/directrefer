@@ -1,4 +1,4 @@
--- Migration 90: work experience for professionals.
+-- Migration 90: work experience for professionals. APPLIED to production 2026-12-18 (backup Documents\DirectRefer-backups\2026-12-18-before-90).
 -- Adds profiles_professional.experience, a list of
 -- {title, org, period, desc} entries shown and edited on /professional/profile
 -- and shown to signed-in viewers of the public profile. Signed-out visitors do
