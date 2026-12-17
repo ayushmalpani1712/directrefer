@@ -154,7 +154,7 @@ BEGIN
   EXCEPTION WHEN others THEN v_n := -1;
   END;
   RESET ROLE;
-  v_out := v_out || E'\ninfo seeker can see ' || v_n || ' history rows made by others (fixed by migration 87, not yet applied)';
+  v_out := v_out || E'\ninfo seeker can see ' || v_n || ' history rows made by others (0 expected since migration 87)';
 
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_pro, 'role', 'authenticated')::text, true);
 

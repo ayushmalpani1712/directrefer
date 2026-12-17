@@ -1,4 +1,4 @@
--- DRAFT migration 87: security fixes from the 2026-12-18 audit. NOT APPLIED.
+-- Migration 87: security fixes from the 2026-12-18 audit. APPLIED to production 2026-12-18 (backup Documents\DirectRefer-backups\2026-12-18-before-87).
 -- Run only after owner approval, after a backup, and after the app change that
 -- adds /api/work-email-otp is deployed (that endpoint calls send_work_email_otp
 -- with the service role and emails the code).
