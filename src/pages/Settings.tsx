@@ -390,7 +390,7 @@ function Row({ title, desc, children, showChevron }: { title: string; desc?: str
 }
 
 export default function Settings() {
-  const { role, student, logout } = useApp()
+  const { role, logout } = useApp()
   const { signOut, user } = useAuth()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -398,6 +398,22 @@ export default function Settings() {
   const setActiveTab = (t: string) => setSearchParams({ tab: t }, { replace: true })
   const [sessions, setSessions] = useState<Session[]>([])
   const [currentPassword, setCurrentPassword] = useState('')
+  const [setLinkSending, setSetLinkSending] = useState(false)
+  const hasPasswordLogin = !user || (user.identities ?? []).length === 0 || (user.identities ?? []).some((i) => i.provider === 'email')
+  const sendSetPasswordLink = async () => {
+    if (!user?.email) return
+    setSetLinkSending(true)
+    try {
+      const res = await fetch('/api/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: user.email }) })
+      if (res.status === 429) toast.error('Too many requests. Please try again later.')
+      else if (!res.ok) toast.error('Couldn’t send the link. Try again.')
+      else toast.success(`Link sent to ${user.email}. Check your inbox.`)
+    } catch {
+      toast.error('Couldn’t send the link. Try again.')
+    } finally {
+      setSetLinkSending(false)
+    }
+  }
   const [newPassword, setNewPassword] = useState('')
   const [confirmNew, setConfirmNew] = useState('')
   const [passwordLoading, setPasswordLoading] = useState(false)
@@ -599,7 +615,7 @@ export default function Settings() {
     setPasswordLoading(true)
     try {
       const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: student.email,
+        email: user?.email ?? '',
         password: currentPassword,
       })
       if (signInError) {
@@ -708,12 +724,19 @@ export default function Settings() {
         <TabsContent value="security" className="mt-5 space-y-5">
           <Card className="">
             <CardHeader><CardTitle className="text-base">Password</CardTitle></CardHeader>
+            {!hasPasswordLogin ? (
+            <CardContent className="space-y-3">
+              <p className="text-sm text-muted-foreground">You sign in with Google, so there is no password on this account yet. We can email you a link to set one.</p>
+              <Button variant="outline" onClick={sendSetPasswordLink} disabled={setLinkSending}><KeyRound className="mr-1.5 h-4 w-4" /> {setLinkSending ? 'Sending...' : 'Email me a link'}</Button>
+            </CardContent>
+            ) : (
             <CardContent className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5"><Label>Current password</Label><Input type="password" placeholder="••••••••" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></div>
               <div className="space-y-1.5"><Label>New password</Label><Input type="password" placeholder="••••••••" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div>
               <div className="space-y-1.5"><Label>Confirm new</Label><Input type="password" placeholder="••••••••" value={confirmNew} onChange={(e) => setConfirmNew(e.target.value)} /></div>
               <div><Button className="mt-1" onClick={handleUpdatePassword} disabled={passwordLoading}><KeyRound className="mr-1.5 h-4 w-4" /> {passwordLoading ? 'Updating...' : 'Update password'}</Button></div>
             </CardContent>
+            )}
           </Card>
           <Card className="">
             <CardHeader><CardTitle className="text-base">Active sessions</CardTitle></CardHeader>
