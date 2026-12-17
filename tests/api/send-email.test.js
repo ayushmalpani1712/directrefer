@@ -140,6 +140,39 @@ describe('POST /api/send-email', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('emails the professional once when a job seeker sends a new request', async () => {
+    state.caller = SEEKER
+    state.referral = { ...state.referral, status: 'pending', pipeline_stage: 'requested', created_at: new Date().toISOString() }
+    const r = await call({ template: 'referral_request', referral_id: REF })
+    expect(r.status).toBe(200)
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body)
+    expect(sent.to).toEqual(['pro@example.com'])
+    expect(sent.subject).toBe('Asha asked you for a referral')
+    expect(sent.text).toContain('SDE')
+    expect(sent.text).toContain('/professional/referrals')
+    expect(state.logged.at(-1)).toMatchObject({ status: 'sent', recipient_id: PRO, template: 'referral_request', dedupe_key: `request:${REF}` })
+    expect((await call({ template: 'referral_request', referral_id: REF })).status).toBe(409)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('only the requester can send the new request email, and only while it waits', async () => {
+    state.referral = { ...state.referral, status: 'pending', pipeline_stage: 'requested' }
+    state.caller = PRO
+    expect((await call({ template: 'referral_request', referral_id: REF })).status).toBe(403)
+    state.caller = SEEKER
+    state.referral = { ...state.referral, status: 'accepted', pipeline_stage: 'accepted' }
+    expect((await call({ template: 'referral_request', referral_id: REF })).status).toBe(409)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('lets professionals turn off new request emails with the referral update setting', async () => {
+    state.caller = SEEKER
+    state.referral = { ...state.referral, status: 'pending', pipeline_stage: 'requested' }
+    state.prefs = [{ type: 'referral_update', channel: 'email', enabled: false }]
+    expect((await call({ template: 'referral_request', referral_id: REF })).status).toBe(204)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('rate-limits a sender through the email log', async () => {
     state.recentBySender = 20
     expect((await call({ template: 'referral_status', referral_id: REF })).status).toBe(429)

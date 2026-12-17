@@ -1,4 +1,4 @@
-export const TEMPLATES = ['referral_status', 'referral_reminder'];
+export const TEMPLATES = ['referral_request', 'referral_status', 'referral_reminder'];
 export const REMINDER_AFTER_MS = 3 * 86_400_000;
 export const REMINDER_EVERY_MS = 7 * 86_400_000;
 export const SENDER_LIMIT_PER_HOUR = 20;
@@ -28,6 +28,12 @@ export function decideEmail({ template, referral, callerId, now = Date.now() }) 
     if (!isPro) return { ok: false, status: 403, reason: 'Only the professional can send a status update' };
     if (!STATUS_COPY[state]) return { ok: false, status: 409, reason: 'No status change to report' };
     return { ok: true, recipientId: referral.requester_id, kind: 'referral_update', dedupeKey: `status:${referral.id}:${state}`, state };
+  }
+
+  if (template === 'referral_request') {
+    if (!isRequester) return { ok: false, status: 403, reason: 'Only the requester can announce a new request' };
+    if (state !== 'waiting') return { ok: false, status: 409, reason: 'This request is no longer waiting' };
+    return { ok: true, recipientId: referral.professional_id, kind: 'referral_update', dedupeKey: `request:${referral.id}`, state };
   }
 
   if (template === 'referral_reminder') {
@@ -73,6 +79,17 @@ export function renderEmail({ template, state, recipientName, otherName, jobTitl
       esc(copy.line),
     ], { label: 'Track your request', href: `${siteUrl}/job-seeker/referrals` }, siteUrl);
     const text = `Hi ${recipientName || 'there'},\n\n${otherName || 'The professional'} ${copy.word} your request for ${jobTitle || 'a role'}.\n${copy.line}\n\nTrack your request: ${siteUrl}/job-seeker/referrals`;
+    return { subject, html, text };
+  }
+  if (template === 'referral_request') {
+    const who = otherName || 'A job seeker';
+    const subject = `${who} asked you for a referral`;
+    const html = layout('New referral request', [
+      `Hi ${esc(recipientName) || 'there'},`,
+      `${esc(who)} asked you for a referral for <strong>${role}</strong>.`,
+      'Accept or decline in a tap. Requests close after 14 days without a reply.',
+    ], { label: 'Review the request', href: `${siteUrl}/professional/referrals` }, siteUrl);
+    const text = `Hi ${recipientName || 'there'},\n\n${who} asked you for a referral for ${jobTitle || 'a role'}.\nAccept or decline in a tap. Requests close after 14 days without a reply.\n\nReview the request: ${siteUrl}/professional/referrals`;
     return { subject, html, text };
   }
   const subject = `${otherName || 'A job seeker'} is waiting on a referral reply`;

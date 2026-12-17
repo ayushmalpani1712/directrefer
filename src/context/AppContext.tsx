@@ -1201,6 +1201,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     import('@/lib/v2/api')
       .then(({ recordReferralTransition }) => recordReferralTransition(newRequest.id, null, 'requested', user.id, { job_title: r.role }))
       .catch(() => {})
+    import('@/lib/email')
+      .then(({ sendReferralEmail }) => sendReferralEmail('referral_request', newRequest.id))
+      .then((result) => { if (result === 'failed') logClientError(`referral_request email failed for referral ${newRequest.id}`, 'email', 'warning') })
+      .catch(() => {})
     const reqTitle = 'New referral request'
     const reqDesc = `${student.name || 'A job seeker'} asked you for a referral${r.role ? ` for ${r.role}` : ''}.`
     notifyUser({

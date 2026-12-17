@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase'
 
-export type ReferralEmailTemplate = 'referral_status' | 'referral_reminder'
+export type ReferralEmailTemplate = 'referral_request' | 'referral_status' | 'referral_reminder'
 export type ReferralEmailResult = 'sent' | 'skipped' | 'failed'
 
 export async function sendReferralEmail(template: ReferralEmailTemplate, referralId: string): Promise<ReferralEmailResult> {
