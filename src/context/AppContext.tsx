@@ -1030,15 +1030,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const removeStudentResume = useCallback(async () => {
     const { updateJobSeekerProfile } = await loadDb()
+    let removed: StudentProfile['resumeFile']
     setStudent((prev) => {
-      const { resumeFile: _, ...rest } = prev
+      const { resumeFile, ...rest } = prev
+      removed = resumeFile
       return rest
     })
     if (user) {
-      const resumePatch: Record<string, unknown> = { resume_url: undefined, resume_name: undefined, resume_size_bytes: undefined, resume_uploaded_at: undefined }
-      updateJobSeekerProfile(user.id, resumePatch).catch(() => {
-        toast.error('Failed to remove resume')
-      })
+      const resumePatch: Record<string, unknown> = { resume_url: null, resume_name: null, resume_size_bytes: null, resume_uploaded_at: null }
+      const ok = await updateJobSeekerProfile(user.id, resumePatch).catch(() => false)
+      if (!ok) {
+        if (removed) setStudent((prev) => ({ ...prev, resumeFile: removed }))
+        toast.error('Couldn’t remove your resume. Try again.')
+      }
     }
   }, [user])
 
