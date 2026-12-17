@@ -4,6 +4,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { ADMIN_GROUPS } from '@/data/admin-nav'
+import { isHiddenPath } from '@/config/features'
 import { ROLE_ROUTE, RECRUITER_VISIBLE, getMessagesPath, type Role } from '@/data/constants'
 
 export interface NavItem {
@@ -26,6 +27,12 @@ export interface NavCounts {
 }
 
 export function navFor(role: Role, counts: NavCounts): { primary: NavItem[]; more: NavItem[]; groups?: NavGroup[] } {
+  const nav = fullNavFor(role, counts)
+  const keep = (i: NavItem) => !isHiddenPath(i.href, role)
+  return { ...nav, primary: nav.primary.filter(keep), more: nav.more.filter(keep) }
+}
+
+function fullNavFor(role: Role, counts: NavCounts): { primary: NavItem[]; more: NavItem[]; groups?: NavGroup[] } {
   const prefix = ROLE_ROUTE[role]
   const messages: NavItem = { label: 'Messages', href: getMessagesPath(role), icon: MessageSquare, badge: counts.unreadMessages || undefined }
 
@@ -105,7 +112,7 @@ export function bottomNavFor(role: Role, counts: NavCounts): NavItem[] {
       { label: 'Approvals', href: '/admin/approvals', icon: BadgeCheck },
       { label: 'Referrals', href: '/admin/referrals', icon: Send },
       { label: 'Trust', href: '/admin/screening', icon: Shield },
-    ]
+    ].filter((i) => !isHiddenPath(i.href, 'admin'))
   }
   const { primary } = navFor(role, counts)
   if (role === 'professional') {

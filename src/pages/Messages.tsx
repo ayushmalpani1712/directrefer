@@ -26,6 +26,7 @@ import { supabase } from '@/lib/supabase'
 import { openStoredFile, storedFileLink } from '@/lib/fileUrl'
 import { useViewableFileUrl } from '@/hooks/useViewableFileUrl'
 import { getRoleFromPath, profileUrl, type Role } from '@/data/constants'
+import { HIDDEN } from '@/config/features'
 import { useIsMobile } from '@/hooks/use-mobile'
 
 interface FileInfo {
@@ -321,8 +322,8 @@ export default function Messages() {
           illustration={<MessageIllustration />}
           title="Start a conversation"
           description="No messages yet. Once you send or receive a referral request, you'll be able to chat directly with professionals here."
-          primaryCtaLabel={urlRole === 'student' ? 'Browse professionals' : 'Discover talent'}
-          primaryCtaHref={urlRole === 'student' ? '/job-seeker/professionals' : '/professional/talent'}
+          primaryCtaLabel={urlRole === 'student' ? 'Browse professionals' : HIDDEN.talentSearch && urlRole === 'professional' ? 'Referral requests' : 'Discover talent'}
+          primaryCtaHref={urlRole === 'student' ? '/job-seeker/professionals' : HIDDEN.talentSearch && urlRole === 'professional' ? '/professional/referrals' : '/professional/talent'}
         />
       </div>
     )

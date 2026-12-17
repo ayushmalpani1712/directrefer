@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { HIDDEN } from '@/config/features'
 import { Link } from 'react-router'
 import { SectionHeading, Surface } from '@/components/ds'
 import { LazyArea, LazyAreaChart, LazyCartesianGrid, LazyResponsiveContainer, LazyTooltip, LazyXAxis, LazyYAxis } from '@/components/Charts'
@@ -21,7 +22,7 @@ export function ProRequestsChart() {
       <SectionHeading
         title={<span id="pro-chart-title">Requests over time</span>}
         description="Received vs accepted, last 6 months"
-        action={<Link to="/professional/analytics" className="focus-ring rounded text-sm text-primary hover:underline">Details</Link>}
+        action={HIDDEN.analyticsPages ? undefined : <Link to="/professional/analytics" className="focus-ring rounded text-sm text-primary hover:underline">Details</Link>}
       />
       {empty ? (
         <p className="mt-3 text-sm text-muted-foreground">Your chart appears once you receive referral requests.</p>

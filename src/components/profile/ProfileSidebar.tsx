@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ProgressRing } from '@/components/ui-kit'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
+import { HIDDEN } from '@/config/features'
 import { cn } from '@/lib/utils'
 import { CheckCircle2, Circle, Eye, Lock, Download, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
@@ -106,7 +107,7 @@ export function ProfileSidebar(props: ProfileSidebarProps) {
   return (
     <div className="flex flex-col gap-5">
       <ProfileStrengthCard {...props} />
-      {props.userId && <TrustScoreHistory userId={props.userId} />}
+      {props.userId && !HIDDEN.trustHistory && <TrustScoreHistory userId={props.userId} />}
       <QuickLinksCard publicHref={props.publicHref} />
     </div>
   )

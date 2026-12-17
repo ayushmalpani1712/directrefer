@@ -35,6 +35,7 @@ import { cn, getBannerStyle } from '@/lib/utils'
 import { BannerColorModal } from '@/components/BannerColorModal'
 import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
+import { HIDDEN } from '@/config/features'
 
 export default function ProfessionalProfile() {
   const { professionals, updateProfessional, student, toggleProfessionalOpenForReferrals, toggleProfessionalOpenToWork } = useApp()
@@ -588,7 +589,7 @@ export default function ProfessionalProfile() {
             </ul>
           </ProfileSection>
 
-          {user?.id && <TrustScoreHistory userId={user.id} />}
+          {user?.id && !HIDDEN.trustHistory && <TrustScoreHistory userId={user.id} />}
         </>}
       />
 

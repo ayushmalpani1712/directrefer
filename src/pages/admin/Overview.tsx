@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button'
 import { DataCard } from '@/components/ui/card-primitives'
 import { EmptyState } from '@/components/ds'
 import { RECRUITER_VISIBLE } from '@/data/constants'
+import { isHiddenPath } from '@/config/features'
 import {
   fetchAllUsersFull,
   fetchPlatformAnalytics,
@@ -349,7 +350,7 @@ export default function AdminOverview() {
       {/* Pending Actions */}
       <div>
         <h2 className="text-lg font-semibold tracking-tight mb-4">Pending Actions</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className={`grid gap-4 sm:grid-cols-2 ${isHiddenPath('/admin/screening', 'admin') ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
           {[
             {
               label: 'Approvals',
@@ -383,7 +384,7 @@ export default function AdminOverview() {
               color: 'text-violet-500',
               bg: 'bg-violet-500/10',
             },
-          ].map((action) => (
+          ].filter((action) => !isHiddenPath(action.href, 'admin')).map((action) => (
             <button
               key={action.label}
               onClick={() => navigate(action.href)}

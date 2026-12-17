@@ -9,6 +9,7 @@ import { useApp } from '@/context/AppContext'
 // Re-declare navFor here to avoid circular imports — it's a pure function of role
 // Actually, we import it from layout which is already loaded
 // We need to avoid importing the whole layout module, so let's inline the nav items
+import { isHiddenPath } from '@/config/features'
 import { ROLE_ROUTE, RECRUITER_VISIBLE, getMessagesPath, profileUrl, type Role } from '@/data/constants'
 
 interface NavItem { label: string; icon: typeof Search; href: string }
@@ -50,7 +51,7 @@ function navFor(role: Role): NavGroup[] {
       { label: 'Settings', icon: Search, href: '/admin/settings' },
     )
   }
-  return [{ group: 'Pages', items }]
+  return [{ group: 'Pages', items: items.filter((i) => !isHiddenPath(i.href, role)) }]
 }
 
 export default function CommandPaletteInner() {

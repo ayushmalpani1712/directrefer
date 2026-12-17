@@ -3,6 +3,7 @@ import {
   Flag, LineChart, TrendingUp, Settings, History,
   type LucideIcon,
 } from 'lucide-react'
+import { isHiddenPath } from '@/config/features'
 
 export interface AdminNavItem {
   to: string
@@ -19,7 +20,7 @@ export interface AdminNavGroup {
   items: AdminNavItem[]
 }
 
-export const ADMIN_GROUPS: AdminNavGroup[] = [
+const ALL_ADMIN_GROUPS: AdminNavGroup[] = [
   {
     id: 'overview',
     label: 'Overview',
@@ -66,11 +67,15 @@ export const ADMIN_GROUPS: AdminNavGroup[] = [
     description: 'Settings and audit log',
     icon: Settings,
     items: [
-      { to: '/admin/settings', label: 'Settings', icon: Settings, summary: 'Kill switches, limits, announcements and data retention.' },
+      { to: '/admin/settings', label: 'Settings', icon: Settings, summary: 'Kill switches, limits and announcements.' },
       { to: '/admin/audit-log', label: 'Audit Log', icon: History, summary: 'Every admin action, newest first.' },
     ],
   },
 ]
+
+export const ADMIN_GROUPS: AdminNavGroup[] = ALL_ADMIN_GROUPS
+  .map((g) => ({ ...g, items: g.items.filter((i) => !isHiddenPath(i.to, 'admin')) }))
+  .filter((g) => g.items.length > 0)
 
 export function adminItemForPath(pathname: string): AdminNavItem | undefined {
   for (const g of ADMIN_GROUPS) {

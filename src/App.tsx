@@ -5,6 +5,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider, useAuth } from '@/context/AuthContext'
 import { AppProvider, useApp } from '@/context/AppContext'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { HIDDEN, isHiddenPath } from '@/config/features'
 import { HeadManager } from '@/components/HeadManager'
 import { lazyWithRetry } from '@/lib/lazyWithRetry'
 import { useVersionCheck } from '@/lib/useVersionCheck'
@@ -197,6 +198,8 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading, emailVerified } = useAuth()
   const { authed, role, roleLoaded } = useApp()
   const flags = usePlatformFlags()
+  const effectiveRole = useEffectiveRole()
+  const { pathname } = useLocation()
 
   if (loading) {
     return (
@@ -212,6 +215,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   }
   if (!emailVerified) return <Navigate to="/verify-email" replace />
   if (flags.maintenance && roleLoaded && role !== 'admin') return <MaintenanceScreen message={flags.maintenanceMessage} />
+  if (roleLoaded && isHiddenPath(pathname, effectiveRole)) return <Navigate to={ROLE_ROUTE[effectiveRole]} replace />
   return <>{children}</>
 }
 
@@ -268,6 +272,7 @@ function RecoveryHandler() {
 function NPSModal() {
   const { npsOpen, setNpsOpen } = useApp()
   const { user } = useAuth()
+  if (HIDDEN.npsSurvey) return null
   return <Suspense fallback={null}><NPSSurveyModal open={npsOpen} onOpenChange={setNpsOpen} userId={user?.id} /></Suspense>
 }
 

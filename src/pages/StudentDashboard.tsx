@@ -10,6 +10,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
 import { profileUrl } from '@/data/constants'
 import { recommendJobsForCandidate, type JobRecommendation } from '@/lib/v2/matching'
+import { HIDDEN } from '@/config/features'
 
 const ACTIVE = new Set(['requested', 'under_review'])
 const ACCEPTED = new Set(['accepted', 'referral_submitted', 'application_submitted', 'closed'])
@@ -21,7 +22,7 @@ export default function StudentDashboard() {
   const [jobRecs, setJobRecs] = useState<JobRecommendation[] | null>(null)
 
   useEffect(() => {
-    if (!user?.id) return
+    if (!user?.id || HIDDEN.jobBoard) return
     let alive = true
     recommendJobsForCandidate(user.id, 5)
       .then((r) => { if (alive) setJobRecs(r) })
@@ -56,12 +57,16 @@ export default function StudentDashboard() {
             : 'Find someone at a company you want to join and ask for a referral.'
         }
         actions={<>
-          <Button asChild variant="ghost">
-            <Link to="/job-seeker/applications">Applications</Link>
-          </Button>
-          <Button asChild variant="secondary">
-            <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
-          </Button>
+          {!HIDDEN.jobBoard && (
+            <>
+              <Button asChild variant="ghost">
+                <Link to="/job-seeker/applications">Applications</Link>
+              </Button>
+              <Button asChild variant="secondary">
+                <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
+              </Button>
+            </>
+          )}
           <Button asChild>
             <Link to="/job-seeker/professionals"><Search className="size-4" aria-hidden /> Find professionals</Link>
           </Button>
@@ -122,7 +127,7 @@ export default function StudentDashboard() {
             )}
           </Surface>
 
-          <Surface as="section" aria-labelledby="jobs-title">
+          {!HIDDEN.jobBoard && <Surface as="section" aria-labelledby="jobs-title">
             <SectionHeading
               title={<span id="jobs-title">Jobs that match your skills</span>}
               action={<Link to="/job-seeker/browse-jobs" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">Browse jobs <ArrowRight className="size-3.5" aria-hidden /></Link>}
@@ -149,14 +154,14 @@ export default function StudentDashboard() {
                 ))}
               </ul>
             )}
-          </Surface>
+          </Surface>}
         </div>
 
         <div className="space-y-6">
           <Surface as="section" aria-labelledby="saved-title">
             <SectionHeading
               title={<span id="saved-title">Saved professionals</span>}
-              action={saved.length > 0 ? <Link to="/job-seeker/bookmarks" className="focus-ring rounded text-sm text-primary hover:underline">All</Link> : undefined}
+              action={saved.length > 0 && !HIDDEN.jobBoard ? <Link to="/job-seeker/bookmarks" className="focus-ring rounded text-sm text-primary hover:underline">All</Link> : undefined}
             />
             {saved.length === 0 ? (
               <EmptyState compact icon={Bookmark} title="Nothing saved" description="Save professionals to come back to them." />

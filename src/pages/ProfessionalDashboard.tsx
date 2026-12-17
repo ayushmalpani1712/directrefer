@@ -13,6 +13,7 @@ import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
 import { getMessagesPath, type ReferralRequest } from '@/data/constants'
+import { HIDDEN } from '@/config/features'
 import { generateInviteCode, fetchUserInviteStats, getInviteUrl } from '@/lib/invites'
 
 const PENDING = new Set(['requested', 'under_review'])
@@ -171,7 +172,7 @@ export default function ProfessionalDashboard() {
                 icon={Inbox}
                 title="You’re all caught up"
                 description="New requests from candidates show up here."
-                action={<Button asChild variant="secondary" size="sm"><Link to="/professional/talent">Find candidates</Link></Button>}
+                action={HIDDEN.talentSearch ? undefined : <Button asChild variant="secondary" size="sm"><Link to="/professional/talent">Find candidates</Link></Button>}
               />
             ) : (
               <ul className="mt-1 divide-y divide-[hsl(var(--surface-border))]">
@@ -208,8 +209,8 @@ export default function ProfessionalDashboard() {
 
           <ProRequestsChart />
 
-          {user?.id && <TrustScoreHistory userId={user.id} />}
-          <IncentiveTracker />
+          {user?.id && !HIDDEN.trustHistory && <TrustScoreHistory userId={user.id} />}
+          {!HIDDEN.incentives && <IncentiveTracker />}
         </div>
 
         <div className="space-y-6">
@@ -231,13 +232,15 @@ export default function ProfessionalDashboard() {
             )}
           </Surface>
 
-          <Surface as="section" aria-labelledby="find-title">
-            <h2 id="find-title" className="text-base font-semibold">Find people to refer</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Browse candidates who are open to work.</p>
-            <Button asChild variant="secondary" className="mt-4 w-full">
-              <Link to="/professional/talent"><Search className="size-4" aria-hidden /> Find candidates</Link>
-            </Button>
-          </Surface>
+          {!HIDDEN.talentSearch && (
+            <Surface as="section" aria-labelledby="find-title">
+              <h2 id="find-title" className="text-base font-semibold">Find people to refer</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Browse candidates who are open to work.</p>
+              <Button asChild variant="secondary" className="mt-4 w-full">
+                <Link to="/professional/talent"><Search className="size-4" aria-hidden /> Find candidates</Link>
+              </Button>
+            </Surface>
+          )}
 
           <Surface as="section" aria-labelledby="messages-title">
             <SectionHeading
