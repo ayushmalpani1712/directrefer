@@ -29,6 +29,7 @@ import { useAuth } from '@/context/AuthContext'
 import { getBannerStyle, getProfileTheme } from '@/lib/utils'
 import NotFound from '@/pages/NotFound'
 import { replySpeed, statValue } from '@/lib/proStats'
+import { canTakeRequest, slotsLeft } from '@/lib/professionalRules'
 
 interface PublicProfessional {
   id: string; slug?: string; name: string; designation: string; company: string; location: string
@@ -229,10 +230,10 @@ export default function ProfessionalPublic() {
             )}
             <Button
               className="bg-primary"
-              disabled={!pro.openForReferrals}
-              asChild={pro.openForReferrals}
+              disabled={!canTakeRequest(pro)}
+              asChild={canTakeRequest(pro)}
             >
-              {pro.openForReferrals
+              {canTakeRequest(pro)
                 ? <Link to={`/job-seeker/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" /> Request Referral</Link>
                 : <span>At capacity</span>}
             </Button>
@@ -355,8 +356,8 @@ export default function ProfessionalPublic() {
                 <div>
                   <div className="text-sm font-medium">{pro.referralDuration}</div>
                   <div className="mt-0.5 text-xs text-muted-foreground">
-                    {pro.openForReferrals
-                      ? `${pro.maxPerMonth - pro.usedThisMonth} of ${pro.maxPerMonth} slots remaining`
+                    {canTakeRequest(pro)
+                      ? `${slotsLeft(pro)} of ${pro.maxPerMonth} slots remaining`
                       : 'Currently at capacity'}
                   </div>
                 </div>
@@ -372,10 +373,10 @@ export default function ProfessionalPublic() {
                 <span className="text-muted-foreground">Slots used</span>
                 <span className="font-semibold">{pro.usedThisMonth} / {pro.maxPerMonth}</span>
               </div>
-              <Progress value={(pro.usedThisMonth / pro.maxPerMonth) * 100} className="h-2" />
+              <Progress value={pro.maxPerMonth > 0 ? Math.min(100, (pro.usedThisMonth / pro.maxPerMonth) * 100) : 100} className="h-2" />
               <p className="text-xs text-muted-foreground">
-                {pro.openForReferrals
-                  ? `${pro.maxPerMonth - pro.usedThisMonth} referral slots remaining — requests are reviewed in the order received.`
+                {canTakeRequest(pro)
+                  ? `${slotsLeft(pro)} referral slots remaining — requests are reviewed in the order received.`
                   : 'Fully booked for this month. Check back later or send a message.'}
               </p>
               <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">

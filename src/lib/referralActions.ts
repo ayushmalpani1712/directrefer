@@ -4,10 +4,10 @@ import type { ReferralStatus, PipelineStage } from '@/data/constants'
 export type ReferralActionError = 'conflict' | 'network' | 'not_allowed'
 
 export interface ReferralActionDeps {
-  transition: (id: string, action: ReferralAction, reason?: string) => Promise<{ ok: true; state: FlowState } | { ok: false; error: 'conflict' | 'network' }>
+  transition: (id: string, action: ReferralAction, reason?: string) => Promise<{ ok: true; state: FlowState } | { ok: false; error: 'conflict' | 'network'; message?: string }>
   apply: (id: string, state: FlowState) => void
   afterCommit: <R extends ReferralLike>(req: R, action: ReferralAction, state: FlowState) => void
-  onError: (error: ReferralActionError) => void
+  onError: (error: ReferralActionError, message?: string) => void
   inflight: Set<string>
 }
 
@@ -38,7 +38,8 @@ export async function runReferralAction<R extends ReferralLike>(
     const res = await deps.transition(req.id, action, reason)
     if (!res.ok) {
       deps.apply(req.id, previous)
-      deps.onError(res.error)
+      if (res.message) deps.onError(res.error, res.message)
+      else deps.onError(res.error)
       return false
     }
     deps.apply(req.id, res.state)

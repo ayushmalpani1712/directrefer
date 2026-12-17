@@ -13,3 +13,11 @@ export function replyHours(raw: unknown): number | null {
   const hours = Number(raw)
   return Number.isFinite(hours) && hours >= 0 ? hours : null
 }
+
+export function slotsLeft(p: { maxPerMonth: number; usedThisMonth: number }): number {
+  return Math.max(0, p.maxPerMonth - p.usedThisMonth)
+}
+
+export function canTakeRequest(p: { openForReferrals: boolean; maxPerMonth: number; usedThisMonth: number }): boolean {
+  return p.openForReferrals && slotsLeft(p) > 0
+}

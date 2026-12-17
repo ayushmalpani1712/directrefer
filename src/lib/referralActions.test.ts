@@ -36,6 +36,12 @@ describe('runReferralAction', () => {
     expect(deps.onError).toHaveBeenCalledWith('network')
   })
 
+  it('passes the database reason to the error handler when there is one', async () => {
+    const { deps } = makeDeps({ ok: false, error: 'network', message: 'This professional has no referral slots left this month' })
+    await runReferralAction(req, 'accept', 'professional', deps)
+    expect(deps.onError).toHaveBeenCalledWith('network', 'This professional has no referral slots left this month')
+  })
+
   it('rolls back on a conflict (row changed elsewhere)', async () => {
     const { deps } = makeDeps({ ok: false, error: 'conflict' })
     expect(await runReferralAction(req, 'cancel', 'requester', deps)).toBe(false)

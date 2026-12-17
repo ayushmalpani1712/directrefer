@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isProfessionalVerified, replyHours } from './professionalRules'
+import { isProfessionalVerified, replyHours, slotsLeft, canTakeRequest } from './professionalRules'
 import { calculateReputationScore, type Professional } from '@/data/constants'
 
 describe('isProfessionalVerified', () => {
@@ -45,5 +45,18 @@ describe('reply-speed badges', () => {
     const r = calculateReputationScore({ ...base, avgReplyHours: 2, responseRate: 95 })
     expect(r.badges).toContain('fast_track')
     expect(r.badges).toContain('quick_responder')
+  })
+})
+
+describe('referral slots', () => {
+  it('never shows a negative number of slots', () => {
+    expect(slotsLeft({ maxPerMonth: 3, usedThisMonth: 5 })).toBe(0)
+    expect(slotsLeft({ maxPerMonth: 5, usedThisMonth: 2 })).toBe(3)
+  })
+
+  it('takes requests only when open and with a slot left', () => {
+    expect(canTakeRequest({ openForReferrals: true, maxPerMonth: 5, usedThisMonth: 2 })).toBe(true)
+    expect(canTakeRequest({ openForReferrals: true, maxPerMonth: 5, usedThisMonth: 5 })).toBe(false)
+    expect(canTakeRequest({ openForReferrals: false, maxPerMonth: 5, usedThisMonth: 0 })).toBe(false)
   })
 })

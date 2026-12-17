@@ -29,6 +29,7 @@ import { uploadResume } from '@/lib/db'
 import { cn } from '@/lib/utils'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { TrustLabel } from '@/components/TrustLabel'
+import { canTakeRequest, slotsLeft } from '@/lib/professionalRules'
 
 const STEPS = [
   { id: 1, label: 'Professional', icon: User },
@@ -96,7 +97,7 @@ export default function RequestReferral() {
   }, [draft])
 
   const filtered = useMemo(
-    () => professionals.filter((p) => p.openForReferrals && [p.name, p.company, p.designation].join(' ').toLowerCase().includes(q.toLowerCase())),
+    () => professionals.filter((p) => canTakeRequest(p) && [p.name, p.company, p.designation].join(' ').toLowerCase().includes(q.toLowerCase())),
     [q, professionals],
   )
 
@@ -138,7 +139,7 @@ export default function RequestReferral() {
   }
 
   const canNext =
-    step === 1 ? !!draft.professionalId
+    step === 1 ? !!pro && canTakeRequest(pro)
     : step === 2 ? !!draft.relationshipType && draft.policyAcknowledged
     : step === 3 ? !!draft.resumeName
     : step === 4 ? true
@@ -147,7 +148,7 @@ export default function RequestReferral() {
 
   const next = () => {
     if (step === 5 && draft.message.trim().length < 40) {
-      toast.error('Please write at least 40 characters — personal notes get 3× more accepts')
+      toast.error('Please write at least 40 characters. A personal note helps the professional decide.')
       return
     }
     if (step === 6) {
@@ -203,11 +204,11 @@ export default function RequestReferral() {
         relationshipNote: draft.relationshipNote || undefined,
         policyAcknowledged: draft.policyAcknowledged,
       })
-      if (!saved) {
-        toast.error('Your request wasn’t sent. Check your connection and try again.')
+      if (!saved.ok) {
+        toast.error(saved.message || 'Your request wasn’t sent. Check your connection and try again.')
         return
       }
-      setStep(6)
+      setStep(7)
       toast.success(`Referral request sent to ${pro?.name ?? 'professional'} for ${draft.role || pro?.openPositions[0] || 'Open role'}`)
       void logAndCheckActivity('mass_referral', { professionalId: draft.professionalId })
         .then(({ blocked }) => {
@@ -295,6 +296,9 @@ export default function RequestReferral() {
                   <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search professionals…" className="h-12 rounded-xl pl-10" />
                 </div>
+                {pro && !canTakeRequest(pro) && (
+                  <p className="mt-3 text-xs text-muted-foreground">{pro.name} has no referral slots left this month. Pick someone else.</p>
+                )}
                 <div className="mt-4 max-h-[380px] space-y-2.5 overflow-y-auto pr-1">
                   {filtered.map((p) => (
                     <button
@@ -310,11 +314,11 @@ export default function RequestReferral() {
                         <div className="flex items-center gap-1.5 text-sm font-semibold">{p.name} {p.verified && <ShieldCheck className="h-3.5 w-3.5 text-sky-500" />}</div>
                         <TrustLabel professionalId={p.id} linkedin={p.linkedinUrl} className="mb-1" />
                         <div className="truncate text-xs text-muted-foreground">{p.designation} · {p.company}</div>
-                        <div className="mt-0.5 text-xs text-muted-foreground sm:hidden"><span className="font-semibold text-emerald-500">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</span> · {p.maxPerMonth - p.usedThisMonth} slots left</div>
+                        <div className="mt-0.5 text-xs text-muted-foreground sm:hidden"><span className="font-semibold text-emerald-500">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</span> · {slotsLeft(p)} slots left</div>
                       </div>
                       <div className="hidden text-right text-xs text-muted-foreground sm:block">
                         <div className="font-semibold text-emerald-500">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</div>
-                        <div>{p.maxPerMonth - p.usedThisMonth} slots left</div>
+                        <div>{slotsLeft(p)} slots left</div>
                       </div>
                       {draft.professionalId === p.id && <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />}
                     </button>
@@ -606,7 +610,7 @@ export default function RequestReferral() {
                    </p>
                    <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
                      <Button className="bg-primary" asChild>
-                       <Link to="/job-seeker/applications">Track my referrals <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
+                       <Link to="/job-seeker/referrals">Track my referrals <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
                      </Button>
                      <Button variant="outline" asChild>
                        <Link to="/job-seeker/professionals">Request another</Link>

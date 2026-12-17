@@ -1,3 +1,4 @@
+import { friendlyDbMessage, FriendlyDbError } from '@/lib/dbErrors'
 import { selectIn } from '@/lib/chunkedIn'
 export { logClientError, logAdminAction } from '@/lib/log'
 // ============================================================================
@@ -439,7 +440,12 @@ export async function createReferral(params: {
       .select('id, professional_id, job_title, status, created_at, note, progress, relationship_type, relationship_note, policy_acknowledged, requester:users!referrals_requester_id_fkey(full_name)')
       .single()
 
-    if (error || !data) return null
+    if (error) {
+      const message = friendlyDbMessage(error)
+      if (message) throw new FriendlyDbError(message)
+      return null
+    }
+    if (!data) return null
 
     return {
       id: data.id,
@@ -468,7 +474,7 @@ export async function createReferral(params: {
 
 export type TransitionResult =
   | { ok: true; state: FlowState }
-  | { ok: false; error: 'conflict' | 'network' }
+  | { ok: false; error: 'conflict' | 'network'; message?: string }
 
 export async function transitionReferral(
   referralId: string,
@@ -491,7 +497,8 @@ export async function transitionReferral(
       .select('id, status, pipeline_stage, progress')
     if (error) {
       console.error('transitionReferral failed:', error)
-      return { ok: false, error: 'network' }
+      const message = friendlyDbMessage(error)
+      return message ? { ok: false, error: 'network', message } : { ok: false, error: 'network' }
     }
     const row = (data as { status: string; pipeline_stage: string | null; progress: number | null }[] | null)?.[0]
     if (!row) return { ok: false, error: 'conflict' }

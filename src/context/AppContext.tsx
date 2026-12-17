@@ -24,6 +24,7 @@ import { logClientError } from '@/lib/log'
 import { recordStateTransition } from '@/lib/v2/state-history'
 import { autoAwardOnAcceptance } from '@/lib/incentives'
 import { mergeSkills, normalizeSkills } from '@/lib/skills'
+import { FriendlyDbError } from '@/lib/dbErrors'
 
 async function loadDb() {
   return await import('@/lib/db')
@@ -117,7 +118,7 @@ interface AppState {
   toggleCandidate: (id: string) => void
 
   requests: ReferralRequest[]
-  addRequest: (r: ReferralRequest) => Promise<boolean>
+  addRequest: (r: ReferralRequest) => Promise<{ ok: boolean; message?: string }>
   loadThread: (conversationId: string, older?: boolean) => Promise<boolean>
   referralAction: (id: string, action: ReferralAction, reason?: string) => Promise<boolean>
   setRequestStatus: (id: string, status: ReferralRequest['status'], passReason?: string) => Promise<boolean>
@@ -1175,8 +1176,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [user])
 
-  const addRequest = useCallback(async (r: ReferralRequest): Promise<boolean> => {
-    if (!user || !r.professionalId) return false
+  const addRequest = useCallback(async (r: ReferralRequest): Promise<{ ok: boolean; message?: string }> => {
+    if (!user || !r.professionalId) return { ok: false }
+    let refusal: string | undefined
     const { createReferral, formatRelativeTime } = await loadDb()
     setRequests((prev) => [r, ...prev])
     setRequestTimestamps((prev) => [...prev, Date.now()])
@@ -1189,13 +1191,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       relationship_note: r.relationshipNote,
       policy_acknowledged: r.policyAcknowledged,
     }).catch((err) => {
-      logClientError(`Referral creation failed: ${err}`, 'referral', 'error')
+      if (err instanceof FriendlyDbError) refusal = err.message
+      else logClientError(`Referral creation failed: ${err}`, 'referral', 'error')
       return null
     })
     if (!newRequest) {
       setRequests((prev) => prev.filter((req) => req.id !== r.id))
       setRequestTimestamps((prev) => prev.slice(0, -1))
-      return false
+      return { ok: false, message: refusal }
     }
     setRequests((prev) => prev.map((req) => req.id === r.id ? { ...req, id: newRequest.id, status: newRequest.status, pipelineStage: newRequest.pipelineStage } : req))
     import('@/lib/v2/api')
@@ -1223,7 +1226,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setNotifications((prev) => [{ id: notifId, type: mapNotificationType('referral_request'), title: reqTitle, description: reqDesc, time: formatRelativeTime(new Date().toISOString()), read: false }, ...prev])
       }
     })
-    return true
+    return { ok: true }
   }, [user, student.name])
 
   const referralInflightRef = useRef(new Set<string>())
@@ -1237,8 +1240,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       inflight: referralInflightRef.current,
       transition: transitionReferral,
       apply: (rid, state) => setRequests((prev) => prev.map((r) => (r.id === rid ? { ...r, ...state } : r))),
-      onError: (error) => {
-        if (error === 'conflict' || error === 'not_allowed') {
+      onError: (error, message) => {
+        if (message) {
+          toast.error(message)
+        } else if (error === 'conflict' || error === 'not_allowed') {
           toast.error('This request changed in the meantime. We refreshed it for you.')
           loadDb().then(({ fetchReferrals }) => fetchReferrals(user.id)).then(setRequests).catch(() => {})
         } else {
