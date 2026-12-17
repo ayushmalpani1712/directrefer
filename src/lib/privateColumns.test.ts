@@ -5,6 +5,7 @@ const files = import.meta.glob(['../**/*.ts', '../**/*.tsx', '!../**/*.test.ts',
 const HIDDEN = {
   users: ['email', 'mobile', 'work_email', 'id_card_url'],
   profiles_job_seeker: ['screening_score', 'quality_tier', 'resume_text', 'screening_status'],
+  screening_criteria: ['criterion_key', 'criterion_value', 'validation_rules'],
 } as const
 
 type Hit = { file: string; table: string; select: string }
@@ -61,5 +62,20 @@ describe('writes and exports that would read hidden columns back', () => {
     const src = files['./exportMyData.ts']
     expect(src).toContain('fetchMyPrivateProfile()')
     expect(src).toMatch(/s\.key === 'account' \|\| s\.key === 'job_seeker_profile'/)
+  })
+})
+
+describe('invites, trust points and the job board go through server-side checks', () => {
+  const all = Object.entries(files)
+  it('nobody looks up or edits invites by code directly', () => {
+    const bad = all.filter(([, src]) => /from\('invites'\)[\s\S]{0,200}?\.(eq\('code'|update\()/.test(src) || /increment_invite_uses/.test(src)).map(([f]) => f)
+    expect(bad).toEqual([])
+  })
+  it('trust points are only recorded through record_trust_event', () => {
+    const bad = all.filter(([, src]) => /from\('trust_score_adjustments'\)[\s\S]{0,80}?\.(insert|upsert|update)\(/.test(src)).map(([f]) => f)
+    expect(bad).toEqual([])
+  })
+  it('signed-out visitors read jobs from the public_jobs view', () => {
+    expect(files['../pages/ReferralJobs.tsx']).toMatch(/\.from\(user \? 'jobs' : PUBLIC_JOBS_VIEW\)/)
   })
 })

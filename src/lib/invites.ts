@@ -32,14 +32,10 @@ export async function generateInviteCode(userId: string, targetRole?: string): P
 
 export async function validateInviteCode(code: string): Promise<{ valid: boolean; inviterId?: string; targetRole?: string }> {
   try {
-    const { data, error } = await supabase
-      .from('invites')
-      .select('inviter_id, target_role, max_uses, uses')
-      .eq('code', code)
-      .maybeSingle()
-    if (error || !data) return { valid: false }
-    if (data.max_uses && data.uses >= data.max_uses) return { valid: false }
-    return { valid: true, inviterId: data.inviter_id, targetRole: data.target_role }
+    const { data, error } = await supabase.rpc('check_invite_code', { p_code: code })
+    const row = Array.isArray(data) ? (data[0] as { valid: boolean; target_role: string | null } | undefined) : undefined
+    if (error || !row?.valid) return { valid: false }
+    return { valid: true, targetRole: row.target_role ?? undefined }
   } catch (err) {
     console.error('validateInviteCode failed:', err)
     return { valid: false }
@@ -48,14 +44,8 @@ export async function validateInviteCode(code: string): Promise<{ valid: boolean
 
 export async function recordInviteUse(code: string): Promise<boolean> {
   try {
-    const { error } = await supabase.rpc('increment_invite_uses' as never, { invite_code: code } as never)
-    if (error) {
-      const { data } = await supabase.from('invites').select('uses').eq('code', code).maybeSingle()
-      if (data) {
-        await supabase.from('invites').update({ uses: data.uses + 1 }).eq('code', code)
-      }
-    }
-    return true
+    const { data, error } = await supabase.rpc('redeem_invite', { p_code: code })
+    return !error && data === true
   } catch (err) {
     console.error('recordInviteUse failed:', err)
     return false

@@ -207,7 +207,7 @@ export default function ReviewerScoring() {
         } catch { /* non-critical */ }
       }
 
-      if (passed && selectedAttempt?.candidate_id) onScreeningPassed(selectedAttempt.candidate_id).catch((e) => console.warn('Trust award failed:', e))
+      if (passed && selectedAttempt?.id) onScreeningPassed(selectedAttempt.id).catch((e) => console.warn('Trust award failed:', e))
       toast.success(`Candidate ${passed ? 'approved' : 'rejected'} with score ${normalizedScore}`)
       logAdminAction(passed ? 'scoring_approved' : 'scoring_rejected', selectedAttempt.id, { score: normalizedScore, qualityTier })
       setSelectedAttempt(null)

@@ -140,7 +140,7 @@ export default function RecruiterScreening() {
         }
       }
       toast.success(`Candidate ${passed ? 'approved' : 'rejected'}`)
-      if (attempt && passed) onScreeningPassed(attempt.candidate_id).catch((e) => console.warn('Trust award failed:', e))
+      if (attempt && passed) onScreeningPassed(attempt.id).catch((e) => console.warn('Trust award failed:', e))
       if (attempt) {
         notifyScreeningUpdate({ candidateId: attempt.candidate_id, jobId: attempt.job_id, jobTitle: attempt.job_title ?? 'this role', passed })
           .then(({ error: nErr }) => { if (nErr) toast.warning('Review saved, but the candidate could not be notified') })
@@ -186,7 +186,7 @@ export default function RecruiterScreening() {
             })
             .eq('id', attempt.id)
           if (updErr) return false
-          if (isPass) onScreeningPassed(attempt.candidate_id).catch((e) => console.warn('Trust award failed:', e))
+          if (isPass) onScreeningPassed(attempt.id).catch((e) => console.warn('Trust award failed:', e))
           notifyScreeningUpdate({ candidateId: attempt.candidate_id, jobId: attempt.job_id, jobTitle: attempt.job_title ?? 'this role', passed: isPass })
           return true
         })

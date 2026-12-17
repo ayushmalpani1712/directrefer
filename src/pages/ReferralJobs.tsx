@@ -14,7 +14,7 @@ import { MatchScore } from '@/components/MatchScore'
 import { ReferralProgress } from '@/components/ReferralProgress'
 import { supabase } from '@/lib/supabase'
 import { applicationUrlSupported } from '@/lib/db'
-import { PROFESSIONAL_PUBLIC_VIEW } from '@/lib/publicColumns'
+import { PROFESSIONAL_PUBLIC_VIEW, PUBLIC_JOBS_VIEW } from '@/lib/publicColumns'
 import { SocialShareButtons } from '@/components/SocialShareButtons'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -166,7 +166,7 @@ export default function ReferralJobs() {
 
         const [jobsRes, refsRes] = await Promise.all([
           supabase
-            .from('jobs')
+            .from(user ? 'jobs' : PUBLIC_JOBS_VIEW)
             .select(`id, title, department, location, type, salary_range, description, posted_at, status, recruiter_id${applyOk ? ', application_url' : ''}`)
             .eq('status', 'active')
             .order('posted_at', { ascending: false })

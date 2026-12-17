@@ -47,11 +47,7 @@ export interface ScreeningDecision {
  * Get all active screening criteria.
  */
 export async function getActiveCriteria(): Promise<ScreeningCriteria[]> {
-  const { data, error } = await supabase
-    .from('screening_criteria')
-    .select('*')
-    .eq('is_active', true)
-    .order('created_at')
+  const { data, error } = await supabase.rpc('screening_rules')
 
   if (error) throw error
   return (data ?? []) as ScreeningCriteria[]

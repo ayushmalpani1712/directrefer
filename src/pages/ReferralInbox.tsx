@@ -61,7 +61,7 @@ export default function ReferralInbox() {
   const accept = (r: ReferralRequest) => withBusy(`${r.id}:accept`, async () => {
     if (!(await setRequestStatus(r.id, 'accepted'))) return
     toast.success(`Accepted ${r.student || 'the request'}. They’ll be notified.`)
-    if (user?.id) onReferralAccepted(user.id).catch(() => {})
+    onReferralAccepted(r.id).catch(() => {})
     if (!r.requesterId) return
     setScreening((s) => ({ ...s, [r.id]: 'loading' }))
     try {
@@ -91,7 +91,7 @@ export default function ReferralInbox() {
       if (!(await setRequestStatus(r.id, 'declined', reason || undefined))) return
       const label = reason ? DECLINE_REASONS.find((x) => x.value === reason)?.label : undefined
       toast.success(label ? `Declined · ${label}` : 'Request declined')
-      if (user?.id) onReferralRejected(user.id).catch(() => {})
+      onReferralRejected(r.id).catch(() => {})
       setDeclining(null)
       setReason('')
     })

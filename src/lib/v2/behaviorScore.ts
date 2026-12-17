@@ -11,54 +11,22 @@ export interface BehaviorAdjustment {
 
 // ── Core Operations ────────────────────────────────────────────────────────
 
-export async function recordBehaviorAdjustment(
-  userId: string,
-  adjustment: number,
-  reason: string,
-  category: string,
-): Promise<BehaviorAdjustment | null> {
-  const { data, error } = await supabase
-    .from('trust_score_adjustments')
-    .insert({
-      user_id: userId,
-      adjustment,
-      reason,
-      category,
-    })
-    .select()
-    .single()
+export type TrustEventKind = 'referral_accepted' | 'referral_rejected' | 'screening_passed'
 
+export async function recordTrustEvent(kind: TrustEventKind, refId: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('record_trust_event', { p_kind: kind, p_ref: refId })
   if (error) throw error
-  return data as BehaviorAdjustment
+  return data === true
 }
 
-// ── Auto-Adjustment Triggers ───────────────────────────────────────────────
-
-export async function onReferralAccepted(professionalId: string): Promise<void> {
-  await recordBehaviorAdjustment(
-    professionalId,
-    +2,
-    'Referral accepted',
-    'referral_response',
-  )
+export async function onReferralAccepted(referralId: string): Promise<void> {
+  await recordTrustEvent('referral_accepted', referralId)
 }
 
-export async function onReferralRejected(professionalId: string): Promise<void> {
-  await recordBehaviorAdjustment(
-    professionalId,
-    -1,
-    'Referral rejected',
-    'referral_response',
-  )
+export async function onReferralRejected(referralId: string): Promise<void> {
+  await recordTrustEvent('referral_rejected', referralId)
 }
 
-export async function onScreeningPassed(candidateId: string): Promise<void> {
-  await recordBehaviorAdjustment(
-    candidateId,
-    +5,
-    'Passed screening',
-    'screening',
-  )
+export async function onScreeningPassed(attemptId: string): Promise<void> {
+  await recordTrustEvent('screening_passed', attemptId)
 }
-
-// ── Apply Adjustments to Trust Score ───────────────────────────────────────

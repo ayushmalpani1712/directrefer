@@ -164,7 +164,7 @@ export default function ScreeningQueue() {
         } catch { /* non-critical */ }
       }
 
-      if (passed && attempt?.candidate_id) onScreeningPassed(attempt.candidate_id).catch((e) => console.warn('Trust award failed:', e))
+      if (passed && attempt?.id) onScreeningPassed(attempt.id).catch((e) => console.warn('Trust award failed:', e))
       toast.success(`Candidate ${passed ? 'approved' : 'rejected'}`)
       logAdminAction(passed ? 'screening_approved' : 'screening_rejected', attemptId)
       loadAttempts()
