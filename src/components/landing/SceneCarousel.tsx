@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { CheckCircle2, Pause, Play, Search, Send, ShieldCheck, SkipBack, SkipForward, FileText, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -223,6 +223,7 @@ export default function SceneCarousel() {
   const Scene = SCENES[idx].component
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="mx-auto max-w-3xl px-0 sm:px-4">
       <div className="overflow-hidden rounded-xl sm:rounded-2xl border border-border/60 bg-card shadow-2xl">
         <div className="flex items-center gap-2 border-b border-border/40 bg-muted/20 px-3 sm:px-4 py-2.5">
@@ -256,5 +257,6 @@ export default function SceneCarousel() {
         </div>
       </div>
     </div>
+    </MotionConfig>
   )
 }

@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 export default function About() {
   return (
     <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-3xl space-y-10">
+      <main className="mx-auto max-w-3xl space-y-10">
         <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="h-4 w-4" /> Back to home
         </Link>
@@ -108,7 +108,7 @@ export default function About() {
             <Mail className="h-4 w-4" /> hello@directrefer.in
           </a>
         </section>
-      </div>
+      </main>
     </div>
   )
 }

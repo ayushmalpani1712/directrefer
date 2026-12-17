@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/button'
 import { useApp } from '@/context/AppContext'
 import { ROLE_ROUTE, RECRUITER_VISIBLE } from '@/data/constants'
 
-export default function NotFound() {
+export default function NotFound({ standalone = false }: { standalone?: boolean }) {
   const { role, viewingAs } = useApp()
   const base = ROLE_ROUTE[role === 'admin' ? viewingAs : role]
 
+  const Wrapper = standalone ? 'main' : 'div'
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
+    <Wrapper className="flex min-h-[60vh] flex-col items-center justify-center text-center">
       <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4 }}>
         <div className="font-display bg-primary bg-clip-text text-[96px] font-extrabold leading-none text-transparent">
           404
@@ -31,6 +32,6 @@ export default function NotFound() {
           <Compass className="h-3.5 w-3.5" /> If you believe this is a bug, <Link to="/help" className="text-primary hover:underline">let us know</Link>
         </div>
       </motion.div>
-    </div>
+    </Wrapper>
   )
 }

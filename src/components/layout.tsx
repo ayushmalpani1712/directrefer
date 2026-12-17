@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { MotionConfig } from 'framer-motion'
 
 import {
   Bell, ChevronDown, CircleHelp, MessageSquare, MoreHorizontal, Search,
@@ -267,6 +268,14 @@ function useStandaloneFade(): boolean {
 
 // ── Shell ───────────────────────────────────────────────────
 export default function AppShell() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <AppShellInner />
+    </MotionConfig>
+  )
+}
+
+function AppShellInner() {
   const isMobile = useMobile()
   const keyboard = useKeyboardInset()
 
