@@ -21,7 +21,6 @@ const STATIC: Record<string, { title: string; description: string }> = {
   '/cookies': { title: 'Cookie Policy', description: 'How Direct Refer uses cookies to provide and improve our service.' },
   '/referral-jobs': { title: 'Referral Jobs', description: 'Browse open roles where a verified professional can refer you. Filter by company, role and location, then request a referral instead of cold-applying.' },
   '/guides': { title: 'Referral Guides', description: 'Practical guides on asking for referrals, writing requests professionals answer, and giving referrals that help.' },
-  '/data-hub': { title: 'Referral Data Hub (Sample Data)', description: 'An illustrative view of referral activity by company, role and location. Figures on this page are sample data, not live statistics.' },
   '/for/freshers': { title: 'Referrals for Freshers', description: 'Fresh graduates: ask professionals at the companies you want to join for a referral, and track every request in one place.' },
   '/for/mba-students': { title: 'Referrals for MBA Students', description: 'MBA students: ask professionals in consulting, product and finance for referrals, and follow each request from sent to applied.' },
   '/for/career-switchers': { title: 'Referrals for Career Switchers', description: 'Switching careers? Ask people already doing the job for a referral, so a person reads your application, not just a filter.' },
@@ -39,7 +38,7 @@ const GUIDES: Record<string, string> = {
 }
 
 export const PUBLIC_ROUTES = [
-  '/', '/about', '/contact', '/help', '/privacy', '/terms', '/cookies', '/referral-jobs', '/guides', '/data-hub',
+  '/', '/about', '/contact', '/help', '/privacy', '/terms', '/cookies', '/referral-jobs', '/guides',
   '/for/freshers', '/for/mba-students', '/for/career-switchers', '/for/experienced', '/referral',
   ...Object.keys(GUIDES).map((slug) => `/guides/${slug}`),
 ]

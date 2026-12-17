@@ -550,7 +550,6 @@ export default function Landing() {
               <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">Product</p>
               <Link to="/job-seeker/professionals" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Browse Professionals</Link>
               <Link to="/referral-jobs" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Referral Jobs</Link>
-              <Link to="/data-hub" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Data Hub</Link>
               <Link to="/guides" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Guides</Link>
             </div>
             <div className="flex flex-col items-center gap-2.5 sm:items-start">
