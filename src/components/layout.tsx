@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 
 import {
   Bell, ChevronDown, CircleHelp, MessageSquare, MoreHorizontal, Search,
@@ -252,7 +253,9 @@ function AnimatedOutlet() {
   const fade = useStandaloneFade()
   return (
     <div key={fade ? pathname : undefined} className={cn('flex flex-col min-w-0 min-h-0', fade && 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200')}>
-      <Outlet />
+      <ErrorBoundary key={pathname}>
+        <Outlet />
+      </ErrorBoundary>
     </div>
   )
 }
