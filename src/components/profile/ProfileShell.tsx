@@ -41,7 +41,7 @@ export function ProfileHero({
         <div className="bg-grid absolute inset-0 opacity-20" />
       </div>
       <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
             <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">{avatar}</div>
             <div className="min-w-0 sm:pb-0.5">
@@ -50,7 +50,7 @@ export function ProfileHero({
               {badges && <div className="mt-2 flex flex-wrap items-center gap-1.5">{badges}</div>}
             </div>
           </div>
-          {actions && <div className="flex flex-wrap items-center gap-2 md:shrink-0 md:justify-end">{actions}</div>}
+          {actions && <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:justify-end">{actions}</div>}
         </div>
         {meta && <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4 text-[13px] text-muted-foreground">{meta}</div>}
       </div>
