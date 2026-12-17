@@ -11,5 +11,13 @@ Disallow: /reset-password
 Disallow: /job-seeker/
 Disallow: /professional/
 Disallow: /recruiter/
+Disallow: /dashboard
+Disallow: /messages
+Disallow: /notifications
+Disallow: /analytics
+Disallow: /activity
+Disallow: /bookmarks
+Disallow: /forbidden
+Disallow: /server-error
 
 Sitemap: https://www.directrefer.in/sitemap.xml
