@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { TrustLabel } from '@/components/TrustLabel'
 import { canTakeRequest, slotsLeft } from '@/lib/professionalRules'
+import { linksToSave } from '@/lib/linkSync'
 
 const STEPS = [
   { id: 1, label: 'Professional', icon: User },
@@ -100,6 +101,16 @@ export default function RequestReferral() {
     () => professionals.filter((p) => canTakeRequest(p) && [p.name, p.company, p.designation].join(' ').toLowerCase().includes(q.toLowerCase())),
     [q, professionals],
   )
+
+  useEffect(() => {
+    const { linkedin, github, website } = student.links
+    setDraft((d) => ({
+      ...d,
+      linkedinUrl: d.linkedinUrl || linkedin || '',
+      githubUrl: d.githubUrl || github || '',
+      portfolioUrl: d.portfolioUrl || website || '',
+    }))
+  }, [student.links])
 
   useEffect(() => {
     const file = student.resumeFile
@@ -220,10 +231,8 @@ export default function RequestReferral() {
         toast.error(saved.message || 'Your request wasn’t sent. Check your connection and try again.')
         return
       }
-      const links = { linkedin: draft.linkedinUrl.trim(), github: draft.githubUrl.trim(), website: draft.portfolioUrl.trim() }
-      if (links.linkedin !== (student.links.linkedin || '') || links.github !== (student.links.github || '') || links.website !== (student.links.website || '')) {
-        void updateStudent({ links: { ...student.links, ...links } }).catch(() => undefined)
-      }
+      const links = linksToSave({ linkedin: draft.linkedinUrl, github: draft.githubUrl, website: draft.portfolioUrl }, { linkedin: student.links.linkedin || '', github: student.links.github || '', website: student.links.website || '' })
+      if (links) void updateStudent({ links: { ...student.links, ...links } }).catch(() => undefined)
       setStep(7)
       toast.success(`Referral request sent to ${pro?.name ?? 'professional'} for ${draft.role || pro?.openPositions[0] || 'Open role'}`)
       void logAndCheckActivity('mass_referral', { professionalId: draft.professionalId })
