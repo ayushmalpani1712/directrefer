@@ -1,0 +1,22 @@
+-- Rollback for 79: restores the grants exactly as they were on 2026-12-17.
+BEGIN;
+GRANT INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.admin_logs, public.admin_vouch_review, public.announcements, public.applications, public.availability, public.blocked_users, public.bookmarks, public.companies, public.conversations, public.error_logs, public.invites, public.job_pipeline, public.job_skills, public.jobs, public.matches, public.messages, public.notification_preferences, public.notifications, public.nps_responses, public.page_views, public.platform_settings, public.professional_capacities, public.profile_drafts, public.profile_history, public.profile_skills, public.proven_referrals, public.push_subscriptions, public.referrals, public.reports, public.reviews, public.screening_attempts, public.screening_criteria, public.skill_aliases, public.skills, public.state_history, public.trust_scores, public.utm_events, public.verification_requests, public.vouches, public.waitlist_requests TO anon;
+GRANT TRUNCATE, REFERENCES, TRIGGER ON public.admin_logs, public.admin_vouch_review, public.announcements, public.applications, public.availability, public.blocked_users, public.bookmarks, public.companies, public.conversations, public.error_logs, public.invites, public.job_pipeline, public.job_skills, public.jobs, public.matches, public.messages, public.notification_preferences, public.notifications, public.nps_responses, public.page_views, public.platform_settings, public.professional_capacities, public.profile_drafts, public.profile_history, public.profile_skills, public.profiles_job_seeker, public.profiles_professional, public.profiles_recruiter, public.proven_referrals, public.push_subscriptions, public.referrals, public.reports, public.reviews, public.role_change_requests, public.screening_attempts, public.screening_criteria, public.skill_aliases, public.skills, public.state_history, public.trust_scores, public.users, public.utm_events, public.verification_requests, public.vouches, public.waitlist_requests TO authenticated;
+GRANT EXECUTE ON FUNCTION public.app_recalc_trust(uuid) TO PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.can_vouch(uuid) TO PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_vouch(uuid, text) TO PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.mark_referral_proven(uuid) TO PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.my_role() TO PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.remove_vouch(uuid) TO PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.app_trg_recalc_profiles() TO PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.app_trg_recalc_referrals() TO PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.app_trg_recalc_users() TO PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.app_trg_recalc_vouches() TO PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.enforce_single_active_profile() TO PUBLIC, anon, authenticated;
+ALTER FUNCTION public.assign_quality_tier() RESET search_path;
+ALTER FUNCTION public.jobs_stage_status_sync() RESET search_path;
+ALTER FUNCTION public.jobs_status_transition() RESET search_path;
+ALTER FUNCTION public.mig29_diag() RESET search_path;
+ALTER FUNCTION public.update_updated_at() RESET search_path;
+COMMIT;
+NOTIFY pgrst, 'reload schema';
