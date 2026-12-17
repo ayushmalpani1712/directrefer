@@ -89,7 +89,13 @@ export default async function handler(req, res) {
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from, to: [to], subject, html, text }),
     });
-    if (!response.ok) return fail('Email provider rejected the message', 502);
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      const reason = `${response.status} ${detail?.name ?? 'unknown_error'}: ${detail?.message ?? ''}`
+        .replace(/[^\s@<>()]+@[^\s@<>()]+\.[A-Za-z]{2,}/g, '<email>').trim().slice(0, 300);
+      console.error(`send-email: provider rejected ${template}: ${reason}`);
+      return fail(`Email provider rejected the message: ${reason}`, 502);
+    }
     const sent = await response.json().catch(() => ({}));
     await settle({ status: 'sent', provider_id: sent?.id ?? null });
     return success(res, { sent: true });

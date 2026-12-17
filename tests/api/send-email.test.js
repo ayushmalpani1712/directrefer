@@ -208,6 +208,23 @@ describe('POST /api/send-email', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
+  it('reports the provider reason with email addresses masked', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    fetchMock.mockImplementationOnce(async () => ({
+      ok: false,
+      status: 403,
+      json: async () => ({ name: 'validation_error', message: 'You can only send testing emails to your own email address (owner@example.com).' }),
+      text: async () => '',
+    }))
+    const r = await call({ template: 'referral_status', referral_id: REF })
+    expect(r.status).toBe(502)
+    expect(r.body.error).toBe('Email provider rejected the message: 403 validation_error: You can only send testing emails to your own email address (<email>).')
+    const logged = spy.mock.calls.map((c) => c.join(' ')).join('\n')
+    expect(logged).toContain('validation_error')
+    expect(logged).not.toContain('owner@example.com')
+    spy.mockRestore()
+  })
+
   it('releases the claim when email is not configured', async () => {
     delete process.env.RESEND_API_KEY
     expect((await call({ template: 'referral_status', referral_id: REF })).status).toBe(503)
