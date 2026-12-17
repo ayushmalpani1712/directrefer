@@ -1,4 +1,4 @@
--- Migration 91: lock down the settings-switch functions.
+-- Migration 91: lock down the settings-switch functions. APPLIED to production 2026-12-18 (backup Documents\DirectRefer-backups\2026-12-18-before-91).
 -- Before this, any signed-in user could call upsert_professional_toggle,
 -- upsert_jobseeker_toggle or admin_toggle_show_on_find with someone else's id
 -- and flip that person's switches (for example hide a professional from search),
