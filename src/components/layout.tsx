@@ -42,7 +42,7 @@ function WorkspaceSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="flex h-11 w-11 items-center justify-center rounded-lg transition-transform hover:bg-muted active:scale-95"
+          className="tap-target relative flex size-9 items-center justify-center rounded-lg transition-transform hover:bg-muted active:scale-95"
           aria-label="Account menu"
         >
           <GAvatar name={student?.name ?? 'U'} color={student?.gradient} className="h-8 w-8 text-[10px]" ring />

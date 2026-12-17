@@ -36,8 +36,8 @@ export function CookieConsentBanner() {
           </div>
         </div>
         <div className="flex shrink-0 gap-2">
-          <Button size="sm" variant="ghost" onClick={reject} className="h-11 px-4">Reject</Button>
-          <Button size="sm" onClick={accept} className="h-11 px-4">Accept</Button>
+          <Button size="sm" variant="ghost" onClick={reject} className="h-9 px-3.5">Reject</Button>
+          <Button size="sm" onClick={accept} className="h-9 px-3.5">Accept</Button>
         </div>
       </div>
     </div>

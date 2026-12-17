@@ -120,7 +120,7 @@ export function ProgressiveChips() {
             <p className="text-sm font-semibold">{first.prompt}</p>
             <button
               type="button"
-              className="mt-2 inline-flex h-11 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
+              className="tap-target relative mt-2 inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground"
               onClick={() => goTo(first.key)}
             >
               <Plus className="h-4 w-4" /> {first.label}
@@ -129,7 +129,7 @@ export function ProgressiveChips() {
           <button
             type="button"
             aria-label="Dismiss prompt"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground"
+            className="tap-target relative flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
             onClick={dismissPrompt}
           >
             <X className="h-4 w-4" />

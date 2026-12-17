@@ -177,7 +177,7 @@ export default function AdminOverview() {
         <button
           onClick={() => navigate('/admin/approvals')}
           className={cn(
-            'flex items-center gap-2 rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors active:bg-muted',
+            'tap-target relative flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors active:bg-muted',
             pendingApprovals > 0 ? 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'border-border/60 text-muted-foreground'
           )}
         >
@@ -187,7 +187,7 @@ export default function AdminOverview() {
         <button
           onClick={() => navigate('/admin/moderation')}
           className={cn(
-            'flex items-center gap-2 rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors active:bg-muted',
+            'tap-target relative flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors active:bg-muted',
             pendingReports > 0 ? 'border-rose-500/30 bg-rose-500/10 text-rose-500' : 'border-border/60 text-muted-foreground'
           )}
         >

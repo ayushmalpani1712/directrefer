@@ -167,7 +167,7 @@ export default function JobSeekerPublic() {
           </> : undefined}
           actions={!isOwnProfile ? <>
             {role === 'professional' && (
-              <Button className="rounded-full bg-primary" onClick={() => {
+              <Button className="bg-primary" onClick={() => {
                 const firstName = seeker.name.split(' ')[0] || 'there'
                 const roleText = seeker.preferredRole ? ` for ${seeker.preferredRole} roles` : ''
                 openConversation(`Hi ${firstName}, I saw your profile on DirectRefer and I'd be glad to refer you${roleText} at my company. Send me a referral request with the role you want and I'll take it from there.`)
@@ -175,7 +175,7 @@ export default function JobSeekerPublic() {
                 <Send className="mr-1.5 h-4 w-4" /> Offer a referral
               </Button>
             )}
-            <Button variant="outline" className="rounded-full" onClick={() => openConversation()}>
+            <Button variant="outline" onClick={() => openConversation()}>
               <MessageSquare className="mr-1.5 h-4 w-4" /> Message
             </Button>
           </> : undefined}

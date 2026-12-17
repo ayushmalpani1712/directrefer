@@ -44,7 +44,7 @@ export default function Forbidden() {
           mistake, contact your administrator.
         </p>
 
-        <Button className="mt-6 rounded-full" asChild>
+        <Button className="mt-6" asChild>
           <Link to={base}>
             <Home className="mr-1.5 size-4" />
             Go to Dashboard

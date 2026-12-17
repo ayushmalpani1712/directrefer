@@ -110,7 +110,7 @@ export default function Help() {
                 <div className="space-y-1.5"><Label>Category</Label><Input required placeholder="e.g. Referrals" value={category} onChange={(e) => setCategory(e.target.value)} /></div>
               </div>
               <div className="space-y-1.5"><Label>Describe the issue</Label><Textarea required rows={4} placeholder="Tell us what happened and what you expected…" className="resize-none" value={message} onChange={(e) => setMessage(e.target.value)} /></div>
-              <Button type="submit" className="w-fit rounded-full bg-primary"><Send className="mr-1.5 h-4 w-4" aria-hidden /> Write email</Button>
+              <Button type="submit" className="w-fit bg-primary"><Send className="mr-1.5 h-4 w-4" aria-hidden /> Write email</Button>
             </form>
           )}
         </CardContent>

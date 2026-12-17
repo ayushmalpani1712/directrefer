@@ -286,7 +286,7 @@ export default function DataHub() {
             <Button variant="ghost" size="sm" className="hidden sm:inline-flex text-xs" asChild>
               <Link to="/">← Back to DirectRefer</Link>
             </Button>
-            <button type="button" className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted md:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Menu">
+            <button type="button" className="tap-target relative flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted md:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Menu">
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>

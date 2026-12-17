@@ -37,7 +37,7 @@ function isTyping(): boolean {
 }
 
 const optionClass =
-  'focus-ring group flex min-h-11 w-full items-center gap-3 rounded-xl border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-[hsl(var(--surface-hover))] md:min-h-10'
+  'focus-ring tap-target relative group flex min-h-9 w-full items-center gap-3 rounded-lg border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-3 py-1.5 text-left text-[13px] font-medium transition-colors hover:bg-[hsl(var(--surface-hover))] md:min-h-10'
 
 export function WelcomePanel() {
   const { user } = useAuth()

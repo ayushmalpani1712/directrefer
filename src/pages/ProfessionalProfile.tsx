@@ -310,7 +310,7 @@ export default function ProfessionalProfile() {
                   <span className={cn('h-1.5 w-1.5 rounded-full', open ? 'bg-success' : 'bg-muted-foreground/60')} aria-hidden />
                   {open ? 'Open for referrals' : 'Referrals paused'}
                 </span>
-                <Button size="sm" variant="outline" className="rounded-full" onClick={startHeaderEdit}>
+                <Button size="sm" variant="outline" onClick={startHeaderEdit}>
                   <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile
                 </Button>
                 <ProfileImportButton role="professional" loaded={ownProfileReady} />
@@ -331,8 +331,8 @@ export default function ProfessionalProfile() {
                 <EditField label="GitHub"><input className={editInputClass} placeholder="github.com/yourname" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} /></EditField>
               </div>
               <div className="mt-4 flex justify-end gap-2">
-                <Button variant="outline" size="sm" className="rounded-full" onClick={cancelHeaderEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
-                <Button size="sm" className="rounded-full" onClick={saveHeader}><Check className="mr-1.5 h-4 w-4" /> Save</Button>
+                <Button variant="outline" size="sm" onClick={cancelHeaderEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
+                <Button size="sm" onClick={saveHeader}><Check className="mr-1.5 h-4 w-4" /> Save</Button>
               </div>
             </div>
           )}
@@ -360,8 +360,8 @@ export default function ProfessionalProfile() {
                 <Textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={4} className="resize-none text-sm leading-relaxed" />
                 <div className="flex justify-end"><WritingAssist value={bio} onApply={setBio} /></div>
                 <div className="flex justify-end gap-2">
-                  <Button variant="outline" size="sm" className="rounded-full" onClick={() => { setBio(ME.bio); setEditingAbout(false) }}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
-                  <Button size="sm" className="rounded-full" onClick={async () => { const ok = await updateProfessional(ME.id, { bio }); if (!ok) return; await saveProfileSnapshot({ bio }); setEditingAbout(false); toast.success('About section saved') }}><Check className="mr-1 h-3.5 w-3.5" /> Save</Button>
+                  <Button variant="outline" size="sm" onClick={() => { setBio(ME.bio); setEditingAbout(false) }}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
+                  <Button size="sm" onClick={async () => { const ok = await updateProfessional(ME.id, { bio }); if (!ok) return; await saveProfileSnapshot({ bio }); setEditingAbout(false); toast.success('About section saved') }}><Check className="mr-1 h-3.5 w-3.5" /> Save</Button>
                 </div>
               </div>
             ) : p.bio?.trim() ? (

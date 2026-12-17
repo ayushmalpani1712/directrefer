@@ -115,7 +115,7 @@ export function MobileHeader() {
             <>
               <button
                 onClick={() => navigate(-1)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-foreground transition-colors active:bg-muted"
+                className="tap-target relative flex size-9 shrink-0 items-center justify-center rounded-lg text-foreground transition-colors active:bg-muted"
                 aria-label="Go back"
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -130,7 +130,7 @@ export function MobileHeader() {
         <div className="flex items-center gap-0.5">
           <button
             onClick={() => navigate(`${ROLE_ROUTE[navRole]}/notifications`)}
-            className="relative flex h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors active:bg-muted"
+            className="tap-target relative flex size-9 items-center justify-center rounded-lg text-foreground transition-colors active:bg-muted"
             aria-label="Notifications"
           >
             <Bell className="h-5 w-5" />
@@ -142,7 +142,7 @@ export function MobileHeader() {
           </button>
           <button
             onClick={() => setMenuOpen(true)}
-            className="flex h-11 w-11 items-center justify-center rounded-lg transition-transform active:scale-95"
+            className="tap-target relative flex size-9 items-center justify-center rounded-lg transition-transform active:scale-95"
             aria-label="Account menu"
           >
             <GAvatar name={student?.name ?? 'U'} color={student?.gradient} className="h-8 w-8 text-[10px]" ring />

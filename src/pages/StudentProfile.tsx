@@ -406,7 +406,7 @@ export default function StudentProfile() {
           <Tabs id="profile-tabs" value={profileTab} onValueChange={setProfileTab} className="w-full scroll-mt-24">
             <TabsList className="h-auto w-full justify-start gap-0 overflow-x-auto rounded-none border-b border-border bg-transparent p-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {profileTabs.map(({ value, label }) => (
-                <TabsTrigger key={value} value={value} className="rounded-none border-b-2 border-transparent px-3 py-2.5 text-xs text-muted-foreground transition-colors whitespace-nowrap shrink-0 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-sm">{label}</TabsTrigger>
+                <TabsTrigger key={value} value={value} className="h-9 rounded-none border-b-2 border-transparent px-3 py-0 text-xs font-medium text-muted-foreground transition-colors whitespace-nowrap shrink-0 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-sm">{label}</TabsTrigger>
               ))}
             </TabsList>
             <TabsContent value="about" className="mt-4">
@@ -464,8 +464,8 @@ export default function StudentProfile() {
                 </div>
                 <p className="text-xs text-muted-foreground">Separate values with commas.</p>
                 <div className="flex justify-end gap-2">
-                  <Button size="sm" variant="outline" className="rounded-full" onClick={handleCancelCareerEdit}>Cancel</Button>
-                  <Button size="sm" className="rounded-full" onClick={handleSaveCareer}>Save</Button>
+                  <Button size="sm" variant="outline" onClick={handleCancelCareerEdit}>Cancel</Button>
+                  <Button size="sm" onClick={handleSaveCareer}>Save</Button>
                 </div>
               </div>
             ) : (
@@ -518,8 +518,8 @@ export default function StudentProfile() {
                   <textarea className={cn(editInputClass, 'h-auto resize-none py-2')} rows={3} placeholder="e.g. 3 years building React apps at a fintech..." value={editWhyFit} onChange={(e) => setEditWhyFit(e.target.value)} />
                 </EditField>
                 <div className="flex justify-end gap-2">
-                  <Button size="sm" variant="outline" className="rounded-full" onClick={handleCancelJobPrefEdit}>Cancel</Button>
-                  <Button size="sm" className="rounded-full" onClick={handleSaveJobPrefs}>Save</Button>
+                  <Button size="sm" variant="outline" onClick={handleCancelJobPrefEdit}>Cancel</Button>
+                  <Button size="sm" onClick={handleSaveJobPrefs}>Save</Button>
                 </div>
               </div>
             ) : (
@@ -577,15 +577,15 @@ export default function StudentProfile() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {s.resumeFile.url && <Button variant="outline" size="sm" className="rounded-full" onClick={() => setShowResumePreview(true)}>Preview</Button>}
-                    <Button variant="outline" size="sm" className="rounded-full" onClick={handleDownloadResume}><Download className="mr-1.5 h-3.5 w-3.5" /> Download</Button>
-                    <Button variant="ghost" size="sm" className="rounded-full" disabled={resumeUploading} onClick={() => resumeInputRef.current?.click()}>{resumeUploading ? 'Uploading...' : 'Replace'}</Button>
+                    {s.resumeFile.url && <Button variant="outline" size="sm" onClick={() => setShowResumePreview(true)}>Preview</Button>}
+                    <Button variant="outline" size="sm" onClick={handleDownloadResume}><Download className="mr-1.5 h-3.5 w-3.5" /> Download</Button>
+                    <Button variant="ghost" size="sm" disabled={resumeUploading} onClick={() => resumeInputRef.current?.click()}>{resumeUploading ? 'Uploading...' : 'Replace'}</Button>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-3">
                   <p className="text-sm text-muted-foreground">Upload a PDF so professionals can read it before they refer you. Max 10 MB.</p>
-                  <Button size="sm" className="rounded-full" disabled={resumeUploading} onClick={() => resumeInputRef.current?.click()}>
+                  <Button size="sm" disabled={resumeUploading} onClick={() => resumeInputRef.current?.click()}>
                     <Upload className="mr-1.5 h-3.5 w-3.5" /> {resumeUploading ? 'Uploading...' : 'Upload resume'}
                   </Button>
                 </div>

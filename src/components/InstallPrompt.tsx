@@ -76,7 +76,7 @@ export function InstallPrompt() {
             type="button"
             onClick={notNow}
             aria-label="Not now"
-            className="focus-ring -mr-1 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-[hsl(var(--surface-hover))] hover:text-foreground"
+            className="focus-ring tap-target relative -mr-1 flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-[hsl(var(--surface-hover))] hover:text-foreground"
           >
             <X className="size-4" aria-hidden />
           </button>

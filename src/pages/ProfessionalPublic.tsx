@@ -227,7 +227,7 @@ export default function ProfessionalPublic() {
               <VouchButton professionalId={userId} />
             )}
             <Button
-              className="rounded-full bg-primary "
+              className="bg-primary"
               disabled={!pro.openForReferrals}
               asChild={pro.openForReferrals}
             >
@@ -235,7 +235,7 @@ export default function ProfessionalPublic() {
                 ? <Link to={`/job-seeker/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" /> Request Referral</Link>
                 : <span>At capacity</span>}
             </Button>
-            <Button variant="outline" className="rounded-full" onClick={async () => {
+            <Button variant="outline" onClick={async () => {
               const convId = await app.startConversation(pro.id)
               if (convId) navigate(`${getMessagesPath(app.role)}?conversation=${convId}`)
             }}><MessageSquare className="mr-1.5 h-4 w-4" /> Message</Button>

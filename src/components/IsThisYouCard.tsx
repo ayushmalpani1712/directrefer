@@ -75,13 +75,13 @@ export function IsThisYouCard() {
           </div>
         </div>
         <div className="mt-3 flex gap-2">
-          <Button type="button" className="h-11 flex-1" onClick={() => void confirm()}>
+          <Button type="button" className="flex-1" onClick={() => void confirm()}>
             Confirm
           </Button>
           <Button
             type="button"
             variant="outline"
-            className="h-11 flex-1"
+            className="flex-1"
             onClick={() => setSmartOpen(true)}
           >
             <PenLine className="mr-1.5 h-4 w-4" /> Edit
@@ -89,7 +89,7 @@ export function IsThisYouCard() {
         </div>
         <button
           type="button"
-          className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+          className="tap-target relative mt-2 flex h-9 w-full items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
           onClick={dismiss}
         >
           <Sparkles className="h-3.5 w-3.5" /> Fill it in later from my profile

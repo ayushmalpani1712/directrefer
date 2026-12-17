@@ -41,7 +41,7 @@ export function WritingAssist({ value, onApply, maxLength }: WritingAssistProps)
   return (
     <Popover open={open && !disabled} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <Button type="button" variant="ghost" size="sm" disabled={disabled} className="h-11 gap-1.5 px-3 text-primary md:h-8" aria-label="Improve writing">
+        <Button type="button" variant="ghost" size="sm" disabled={disabled} className="gap-1.5 px-3 text-primary" aria-label="Improve writing">
           <Sparkles className="h-3.5 w-3.5" />
           Improve
         </Button>
@@ -54,7 +54,7 @@ export function WritingAssist({ value, onApply, maxLength }: WritingAssistProps)
                 key={o.action}
                 type="button"
                 onClick={() => choose(o.action)}
-                className="flex h-11 w-full items-center rounded-md px-3 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none md:h-9"
+                className="tap-target relative flex h-9 w-full items-center rounded-md px-3 text-left text-[13px] hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
               >
                 {o.label}
               </button>
@@ -65,8 +65,8 @@ export function WritingAssist({ value, onApply, maxLength }: WritingAssistProps)
             <p className="text-xs font-medium text-muted-foreground">Suggested text</p>
             <p className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-md bg-muted/50 p-2 text-sm">{suggestion || value}</p>
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" size="sm" className="h-11 md:h-8" onClick={() => handleOpenChange(false)}>Cancel</Button>
-              <Button ref={useButtonRef} type="button" size="sm" className="h-11 md:h-8" onClick={use}>Use</Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => handleOpenChange(false)}>Cancel</Button>
+              <Button ref={useButtonRef} type="button" size="sm" onClick={use}>Use</Button>
             </div>
           </div>
         )}

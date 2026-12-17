@@ -41,7 +41,7 @@ export function MobileTabs({ tabs, activeKey, onChange, className, renderExtra }
               ref={active ? activeRef : undefined}
               onClick={() => onChange(tab.key)}
               className={cn(
-                'flex-shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150',
+                'tap-target relative inline-flex h-8 flex-shrink-0 items-center rounded-full px-3 text-xs font-medium transition-colors duration-150',
                 active
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-muted text-muted-foreground active:bg-muted/80'

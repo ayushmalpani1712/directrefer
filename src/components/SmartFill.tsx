@@ -426,7 +426,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
   }
 
   const fileButton = (
-    <Button type="button" className="h-11 w-full" disabled={busy} onClick={() => fileRef.current?.click()}>
+    <Button type="button" className="w-full" disabled={busy} onClick={() => fileRef.current?.click()}>
       {busy ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />{' '}
@@ -486,15 +486,15 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
       </p>
       {linkState === 'failed' && <p className="text-xs text-destructive">Couldn't save your LinkedIn link. Try again.</p>}
       <div className="flex flex-col gap-2">
-        <Button type="button" className="h-11 w-full" disabled={linkState === 'saving'} onClick={() => void saveLinkedInLink()}>
+        <Button type="button" className="w-full" disabled={linkState === 'saving'} onClick={() => void saveLinkedInLink()}>
           {linkState === 'saving' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Linkedin className="mr-2 h-4 w-4" />}
           Save LinkedIn URL & Continue
         </Button>
         <div className="grid gap-2 sm:grid-cols-2">
-          <Button type="button" variant="outline" className="h-11" disabled={busy} onClick={() => fileRef.current?.click()}>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => fileRef.current?.click()}>
             <Upload className="mr-2 h-4 w-4" /> Upload LinkedIn PDF
           </Button>
-          <Button type="button" variant="outline" className="h-11" onClick={pasteSections}>
+          <Button type="button" variant="outline" onClick={pasteSections}>
             <FileText className="mr-2 h-4 w-4" /> Paste copied profile sections
           </Button>
         </div>
@@ -524,7 +524,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
       {linkNotice || (
         <Button
           type="button"
-          className="h-11 w-full"
+          className="w-full"
           disabled={busy || !pasteText.trim()}
           onClick={() => runParse(pasteText, 'text')}
         >
@@ -568,10 +568,10 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                   <History className="h-4 w-4 shrink-0 text-primary" /> You have an unfinished import on this device.
                 </p>
                 <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-                  <Button type="button" className="h-11 flex-1" onClick={continueDraft}>
+                  <Button type="button" className="flex-1" onClick={continueDraft}>
                     Continue where you left off
                   </Button>
-                  <Button type="button" variant="outline" className="h-11 sm:w-28" onClick={discardDraft}>
+                  <Button type="button" variant="outline" className="sm:w-28" onClick={discardDraft}>
                     Discard
                   </Button>
                 </div>
@@ -585,7 +585,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                   type="button"
                   variant={mode === m ? 'default' : 'outline'}
                   size="sm"
-                  className="h-11"
+                  className="h-9"
                   aria-pressed={mode === m}
                   onClick={() => {
                     setMode(m)
@@ -629,7 +629,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                 />
                 <Button
                   type="button"
-                  className="h-11 w-full"
+                  className="w-full"
                   disabled={busy || !lineText.trim()}
                   onClick={() => runParse(lineText, 'line')}
                 >
@@ -646,7 +646,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                     <p className="text-xs leading-relaxed text-foreground">{error}</p>
                   </div>
                   {pasteFallback && mode !== 'text' && mode !== 'linkedin' && (
-                    <Button type="button" className="h-11 shrink-0 sm:h-9" onClick={switchToPaste}>
+                    <Button type="button" className="shrink-0" onClick={switchToPaste}>
                       <FileText className="mr-1.5 h-4 w-4" aria-hidden />
                       Paste resume text
                     </Button>
@@ -654,7 +654,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                 </div>
                 {scannedFile && mode === 'pdf' && (
                   <div className="mt-3 space-y-1">
-                    <Button type="button" variant="outline" className="h-11 w-full sm:h-9 sm:w-auto" onClick={readScanned}>
+                    <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={readScanned}>
                       <ScanText className="mr-1.5 h-4 w-4" aria-hidden />
                       Read scanned PDF on this device
                     </Button>
@@ -722,7 +722,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                           type="button"
                           size="sm"
                           variant={f.choice === 'keep' ? 'default' : 'outline'}
-                          className="h-11 flex-1 text-xs"
+                          className="flex-1"
                           aria-pressed={f.choice === 'keep'}
                           onClick={() => updateFields(f.key, { choice: 'keep' })}
                         >
@@ -732,7 +732,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                           type="button"
                           size="sm"
                           variant={f.choice === 'replace' ? 'default' : 'outline'}
-                          className="h-11 flex-1 text-xs"
+                          className="flex-1"
                           aria-pressed={f.choice === 'replace'}
                           onClick={() => updateFields(f.key, { choice: 'replace' })}
                         >
@@ -806,7 +806,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 flex-1"
+                className="flex-1"
                 disabled={busy}
                 onClick={() => {
                   cancelDraftTimer()
@@ -819,7 +819,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
               </Button>
               <Button
                 type="button"
-                className="h-11 flex-1"
+                className="flex-1"
                 disabled={busy || !accurate}
                 onClick={() => void confirmSave()}
               >

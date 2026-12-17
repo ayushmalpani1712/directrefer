@@ -487,7 +487,7 @@ function RecruiterJobsManager() {
         <PageHeader className="mb-0 md:mb-0" title="Jobs & pipeline" description="Manage postings and move candidates through the funnel" />
         <div className="relative flex gap-2" ref={templateMenuRef}>
           <div className="relative flex-1 sm:flex-none">
-            <Button variant="outline" className="h-11 w-full rounded-full sm:h-10 sm:w-auto" onClick={() => setShowTemplateMenu(!showTemplateMenu)}>
+            <Button variant="outline" className="w-full sm:w-auto" onClick={() => setShowTemplateMenu(!showTemplateMenu)}>
               <FileText className="mr-1.5 h-4 w-4" /> Use Template
             </Button>
             {showTemplateMenu && (
@@ -508,7 +508,7 @@ function RecruiterJobsManager() {
               </div>
             )}
           </div>
-          <Button className="h-11 flex-1 rounded-full bg-primary sm:h-10 sm:flex-none" onClick={() => handlePostJob()}><Plus className="mr-1.5 h-4 w-4" /> Post a job</Button>
+          <Button className="flex-1 sm:flex-none" onClick={() => handlePostJob()}><Plus className="mr-1.5 h-4 w-4" /> Post a job</Button>
         </div>
       </div>
 
@@ -613,26 +613,26 @@ function RecruiterJobsManager() {
                       <div className="ml-auto flex items-center gap-1 sm:ml-0">
                         {(
                           <>
-                            <Button variant="ghost" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => startEdit(j.id)} title="Edit job" aria-label={`Edit job ${j.title}`}>
+                            <Button variant="ghost" size="icon" onClick={() => startEdit(j.id)} title="Edit job" aria-label={`Edit job ${j.title}`}>
                               <Pencil className="h-4 w-4" />
                             </Button>
                             {j.stage === 'Draft' && (
-                              <Button variant="ghost" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => handlePauseResume(j.id)} title="Publish job" aria-label="Publish job">
+                              <Button variant="ghost" size="icon" onClick={() => handlePauseResume(j.id)} title="Publish job" aria-label="Publish job">
                                 <Play className="h-4 w-4 text-emerald-500" />
                               </Button>
                             )}
                             {j.stage === 'Active' && (
-                              <Button variant="ghost" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => setPauseTargetId(j.id)} title="Pause job" aria-label={`Pause job ${j.title}`}>
+                              <Button variant="ghost" size="icon" onClick={() => setPauseTargetId(j.id)} title="Pause job" aria-label={`Pause job ${j.title}`}>
                                 <Pause className="h-4 w-4 text-amber-500" />
                               </Button>
                             )}
                             {(j.stage === 'Paused' || j.stage === 'Closed') && (
-                              <Button variant="ghost" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => handlePauseResume(j.id)} title={j.stage === 'Closed' ? 'Reopen job' : 'Resume job'} aria-label={`${j.stage === 'Closed' ? 'Reopen' : 'Resume'} job ${j.title}`}>
+                              <Button variant="ghost" size="icon" onClick={() => handlePauseResume(j.id)} title={j.stage === 'Closed' ? 'Reopen job' : 'Resume job'} aria-label={`${j.stage === 'Closed' ? 'Reopen' : 'Resume'} job ${j.title}`}>
                                 <Play className="h-4 w-4 text-emerald-500" />
                               </Button>
                             )}
                             {j.stage !== 'Closed' && (
-                              <Button variant="ghost" size="icon" className="h-11 w-11 md:h-10 md:w-10" onClick={() => setDeleteTargetId(j.id)} title="Close job" aria-label={`Close job ${j.title}`}>
+                              <Button variant="ghost" size="icon" onClick={() => setDeleteTargetId(j.id)} title="Close job" aria-label={`Close job ${j.title}`}>
                                 <X className="h-4 w-4 text-destructive" />
                               </Button>
                             )}
@@ -703,7 +703,7 @@ function RecruiterJobsManager() {
                     <span className="text-sm font-semibold">{stage}</span>
                     <div className="flex items-center gap-1.5">
                       <Badge variant="outline" className="text-xs">{cands.length}</Badge>
-                      <Button variant="ghost" size="sm" className="h-11 w-11 p-0 text-primary hover:bg-primary/10" aria-label={isAdding ? 'Stop adding candidates' : `Add a candidate to ${stage}`} onClick={() => { setAddingToStage(isAdding ? null : stage); setAddCandidateQuery('') }}>
+                      <Button variant="ghost" size="icon-sm" className="p-0 text-primary hover:bg-primary/10" aria-label={isAdding ? 'Stop adding candidates' : `Add a candidate to ${stage}`} onClick={() => { setAddingToStage(isAdding ? null : stage); setAddCandidateQuery('') }}>
                         {isAdding ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                       </Button>
                     </div>
@@ -743,7 +743,7 @@ function RecruiterJobsManager() {
                               <div className="truncate text-xs text-muted-foreground">{c.role} · {c.company}</div>
                             </div>
                             {next && (
-                              <Button variant="ghost" size="sm" className="h-11 shrink-0 text-xs text-primary hover:bg-primary/10" onClick={() => advanceCandidate(c.id)}>
+                              <Button variant="ghost" size="sm" className="shrink-0 text-primary hover:bg-primary/10" onClick={() => advanceCandidate(c.id)}>
                                 Move to {next}
                               </Button>
                             )}

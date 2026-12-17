@@ -5,7 +5,6 @@ import { SmartFill } from '@/components/SmartFill'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
 import type { RecruiterExisting } from '@/components/smartfill/review'
 import type { Role } from '@/data/constants'
-import { cn } from '@/lib/utils'
 
 export interface ProfileImportButtonProps {
   role: Extract<Role, 'student' | 'professional' | 'recruiter'>
@@ -27,7 +26,7 @@ export function ProfileImportButton({ role, loaded, recruiterExisting, onSaved, 
         type="button"
         size="sm"
         variant="outline"
-        className={cn('h-11 rounded-full md:h-9', className)}
+        className={className}
         disabled={!ready}
         onClick={() => {
           if (ready) setOpen(true)

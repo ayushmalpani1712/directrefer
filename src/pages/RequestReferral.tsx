@@ -227,7 +227,7 @@ export default function RequestReferral() {
       <h1 className="sr-only">Request a referral</h1>
       {requestsPaused && <PausedNotice action="referralRequests" />}
       <div className="flex items-center justify-between">
-        <Button variant="ghost" size="sm" className="-ml-2 h-11 text-muted-foreground md:h-9" onClick={() => (step > 1 && step < 7 ? setStep(step - 1) : navigate(-1))}>
+        <Button variant="ghost" size="sm" className="-ml-2 text-muted-foreground" onClick={() => (step > 1 && step < 7 ? setStep(step - 1) : navigate(-1))}>
           <ArrowLeft className="mr-1.5 h-4 w-4" /> {step > 1 && step < 7 ? 'Previous step' : 'Back'}
         </Button>
         {savedAt && step < 7 && (
@@ -422,7 +422,7 @@ export default function RequestReferral() {
                       </div>
                       <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
                     </div>
-                    <Button variant="outline" size="sm" className="h-11 md:h-8" onClick={() => fileInputRef.current?.click()}>Replace file</Button>
+                    <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>Replace file</Button>
                   </div>
                 )}
               </CardContent>
@@ -604,10 +604,10 @@ export default function RequestReferral() {
                      {pro.name} typically replies within ~{pro.avgReplyHours} hours. We'll notify you the moment they respond, and you can track progress in My Referrals.
                    </p>
                    <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
-                     <Button className="rounded-full bg-primary" asChild>
+                     <Button className="bg-primary" asChild>
                        <Link to="/job-seeker/applications">Track my referrals <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
                      </Button>
-                     <Button variant="outline" className="rounded-full" asChild>
+                     <Button variant="outline" asChild>
                        <Link to="/job-seeker/professionals">Request another</Link>
                      </Button>
                      <LinkedInShareButton role={draft.role || pro.openPositions[0] || 'this role'} company={pro.company} professionalName={pro.name} variant="outline" />
@@ -628,7 +628,7 @@ export default function RequestReferral() {
                      <h3 className="text-sm font-semibold">Are you a professional at {pro?.company || 'a top company'}?</h3>
                      <p className="mt-1 text-xs text-muted-foreground">Help others get referred — build your professional reputation and help your community. Verified employees get priority visibility.</p>
                    </div>
-                   <Button variant="outline" className="shrink-0 rounded-full" asChild>
+                   <Button variant="outline" className="shrink-0" asChild>
                      <Link to="/login?role=professional">Become a Professional</Link>
                    </Button>
                  </CardContent>
@@ -643,11 +643,11 @@ export default function RequestReferral() {
           <div className="flex items-center justify-between gap-3">
             <div className="shrink-0 text-xs text-muted-foreground tabular-nums">Step {step} of {STEPS.length - 1}</div>
             {step < 6 ? (
-              <Button onClick={next} disabled={!canNext} className="h-12 flex-1 rounded-xl px-6 sm:flex-none">
+              <Button onClick={next} disabled={!canNext} className="h-10 flex-1 rounded-lg px-4 sm:flex-none">
                 Continue <ArrowRight className="ml-1.5 h-4 w-4" />
               </Button>
             ) : (
-              <Button onClick={submit} disabled={sending || requestsPaused} className="h-12 flex-1 rounded-xl px-6 sm:flex-none">
+              <Button onClick={submit} disabled={sending || requestsPaused} className="h-10 flex-1 rounded-lg px-4 sm:flex-none">
                 {sending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-4 w-4" />}
                 {sending ? 'Sending…' : 'Send referral request'}
               </Button>

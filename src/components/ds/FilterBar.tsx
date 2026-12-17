@@ -57,7 +57,7 @@ export function FilterBar({ search, onSearch, placeholder = 'Search', chips = []
                 aria-pressed={chip.active}
                 onClick={chip.onToggle}
                 className={cn(
-                  'focus-ring inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors duration-fast',
+                  'focus-ring tap-target relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-fast',
                   chip.active
                     ? 'border-primary/50 bg-primary/15 text-foreground'
                     : 'border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] text-muted-foreground hover:text-foreground',

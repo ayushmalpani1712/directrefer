@@ -54,7 +54,7 @@ export function ProfessionalStep({ existingPositions, existingPolicy, importedTi
                 <button
                   type="button"
                   aria-label={`Remove ${p}`}
-                  className="focus-ring inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+                  className="focus-ring tap-target relative inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
                   onClick={() => setPositions((prev) => prev.filter((x) => x !== p))}
                 >
                   <X className="h-4 w-4" />
@@ -77,7 +77,7 @@ export function ProfessionalStep({ existingPositions, existingPolicy, importedTi
             placeholder="Add a role, e.g. Backend engineer"
             className="h-11 min-w-0 flex-1 text-sm"
           />
-          <Button type="button" variant="outline" className="h-11 shrink-0" disabled={!draft.trim()} onClick={add}>
+          <Button type="button" variant="outline" className="shrink-0" disabled={!draft.trim()} onClick={add}>
             <Plus className="mr-1 h-4 w-4" /> Add
           </Button>
         </div>
@@ -96,10 +96,10 @@ export function ProfessionalStep({ existingPositions, existingPolicy, importedTi
       </div>
 
       <div className="flex gap-2 pt-1">
-        <Button type="button" variant="outline" className="h-11 flex-1" disabled={busy} onClick={onSkip}>
+        <Button type="button" variant="outline" className="flex-1" disabled={busy} onClick={onSkip}>
           Skip for now
         </Button>
-        <Button type="button" className="h-11 flex-1" disabled={busy} onClick={save}>
+        <Button type="button" className="flex-1" disabled={busy} onClick={save}>
           {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
           Save
         </Button>

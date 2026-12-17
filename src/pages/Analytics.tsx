@@ -390,7 +390,7 @@ export default function Analytics() {
         title="Analytics"
         description={role === 'student' ? 'Your job-search performance at a glance' : role === 'professional' || role === 'admin' ? 'Your referral impact, measured' : 'Hiring performance across every stage'}
         actions={<>
-          <Button variant="outline" size="sm" className="rounded-full" onClick={handleExport}>
+          <Button variant="outline" size="sm" onClick={handleExport}>
             <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Export
           </Button>
           <DateRangeSelector value={range} onChange={setRange} />

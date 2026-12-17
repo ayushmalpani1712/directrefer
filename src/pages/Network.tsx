@@ -116,8 +116,8 @@ export function NotificationsPage() {
         title="Notifications"
         description={`${unreadCount} unread`}
         actions={<>
-          <Button variant="outline" size="sm" className="h-11 md:h-9" onClick={() => markAllNotificationsRead()}><CheckCheck className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Mark all read</Button>
-          <Button variant="ghost" size="icon" className="h-11 w-11" asChild><Link to={`${prefix}/settings`} aria-label="Notification settings" title="Notification settings"><Settings2 className="h-4.5 w-4.5" aria-hidden="true" /></Link></Button>
+          <Button variant="outline" size="sm" onClick={() => markAllNotificationsRead()}><CheckCheck className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Mark all read</Button>
+          <Button variant="ghost" size="icon" asChild><Link to={`${prefix}/settings`} aria-label="Notification settings" title="Notification settings"><Settings2 className="h-4.5 w-4.5" aria-hidden="true" /></Link></Button>
         </>}
       />
 

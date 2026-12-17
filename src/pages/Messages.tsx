@@ -218,7 +218,7 @@ function FileAttachment({ fileInfo, isMe }: { fileInfo: FileInfo; isMe: boolean 
             onClick={handleDownload}
             aria-label={`Download ${name}`}
             title="Download"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-primary/15 transition-colors focus-ring"
+            className="tap-target relative flex size-9 shrink-0 items-center justify-center rounded-full hover:bg-primary/15 transition-colors focus-ring"
           >
             <Download className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           </button>
@@ -525,7 +525,7 @@ export default function Messages() {
                   aria-label="Message"
                   className="h-10 min-w-0 flex-1 rounded-full bg-muted px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                 />
-                <button type="button" onClick={() => send()} disabled={!draft.trim() || uploading} aria-label="Send message" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50 active:scale-95 transition-transform">
+                <button type="button" onClick={() => send()} disabled={!draft.trim() || uploading} aria-label="Send message" className="tap-target relative flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50 active:scale-95 transition-transform">
                   <Send className="h-4 w-4" />
                 </button>
               </div></fieldset>
@@ -588,7 +588,7 @@ export default function Messages() {
         ) : (<>
         {/* Header */}
         <div className="flex items-center gap-3 border-b border-border bg-card px-4 py-3">
-          <button type="button" className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted lg:hidden" onClick={() => setActiveId('')} aria-label="Back to conversations">
+          <button type="button" className="tap-target relative flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted lg:hidden" onClick={() => setActiveId('')} aria-label="Back to conversations">
             <ArrowLeft className="h-5 w-5" />
           </button>
           {profilePath ? (
@@ -608,7 +608,7 @@ export default function Messages() {
               {active.online ? <><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online · {active.subtitle}</> : `Away · ${active.subtitle}`}
             </div>
           </div>
-          <Button variant="ghost" size="icon" className="h-11 w-11" onClick={copyChat} aria-label="Copy conversation" title="Copy conversation"><MoreVertical className="h-4 w-4" aria-hidden="true" /></Button>
+          <Button variant="ghost" size="icon" onClick={copyChat} aria-label="Copy conversation" title="Copy conversation"><MoreVertical className="h-4 w-4" aria-hidden="true" /></Button>
         </div>
 
         {/* Messages */}
@@ -660,7 +660,7 @@ export default function Messages() {
           {messagingPaused && <PausedNotice action="messaging" className="mb-2" />}
               <fieldset disabled={messagingPaused} className="m-0 min-w-0 border-0 p-0"><div className="flex items-center gap-2">
             <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept={CHAT_FILE_ACCEPT} />
-            <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={() => fileInputRef.current?.click()} disabled={uploading} title="Send file" aria-label="Send file">
+            <Button variant="ghost" size="icon" className="size-10 shrink-0" onClick={() => fileInputRef.current?.click()} disabled={uploading} title="Send file" aria-label="Send file">
               {uploading ? (
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
               ) : (
@@ -670,7 +670,7 @@ export default function Messages() {
             <Button
               variant="ghost"
               size="icon"
-              className="h-11 w-11 shrink-0"
+              className="size-10 shrink-0"
               title={student?.resumeFile?.url ? 'Share your resume' : 'No resume attached'}
               aria-label={student?.resumeFile?.url ? 'Share your resume' : 'No resume attached'}
               disabled={!student?.resumeFile?.url || uploading}

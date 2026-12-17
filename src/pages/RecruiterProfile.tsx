@@ -233,12 +233,12 @@ export default function RecruiterProfile() {
   )
   const saveRow = (onSave: () => void, saving?: boolean) => (
     <div className="flex justify-end gap-2">
-      <Button variant="outline" size="sm" className="rounded-full" onClick={() => {
+      <Button variant="outline" size="sm" onClick={() => {
         if (editingCard === 'about' && aboutBefore.current !== null) setDescription(aboutBefore.current)
         aboutBefore.current = null
         setEditingCard(null)
       }}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
-      <Button size="sm" className="rounded-full" disabled={saving} onClick={onSave}><Check className="mr-1 h-3.5 w-3.5" /> {saving ? 'Saving...' : 'Save'}</Button>
+      <Button size="sm" disabled={saving} onClick={onSave}><Check className="mr-1 h-3.5 w-3.5" /> {saving ? 'Saving...' : 'Save'}</Button>
     </div>
   )
 
@@ -280,7 +280,7 @@ export default function RecruiterProfile() {
             </div>
             {!editing && (
               <div className="flex flex-wrap items-center gap-2 md:shrink-0">
-                <Button size="sm" variant="outline" className="rounded-full" onClick={startEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile</Button>
+                <Button size="sm" variant="outline" onClick={startEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile</Button>
                 <ProfileImportButton
                   role="recruiter"
                   loaded={recruiterLoaded}
@@ -308,8 +308,8 @@ export default function RecruiterProfile() {
                 <EditField label="LinkedIn"><input className={editInputClass} placeholder="e.g. linkedin.com/company/acme" value={editLinkedin} onChange={(e) => setEditLinkedin(e.target.value)} /></EditField>
               </div>
               <div className="mt-4 flex justify-end gap-2">
-                <Button variant="outline" size="sm" className="rounded-full" onClick={cancelEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
-                <Button size="sm" className="rounded-full" disabled={savingHeader} onClick={saveHeader}><Check className="mr-1.5 h-3.5 w-3.5" /> {savingHeader ? 'Saving...' : 'Save'}</Button>
+                <Button variant="outline" size="sm" onClick={cancelEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
+                <Button size="sm" disabled={savingHeader} onClick={saveHeader}><Check className="mr-1.5 h-3.5 w-3.5" /> {savingHeader ? 'Saving...' : 'Save'}</Button>
               </div>
             </div>
           )}

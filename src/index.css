@@ -812,3 +812,18 @@ html[data-route="login"] {
   content-visibility: auto;
   contain-intrinsic-size: auto 720px;
 }
+
+@media (pointer: coarse) {
+  :where(.tap-target) {
+    position: relative;
+  }
+  .tap-target::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}

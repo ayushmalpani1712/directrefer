@@ -172,7 +172,7 @@ export function VouchButton({ professionalId, className }: VouchButtonProps) {
       disabled={busy}
       onClick={() => void vouch()}
       className={cn(
-        'inline-flex h-11 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-4',
+        'tap-target relative inline-flex h-9 items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3.5',
         'text-sm font-medium text-primary transition-colors hover:bg-primary/15 disabled:opacity-60',
         className,
       )}

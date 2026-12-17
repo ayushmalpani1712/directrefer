@@ -155,7 +155,7 @@ export default function JobAlerts() {
         title="Job Alerts"
         description="Save searches to stay updated on new opportunities"
         actions={
-          <Button className="h-11 rounded-full md:h-10" onClick={() => setShowForm(true)}>
+          <Button onClick={() => setShowForm(true)}>
             <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" /> Create alert
           </Button>
         }
@@ -166,7 +166,7 @@ export default function JobAlerts() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-base">New Job Alert</CardTitle>
-              <Button variant="ghost" size="icon" className="h-11 w-11 md:h-9 md:w-9" aria-label="Close" onClick={() => { setShowForm(false); setTitle(''); setLocation(''); setType('') }}>
+              <Button variant="ghost" size="icon" aria-label="Close" onClick={() => { setShowForm(false); setTitle(''); setLocation(''); setType('') }}>
                 <X className="h-4 w-4" />
               </Button>
             </CardHeader>
@@ -192,10 +192,10 @@ export default function JobAlerts() {
                 </div>
               </div>
               <div className="flex gap-2">
-                <Button onClick={handleSave} disabled={loading} className="h-11 flex-1 rounded-full md:h-10 md:flex-none">
+                <Button onClick={handleSave} disabled={loading} className="flex-1 md:flex-none">
                   <Bell className="mr-1.5 h-4 w-4" /> Save Alert
                 </Button>
-                <Button variant="outline" className="h-11 rounded-full md:h-10" onClick={() => { setShowForm(false); setTitle(''); setLocation(''); setType('') }}>
+                <Button variant="outline" onClick={() => { setShowForm(false); setTitle(''); setLocation(''); setType('') }}>
                   Cancel
                 </Button>
               </div>
@@ -229,7 +229,7 @@ export default function JobAlerts() {
                       <span>Created {new Date(alert.createdAt).toLocaleDateString()}</span>
                     </div>
                   </div>
-                  <Button variant="ghost" size="icon" aria-label={`Delete alert ${alert.title}`} className="h-11 w-11 shrink-0 text-destructive hover:text-destructive md:h-9 md:w-9" onClick={() => handleDelete(alert.id)}>
+                  <Button variant="ghost" size="icon" aria-label={`Delete alert ${alert.title}`} className="shrink-0 text-destructive hover:text-destructive md:h-9 md:w-9" onClick={() => handleDelete(alert.id)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </CardContent>

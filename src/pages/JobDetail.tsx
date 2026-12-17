@@ -302,14 +302,13 @@ export default function JobDetailPage() {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="h-11 w-11 sm:h-9 sm:w-9"
                   aria-label={bookmarked ? 'Remove from saved jobs' : 'Save job'}
                   onClick={toggleBookmark}
                   disabled={bookmarkLoading}
                 >
                   {bookmarked ? <BookmarkCheck className="h-4 w-4 text-primary fill-primary" /> : <Bookmark className="h-4 w-4" />}
                 </Button>
-                <Button variant="outline" size="icon" className="h-11 w-11 sm:h-9 sm:w-9" aria-label="Share job" onClick={shareNative}>
+                <Button variant="outline" size="icon" aria-label="Share job" onClick={shareNative}>
                   {copied ? <Copy className="h-4 w-4 text-primary" /> : <Share2 className="h-4 w-4" />}
                 </Button>
               </div>

@@ -40,13 +40,12 @@ export default function ServerError() {
 
         <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
           <Button
-            className="rounded-full"
             onClick={() => window.location.reload()}
           >
             <RotateCcw className="mr-1.5 size-4" />
             Try Again
           </Button>
-          <Button variant="outline" className="rounded-full" asChild>
+          <Button variant="outline" asChild>
             <Link to="/">
               <Home className="mr-1.5 size-4" />
               Go Home
