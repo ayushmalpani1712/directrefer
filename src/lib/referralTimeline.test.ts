@@ -43,3 +43,11 @@ describe('referralTimeline', () => {
     expect(steps[0].detail).toBe('Waiting for Priya to review.')
   })
 })
+
+describe('expired referral timeline', () => {
+  it('ends an expired request on a failed Expired step', () => {
+    const steps = referralTimeline({ status: 'expired', createdAt: '2026-12-01T10:00:00Z' })
+    expect(steps.map((s) => s.key)).toEqual(['requested', 'expired'])
+    expect(steps[1]).toMatchObject({ label: 'Expired', state: 'failed' })
+  })
+})

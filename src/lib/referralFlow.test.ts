@@ -46,6 +46,7 @@ describe('database mapping', () => {
     expect(fromDb('pending', 'under_review')).toBe('under_review')
     expect(fromDb('rejected', null)).toBe('declined')
     expect(fromDb('expired', 'closed')).toBe('withdrawn')
+    expect(fromDb('expired', 'expired')).toBe('expired')
     expect(fromDb('application_submitted', 'closed')).toBe('closed')
     expect(fromDb('application_submitted', 'application_submitted')).toBe('application_submitted')
   })
@@ -55,6 +56,7 @@ describe('database mapping', () => {
     expect(toDb('under_review')).toBe('pending')
     expect(toDb('declined')).toBe('rejected')
     expect(toDb('withdrawn')).toBe('expired')
+    expect(toDb('expired')).toBe('expired')
     expect(toDb('closed')).toBe('application_submitted')
     expect(toDb('accepted')).toBe('accepted')
   })
@@ -76,5 +78,12 @@ describe('canTransition (single source for the history log)', () => {
     expect(canTransition('accepted', 'declined')).toBe(false)
     expect(canTransition('referral_submitted', 'closed')).toBe(false)
     expect(canTransition('closed', 'requested')).toBe(false)
+  })
+})
+
+describe('expired requests', () => {
+  it('allows no further actions on an expired request', () => {
+    expect(allowedActions('expired', 'requester')).toEqual([])
+    expect(allowedActions('expired', 'professional')).toEqual([])
   })
 })

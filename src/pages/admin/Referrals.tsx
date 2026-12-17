@@ -9,6 +9,7 @@ const STATUS_CHIPS = [
   ...REFERRAL_STEPS,
   { status: 'declined', label: 'Declined' },
   { status: 'withdrawn', label: 'Withdrawn' },
+  { status: 'expired', label: 'Expired' },
 ] as const
 
 export default function AdminReferrals() {

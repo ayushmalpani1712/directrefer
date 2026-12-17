@@ -31,7 +31,7 @@ export default function StudentDashboard() {
 
   const mine = useMemo(() => requests.filter((r) => r.requesterId === user?.id), [requests, user?.id])
   const stats = useMemo(() => {
-    const decided = mine.filter((r) => r.status !== 'requested' && r.status !== 'under_review' && r.status !== 'withdrawn')
+    const decided = mine.filter((r) => r.status !== 'requested' && r.status !== 'under_review' && r.status !== 'withdrawn' && r.status !== 'expired')
     const accepted = mine.filter((r) => ACCEPTED.has(r.status)).length
     return {
       total: mine.length,

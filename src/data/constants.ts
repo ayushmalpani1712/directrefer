@@ -120,7 +120,7 @@ export function avatarColor(userId: string): string {
   return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length]
 }
 
-export type ReferralStatus = 'requested' | 'under_review' | 'accepted' | 'declined' | 'withdrawn' | 'referral_submitted' | 'application_submitted' | 'closed'
+export type ReferralStatus = 'requested' | 'under_review' | 'accepted' | 'declined' | 'withdrawn' | 'expired' | 'referral_submitted' | 'application_submitted' | 'closed'
 
 export type PipelineStage = 'requested' | 'under_review' | 'accepted' | 'referral_submitted' | 'application_submitted' | 'closed'
 

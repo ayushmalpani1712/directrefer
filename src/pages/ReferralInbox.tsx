@@ -22,7 +22,7 @@ const TABS: { key: Tab; label: string; match: (s: ReferralStatus) => boolean }[]
   { key: 'new', label: 'New', match: (s) => s === 'requested' || s === 'under_review' },
   { key: 'accepted', label: 'To submit', match: (s) => s === 'accepted' },
   { key: 'referral_submitted', label: 'Submitted', match: (s) => s === 'referral_submitted' || s === 'application_submitted' },
-  { key: 'done', label: 'Closed', match: (s) => s === 'closed' || s === 'declined' || s === 'withdrawn' },
+  { key: 'done', label: 'Closed', match: (s) => s === 'closed' || s === 'declined' || s === 'withdrawn' || s === 'expired' },
   { key: 'all', label: 'All', match: () => true },
 ]
 

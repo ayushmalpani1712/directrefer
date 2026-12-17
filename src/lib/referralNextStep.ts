@@ -16,6 +16,7 @@ const REQUESTER: Partial<Record<ReferralStatus, Copy>> = {
   application_submitted: () => 'Good luck. Close this when you hear back.',
   declined: (_, c) => `Try another professional at ${c}.`,
   withdrawn: (_, c) => `Try another professional at ${c}.`,
+  expired: (_, c) => `No reply in 14 days. Try another professional at ${c}.`,
 }
 
 const PROFESSIONAL: Partial<Record<ReferralStatus, Copy>> = {
@@ -24,6 +25,7 @@ const PROFESSIONAL: Partial<Record<ReferralStatus, Copy>> = {
   accepted: (n, c) => `Submit ${n}’s referral at ${c}, then mark it submitted.`,
   referral_submitted: (n) => `Done on your side. ${cap(n)} applies next.`,
   application_submitted: (n) => `${cap(n)} applied. Nothing more to do.`,
+  expired: () => 'This request expired without a reply.',
 }
 
 function cap(s: string) {

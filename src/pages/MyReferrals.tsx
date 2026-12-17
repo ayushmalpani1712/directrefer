@@ -22,7 +22,7 @@ const TABS: { key: Tab; label: string; match: (s: ReferralStatus) => boolean }[]
   { key: 'accepted', label: 'Accepted', match: (s) => s === 'accepted' },
   { key: 'referral_submitted', label: 'Referred', match: (s) => s === 'referral_submitted' },
   { key: 'application_submitted', label: 'Applied', match: (s) => s === 'application_submitted' },
-  { key: 'ended', label: 'Closed', match: (s) => s === 'closed' || s === 'declined' || s === 'withdrawn' },
+  { key: 'ended', label: 'Closed', match: (s) => s === 'closed' || s === 'declined' || s === 'withdrawn' || s === 'expired' },
 ]
 
 export default function MyReferrals() {

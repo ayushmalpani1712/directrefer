@@ -5,7 +5,7 @@ import { statusLabel } from './statusLabels'
 import { referralNextStep, type NextStepContext } from './referralNextStep'
 
 const HAPPY: ReferralStatus[] = ['requested', 'under_review', 'accepted', 'referral_submitted', 'application_submitted', 'closed']
-const FAILED: ReferralStatus[] = ['declined', 'withdrawn']
+const FAILED: ReferralStatus[] = ['declined', 'withdrawn', 'expired']
 
 export interface TimelineInput {
   status: ReferralStatus

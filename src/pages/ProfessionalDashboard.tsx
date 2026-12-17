@@ -72,7 +72,7 @@ export default function ProfessionalDashboard() {
   const pending = inbox.filter((r) => PENDING.has(r.status))
   const toSubmit = inbox.filter((r) => r.status === 'accepted')
   const stats = useMemo(() => {
-    const decided = inbox.filter((r) => !PENDING.has(r.status) && r.status !== 'withdrawn')
+    const decided = inbox.filter((r) => !PENDING.has(r.status) && r.status !== 'withdrawn' && r.status !== 'expired')
     const accepted = inbox.filter((r) => ACCEPTED.has(r.status)).length
     return {
       accepted,

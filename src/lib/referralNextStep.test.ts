@@ -30,3 +30,13 @@ describe('referralNextStep', () => {
     expect(referralNextStep('declined', 'professional', ctx)).toBeNull()
   })
 })
+
+describe('expired request copy', () => {
+  it('tells the seeker the request timed out and what to do next', () => {
+    expect(referralNextStep('expired', 'requester', { company: 'Acme' })).toBe('No reply in 14 days. Try another professional at Acme.')
+  })
+
+  it('tells the professional the request expired', () => {
+    expect(referralNextStep('expired', 'professional')).toBe('This request expired without a reply.')
+  })
+})

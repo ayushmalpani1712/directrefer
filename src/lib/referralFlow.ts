@@ -62,7 +62,7 @@ export function fromDb(status: string, pipelineStage: string | null | undefined)
     case 'declined':
       return 'declined'
     case 'expired':
-      return 'withdrawn'
+      return pipelineStage === 'expired' ? 'expired' : 'withdrawn'
     case 'referral_submitted':
       return 'referral_submitted'
     case 'application_submitted':
@@ -81,6 +81,7 @@ const TO_DB: Record<ReferralStatus, string> = {
   accepted: 'accepted',
   declined: 'rejected',
   withdrawn: 'expired',
+  expired: 'expired',
   referral_submitted: 'referral_submitted',
   application_submitted: 'application_submitted',
   closed: 'application_submitted',

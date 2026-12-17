@@ -129,6 +129,7 @@ function mapPipelineStage(
     case 'submitted': return 'referral_submitted'
     case 'application_submitted': return 'application_submitted'
     case 'closed': return 'closed'
+    case 'expired': return 'closed'
     case 'hired': return 'closed'
     default: return 'requested'
   }
