@@ -5,6 +5,8 @@
   "redirects": [
     { "source": "/success-stories/:path*", "destination": "/", "permanent": false },
     { "source": "/success-stories", "destination": "/", "permanent": false },
+    { "source": "/guides/tech-job-referral-guide-2024", "destination": "/guides/tech-job-referral-guide", "permanent": true },
+    { "source": "/data-hub", "destination": "/", "permanent": true },
     { "source": "/(.*)", "has": [{ "type": "host", "value": "directrefer.in" }], "destination": "https://www.directrefer.in/$1", "permanent": true }
   ],
   "rewrites": [

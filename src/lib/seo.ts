@@ -33,7 +33,7 @@ const GUIDES: Record<string, string> = {
   'referral-request-best-practices': 'Referral Request Best Practices',
   'employee-referral-vs-job-boards': 'Employee Referral vs Job Boards',
   'how-to-be-a-good-professional': 'Giving Referrals That Help',
-  'tech-job-referral-guide-2024': 'Tech Job Referral Guide',
+  'tech-job-referral-guide': 'Tech Job Referral Guide',
   'referral-request-email-templates': 'Referral Request Templates',
 }
 

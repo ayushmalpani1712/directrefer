@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, useParams, useNavigate } from 'react-router'
+import { Link, Navigate, useParams, useNavigate } from 'react-router'
 import { ArrowLeft, ArrowRight, BookOpen, Clock, Users } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 
@@ -74,7 +74,7 @@ const GUIDES: Guide[] = [
     ],
   },
   {
-    slug: 'tech-job-referral-guide-2024',
+    slug: 'tech-job-referral-guide',
     title: 'Tech Job Referral Guide: Where to Focus Your Requests',
     description: 'How to choose companies, roles and timing when you ask for referrals.',
     readTime: '5 min read',
@@ -115,6 +115,8 @@ export default function GuidesPage() {
       ? `${GUIDES.find(g => g.slug === topic)?.title || 'Guide'} — DirectRefer`
       : 'Career & Referral Guides — DirectRefer'
   }, [topic])
+
+  if (topic === 'tech-job-referral-guide-2024') return <Navigate to="/guides/tech-job-referral-guide" replace />
 
   if (topic) {
     const guide = GUIDES.find(g => g.slug === topic)
