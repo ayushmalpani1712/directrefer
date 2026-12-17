@@ -138,6 +138,7 @@ export default function GuidesPage() {
             <Link to="/guides" className="text-sm text-muted-foreground hover:text-foreground">All guides</Link>
           </div>
         </header>
+        <main>
         <article className="mx-auto max-w-3xl px-4 py-12">
           <button onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/guides')} className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="h-4 w-4" /> Back to guides
@@ -160,6 +161,7 @@ export default function GuidesPage() {
             </Link>
           </div>
         </article>
+        </main>
       </div>
     )
   }
@@ -172,6 +174,7 @@ export default function GuidesPage() {
           <Link to="/login" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Sign up</Link>
         </div>
       </header>
+      <main>
       <section className="px-4 py-16 text-center">
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">Career & Referral Guides</h1>
         <p className="mt-4 text-lg text-muted-foreground">Practical advice on employee referrals, job hunting, and career growth.</p>
@@ -195,6 +198,7 @@ export default function GuidesPage() {
           </div>
         ))}
       </section>
+      </main>
     </div>
   )
 }
