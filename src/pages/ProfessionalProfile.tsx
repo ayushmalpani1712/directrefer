@@ -111,7 +111,7 @@ export default function ProfessionalProfile() {
   const [showPositionInput, setShowPositionInput] = useState(false)
   const [newSkill, setNewSkill] = useState('')
   const [showSkillInput, setShowSkillInput] = useState(false)
-  const [deleteConfirm, setDeleteConfirm] = useState<{ open: boolean; type: 'skill' | 'position'; value: string }>({ open: false, type: 'skill', value: '' })
+  const [deleteConfirm, setDeleteConfirm] = useState<{ open: boolean; type: 'skill' | 'position' | 'link'; value: string }>({ open: false, type: 'skill', value: '' })
   const [editingPosition, setEditingPosition] = useState<string | null>(null)
   const [editingPositionValue, setEditingPositionValue] = useState('')
   const capacityRef = useRef(ME.maxPerMonth)
@@ -579,14 +579,14 @@ export default function ProfessionalProfile() {
 
           <ProfileSection title="Links" action={!editingHeader && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit links" onClick={startHeaderEdit}><Pencil className="h-3.5 w-3.5" /></Button>}>
             <ul className="space-y-2 text-sm">
-              <li>
+              <li className="flex items-center justify-between gap-2">
                 {linkedinHref
-                  ? <a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a>
+                  ? <><a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a><button type="button" aria-label="Remove LinkedIn link" className="tap-target rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" onClick={() => setDeleteConfirm({ open: true, type: 'link', value: 'LinkedIn' })}><X className="h-3.5 w-3.5" /></button></>
                   : <button type="button" onClick={startHeaderEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
               </li>
-              <li>
+              <li className="flex items-center justify-between gap-2">
                 {githubHref
-                  ? <a href={githubHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Github className="h-4 w-4" /> GitHub</a>
+                  ? <><a href={githubHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Github className="h-4 w-4" /> GitHub</a><button type="button" aria-label="Remove GitHub link" className="tap-target rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" onClick={() => setDeleteConfirm({ open: true, type: 'link', value: 'GitHub' })}><X className="h-3.5 w-3.5" /></button></>
                   : <button type="button" onClick={startHeaderEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Github className="h-4 w-4" /> Add GitHub</button>}
               </li>
               {user?.id && (
@@ -604,12 +604,16 @@ export default function ProfessionalProfile() {
       <ConfirmDialog
         open={deleteConfirm.open}
         onOpenChange={(open) => setDeleteConfirm((prev) => ({ ...prev, open }))}
-        title={`Remove ${deleteConfirm.type === 'skill' ? 'skill' : 'position'}?`}
-        description={`This will remove "${deleteConfirm.value}" from your ${deleteConfirm.type === 'skill' ? 'skills' : 'available positions'}.`}
+        title={`Remove ${deleteConfirm.type === 'skill' ? 'skill' : deleteConfirm.type === 'link' ? 'link' : 'position'}?`}
+        description={deleteConfirm.type === 'link' ? `This will remove your ${deleteConfirm.value} link from your profile.` : `This will remove "${deleteConfirm.value}" from your ${deleteConfirm.type === 'skill' ? 'skills' : 'available positions'}.`}
         confirmLabel="Remove"
         onConfirm={() => {
           if (deleteConfirm.type === 'skill') {
             void updateProfessional(ME.id, { skills: p.skills.filter((s) => s !== deleteConfirm.value) }).then((ok) => { if (ok) toast.success('Skill removed') })
+          } else if (deleteConfirm.type === 'link') {
+            const patch = deleteConfirm.value === 'GitHub' ? { githubUrl: '' } : { linkedinUrl: '' }
+            if ('githubUrl' in patch) setGithubUrl(''); else setLinkedinUrl('')
+            void updateProfessional(ME.id, patch).then((ok) => { if (ok) toast.success('Link removed') })
           } else {
             void updateProfessional(ME.id, { openPositions: p.openPositions.filter((o) => o !== deleteConfirm.value) }).then((ok) => { if (ok) toast.success('Position removed') })
           }
