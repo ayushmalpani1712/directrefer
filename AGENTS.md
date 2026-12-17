@@ -5,8 +5,7 @@ DirectRefer is a professional referral platform built with React 19, TypeScript,
 
 ## Tech Stack
 - **Frontend:** React 19, TypeScript, Vite 7, Tailwind CSS 3, shadcn/ui
-- **State:** TanStack Query (server state), Zustand (client state), Context API (legacy)
-- **Forms:** React Hook Form + Zod
+- **State:** TanStack Query (server state), React Context (app and auth state)
 - **Routing:** React Router v7
 - **Backend:** Supabase (PostgreSQL, Auth, Storage, Edge Functions)
 - **Deployment:** Vercel (auto-deploy from `main` branch)
@@ -23,7 +22,7 @@ DirectRefer is a professional referral platform built with React 19, TypeScript,
 ## Key Files
 - `src/main.tsx` — Entry point with QueryClient provider
 - `src/App.tsx` — Route definitions
-- `src/context/AppContext.tsx` — Global state (legacy, migrating to Zustand/React Query)
+- `src/context/AppContext.tsx` — Global app state
 - `src/lib/db.ts` — Supabase CRUD helpers
 - `src/lib/v2/` — V2 modules (trust, screening, matching, state history)
 - `v2-schema/` — Database schema, migration, seed data
