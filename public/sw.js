@@ -1,7 +1,7 @@
 const BUILD = 'dr-build-__BUILD_ID__'
 const SHELL_CACHE = `dr-shell-${BUILD}`
 const ASSET_CACHE = `dr-assets-${BUILD}`
-const MEDIA_CACHE = 'dr-media-v2'
+const MEDIA_CACHE = 'dr-media-v3'
 const OFFLINE_URL = '/offline.html'
 const SHELL = [OFFLINE_URL, '/pwa-icon-192.png']
 
@@ -48,6 +48,21 @@ async function cacheFirst(request, cacheName) {
   return response
 }
 
+async function staleWhileRevalidate(event, request, cacheName) {
+  const cache = await caches.open(cacheName)
+  const cached = await cache.match(request)
+  const refresh = fetch(request).then((response) => {
+    const type = (response && response.headers.get('content-type')) || ''
+    if (response && response.ok && !type.includes('text/html')) cache.put(request, response.clone())
+    return response
+  })
+  if (cached) {
+    event.waitUntil(refresh.catch(() => {}))
+    return cached
+  }
+  return refresh
+}
+
 async function networkFirstPage(event) {
   try {
     const preloaded = await event.preloadResponse
@@ -76,7 +91,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (request.destination === 'image' || request.destination === 'font' || /\.(png|jpe?g|gif|webp|svg|ico|woff2?)$/.test(url.pathname)) {
-    event.respondWith(cacheFirst(request, MEDIA_CACHE).catch(() => new Response('', { status: 504 })))
+    event.respondWith(staleWhileRevalidate(event, request, MEDIA_CACHE).catch(() => new Response('', { status: 504 })))
   }
 })
 
