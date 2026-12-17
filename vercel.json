@@ -7,7 +7,7 @@
     { "source": "/success-stories", "destination": "/", "permanent": false },
     { "source": "/guides/tech-job-referral-guide-2024", "destination": "/guides/tech-job-referral-guide", "permanent": true },
     { "source": "/data-hub", "destination": "/", "permanent": true },
-    { "source": "/(.*)", "has": [{ "type": "host", "value": "directrefer.in" }], "destination": "https://www.directrefer.in/$1", "permanent": true }
+    { "source": "/(.*)", "has": [{"type": "host", "value": "directrefer.in"}],"destination": "https://www.directrefer.in/$1", "statusCode": 301 }
   ],
   "rewrites": [
     { "source": "/api/push/send", "destination": "/api/push?route=send" },
@@ -17,42 +17,92 @@
     { "source": "/manifest.json", "destination": "/manifest.json" },
     { "source": "/logo-emblem.webp", "destination": "/logo-emblem.webp" },
     { "source": "/pwa-icon.png", "destination": "/pwa-icon.png" },
-    { "source": "/((?!api/|assets/|ocr/|sw\\.js|sw-register\\.js|manifest\\.json|logo-emblem\\.webp|pwa-icon\\.png).*)", "destination": "/index.html" }
+    { "source": "/forbidden", "destination": "/api/status?code=403" },
+    { "source": "/server-error", "destination": "/api/status?code=500" },
+    { "source": "/(login|forgot-password|reset-password|verify-email|dashboard|messages|notifications|bookmarks|activity|analytics|settings)", "destination": "/app.html" },
+    { "source": "/auth/callback", "destination": "/app.html" },
+    { "source": "/(job-seekers|professionals|company|jobs)/([^/]+)", "destination": "/app.html" },
+    { "source": "/job-seeker(/(dashboard|profile|applications|professionals|companies|browse-jobs|request-referral|job-alerts|referrals|bookmarks|activity|analytics|help|messages|notifications|settings))?", "destination": "/app.html" },
+    { "source": "/job-seeker/(request-referral|screening|screening-results)/([^/]+)", "destination": "/app.html" },
+    { "source": "/professional(/(dashboard|profile|referrals|talent|professionals|companies|browse-jobs|activity|analytics|help|messages|notifications|settings))?", "destination": "/app.html" },
+    { "source": "/recruiter(/(dashboard|profile|jobs|talent|screening|activity|analytics|help|messages|notifications|settings))?", "destination": "/app.html" },
+    { "source": "/recruiter/screening/([^/]+)", "destination": "/app.html" },
+    { "source": "/admin(/(overview|users|approvals|moderation|acquisition|audit-log|referrals|incentives|screening|scoring|profile|activity|analytics|help|messages|notifications|settings))?", "destination": "/app.html" },
+    { "source": "/referral/(google-india|microsoft-india|amazon-india|flipkart|infosys|tcs|wipro|hcltech|tech-mahindra|reliance-jio|zomato|swiggy|razorpay|phonepe|paytm|freshworks|zoho|mindtree|persistent-systems|cognizant-india|accenture-india|goldman-sachs-india|jp-morgan-india|morgan-stanley-india|uber-india|walmart-india|atlassian-india|salesforce-india|adobe-india|nvidia-india|cisco-india|ibm-india|oracle-india|sap-india|vmware-india|databricks-india|snowflake-india|palantir-india|crowdstrike-india|mongodb-india|hashicorp-india|elastic-india|servicenow-india|workday-india|linkedin-india|bytedance-india|snap-india|spotify-india)/(software-engineer|frontend-engineer|backend-engineer|full-stack-engineer|data-engineer|data-scientist|machine-learning-engineer|devops-engineer|product-manager|product-designer|ux-designer|qa-engineer|security-engineer|cloud-engineer|solutions-architect|engineering-manager|site-reliability-engineer|mobile-engineer)(/(bangalore|hyderabad|pune|chennai|mumbai|delhi-ncr|gurgaon|noida|kolkata|ahmedabad|jaipur|kochi|thiruvananthapuram|mysore|coimbatore|chandigarh|indore|nagpur|vadodara|lucknow))?", "destination": "/app.html" }
   ],
   "headers": [
     {
       "source": "/index.html",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/app.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
       ]
     },
     {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/ocr/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=604800" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
       ]
     },
     {
       "source": "/sw.js",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
       ]
     },
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
-        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains; preload" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://www.directrefer.in https://accounts.google.com https://*.googleusercontent.com https://ecdqnysmosxmojhvxbdu.supabase.co data: blob:; media-src 'self' https://ecdqnysmosxmojhvxbdu.supabase.co blob:; connect-src 'self' https://ecdqnysmosxmojhvxbdu.supabase.co wss://ecdqnysmosxmojhvxbdu.supabase.co https://accounts.google.com https://fonts.gstatic.com https://api.pwnedpasswords.com; frame-src 'self' blob: https://accounts.google.com https://ecdqnysmosxmojhvxbdu.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://www.directrefer.in https://accounts.google.com https://*.googleusercontent.com https://ecdqnysmosxmojhvxbdu.supabase.co data: blob:; media-src 'self' https://ecdqnysmosxmojhvxbdu.supabase.co blob:; connect-src 'self' https://ecdqnysmosxmojhvxbdu.supabase.co wss://ecdqnysmosxmojhvxbdu.supabase.co https://accounts.google.com https://fonts.gstatic.com https://api.pwnedpasswords.com; frame-src 'self' blob: https://accounts.google.com https://ecdqnysmosxmojhvxbdu.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+        }
       ]
     }
   ]

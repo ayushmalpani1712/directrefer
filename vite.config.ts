@@ -1,10 +1,11 @@
 /// <reference types="vitest/config" />
 import path from "path"
 import react from "@vitejs/plugin-react"
-import { defineConfig, loadEnv, type Plugin } from "vite"
+import { build, defineConfig, loadEnv, type Plugin } from "vite"
+import { pathToFileURL } from "url"
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, createReadStream } from "fs"
-import { buildSitemap, sitemapEntries, type ProfileRow } from "./src/lib/sitemap"
-import { pageHtml, staticPages } from "./src/lib/staticMeta"
+import { buildSitemap, sitemapEntries } from "./src/lib/sitemap"
+import { appShellHtml, NOT_FOUND_PAGE, NO_LIVE_DATA, pageHtml, staticPages, type LiveData } from "./src/lib/staticMeta"
 
 function serviceWorkerBuildId(): Plugin {
   let outDir = "dist"
@@ -61,67 +62,86 @@ function ocrAssets(): Plugin {
 }
 
 // https://vite.dev/config/
-async function fetchPublicProfessionals(url: string, key: string): Promise<ProfileRow[]> {
+async function fetchLiveData(url: string, key: string): Promise<LiveData> {
   const headers = { apikey: key, Authorization: `Bearer ${key}` }
-  const get = async <T,>(path: string): Promise<T> => {
-    const res = await fetch(`${url}/rest/v1/${path}`, { headers, signal: AbortSignal.timeout(8000) })
-    if (!res.ok) throw new Error(`${res.status} ${path.split("?")[0]}`)
+  const get = async <T,>(query: string): Promise<T> => {
+    const res = await fetch(`${url}/rest/v1/${query}`, { headers, signal: AbortSignal.timeout(8000) })
+    if (!res.ok) throw new Error(`${res.status} ${query.split("?")[0]}`)
     return (await res.json()) as T
   }
-  const pros = await get<{ user_id: string }[]>("profiles_professional?select=user_id&show_on_find=eq.true")
-  if (pros.length === 0) return []
-  const ids = pros.map((p) => p.user_id).join(",")
-  return get<ProfileRow[]>(`public_profiles?select=id,slug,full_name&id=in.(${ids})`)
+  const [pros, users, jobs] = await Promise.all([
+    get<LiveData["pros"]>("professional_public_profiles?select=user_id,company_name,open_for_referrals&company_name=not.is.null"),
+    get<LiveData["users"]>("public_profiles?select=id,verified,professional_verified,work_email_verified"),
+    get<LiveData["jobs"]>("public_jobs?select=id,title,department,location,type,description,posted_at&status=eq.active&order=posted_at.desc&limit=100"),
+  ])
+  return { pros, users, jobs, loaded: true }
 }
 
-function sitemap(mode: string): Plugin {
+const SSR_STUBS: Record<string, string> = {
+  "@/context/AppContext": "src/prerender/AppContext.stub.tsx",
+  "@/context/AuthContext": "src/prerender/AuthContext.stub.tsx",
+  "@/lib/supabase": "src/prerender/supabase.stub.ts",
+  "@/components/ui/accordion": "src/prerender/accordion.stub.tsx",
+}
+
+function staticSite(mode: string): Plugin {
   let outDir = "dist"
+  let root = process.cwd()
   return {
-    name: "sitemap",
+    name: "static-site",
     apply: "build",
     configResolved(config) {
+      root = config.root
       outDir = path.resolve(config.root, config.build.outDir)
     },
     async closeBundle() {
-      const env = loadEnv(mode, process.cwd(), "VITE_")
-      let profiles: ProfileRow[] = []
+      const env = loadEnv(mode, root, "VITE_")
+      let live = NO_LIVE_DATA
       if (env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY) {
         try {
-          profiles = await fetchPublicProfessionals(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY)
+          live = await fetchLiveData(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY)
         } catch (err) {
-          this.warn(`sitemap: profiles skipped (${err instanceof Error ? err.message : String(err)})`)
+          this.warn(`static-site: live counts skipped (${err instanceof Error ? err.message : String(err)})`)
         }
       }
-      const entries = sitemapEntries(profiles)
-      writeFileSync(path.join(outDir, "sitemap.xml"), buildSitemap(entries, "https://www.directrefer.in"))
-      this.info?.(`sitemap: ${entries.length} URLs`)
-    },
-  }
-}
 
-function pageMeta(): Plugin {
-  let outDir = "dist"
-  return {
-    name: "page-meta",
-    apply: "build",
-    configResolved(config) {
-      outDir = path.resolve(config.root, config.build.outDir)
-    },
-    closeBundle() {
-      const html = readFileSync(path.join(outDir, "index.html"), "utf8")
-      const pages = staticPages()
+      const ssrDir = path.resolve(root, "node_modules/.prerender")
+      await build({
+        configFile: false,
+        root,
+        mode,
+        logLevel: "warn",
+        plugins: [react()],
+        resolve: {
+          alias: [
+            ...Object.entries(SSR_STUBS).map(([find, file]) => ({ find, replacement: path.resolve(root, file) })),
+            { find: "@", replacement: path.resolve(root, "src") },
+          ],
+        },
+        build: { ssr: path.resolve(root, "src/prerender/entry.tsx"), outDir: ssrDir, emptyOutDir: true, copyPublicDir: false },
+      })
+      const entry = (await import(`${pathToFileURL(path.join(ssrDir, "entry.js")).href}?t=${Date.now()}`)) as { render: (path: string, data?: unknown) => string }
+
+      const shell = readFileSync(path.join(outDir, "index.html"), "utf8")
+      const pages = staticPages(live)
       for (const page of pages) {
         const target = path.join(outDir, page.file)
         mkdirSync(path.dirname(target), { recursive: true })
-        writeFileSync(target, pageHtml(html, page))
+        writeFileSync(target, pageHtml(shell, { ...page, body: entry.render(page.path, page.data) }))
       }
-      this.info?.(`page-meta: ${pages.length} pages`)
+      const bare = appShellHtml(shell)
+      writeFileSync(path.join(outDir, "app.html"), bare)
+      writeFileSync(path.join(outDir, "404.html"), pageHtml(bare, { ...NOT_FOUND_PAGE, body: entry.render("/page-not-found") }))
+
+      const entries = sitemapEntries(pages)
+      writeFileSync(path.join(outDir, "sitemap.xml"), buildSitemap(entries, "https://www.directrefer.in"))
+      this.info?.(`static-site: ${pages.length} pages, ${entries.length} in sitemap, live counts ${live.loaded ? "loaded" : "not loaded"}`)
     },
   }
 }
 
 export default defineConfig(({ mode }) => {
-  const plugins = [react(), serviceWorkerBuildId(), sitemap(mode), pageMeta(), ocrAssets()]
+  const plugins = [react(), serviceWorkerBuildId(), staticSite(mode), ocrAssets()]
 
   return {
     plugins,

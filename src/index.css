@@ -827,3 +827,20 @@ html[data-route="login"] {
     transform: translate(-50%, -50%);
   }
 }
+
+#prerender ~ #root {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.no-prerender #prerender {
+  display: none;
+}
+
+#prerender [style*="opacity:0"] {
+  opacity: 1 !important;
+  transform: none !important;
+}

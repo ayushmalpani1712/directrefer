@@ -18,10 +18,12 @@ import { PROFESSIONAL_PUBLIC_VIEW, PUBLIC_JOBS_VIEW } from '@/lib/publicColumns'
 import { SocialShareButtons } from '@/components/SocialShareButtons'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
+import { initialData } from '@/lib/initialData'
 import { cn } from '@/lib/utils'
 import { findMatchesForJobSeeker, storeMatches } from '@/lib/v2/matching'
 
 const RJ_DEFAULTS = { q: '', type: 'all' }
+const MIN_SHOWN_COUNT = 10
 
 interface JobRow {
   id: string
@@ -149,7 +151,7 @@ export default function ReferralJobs() {
 
   const [jobs, setJobs] = useState<JobRow[]>([])
   const [referrers, setReferrers] = useState<ReferrerRow[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => !initialData()?.jobsLoaded)
   const { filters: f, setFilters, resetFilters, activeCount } = useUrlFilters(RJ_DEFAULTS)
   const q = f.q
   const setQ = (v: string) => setFilters({ q: v })
@@ -297,6 +299,7 @@ export default function ReferralJobs() {
     active: typeFilter === t.toLowerCase(),
     onToggle: () => setTypeFilter(typeFilter === t.toLowerCase() ? 'all' : t),
   }))
+  const openProfessionals = referrers.filter((r) => r.open_for_referrals).length
   const withProfessional = filtered.filter((j) => j.hasReferrer).length
   const { visible, more, showMore, remaining } = useProgressive(filtered, 20, JSON.stringify(f))
 
@@ -311,7 +314,7 @@ export default function ReferralJobs() {
       </button>
       <PageHeader
         title="Referral jobs"
-        description="Open roles at companies where a verified professional can refer you."
+        description="Open roles posted by recruiters, marked when a verified professional can refer you."
       />
 
       <FilterBar
@@ -335,8 +338,13 @@ export default function ReferralJobs() {
         <EmptyState
           icon={Briefcase}
           title={activeCount > 0 ? 'No roles match these filters' : 'No open roles right now'}
-          description={activeCount > 0 ? 'Try fewer filters or a broader search.' : 'New roles appear here as recruiters post them.'}
-          action={activeCount > 0 ? <Button variant="secondary" size="sm" onClick={resetFilters}>Clear filters</Button> : undefined}
+          description={activeCount > 0 ? 'Try fewer filters or a broader search.' : `You do not need an open role to ask for a referral. ${openProfessionals >= MIN_SHOWN_COUNT ? `${openProfessionals} verified professionals are open to referrals now.` : 'Choose a company, or find a professional who is open to referrals.'}`}
+          action={activeCount > 0 ? <Button variant="secondary" size="sm" onClick={resetFilters}>Clear filters</Button> : (
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button size="sm" asChild><Link to={user ? '/dashboard' : '/login'}>Find a professional</Link></Button>
+              <Button variant="secondary" size="sm" asChild><Link to="/referral">Browse companies</Link></Button>
+            </div>
+          )}
         />
       ) : (
         <>

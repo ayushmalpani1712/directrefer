@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="DirectRefer — request referrals from professionals at the companies you want to join. Find the right opportunity and track your referral pipeline." />
+    <meta name="description" content="Find the right opportunity and request a referral from a professional at the company you want to join. Track every request instead of cold-applying." />
     <meta name="theme-color" content="#0A0A0F" />
     <meta name="robots" content="index, follow" />
     <meta name="color-scheme" content="light dark" />
@@ -40,49 +40,61 @@
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Direct Refer — Get Referred by Verified Professionals" />
-    <meta property="og:description" content="Find the right opportunity and request a referral from a professional at the company you want to join. Track your referral pipeline instead of cold-applying." />
-    <meta property="og:url" content="https://www.directrefer.in" />
+    <meta property="og:title" content="DirectRefer: Get Referred by Verified Professionals" />
+    <meta property="og:description" content="Find the right opportunity and request a referral from a professional at the company you want to join. Track every request instead of cold-applying." />
+    <meta property="og:url" content="https://www.directrefer.in/" />
     <meta property="og:image" content="https://www.directrefer.in/og-image.png" />
-    <meta property="og:site_name" content="Direct Refer" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="DirectRefer" />
     <meta property="og:locale" content="en_IN" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Direct Refer — Get Referred by Verified Professionals" />
-    <meta name="twitter:description" content="Find the right opportunity and request a referral from a professional at the company you want to join." />
+    <meta name="twitter:title" content="DirectRefer: Get Referred by Verified Professionals" />
+    <meta name="twitter:description" content="Find the right opportunity and request a referral from a professional at the company you want to join. Track every request instead of cold-applying." />
     <meta name="twitter:image" content="https://www.directrefer.in/og-image.png" />
 
     <!-- Canonical -->
-    <link rel="canonical" href="https://www.directrefer.in" />
+    <link rel="canonical" href="https://www.directrefer.in/" />
 
-    <title>Direct Refer — Get Referred by Verified Professionals</title>
+    <title>DirectRefer: Get Referred by Verified Professionals</title>
 
     <!-- Structured Data -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Direct Refer",
-      "url": "https://www.directrefer.in",
-      "description": "Find the right opportunity and request a referral from a professional at the company you want to join.",
-      "applicationCategory": "BusinessApplication",
-      "operatingSystem": "Web",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "INR"
-      },
-      "creator": {
-        "@type": "Organization",
-        "name": "DirectRefer",
-        "url": "https://www.directrefer.in"
-      }
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.directrefer.in/#organization",
+          "name": "DirectRefer",
+          "url": "https://www.directrefer.in/",
+          "logo": "https://www.directrefer.in/pwa-icon.png",
+          "sameAs": ["https://linkedin.com/in/direct-refer"],
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "email": "support@directrefer.in",
+            "areaServed": "IN",
+            "availableLanguage": "en"
+          }
+        },
+        {
+          "@type": "WebApplication",
+          "name": "DirectRefer",
+          "url": "https://www.directrefer.in/",
+          "description": "Find the right opportunity and request a referral from a professional at the company you want to join.",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web",
+          "publisher": { "@id": "https://www.directrefer.in/#organization" }
+        }
+      ]
     }
     </script>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run Direct Refer.</noscript>
+    <noscript>Turn on JavaScript to sign in and send referral requests on DirectRefer.</noscript>
     <div id="root" style="overflow-x: hidden;"></div>
     <script src="/sw-register.js"></script>
     <script type="module" src="/src/main.tsx"></script>

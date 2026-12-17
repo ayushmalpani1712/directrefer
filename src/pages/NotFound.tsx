@@ -1,13 +1,19 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'framer-motion'
 import { Compass, Home, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { applyHead } from '@/lib/applyHead'
 import { useApp } from '@/context/AppContext'
 import { ROLE_ROUTE, RECRUITER_VISIBLE } from '@/data/constants'
 
 export default function NotFound({ standalone = false }: { standalone?: boolean }) {
   const { role, viewingAs } = useApp()
   const base = ROLE_ROUTE[role === 'admin' ? viewingAs : role]
+
+  useEffect(() => {
+    applyHead({ title: 'Page not found | DirectRefer', description: 'This page does not exist or has moved.', robots: 'noindex, follow', pathname: window.location.pathname })
+  }, [])
 
   const Wrapper = standalone ? 'main' : 'div'
   return (

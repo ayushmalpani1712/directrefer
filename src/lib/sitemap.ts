@@ -1,10 +1,10 @@
-import { PUBLIC_ROUTES } from './seo'
-import { COMPANIES } from '../data/referral-seo'
+import type { StaticPage } from './staticMeta'
 
 export interface SitemapEntry {
   path: string
   priority: string
   changefreq: 'daily' | 'weekly' | 'monthly' | 'yearly'
+  lastmod?: string
 }
 
 export interface ProfileRow {
@@ -25,7 +25,7 @@ function priorityFor(path: string): Pick<SitemapEntry, 'priority' | 'changefreq'
   return { priority: '0.6', changefreq: 'monthly' }
 }
 
-export function sitemapEntries(profiles: ProfileRow[]): SitemapEntry[] {
+export function sitemapEntries(pages: StaticPage[], profiles: ProfileRow[] = []): SitemapEntry[] {
   const seen = new Set<string>()
   const out: SitemapEntry[] = []
   const add = (entry: SitemapEntry) => {
@@ -33,8 +33,10 @@ export function sitemapEntries(profiles: ProfileRow[]): SitemapEntry[] {
     seen.add(entry.path)
     out.push(entry)
   }
-  for (const path of PUBLIC_ROUTES) add({ path, ...priorityFor(path) })
-  for (const c of COMPANIES) add({ path: `/referral/${c.slug}`, priority: '0.6', changefreq: 'monthly' })
+  for (const page of pages) {
+    if (page.robots?.includes('noindex')) continue
+    add({ path: page.path, ...priorityFor(page.path), lastmod: page.lastmod })
+  }
   for (const p of profiles) {
     if (isTestAccount(p.full_name)) continue
     const id = p.slug || p.id
@@ -48,6 +50,6 @@ function esc(s: string): string {
 }
 
 export function buildSitemap(entries: SitemapEntry[], baseUrl: string): string {
-  const urls = entries.map((e) => `  <url>\n    <loc>${esc(baseUrl + e.path)}</loc>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`)
+  const urls = entries.map((e) => `  <url>\n    <loc>${esc(baseUrl + e.path)}</loc>${e.lastmod ? `\n    <lastmod>${esc(e.lastmod)}</lastmod>` : ''}\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`)
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
 }

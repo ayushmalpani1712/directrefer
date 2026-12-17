@@ -16,7 +16,8 @@ describe('routeMeta', () => {
   })
 
   it('covers dynamic public pages', () => {
-    expect(routeMeta('/guides/how-to-ask-for-a-referral').noindex).toBe(false)
+    expect(routeMeta('/guides/how-to-get-a-referral').noindex).toBe(false)
+    expect(routeMeta('/guides/zz-nope').noindex).toBe(true)
     expect(routeMeta('/referral/google').title).toMatch(/google/i)
     expect(routeMeta('/referral/google/software-engineer').title).toMatch(/software engineer/i)
   })

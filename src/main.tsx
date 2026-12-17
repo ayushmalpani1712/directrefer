@@ -20,6 +20,7 @@ import { reportWebVitals } from '@/lib/vitals'
 import { captureInstallPrompt } from '@/lib/install'
 import { markRoute } from '@/lib/routeAttr'
 import { createGlobalErrorReporter } from '@/lib/globalErrors'
+import { releasePrerender } from '@/lib/prerenderSwap'
 
 captureInstallPrompt()
 
@@ -57,6 +58,7 @@ const queryClient = new QueryClient({
 
 // ── Render ──────────────────────────────────────────────────
 markRoute(window.location.pathname)
+releasePrerender()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

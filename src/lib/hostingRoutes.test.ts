@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest'
+import { staticPages } from './staticMeta'
+import { COMPANIES, LOCATIONS, ROLES } from '../data/referral-seo'
+import rawConfig from '../../vercel.json?raw'
+import app from '../App.tsx?raw'
+import robots from '../../public/robots.txt?raw'
+
+interface Rule { source: string; destination: string; statusCode?: number; permanent?: boolean; has?: unknown }
+interface Header { source: string; headers: { key: string; value: string }[] }
+
+const config = JSON.parse(rawConfig) as { redirects: Rule[]; rewrites: Rule[]; headers: Header[] }
+
+const prerendered = new Set(staticPages().map((p) => p.path))
+const rules = [...config.redirects.filter((r) => !r.has), ...config.rewrites].map((r) => ({ ...r, re: new RegExp(`^${r.source.replace(/:path\*/g, '.*')}$`) }))
+const target = (path: string) => (prerendered.has(path) ? 'file' : rules.find((r) => r.re.test(path))?.destination)
+const sample = (path: string) => path.replace(/:\w+/g, 'abc-123')
+
+function appRoutes(): string[] {
+  const out: string[] = []
+  const admin = app.slice(app.indexOf('<Route path="/admin"'))
+  const block = admin.slice(0, admin.indexOf('\n                  </Route>'))
+  for (const m of app.matchAll(/<Route path="(\/[^"]*)"/g)) out.push(m[1])
+  for (const m of block.matchAll(/<Route path="([a-z][^"]*)"/g)) out.push(`/admin/${m[1]}`)
+  return out
+}
+
+describe('hosting routes', () => {
+  const routes = appRoutes()
+
+  it('finds the routes in App.tsx', () => {
+    expect(routes.length).toBeGreaterThan(90)
+    expect(routes).toContain('/admin/audit-log')
+    expect(routes).toContain('/job-seeker/request-referral/:id')
+  })
+
+  it('serves every page the app knows, so a refresh or a shared link never hits the 404 page', () => {
+    const missing = routes
+      .filter((r) => !r.startsWith('/referral/') && !r.startsWith('/guides/'))
+      .filter((r) => !target(sample(r)))
+    expect(missing).toEqual([])
+  })
+
+  it('serves every company, role and location address', () => {
+    for (const c of COMPANIES) {
+      expect(target(`/referral/${c.slug}`), c.slug).toBe('file')
+      expect(target(`/referral/${c.slug}/${ROLES[0].slug}`), c.slug).toBe('/app.html')
+    }
+    for (const r of ROLES) expect(target(`/referral/${COMPANIES[0].slug}/${r.slug}`), r.slug).toBe('/app.html')
+    for (const l of LOCATIONS) expect(target(`/referral/${COMPANIES[0].slug}/${ROLES[0].slug}/${l.slug}`), l.slug).toBe('/app.html')
+  })
+
+  it('leaves addresses that match no route to the 404 page', () => {
+    for (const path of ['/zz-not-a-page', '/admin/zz', '/job-seeker/zz', '/referral/zz-not-a-company', '/referral/google-india/zz', '/guides/zz', '/login/zz', '/wp-admin', '/.env']) {
+      expect(target(path), path).toBeUndefined()
+    }
+  })
+
+  it('answers the access-denied and error pages with their real status codes', () => {
+    expect(target('/forbidden')).toBe('/api/status?code=403')
+    expect(target('/server-error')).toBe('/api/status?code=500')
+  })
+
+  it('sends the bare domain to www with a single 301', () => {
+    const host = config.redirects.find((r) => r.has)
+    expect(host).toMatchObject({ source: '/(.*)', destination: 'https://www.directrefer.in/$1', statusCode: 301 })
+    expect(host?.permanent).toBeUndefined()
+  })
+
+  it('keeps the security headers on every response', () => {
+    const all = Object.fromEntries((config.headers.find((h) => h.source === '/(.*)')?.headers ?? []).map((h) => [h.key, h.value]))
+    expect(all['Strict-Transport-Security']).toBe('max-age=63072000; includeSubDomains; preload')
+    expect(all['X-Content-Type-Options']).toBe('nosniff')
+    expect(all['X-Frame-Options']).toBe('DENY')
+    expect(all['Referrer-Policy']).toBe('strict-origin-when-cross-origin')
+    expect(all['Permissions-Policy']).toBe('camera=(), microphone=(), geolocation=()')
+    expect(all['Content-Security-Policy']).toContain("frame-ancestors 'none'")
+    expect(all['Content-Security-Policy']).toContain("script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com;")
+    expect(all['Content-Security-Policy']).not.toContain("'unsafe-eval'")
+  })
+
+  it('keeps the robots.txt disallow list as it was', () => {
+    const disallowed = robots.split(/\r?\n/).filter((l: string) => l.startsWith('Disallow:')).map((l: string) => l.slice(9).trim())
+    expect(disallowed).toEqual(BASELINE_DISALLOW)
+  })
+})
+
+const BASELINE_DISALLOW = ['/admin', '/settings', '/auth', '/login', '/signup', '/verify-email', '/forgot-password', '/reset-password', '/job-seeker/', '/professional/', '/recruiter/', '/dashboard', '/messages', '/notifications', '/analytics', '/activity', '/bookmarks', '/forbidden', '/server-error']

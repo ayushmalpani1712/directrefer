@@ -4,6 +4,7 @@ import { useApp } from '@/context/AppContext'
 import { supabase } from '@/lib/supabase'
 import { routeMeta } from '@/lib/seo'
 import { markRoute } from '@/lib/routeAttr'
+import { applyHead, SITE_NAME } from '@/lib/applyHead'
 
 const APP_TITLES: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -25,10 +26,6 @@ const APP_TITLES: Record<string, string> = {
   '/forgot-password': 'Forgot Password',
 }
 
-const SITE_NAME = 'Direct Refer'
-const OG_IMAGE = 'https://www.directrefer.in/og-image.png'
-const BASE_URL = 'https://www.directrefer.in'
-
 export function HeadManager() {
   const { pathname } = useLocation()
   const { visibleProfessionals = [] } = useApp()
@@ -48,7 +45,7 @@ export function HeadManager() {
     const q = supabase.from('public_profiles').select('full_name')
     void (UUID_RE.test(param) ? q.eq('id', param) : q.eq('slug', param)).maybeSingle().then(({ data }) => {
       if (!alive || !data?.full_name) return
-      setPersonMeta({ title: `${data.full_name} — Professional`, description: `${data.full_name} is a professional on Direct Refer. See their role, skills and whether they are open to referral requests.`.slice(0, 160) })
+      setPersonMeta({ title: `${data.full_name}, Professional`, description: `${data.full_name} is a professional on DirectRefer. See their role, skills and whether they are open to referral requests.`.slice(0, 160) })
     })
     return () => { alive = false }
   }, [pathname])
@@ -83,7 +80,7 @@ export function HeadManager() {
           const dept = profile.hiring_department || 'Technology'
           const desc = profile.company_description
             ? profile.company_description.slice(0, 160)
-            : `View ${name}'s open positions, benefits, and referral opportunities on Direct Refer.`
+            : `View ${name}'s open positions, benefits, and referral opportunities on DirectRefer.`
           setCompanyMeta({
             title: `${name} — ${dept} | Careers & Referrals`,
             description: desc,
@@ -101,7 +98,7 @@ export function HeadManager() {
     if (proMatch) {
       const param = proMatch[1]
       const pro = visibleProfessionals.find((p) => p.id === param || p.slug === param)
-      if (pro) return { title: `${pro.name} — ${pro.designation} at ${pro.company}`, description: `${pro.name} is a ${pro.designation} at ${pro.company} on Direct Refer. See their skills and whether they are open to referral requests.`.slice(0, 160) }
+      if (pro) return { title: `${pro.name} — ${pro.designation} at ${pro.company}`, description: `${pro.name} is a ${pro.designation} at ${pro.company} on DirectRefer. See their skills and whether they are open to referral requests.`.slice(0, 160) }
       if (personMeta) return personMeta
     }
     const companyMatch = pathname.match(/^\/company\/(.+)$/)
@@ -113,54 +110,10 @@ export function HeadManager() {
   const appTitle = APP_TITLES[pathname]
   const meta = dynamicMeta || (appTitle ? { title: appTitle, description: base.description } : base)
   const fullTitle = pathname === '/' ? meta.title : `${meta.title} | ${SITE_NAME}`
-  const robotsValue = base.noindex ? 'noindex, nofollow' : 'index, follow'
+  const robotsValue = !base.noindex ? 'index, follow' : /^\/referral\//.test(pathname) ? 'noindex, follow' : 'noindex, nofollow'
 
   useEffect(() => {
-    document.title = fullTitle
-
-    const setMeta = (name: string, content: string) => {
-      let el = document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement | null
-      if (!el) {
-        el = document.createElement('meta')
-        el.setAttribute('name', name)
-        document.head.appendChild(el)
-      }
-      el.setAttribute('content', content)
-    }
-
-    const setProperty = (prop: string, content: string) => {
-      let el = document.querySelector(`meta[property="${prop}"]`) as HTMLMetaElement | null
-      if (!el) {
-        el = document.createElement('meta')
-        el.setAttribute('property', prop)
-        document.head.appendChild(el)
-      }
-      el.setAttribute('content', content)
-    }
-
-    setMeta('description', meta.description)
-    setMeta('robots', robotsValue)
-    setMeta('theme-color', '#0A0A0F')
-
-    setProperty('og:title', fullTitle)
-    setProperty('og:description', meta.description)
-    setProperty('og:type', 'website')
-    setProperty('og:url', `${BASE_URL}${pathname}`)
-    setProperty('og:image', OG_IMAGE)
-    setProperty('og:site_name', SITE_NAME)
-
-    setMeta('twitter:card', 'summary_large_image')
-    setMeta('twitter:title', fullTitle)
-    setMeta('twitter:description', meta.description)
-    setMeta('twitter:image', OG_IMAGE)
-
-    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null
-    if (!canonical) {
-      canonical = document.createElement('link')
-      canonical.setAttribute('rel', 'canonical')
-      document.head.appendChild(canonical)
-    }
-    canonical.setAttribute('href', `${BASE_URL}${pathname}`)
+    applyHead({ title: fullTitle, description: meta.description, robots: robotsValue, pathname })
   }, [pathname, fullTitle, meta.description, robotsValue])
 
   return null

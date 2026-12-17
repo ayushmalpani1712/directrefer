@@ -5,21 +5,21 @@ export interface RouteMeta {
 }
 
 export const DEFAULT_META: RouteMeta = {
-  title: 'Direct Refer',
+  title: 'DirectRefer',
   description: 'Ask professionals at the companies you want to join for a referral, and track every request from sent to applied.',
   noindex: false,
 }
 
 const STATIC: Record<string, { title: string; description: string }> = {
-  '/': { title: 'Direct Refer — Get Referred by Verified Professionals', description: 'Find the right opportunity and request a referral from a professional at the company you want to join. Track your referral pipeline instead of cold-applying.' },
+  '/': { title: 'DirectRefer: Get Referred by Verified Professionals', description: 'Find the right opportunity and request a referral from a professional at the company you want to join. Track every request instead of cold-applying.' },
   '/login': { title: 'Sign In', description: 'Sign in to your Direct Refer account. Access referrals, messaging, and analytics.' },
-  '/about': { title: 'About Us', description: 'Learn about Direct Refer — our mission to make job referrals accessible, fair, and transparent for everyone.' },
-  '/contact': { title: 'Contact Us', description: 'Get in touch with the Direct Refer team for support, partnerships, or feedback.' },
-  '/help': { title: 'Help & Support', description: 'Answers, guides, and support for using Direct Refer.' },
-  '/privacy': { title: 'Privacy Policy', description: 'How Direct Refer collects, uses, and protects your personal information. Read our privacy practices.' },
-  '/terms': { title: 'Terms of Service', description: 'The rules and guidelines governing your use of the Direct Refer platform.' },
-  '/cookies': { title: 'Cookie Policy', description: 'How Direct Refer uses cookies to provide and improve our service.' },
-  '/referral-jobs': { title: 'Referral Jobs', description: 'Browse open roles where a verified professional can refer you. Filter by company, role and location, then request a referral instead of cold-applying.' },
+  '/about': { title: 'About Us', description: 'DirectRefer helps job seekers ask professionals for referrals. Read why we built it, how it works and who is behind it.' },
+  '/contact': { title: 'Contact Us', description: 'Get in touch with the DirectRefer team for support, partnerships, or feedback.' },
+  '/help': { title: 'Help & Support', description: 'Answers about referral requests, verification, limits, privacy and deleting your account, and how to reach DirectRefer support.' },
+  '/privacy': { title: 'Privacy Policy', description: 'How DirectRefer collects, uses, stores and deletes your personal data, including ID documents, and how to use your rights.' },
+  '/terms': { title: 'Terms of Service', description: 'The rules for using DirectRefer: who can join, acceptable use, how referrals work, account termination and governing law.' },
+  '/cookies': { title: 'Cookie Policy', description: 'Every cookie and browser storage item DirectRefer uses, what each one is for, and how long it stays on your device.' },
+  '/referral-jobs': { title: 'Referral Jobs', description: 'Open roles posted by recruiters, marked when a verified professional can refer you. Filter by role or company and request a referral.' },
   '/guides': { title: 'Referral Guides', description: 'Practical guides on asking for referrals, writing requests professionals answer, and giving referrals that help.' },
   '/for/freshers': { title: 'Referrals for Freshers', description: 'Fresh graduates: ask professionals at the companies you want to join for a referral, and track every request in one place.' },
   '/for/mba-students': { title: 'Referrals for MBA Students', description: 'MBA students: ask professionals in consulting, product and finance for referrals, and follow each request from sent to applied.' },
@@ -28,13 +28,13 @@ const STATIC: Record<string, { title: string; description: string }> = {
   '/referral': { title: 'Ask for a Referral by Company', description: 'Pick a company and role, find professionals there who are open to referrals, and send a short request.' },
 }
 
-const GUIDES: Record<string, string> = {
-  'how-to-get-a-referral': 'How to Get an Employee Referral',
-  'referral-request-best-practices': 'Referral Request Best Practices',
-  'employee-referral-vs-job-boards': 'Employee Referral vs Job Boards',
-  'how-to-be-a-good-professional': 'Giving Referrals That Help',
-  'tech-job-referral-guide': 'Tech Job Referral Guide',
-  'referral-request-email-templates': 'Referral Request Templates',
+const GUIDES: Record<string, { title: string; description: string }> = {
+  'how-to-get-a-referral': { title: 'How to Get an Employee Referral', description: 'Choose the role, prepare your profile, find the right person and write a request they can answer in a minute. Includes a one-week plan.' },
+  'referral-request-best-practices': { title: 'Referral Request Best Practices', description: 'What professionals look for in a referral request, with before and after examples and a checklist to use before you press send.' },
+  'employee-referral-vs-job-boards': { title: 'Employee Referral vs Job Boards', description: 'What changes when someone refers you, when a job board is the better choice, and a weekly routine that uses both.' },
+  'how-to-be-a-good-professional': { title: 'Giving Referrals That Help', description: 'For professionals: how to decide whom to refer, say no kindly, write a useful referral note and protect your time.' },
+  'tech-job-referral-guide': { title: 'Tech Job Referral Guide', description: 'Build a company list, match the role to your evidence, choose the right person and time, and learn from your results.' },
+  'referral-request-email-templates': { title: 'Referral Request Templates', description: 'Five referral request templates with filled-in examples, plus subject lines, follow-ups and thank-you messages.' },
 }
 
 export const PUBLIC_ROUTES = [
@@ -60,8 +60,8 @@ export function routeMeta(pathname: string): RouteMeta {
 
   const guide = path.match(/^\/guides\/([^/]+)$/)
   if (guide) {
-    const name = GUIDES[guide[1]] ?? words(guide[1])
-    return { title: name, description: `${name}: a practical DirectRefer guide to asking for, writing and giving employee referrals.`, noindex: false }
+    const known = GUIDES[guide[1]]
+    return known ? { ...known, noindex: false } : { title: 'Guide not found', description: DEFAULT_META.description, noindex: true }
   }
 
   const ref = path.match(/^\/referral\/([^/]+)(?:\/([^/]+))?(?:\/([^/]+))?$/)
@@ -69,8 +69,8 @@ export function routeMeta(pathname: string): RouteMeta {
     const company = words(ref[1])
     const role = ref[2] ? words(ref[2]) : ''
     const place = ref[3] ? words(ref[3]) : ''
-    const title = `${company} Referral${role ? ` for ${role}` : ''}${place ? ` in ${place}` : ''}`
-    return { title, description: `Looking for a referral at ${company}${role ? ` as ${role}` : ''}? Find professionals there on DirectRefer and send a short request.`.slice(0, 160), noindex: false }
+    const title = `Get Referred at ${company}${role ? ` for ${role}` : ''}${place ? ` in ${place}` : ''}`
+    return { title, description: `Looking for a referral at ${company}${role ? ` as ${role}` : ''}? Find professionals there on DirectRefer and send a short request.`.slice(0, 160), noindex: true }
   }
 
   if (/^\/professionals\/[^/]+$/.test(path)) return { title: 'Professional Profile', description: 'A professional on DirectRefer. See their role, skills and whether they are open to referral requests.', noindex: false }
