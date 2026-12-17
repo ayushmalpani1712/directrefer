@@ -14,10 +14,11 @@ export default function VerifyEmail() {
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
   const userId = searchParams.get('uid')
-  const [verifying, setVerifying] = useState(!!token)
+  const emailParam = searchParams.get('email')?.trim() ?? ''
+  const [verifying, setVerifying] = useState(!!token && !!userId)
   const [verified, setVerified] = useState(false)
   const [resending, setResending] = useState(false)
-  const [userEmail, setUserEmail] = useState('')
+  const [userEmail, setUserEmail] = useState(emailParam)
   const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const { setViewingAs } = useApp()
 
@@ -85,13 +86,14 @@ export default function VerifyEmail() {
     setResending(true)
     try {
       const { data: { user } } = await supabase.auth.getUser()
-      if (!user) {
-        toast.error('Not logged in')
+      const email = user?.email || userEmail
+      if (!email) {
+        toast.error('Sign in first, then resend the verification email.')
         return
       }
       const { error } = await supabase.auth.resend({
         type: 'signup',
-        email: user.email || '',
+        email,
       })
       if (error) {
         toast.error(error.message || 'Failed to resend verification email')
