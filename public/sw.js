@@ -94,7 +94,7 @@ self.addEventListener('push', (event) => {
       icon: '/pwa-icon-192.png',
       badge: '/pwa-icon-192.png',
       tag: data.tag || undefined,
-      data: { url: typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/notifications' },
+      data: { url: typeof data.url === 'string' && data.url.startsWith('/') && !data.url.startsWith('//') && !data.url.startsWith('/\\') ? data.url : '/notifications' },
     })
   })())
 })

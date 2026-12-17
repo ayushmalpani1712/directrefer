@@ -51,3 +51,7 @@ export async function openStoredFile(url: string): Promise<void> {
     throw err
   }
 }
+
+export function clearFileUrlCache(): void {
+  cache.clear()
+}

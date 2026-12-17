@@ -1,9 +1,6 @@
-const ALLOWED_ORIGINS = [
-  'https://www.directrefer.in',
-  'https://directrefer.in',
-  'http://localhost:5173',
-  'http://localhost:3000',
-];
+const PRODUCTION_ORIGINS = ['https://www.directrefer.in', 'https://directrefer.in'];
+const LOCAL_ORIGINS = ['http://localhost:5173', 'http://localhost:3000'];
+const ALLOWED_ORIGINS = process.env.VERCEL_ENV === 'production' ? PRODUCTION_ORIGINS : [...PRODUCTION_ORIGINS, ...LOCAL_ORIGINS];
 
 export function getCorsHeaders(req) {
   const origin = req.headers.origin || '';

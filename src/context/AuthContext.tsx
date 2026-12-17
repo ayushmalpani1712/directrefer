@@ -324,6 +324,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         new Promise((resolve) => setTimeout(resolve, 3000)),
       ])
     }
+    if (opts?.scope !== 'others') {
+      await import('@/lib/fileUrl').then((m) => m.clearFileUrlCache()).catch(() => undefined)
+    }
     try {
       await supabase.auth.signOut(opts?.scope ? { scope: opts.scope } : undefined)
     } catch (err) {
