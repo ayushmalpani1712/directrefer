@@ -757,6 +757,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (patch.openPositions) profilePatch.open_positions = patch.openPositions
       if (patch.githubUrl !== undefined) profilePatch.github_url = patch.githubUrl
       if (patch.college !== undefined) profilePatch.college = patch.college
+      if (patch.experience !== undefined) profilePatch.experience = patch.experience
       if (patch.gradient !== undefined) profilePatch.avatar_color = patch.gradient
       try {
         if (Object.keys(userPatch).length > 0 && !(await updateUserProfile(id, userPatch))) {

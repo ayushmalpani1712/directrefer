@@ -1,3 +1,4 @@
+import type { ExperienceEntry } from '@/lib/proExperience'
 import { statusLabel } from '@/lib/statusLabels'
 // ─────────────────────────────────────────────────────────────
 // Direct Refer — types, constants & helpers
@@ -66,6 +67,7 @@ export function toRouteRole(rawRole?: string | null): Role {
 
 export interface Professional {
   id: string
+  experience?: ExperienceEntry[]
   slug?: string
   name: string
   designation: string

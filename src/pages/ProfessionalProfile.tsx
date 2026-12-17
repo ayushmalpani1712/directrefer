@@ -1,14 +1,16 @@
 import { profileSavedToast } from '@/lib/profileToast'
 import { WritingAssist } from '@/components/WritingAssist'
 import { useMemo, useEffect, useRef, useState, useCallback } from 'react'
-import { saveBannerTheme, saveShowOnFind } from '@/lib/profileSettings'
+import { saveShowOnFind } from '@/lib/profileSettings'
+import { parseYearsInput } from '@/lib/yearsInput'
+import { ExperienceTab } from '@/components/profile/ExperienceTab'
+import type { ExperienceEntry } from '@/lib/proExperience'
 import { profileLink } from '@/lib/safeHref'
-import { responseLabel } from '@/lib/proStats'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router'
 import {
   BadgeCheck, Briefcase, Building2, Check, Clock, Github, GraduationCap, History, Info, Linkedin, MapPin, Pencil, Plus,
-  ShieldCheck, Wrench, X, Palette, Eye, EyeOff,
+  ShieldCheck, Wrench, X, Eye, EyeOff,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
@@ -31,8 +33,7 @@ import { usePageLoading } from '@/hooks/usePageLoading'
 import { useProfileDraft, draftDiffers } from '@/hooks/useProfileDraft'
 import { type Professional, profileUrl } from '@/data/constants'
 import { supabase } from '@/lib/supabase'
-import { cn, getBannerStyle } from '@/lib/utils'
-import { BannerColorModal } from '@/components/BannerColorModal'
+import { cn, getBannerStyle, getProfileTheme } from '@/lib/utils'
 import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { HIDDEN } from '@/config/features'
@@ -94,6 +95,16 @@ export default function ProfessionalProfile() {
   const [editLocation, setEditLocation] = useState(ME.location)
   const [editIndustry, setEditIndustry] = useState(ME.industry)
   const [editCollege, setEditCollege] = useState(ME.college ?? '')
+  const [editYears, setEditYears] = useState(ME.yearsExp > 0 ? String(ME.yearsExp) : '')
+  const [experienceReady, setExperienceReady] = useState(false)
+  useEffect(() => {
+    let live = true
+    void import('@/lib/db').then(({ professionalExperienceSupported }) => professionalExperienceSupported()).then((ok) => { if (live) setExperienceReady(ok) }).catch(() => undefined)
+    return () => { live = false }
+  }, [])
+  const saveExperience = (next: ExperienceEntry[], done: string) => {
+    void updateProfessional(ME.id, { experience: next }).then((ok) => { if (ok) toast.success(done) })
+  }
   const [linkedinUrl, setLinkedinUrl] = useState(ME.linkedinUrl)
   const [githubUrl, setGithubUrl] = useState(ME.githubUrl)
   const [newPosition, setNewPosition] = useState('')
@@ -105,8 +116,6 @@ export default function ProfessionalProfile() {
   const [editingPositionValue, setEditingPositionValue] = useState('')
   const capacityRef = useRef(ME.maxPerMonth)
   const [bannerTheme, setBannerTheme] = useState<string | null>(null)
-  const [selectedAvatarColor] = useState<string>(ME.gradient)
-  const [bannerModalOpen, setBannerModalOpen] = useState(false)
 
   const draftFields = useMemo(() => ({
     name: editName, designation: editDesignation, company: editCompany,
@@ -230,16 +239,20 @@ export default function ProfessionalProfile() {
   const startHeaderEdit = () => {
     setEditName(ME.name); setEditDesignation(ME.designation); setEditCompany(ME.company); setEditLocation(ME.location)
     setEditIndustry(ME.industry); setEditCollege(ME.college ?? ''); setLinkedinUrl(ME.linkedinUrl); setGithubUrl(ME.githubUrl)
+    setEditYears(ME.yearsExp > 0 ? String(ME.yearsExp) : '')
     setEditingHeader(true)
   }
   const cancelHeaderEdit = () => {
     setEditName(ME.name); setEditDesignation(ME.designation); setEditCompany(ME.company); setEditLocation(ME.location)
     setEditIndustry(ME.industry); setEditCollege(ME.college ?? ''); setLinkedinUrl(ME.linkedinUrl); setGithubUrl(ME.githubUrl)
+    setEditYears(ME.yearsExp > 0 ? String(ME.yearsExp) : '')
     setEditingHeader(false)
     clearDraft()
   }
   const saveHeader = async () => {
-    const fields = { name: editName, designation: editDesignation, company: editCompany, location: editLocation, industry: editIndustry, college: editCollege.trim(), linkedinUrl, githubUrl }
+    const yearsExp = parseYearsInput(editYears)
+    if (yearsExp === null) { toast.error('Years of experience must be a whole number from 0 to 60.'); return }
+    const fields = { name: editName, designation: editDesignation, company: editCompany, location: editLocation, industry: editIndustry, college: editCollege.trim(), linkedinUrl, githubUrl, yearsExp }
     const ok = await updateProfessional(ME.id, fields)
     if (!ok) return
     await saveProfileSnapshot(fields)
@@ -267,26 +280,13 @@ export default function ProfessionalProfile() {
       <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="surface overflow-hidden">
         <div className="relative h-16 sm:h-20" style={getBannerStyle(user?.id, bannerTheme).style}>
           <div className="absolute inset-0 bg-grid opacity-10" aria-hidden />
-          <button
-            type="button"
-            onClick={() => setBannerModalOpen(true)}
-            className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/60"
-          >
-            <Palette className="h-3.5 w-3.5" /> Edit banner
-          </button>
         </div>
-        <BannerColorModal
-          open={bannerModalOpen}
-          onOpenChange={setBannerModalOpen}
-          value={bannerTheme}
-          onChange={async (g) => { const prev = bannerTheme; setBannerTheme(g); if (user?.id && !(await saveBannerTheme(user.id, g))) { setBannerTheme(prev); toast.error('Couldn’t save your banner. Try again.') } }}
-        />
 
         <div className="px-5 pb-5 sm:px-6 sm:pb-6">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
               <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
-                <GAvatar name={p.name} color={selectedAvatarColor} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />
+                <GAvatar name={p.name} color={getProfileTheme(bannerTheme).color} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />
               </div>
               <div className="min-w-0">
                 <h1 className="flex flex-wrap items-center gap-2 break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">
@@ -328,6 +328,7 @@ export default function ProfessionalProfile() {
                 <EditField label="Company"><input className={editInputClass} placeholder="Company" value={editCompany} onChange={(e) => setEditCompany(e.target.value)} /></EditField>
                 <EditField label="Location"><input className={editInputClass} placeholder="e.g. Pune, India" value={editLocation} onChange={(e) => setEditLocation(e.target.value)} /></EditField>
                 <EditField label="Department or function"><input className={editInputClass} placeholder="e.g. Engineering, Product, Design" value={editIndustry} onChange={(e) => setEditIndustry(e.target.value)} /></EditField>
+                <EditField label="Years of experience"><input className={editInputClass} inputMode="numeric" placeholder="e.g. 5" value={editYears} onChange={(e) => setEditYears(e.target.value)} /></EditField>
                 <EditField label="College (for affinity matching)"><input className={editInputClass} placeholder="College" value={editCollege} onChange={(e) => setEditCollege(e.target.value)} /></EditField>
                 <EditField label="LinkedIn"><input className={editInputClass} placeholder="linkedin.com/in/yourname" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} /></EditField>
                 <EditField label="GitHub"><input className={editInputClass} placeholder="github.com/yourname" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} /></EditField>
@@ -341,10 +342,8 @@ export default function ProfessionalProfile() {
         </div>
       </motion.section>
 
-      <StatGrid>
+      <StatGrid className="lg:grid-cols-2">
         <StatTile label="Referrals done" value={p.referralsCompleted} hint="All time" />
-        <StatTile label="Response rate" value={responseLabel(p.responseRate)} hint={p.rating !== null ? `Rating ${p.rating.toFixed(1)}` : 'No ratings yet'} />
-        <StatTile label="Reputation" value={<>{p.activityScore}<span className="text-base text-muted-foreground">/100</span></>} hint={p.badges.length > 0 ? `${p.badges.length} badge${p.badges.length !== 1 ? 's' : ''}` : undefined} />
         <StatTile label="Slots this month" value={<>{p.usedThisMonth}<span className="text-base text-muted-foreground">/{p.maxPerMonth}</span></>} hint={`${slotsLeft} left`} />
       </StatGrid>
 
@@ -378,6 +377,15 @@ export default function ProfessionalProfile() {
               <div><dt className="text-xs text-muted-foreground">Department or function</dt><dd className="mt-0.5 font-medium">{p.industry || '—'}</dd></div>
             </dl>
           </ProfileSection>
+
+          {experienceReady && (
+            <ExperienceTab
+              experience={p.experience ?? []}
+              onAdd={(e) => saveExperience([...(p.experience ?? []), e], 'Experience added')}
+              onEdit={(i, e) => saveExperience((p.experience ?? []).map((x, j) => (j === i ? e : x)), 'Experience updated')}
+              onDelete={(i) => saveExperience((p.experience ?? []).filter((_, j) => j !== i), 'Experience removed')}
+            />
+          )}
 
           <ProfileSection
             title="Skills & technologies"
@@ -553,7 +561,7 @@ export default function ProfessionalProfile() {
             </div>
           </ProfileSection>
 
-          <ProfileSection title="Company" icon={<Building2 className="h-4 w-4 text-primary" />}>
+          <ProfileSection title="Company" icon={<Building2 className="h-4 w-4 text-primary" />} action={!editingHeader && p.company && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit company and role" onClick={startHeaderEdit}><Pencil className="h-3.5 w-3.5" /></Button>}>
             {p.company ? (
               <div className="flex items-center gap-3">
                 <CompanyChip name={p.company} className="h-10 w-10 shrink-0 rounded-lg text-sm" />
@@ -569,7 +577,7 @@ export default function ProfessionalProfile() {
 
           <OtherRoleLanguagesCard role="professional" userId={user?.id} />
 
-          <ProfileSection title="Links">
+          <ProfileSection title="Links" action={!editingHeader && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit links" onClick={startHeaderEdit}><Pencil className="h-3.5 w-3.5" /></Button>}>
             <ul className="space-y-2 text-sm">
               <li>
                 {linkedinHref

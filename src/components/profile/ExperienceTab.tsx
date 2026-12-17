@@ -122,7 +122,7 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
                     <div className="group rounded-xl border border-border p-4 transition-colors hover:border-primary/30">
                       <div className="flex items-center justify-between gap-2">
                         <div className="text-sm font-semibold min-w-0 truncate">{e.title}</div>
-                        <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex items-center gap-1 shrink-0 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
                           <Button variant="ghost" size="sm" className="h-7 w-7 p-0" aria-label={`Edit ${e.title}`} onClick={() => {
                             setEditIndex(i)
                             setTitle(e.title); setOrg(e.org); setPeriod(e.period); setDesc(e.desc)

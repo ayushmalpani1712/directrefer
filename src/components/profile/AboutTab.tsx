@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Chip } from '@/components/ui-kit'
-import { User } from 'lucide-react'
+import { Pencil, User } from 'lucide-react'
 import type { StudentProfile } from '@/context/AppContext'
 
 interface AboutTabProps {
@@ -14,7 +14,12 @@ export function AboutTab({ student: s, onEdit }: AboutTabProps) {
     <div className="space-y-6">
       <Card className="w-full overflow-hidden">
         <CardContent className="p-6">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">About</h3>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">About</h3>
+            {s.headline && onEdit && (
+              <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit headline" onClick={onEdit}><Pencil className="h-3.5 w-3.5" /></Button>
+            )}
+          </div>
           {s.headline ? (
             <p className="text-sm leading-relaxed text-foreground">{s.headline}</p>
           ) : (

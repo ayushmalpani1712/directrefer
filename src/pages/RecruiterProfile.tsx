@@ -1,17 +1,15 @@
 import { useCallback, useMemo, useState, useEffect, useRef } from 'react'
-import { saveBannerTheme } from '@/lib/profileSettings'
 import { profileLink } from '@/lib/safeHref'
 import { useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import {
-  Briefcase, Check, Clock, Globe, Heart, Info, Linkedin, MapPin, Pencil, Plus, Trophy, Users, X, Palette,
+  Briefcase, Check, Clock, Globe, Heart, Info, Linkedin, MapPin, Pencil, Plus, Trophy, Users, X,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
 import { ProgressiveChips } from '@/components/ProgressiveChips'
 import { Button } from '@/components/ui/button'
 import { cn, getBannerStyle } from '@/lib/utils'
-import { BannerColorModal } from '@/components/BannerColorModal'
 import { ExpandableText, StatGrid, StatTile } from '@/components/ds'
 import { EditField, MetaItem, OwnerColumns, ProfileSection, editInputClass } from '@/components/profile/ProfileShell'
 
@@ -35,7 +33,6 @@ export default function RecruiterProfile() {
   const profileLoadedRef = useRef(false)
   const [companyReady, setCompanyReady] = useState(false)
   const [bannerTheme, setBannerTheme] = useState<string | null>(null)
-  const [bannerModalOpen, setBannerModalOpen] = useState(false)
 
   // Load banner theme from DB
   useEffect(() => {
@@ -249,20 +246,7 @@ export default function RecruiterProfile() {
       <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="surface overflow-hidden">
         <div className="relative h-16 sm:h-20" style={getBannerStyle(user?.id, bannerTheme).style}>
           <div className="absolute inset-0 bg-grid opacity-10" aria-hidden />
-          <button
-            type="button"
-            onClick={() => setBannerModalOpen(true)}
-            className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/60"
-          >
-            <Palette className="h-3.5 w-3.5" /> Edit banner
-          </button>
         </div>
-        <BannerColorModal
-          open={bannerModalOpen}
-          onOpenChange={setBannerModalOpen}
-          value={bannerTheme}
-          onChange={async (g) => { const prev = bannerTheme; setBannerTheme(g); if (user?.id && !(await saveBannerTheme(user.id, g))) { setBannerTheme(prev); toast.error('Couldn’t save your banner. Try again.') } }}
-        />
         <div className="px-5 pb-5 sm:px-6 sm:pb-6">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
@@ -422,7 +406,7 @@ export default function RecruiterProfile() {
           </ProfileSection>
         </>}
         rail={<>
-          <ProfileSection title="Links">
+          <ProfileSection title="Links" action={!editing && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit links" onClick={startEdit}><Pencil className="h-3.5 w-3.5" /></Button>}>
             <ul className="space-y-2 text-sm">
               <li>
                 {websiteHref

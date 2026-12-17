@@ -1,4 +1,5 @@
 import { friendlyDbMessage, FriendlyDbError } from '@/lib/dbErrors'
+import { normalizeExperience } from '@/lib/proExperience'
 import { selectIn } from '@/lib/chunkedIn'
 export { logClientError, logAdminAction } from '@/lib/log'
 // ============================================================================
@@ -93,6 +94,10 @@ export function professionalCollegeSupported(): Promise<boolean> {
   return columnProbe('profiles_professional', 'college')
 }
 
+export function professionalExperienceSupported(): Promise<boolean> {
+  return columnProbe('profiles_professional', 'experience')
+}
+
 export function showOnFindSupported(): Promise<boolean> {
   return columnProbe('profiles_professional', 'show_on_find')
 }
@@ -174,6 +179,7 @@ type ProProfileRow = {
   github_url: string | null
   avatar_color: string | null
   college: string | null
+  experience?: unknown
 }
 
 const PRO_USER_JOIN = ', users!inner(id, full_name, city, state, country, verified, professional_verified, work_email_verified, created_at, linkedin, slug)'
@@ -183,8 +189,10 @@ async function professionalSelect(): Promise<{ select: string; showOnFind: boole
   const collegeSupported = await professionalCollegeSupported()
   const showOnFind = await showOnFindSupported()
   const hideCompany = await hideCompanySupported()
+  const experience = await professionalExperienceSupported()
   const select = (collegeSupported ? baseProfessionalSelect + ', college' : baseProfessionalSelect)
     + (showOnFind ? ', show_on_find' : '')
+    + (experience ? ', experience' : '')
     + (hideCompany ? ', hide_company' : '')
   return { select: select + PRO_USER_JOIN, showOnFind, hideCompany }
 }
@@ -227,6 +235,7 @@ function mapProfessionalRow(row: ProUserRow, profile: ProProfileRow | undefined,
     referralPolicy: profile?.referral_policy ?? '',
     openPositions,
     bio: profile?.bio ?? '',
+    experience: normalizeExperience(profile?.experience),
     badges: [],
     gradient: (profile?.avatar_color as string) || avatarColor(row.id),
     phone: '',

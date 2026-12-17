@@ -21,16 +21,16 @@ function renderHeader(bannerTheme: string | null) {
       setEditName={noop} setEditHeadline={noop} setEditLocation={noop} setEditLinkedin={noop} setEditGithub={noop}
       handleSaveProfile={noop} handleCancelEdit={noop}
       openToWork onToggleOpenToWork={noop}
-      bannerTheme={bannerTheme} onBannerThemeChange={noop} onResumeDownload={noop}
+      bannerTheme={bannerTheme} onResumeDownload={noop}
     />,
   )
 }
 
 describe('ProfileHeader', () => {
-  it('has no Edit profile button but keeps Edit banner, Share and Download', () => {
+  it('has no Edit profile or Edit banner button but keeps Share and Download', () => {
     renderHeader(null)
     expect(screen.queryByRole('button', { name: /edit profile/i })).toBeNull()
-    expect(screen.getByRole('button', { name: /edit banner/i })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /edit banner/i })).toBeNull()
     expect(screen.getByRole('button', { name: 'Copy public profile link' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Download resume' })).toBeInTheDocument()
   })

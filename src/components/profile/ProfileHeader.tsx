@@ -1,11 +1,10 @@
-import { useState, type ReactNode } from 'react'
-import { MapPin, Palette, Share2, Download, CheckCircle2, X } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { MapPin, Share2, Download, CheckCircle2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { GAvatar } from '@/components/ui-kit'
 import { TrustBadge } from '@/components/TrustBadge'
-import { BannerColorModal } from '@/components/BannerColorModal'
 import { WritingAssist } from '@/components/WritingAssist'
 import { EditField, editInputClass } from '@/components/profile/ProfileShell'
 import { getBannerStyle, getProfileTheme } from '@/lib/utils'
@@ -30,7 +29,6 @@ interface ProfileHeaderProps {
   openToWork: boolean
   onToggleOpenToWork: (v: boolean) => void
   bannerTheme: string | null
-  onBannerThemeChange: (g: string | null) => void
   resumeFile?: StudentProfile['resumeFile']
   onResumeDownload: () => void
   importAction?: ReactNode
@@ -48,11 +46,10 @@ export function ProfileHeader({
   setEditName, setEditHeadline, setEditLocation, setEditLinkedin, setEditGithub,
   handleSaveProfile, handleCancelEdit,
   openToWork, onToggleOpenToWork,
-  bannerTheme, onBannerThemeChange,
+  bannerTheme,
   onResumeDownload,
   importAction,
 }: ProfileHeaderProps) {
-  const [bannerModalOpen, setBannerModalOpen] = useState(false)
   const bs = getBannerStyle(userId, bannerTheme)
 
   const share = async () => {
@@ -69,15 +66,7 @@ export function ProfileHeader({
     <section id="profile-header" className="surface w-full scroll-mt-24 overflow-hidden">
       <div className="relative h-16 sm:h-20" style={bs.style}>
         <div className="absolute inset-0 bg-grid opacity-10" aria-hidden />
-        <button
-          type="button"
-          onClick={() => setBannerModalOpen(true)}
-          className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/60"
-        >
-          <Palette className="h-3.5 w-3.5" /> Edit banner
-        </button>
       </div>
-      <BannerColorModal open={bannerModalOpen} onOpenChange={setBannerModalOpen} value={bannerTheme} onChange={(g) => { onBannerThemeChange(g) }} />
 
       <div className="px-5 pb-5 sm:px-6 sm:pb-6">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">

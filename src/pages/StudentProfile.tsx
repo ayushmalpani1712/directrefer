@@ -384,7 +384,6 @@ export default function StudentProfile() {
             if (ok) toast.success(v ? 'You are now visible in search' : 'Profile hidden from search')
           }}
           bannerTheme={bannerTheme}
-          onBannerThemeChange={(g) => { setBannerTheme(g); updateStudent({ bannerTheme: g }) }}
           onResumeDownload={handleDownloadResume}
           importAction={<ProfileImportButton role="student" loaded={ownProfileReady} />}
         />
@@ -408,7 +407,7 @@ export default function StudentProfile() {
               ))}
             </TabsList>
             <TabsContent value="about" className="mt-4">
-              <AboutTab student={s} onEdit={() => { setEditing(true) }} />
+              <AboutTab student={s} onEdit={startEditing} />
             </TabsContent>
             <TabsContent value="experience" className="mt-4">
               <ExperienceTab experience={s.experience} onAdd={handleAddExperience} onEdit={handleEditExperience} onDelete={handleDeleteExperience} />

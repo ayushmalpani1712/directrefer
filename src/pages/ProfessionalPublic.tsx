@@ -11,6 +11,7 @@ import {
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ExpandableText, SkillChips } from '@/components/ds'
+import { normalizeExperience, type ExperienceEntry } from '@/lib/proExperience'
 import { MetaItem, ProfileHero, ProfilePage, ProfileSection, yearsLabel } from '@/components/profile/ProfileShell'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
@@ -40,6 +41,7 @@ interface PublicProfessional {
   email: string; phone: string; whatsapp: string
   responseRate?: number | null; successRate?: number | null; joinedDaysAgo?: number; referralPolicy?: string
   trustScore?: number; trustTier?: 'verified' | 'provisional' | 'unverified'
+  experience?: ExperienceEntry[]
 }
 
 function toProfessional(p: PublicProfessional): Professional {
@@ -146,6 +148,11 @@ export default function ProfessionalPublic() {
           contact = c ? { email: c.email, mobile: c.mobile } : null
         }
         setContactUnlocked(accepted)
+        let experience: ExperienceEntry[] = []
+        if (user) {
+          const { data: exp } = await supabase.from('profiles_professional').select('experience').eq('user_id', userId).maybeSingle()
+          experience = normalizeExperience((exp as { experience?: unknown } | null)?.experience)
+        }
         setPro({
           id: userId,
           slug: userData?.slug || undefined,
@@ -171,6 +178,7 @@ export default function ProfessionalPublic() {
           email: contact?.email || '',
           phone: contact?.mobile || '',
           whatsapp: contact?.mobile || '',
+          experience,
         })
       } catch {
         setPro(null)
@@ -207,7 +215,7 @@ export default function ProfessionalPublic() {
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <ProfileHero
           bannerStyle={getBannerStyle(userId, bannerTheme).style}
-          avatar={<GAvatar name={pro.name} color={getProfileTheme(bannerTheme).avatar} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />}
+          avatar={<GAvatar name={pro.name} color={getProfileTheme(bannerTheme).color} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />}
           title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{pro.name}</span>{pro.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-sky-500" aria-label="Verified" />}</span>}
           subtitle={<>
             {pro.designation && <span className="break-words">{pro.designation}</span>}
@@ -326,6 +334,20 @@ export default function ProfessionalPublic() {
           </ProfileSection>
 
           {/* Skills */}
+          {(pro.experience?.length ?? 0) > 0 && (
+            <ProfileSection title="Experience">
+              <ul className="divide-y divide-border">
+                {pro.experience!.map((e, i) => (
+                  <li key={i} className="py-3 first:pt-0 last:pb-0">
+                    <div className="break-words text-sm font-semibold">{e.title || e.org}</div>
+                    <div className="break-words text-sm text-muted-foreground">{[e.title ? e.org : '', e.period].filter(Boolean).join(' · ')}</div>
+                    {e.desc && <p className="mt-1.5 break-words text-sm leading-relaxed text-muted-foreground">{e.desc}</p>}
+                  </li>
+                ))}
+              </ul>
+            </ProfileSection>
+          )}
+
           <ProfileSection title="Skills & technologies" empty={pro.skills.length === 0}>
             <SkillChips skills={pro.skills} max={12} expandable wrap />
           </ProfileSection>
