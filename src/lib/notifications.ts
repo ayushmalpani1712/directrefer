@@ -1,6 +1,6 @@
 import { localNotifPref } from '@/lib/notifPrefs'
 // ============================================================================
-// Direct Refer — Browser Push Notifications
+// DirectRefer — Browser Push Notifications
 // ============================================================================
 // Requests notification permission, registers a Service Worker for push,
 // and shows browser notifications for new messages and referral updates.

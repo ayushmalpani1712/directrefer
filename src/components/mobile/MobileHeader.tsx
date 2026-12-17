@@ -107,7 +107,7 @@ export function MobileHeader() {
       >
         <div className="flex min-w-0 items-center gap-2">
           {isBranded ? (
-            <Link to={ROLE_ROUTE[navRole]} className="focus-ring flex items-center gap-2 rounded-lg px-2 py-1" aria-label="Direct Refer home">
+            <Link to={ROLE_ROUTE[navRole]} className="focus-ring flex items-center gap-2 rounded-lg px-2 py-1" aria-label="DirectRefer home">
               <LogoMark className="h-7" />
               <span className="font-display text-base font-bold tracking-tight text-foreground">DirectRefer</span>
             </Link>

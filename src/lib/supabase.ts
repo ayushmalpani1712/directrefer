@@ -1,5 +1,5 @@
 // ============================================================================
-// Direct Refer — Supabase Client Helper
+// DirectRefer — Supabase Client Helper
 // ============================================================================
 
 import { createClient } from '@supabase/supabase-js'

@@ -3,7 +3,7 @@ import { normalizeExperience } from '@/lib/proExperience'
 import { selectIn } from '@/lib/chunkedIn'
 export { logClientError, logAdminAction } from '@/lib/log'
 // ============================================================================
-// Direct Refer — Supabase Data Access Layer
+// DirectRefer — Supabase Data Access Layer
 // ============================================================================
 // Maps Supabase DB rows to frontend types from mock.ts.
 // All functions return empty arrays / null on error.

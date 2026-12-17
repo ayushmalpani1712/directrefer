@@ -1,7 +1,8 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
+import { courtsLine, LEGAL_UPDATED, longDate, operatorLine, SUPPORT_EMAIL } from '@/config/legal'
 
-const LAST_UPDATED = 'August 10, 2026'
+const LAST_UPDATED = longDate(LEGAL_UPDATED)
 
 export default function TermsOfService() {
   return (
@@ -20,20 +21,20 @@ export default function TermsOfService() {
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">1. Acceptance of Terms</h2>
             <p>
-              By accessing or using Direct Refer (the "Service") at directrefer.in, you agree to be bound by these Terms of Service ("Terms"). If you do not agree, do not use the Service.
+              By accessing or using DirectRefer (the "Service") at directrefer.in, you agree to be bound by these Terms of Service ("Terms"). If you do not agree, do not use the Service.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">2. Description of Service</h2>
             <p>
-              Direct Refer is a referral platform that connects job seekers with verified professionals. The Service enables users to request, manage, and track employee referrals at various companies.
+              DirectRefer is a referral platform that connects job seekers with verified professionals. The Service enables users to request, manage, and track employee referrals at various companies.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">3. Eligibility</h2>
-            <p>You must be at least 16 years old to use the Service. By using the Service, you represent that you meet this age requirement and have the legal capacity to enter into these Terms.</p>
+            <p>You must be at least 18 years old to use the Service. By using the Service, you represent that you meet this age requirement and have the legal capacity to enter into these Terms.</p>
           </section>
 
           <section className="space-y-3">
@@ -68,28 +69,35 @@ export default function TermsOfService() {
               <li>Accepting a referral request does not guarantee employment or an interview.</li>
               <li>Professionals may set capacity limits on monthly referrals.</li>
               <li>Job seekers should not pressure professionals for referrals beyond reasonable follow-ups.</li>
-              <li>Direct Refer does not guarantee the outcome of any referral.</li>
+              <li>DirectRefer does not guarantee the outcome of any referral.</li>
             </ul>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">7. Intellectual Property</h2>
             <p>
-              The Service and its original content, features, and functionality are owned by Direct Refer and are protected by copyright, trademark, and other intellectual property laws. You may not reproduce, distribute, or create derivative works without our express written permission.
+              The Service and its original content, features, and functionality are owned by DirectRefer and are protected by copyright, trademark, and other intellectual property laws. You may not reproduce, distribute, or create derivative works without our express written permission.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">8. User Content</h2>
             <p>
-              You retain ownership of any content you submit to the Service (profiles, resumes, messages, job postings). By submitting content, you grant Direct Refer a non-exclusive license to display, store, and process your content solely for the purpose of operating the Service.
+              You retain ownership of any content you submit to the Service (profiles, resumes, messages, job postings). By submitting content, you grant DirectRefer a non-exclusive license to display, store, and process your content solely for the purpose of operating the Service.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">9. Termination</h2>
+            <p>We may suspend or terminate your account for one of these reasons:</p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>You break these Terms, including the rules in section 5.</li>
+              <li>We have good reason to suspect fraud, abuse, a false identity or a risk to other users.</li>
+              <li>A law, a court or a government authority requires it.</li>
+              <li>We stop offering the Service or a part of it. In that case, we will give you at least 30 days' notice by email.</li>
+            </ul>
             <p>
-              We may suspend or terminate your account at any time for violation of these Terms or for any other reason at our discretion. Upon termination, your right to use the Service ceases immediately. You may also delete your account at any time through Settings.
+              We will tell you the reason unless the law prevents it, and you can ask us to review the decision by writing to {SUPPORT_EMAIL}. When an account is terminated, the right to use the Service ends. You can delete your own account at any time through Settings.
             </p>
           </section>
 
@@ -110,7 +118,7 @@ export default function TermsOfService() {
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">12. Governing Law</h2>
             <p>
-              These Terms shall be governed by and construed in accordance with the laws of India, without regard to its conflict of law provisions. Any disputes shall be resolved in the courts of competent jurisdiction in India.
+              These Terms shall be governed by and construed in accordance with the laws of India, without regard to its conflict of law provisions. Any disputes shall be resolved in {courtsLine()}.
             </p>
           </section>
 
@@ -122,9 +130,16 @@ export default function TermsOfService() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold text-foreground">14. Contact</h2>
+            <h2 className="text-lg font-semibold text-foreground">14. Fees</h2>
             <p>
-              Questions about these Terms? Contact us at <a href="mailto:hello@directrefer.in" className="text-primary hover:underline">hello@directrefer.in</a>.
+              The Service is free today, and we do not take payments. If we introduce a paid feature, we will publish its price and refund terms before anyone can buy it.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold text-foreground">15. Contact</h2>
+            <p>
+              Questions about these Terms? Contact us at <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">{SUPPORT_EMAIL}</a>. {operatorLine()}.
             </p>
           </section>
         </div>

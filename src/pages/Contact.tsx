@@ -23,8 +23,8 @@ export default function Contact() {
             </div>
             <h3 className="font-semibold text-foreground">Email</h3>
             <p className="text-sm text-muted-foreground">For general inquiries, support, and feedback.</p>
-            <a href="mailto:hello@directrefer.in" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-              hello@directrefer.in
+            <a href="mailto:support@directrefer.in" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+              support@directrefer.in
             </a>
           </div>
 
@@ -35,7 +35,7 @@ export default function Contact() {
             <h3 className="font-semibold text-foreground">LinkedIn</h3>
             <p className="text-sm text-muted-foreground">Connect with our founder for partnerships and press.</p>
               <a href="https://linkedin.com/in/direct-refer" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-                Direct Refer
+                DirectRefer
               </a>
           </div>
 
@@ -82,7 +82,7 @@ export default function Contact() {
             </div>
             <div className="rounded-xl border border-border p-4 space-y-1">
               <p className="font-medium text-foreground text-sm">I found a bug or security issue</p>
-              <p className="text-sm text-muted-foreground">Please email us directly at <a href="mailto:hello@directrefer.in" className="text-primary hover:underline">hello@directrefer.in</a> with details.</p>
+              <p className="text-sm text-muted-foreground">Please email us directly at <a href="mailto:support@directrefer.in" className="text-primary hover:underline">support@directrefer.in</a> with details.</p>
             </div>
           </div>
         </section>

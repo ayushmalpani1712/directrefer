@@ -11,7 +11,7 @@ export default function About() {
 
         {/* Hero */}
         <div className="space-y-4">
-          <h1 className="text-3xl font-bold tracking-tight">About Direct Refer</h1>
+          <h1 className="text-3xl font-bold tracking-tight">About DirectRefer</h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
             We believe getting referred should be as easy as sending a message. DirectRefer connects job seekers with professionals who can refer them at the companies they want to join — making the hiring process fairer, faster, and more transparent.
           </p>
@@ -104,8 +104,8 @@ export default function About() {
         <section className="rounded-xl border border-border bg-muted/30 p-6 text-center space-y-3">
           <h2 className="text-lg font-semibold">Get in Touch</h2>
           <p className="text-sm text-muted-foreground">Have questions, feedback, or want to partner with us?</p>
-          <a href="mailto:hello@directrefer.in" className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
-            <Mail className="h-4 w-4" /> hello@directrefer.in
+          <a href="mailto:support@directrefer.in" className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
+            <Mail className="h-4 w-4" /> support@directrefer.in
           </a>
         </section>
       </main>

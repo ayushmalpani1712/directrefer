@@ -30,6 +30,8 @@ const SceneCarousel = lazy(() => import('@/components/landing/SceneCarousel'))
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { profileUrl, RECRUITER_VISIBLE } from '@/data/constants'
+import { LANDING_FAQS } from '@/data/faqs'
+import { operatorLine, SUPPORT_EMAIL } from '@/config/legal'
 import { captureUTMFromURL, storeUTMParams, trackPageVisit, persistUTMEvent } from '@/lib/analytics'
 
 const ROLES = [
@@ -282,7 +284,7 @@ export default function Landing() {
             </p>
             <div className="hero-anim-4 mt-5">
               <Link to="/referral-jobs" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline hover:underline-offset-4 transition-all">
-                <Briefcase className="h-3.5 w-3.5" /> Browse referral jobs with live professional availability
+                <Briefcase className="h-3.5 w-3.5" /> Browse referral jobs and companies
                 <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
@@ -308,7 +310,7 @@ export default function Landing() {
           <div className="mx-auto max-w-7xl">
             <FadeIn className="mx-auto max-w-2xl text-center">
               <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Three steps. One referral. Zero cold applications.</h2>
-              <p className="mt-3 text-muted-foreground">No fees. No job board. Just a direct line to someone who can refer you.</p>
+              <p className="mt-3 text-muted-foreground">No fees. The referral comes first: you ask a person, and open roles are there when recruiters post them.</p>
             </FadeIn>
             <div className="mt-12 grid gap-8 sm:grid-cols-3 items-stretch">
               {[
@@ -484,12 +486,7 @@ export default function Landing() {
               <p className="mt-3 text-muted-foreground">What people ask before they start.</p>
             </FadeIn>
             <div className="mt-12 space-y-4">
-              {[
-                { q: 'Is DirectRefer free for job seekers?', a: 'Yes. Creating an account, browsing professionals, and sending referral requests are completely free.' },
-                { q: 'What happens after I send a referral request?', a: 'The professional receives your request with your note and resume. They can accept, pass, or message you back. You get real-time updates as your referral request moves through the pipeline.' },
-                { q: 'How is this different from LinkedIn?', a: 'DirectRefer lists professionals who are open to referrals, shows who has verified their employer, and gives every request a clear status. No cold DMs. No ghosting. Real outcomes.' },
-                { q: 'Are referrals guaranteed?', a: 'No. A referral is an opportunity to be considered, not a guarantee of a job or interview. Professionals participate voluntarily and within their employer policies.' },
-              ].map((item, i) => (
+              {LANDING_FAQS.map((item, i) => (
                 <FadeIn key={item.q} delay={i * 0.06}>
                   <Card className="rounded-xl border border-border/60 bg-card p-4 sm:p-5 transition-[border-color,box-shadow] duration-300 hover:border-border/80 hover:shadow-sm">
                     <h3 className="text-sm sm:text-[15px] font-semibold text-foreground">{item.q}</h3>
@@ -541,7 +538,7 @@ export default function Landing() {
                 <a href="https://x.com/directrefer" target="_blank" rel="noopener noreferrer" className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-all hover:text-foreground hover:bg-muted" aria-label="X (Twitter)">
                   <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
                 </a>
-                <a href="mailto:hello@directrefer.in" className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-all hover:text-foreground hover:bg-muted" aria-label="Email">
+                <a href="mailto:support@directrefer.in" className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-all hover:text-foreground hover:bg-muted" aria-label="Email">
                   <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
                 </a>
               </div>
@@ -575,7 +572,7 @@ export default function Landing() {
             </div>
           </div>
           <div className="mt-10 border-t border-border/50 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="text-[11px] text-muted-foreground">&copy; {new Date().getFullYear()} DirectRefer</p>
+            <p className="text-center text-[11px] text-muted-foreground sm:text-left">&copy; {new Date().getFullYear()} {operatorLine()}. <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-foreground hover:underline">{SUPPORT_EMAIL}</a></p>
             <p className="text-[11px] text-muted-foreground">Made with care in India</p>
           </div>
         </div>

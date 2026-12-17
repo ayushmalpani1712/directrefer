@@ -1,7 +1,7 @@
 import type { ExperienceEntry } from '@/lib/proExperience'
 import { statusLabel } from '@/lib/statusLabels'
 // ─────────────────────────────────────────────────────────────
-// Direct Refer — types, constants & helpers
+// DirectRefer — types, constants & helpers
 // All data now lives in Supabase. This file only exports
 // TypeScript types, shared constants (GRADIENTS, ROLE_META),
 // and small utility functions.

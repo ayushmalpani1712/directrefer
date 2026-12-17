@@ -124,7 +124,7 @@ function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="h-16 justify-center border-b border-sidebar-border px-4">
         {state === 'collapsed' ? (
-          <Link to="/" className="focus-ring flex size-8 items-center justify-center rounded-lg" aria-label="Direct Refer — Go to homepage">
+          <Link to="/" className="focus-ring flex size-8 items-center justify-center rounded-lg" aria-label="DirectRefer — Go to homepage">
             <LogoMark className="h-6" />
           </Link>
         ) : (

@@ -1,7 +1,9 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
+import { LEGAL_UPDATED, longDate, SUPPORT_EMAIL } from '@/config/legal'
+import { COOKIE_SUMMARY, STORAGE_ITEMS } from '@/data/storage'
 
-const LAST_UPDATED = 'August 10, 2026'
+const LAST_UPDATED = longDate(LEGAL_UPDATED)
 
 export default function CookiePolicy() {
   return (
@@ -26,11 +28,12 @@ export default function CookiePolicy() {
 
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">2. How We Use Cookies</h2>
-            <p>Direct Refer uses cookies sparingly and only for essential purposes:</p>
+            <p>{COOKIE_SUMMARY}</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li><strong>Authentication Cookies:</strong> Keep you signed in and maintain your session. These are strictly necessary for the Service to function.</li>
-              <li><strong>Preference Cookies:</strong> Store your sidebar open/collapsed state. These are optional and only set after you accept via the cookie consent banner.</li>
+              <li><strong>Workspace cookie:</strong> Set when you sign in. It is needed to open the right workspace.</li>
+              <li><strong>Sidebar cookie:</strong> Optional. It is set only after you accept on the cookie banner.</li>
             </ul>
+            <p>Section 6 lists every item by name.</p>
           </section>
 
           <section className="space-y-3">
@@ -45,12 +48,12 @@ export default function CookiePolicy() {
 
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">4. Third-Party Services</h2>
-            <p>Our hosting and infrastructure providers may set their own cookies:</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li><strong>Vercel:</strong> CDN and hosting — may set cookies for performance and routing.</li>
-              <li><strong>Supabase:</strong> Authentication and database — session management cookies.</li>
+              <li><strong>Google:</strong> If you open the sign-in page, Google's sign-in button may set its own cookies.</li>
+              <li><strong>Supabase:</strong> Provides our database and sign-in. Your session is kept in browser storage, not in a cookie.</li>
+              <li><strong>Vercel:</strong> Hosts the website. We do not use its analytics.</li>
             </ul>
-            <p>We do not control these cookies. Refer to each provider's privacy policy for details.</p>
+            <p>We do not control cookies set by Google. Refer to Google's privacy policy for details.</p>
           </section>
 
           <section className="space-y-3">
@@ -59,7 +62,7 @@ export default function CookiePolicy() {
               On your first visit, a cookie consent banner will appear at the bottom of the page. You can accept or reject preference cookies. Your choice is stored locally in your browser and respected on future visits.
             </p>
             <p>
-              You can also control cookies through your browser settings. Disabling essential cookies may prevent the Service from functioning properly (e.g., you may not be able to stay signed in).
+              You can also control cookies through your browser settings. If you block cookies and browser storage, you will not be able to stay signed in.
             </p>
             <p>
               Most browsers allow you to:
@@ -73,10 +76,15 @@ export default function CookiePolicy() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold text-foreground">6. Local Storage</h2>
-            <p>
-              In addition to cookies, Direct Refer uses browser local storage to save your theme preference, notification settings, form drafts, and onboarding state. Local storage is not transmitted over the network and is stored entirely on your device.
-            </p>
+            <h2 className="text-lg font-semibold text-foreground">6. Full List of Cookies and Browser Storage</h2>
+            <p>Browser storage stays on your device. The exceptions are your sign-in session, which goes to our database with each request, and the campaign details, which we may save once.</p>
+            <ul className="list-disc pl-5 space-y-2">
+              {STORAGE_ITEMS.map((item) => (
+                <li key={item.name}>
+                  <code className="break-words text-foreground">{item.name}</code> ({item.type.toLowerCase()}). {item.purpose} Kept: {item.duration.charAt(0).toLowerCase() + item.duration.slice(1)}.
+                </li>
+              ))}
+            </ul>
           </section>
 
           <section className="space-y-3">
@@ -89,7 +97,7 @@ export default function CookiePolicy() {
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">8. Contact</h2>
             <p>
-              Questions about our cookie usage? Contact us at <a href="mailto:hello@directrefer.in" className="text-primary hover:underline">hello@directrefer.in</a>.
+              Questions about our cookie usage? Contact us at <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">{SUPPORT_EMAIL}</a>.
             </p>
           </section>
         </div>

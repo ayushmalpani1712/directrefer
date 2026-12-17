@@ -12,13 +12,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { PageHeader } from '@/components/ds'
+import { HELP_FAQS } from '@/data/faqs'
+import { SUPPORT_EMAIL } from '@/config/legal'
 
-const FAQS = [
-  { q: 'How does a referral request work?', a: 'Pick a professional with open capacity, attach your resume and a short personal note, then send. The professional reviews your packet and can accept (they submit you internally), decline (with feedback), or message you first. You\'re notified at every step.' },
-  { q: 'How are professionals verified?', a: 'Every professional verifies employment via corporate email, cross-checked against LinkedIn and company directories. Badges like "Top Referrer" are earned from real candidate outcomes.' },
-  { q: 'Can I message a professional before requesting?', a: 'Yes — but a well-prepared referral request converts far better than a cold message. We recommend requesting first, then messaging to add context.' },
-  { q: 'As a professional, how do I control request volume?', a: 'Set a monthly capacity in your profile, pause requests anytime, or turn on vacation mode. Your slots reset on the 1st of each month.' },
-]
+const FAQS = HELP_FAQS
 
 export default function Help() {
   const navigate = useNavigate()
@@ -48,13 +45,13 @@ export default function Help() {
               </div>
               <div>
                 <h2 className="font-display text-xl font-bold">Email support</h2>
-                <p className="mt-1 text-sm text-white/90">support@directrefer.in · replies on business days</p>
+                <p className="mt-1 text-sm text-white/90">{SUPPORT_EMAIL} · replies on business days</p>
               </div>
             </div>
             <Button
               variant="outline"
               className="border-white/30 bg-transparent text-white hover:bg-white/10 shrink-0"
-              onClick={() => window.location.href = 'mailto:support@directrefer.in?subject=Support%20Request'}
+              onClick={() => window.location.href = `mailto:${SUPPORT_EMAIL}?subject=Support%20Request`}
             >
               Send email <ChevronRight className="ml-1 h-4 w-4" />
             </Button>
@@ -91,7 +88,7 @@ export default function Help() {
             <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="mt-5 flex flex-col items-center rounded-xl bg-emerald-500/5 py-10 text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500"><Zap className="h-6 w-6" /></div>
               <div className="mt-4 font-semibold">Your email is ready to send</div>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground">Send it from your email app. We reply by email on business days. If nothing opened, write to support@directrefer.in.</p>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">Send it from your email app. We reply by email on business days. If nothing opened, write to {SUPPORT_EMAIL}.</p>
               <Button variant="outline" size="sm" className="mt-4" onClick={() => setSent(false)}>Write another</Button>
             </motion.div>
           ) : (
@@ -102,7 +99,7 @@ export default function Help() {
                 const body = `Category: ${category}\n\n${message}`
                 setSent(true)
                 toast.success('Opening your email app')
-                window.location.href = `mailto:support@directrefer.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+                window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
               }}
             >
               <div className="grid gap-4 sm:grid-cols-2">

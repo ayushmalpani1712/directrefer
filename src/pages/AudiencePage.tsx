@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, Briefcase, Building2, GraduationCap, Users } from 'lucide-react'
 import { Logo } from '@/components/Logo'
+import { operatorLine, SUPPORT_EMAIL } from '@/config/legal'
 
 const FACTS = [
   { value: 'Free', label: 'For job seekers' },
@@ -26,8 +27,8 @@ const AUDIENCE_CONFIG = {
     ],
     faqs: [
       { q: 'Do I need experience to get a referral?', a: 'No. Many professionals are happy to refer fresh graduates from their college or community.' },
-      { q: 'How does it work?', a: 'Browse available referral opportunities, find a professional at your target company, and send a referral request with your resume and a short note.' },
-      { q: 'Is it really free?', a: 'Yes. DirectRefer is free for candidates. You only pay if you choose a premium feature.' },
+      { q: 'How does it work?', a: 'Find a professional at your target company, and send a referral request with your resume and a short note.' },
+      { q: 'Is it really free?', a: 'Yes. DirectRefer is free for candidates. There is nothing to pay for today.' },
     ],
     cta: 'Browse Referral Opportunities',
     ctaLink: '/referral-jobs',
@@ -64,7 +65,7 @@ const AUDIENCE_CONFIG = {
     ],
     faqs: [
       { q: 'Can I get referred even without direct experience?', a: 'Yes. Referrals help by highlighting transferable skills that ATS systems miss.' },
-      { q: 'What roles are best for career switchers?', a: 'Product management, data analytics, and frontend development are popular switches with strong referral support.' },
+      { q: 'What roles are best for career switchers?', a: 'Product management, data analytics, and frontend development are common choices. Pick a role where you can show at least two pieces of relevant work.' },
       { q: 'How do I explain my career switch in a referral request?', a: 'Focus on transferable skills and genuine interest. Your professional contact can advocate for your potential.' },
     ],
     cta: 'Explore Referral Opportunities',
@@ -83,7 +84,7 @@ const AUDIENCE_CONFIG = {
     ],
     faqs: [
       { q: 'Are there senior-level professionals?', a: 'Professionals of every seniority can join. Browse profiles to see who is available at your target companies.' },
-      { q: 'How does this differ from executive search?', a: 'DirectRefer gives you direct access to current employees who can refer you internally, often before roles are publicly posted.' },
+      { q: 'How does this differ from executive search?', a: 'DirectRefer gives you direct access to current employees who can refer you internally.' },
       { q: 'Can I refer others too?', a: 'Absolutely. Senior professionals often refer peers and build their network through the platform.' },
     ],
     cta: 'Browse Senior Referral Opportunities',
@@ -95,12 +96,6 @@ const AUDIENCE_CONFIG = {
 export default function AudiencePage({ audience }: AudiencePageProps) {
   const config = AUDIENCE_CONFIG[audience]
 
-  useEffect(() => {
-    document.title = config.title
-    const meta = document.querySelector('meta[name="description"]')
-    if (meta) meta.setAttribute('content', config.description)
-  }, [config])
-
   const structuredData = useMemo(() => ({
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -109,7 +104,7 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
     url: config.canonical,
     publisher: {
       '@type': 'Organization',
-      name: 'Direct Refer',
+      name: 'DirectRefer',
       url: 'https://www.directrefer.in',
     },
   }), [config])
@@ -223,7 +218,8 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
 
       {/* Footer */}
       <footer className="border-t border-border/50 px-4 py-8 text-center text-sm text-muted-foreground">
-        <Link to="/" className="hover:text-foreground transition-colors">DirectRefer</Link> &copy; {new Date().getFullYear()}
+        <p><Link to="/" className="hover:text-foreground transition-colors">DirectRefer</Link> &copy; {new Date().getFullYear()}</p>
+        <p className="mt-2 text-xs">{operatorLine()}. <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-foreground hover:underline">{SUPPORT_EMAIL}</a></p>
       </footer>
     </div>
   )

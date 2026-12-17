@@ -6,7 +6,7 @@ export function Logo({ compact, className }: { compact?: boolean; className?: st
     window.location.assign('/')
   }
   return (
-    <a href="/" onClick={handleClick} className={cn('focus-ring flex items-center gap-3 rounded-lg', className)} aria-label="Direct Refer — Go to homepage">
+    <a href="/" onClick={handleClick} className={cn('focus-ring flex items-center gap-3 rounded-lg', className)} aria-label="DirectRefer — Go to homepage">
       <svg viewBox="0 0 512 385" className="h-10 w-auto shrink-0" aria-hidden="true">
         <image href="/logo-emblem.webp" width="512" height="385" />
       </svg>

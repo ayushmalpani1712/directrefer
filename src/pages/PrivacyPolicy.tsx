@@ -1,7 +1,9 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
+import { LEGAL, LEGAL_UPDATED, longDate, operatorLine, SUPPORT_EMAIL } from '@/config/legal'
+import { COOKIE_SUMMARY } from '@/data/storage'
 
-const LAST_UPDATED = 'August 10, 2026'
+const LAST_UPDATED = longDate(LEGAL_UPDATED)
 
 export default function PrivacyPolicy() {
   return (
@@ -20,7 +22,7 @@ export default function PrivacyPolicy() {
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">1. Introduction</h2>
             <p>
-              Direct Refer ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our referral platform at directrefer.in (the "Service").
+              DirectRefer ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our referral platform at directrefer.in (the "Service").
             </p>
             <p>
               By using the Service, you agree to the collection and use of information in accordance with this policy. If you do not agree, please discontinue use of the Service.
@@ -34,7 +36,7 @@ export default function PrivacyPolicy() {
               <li><strong>Account Information:</strong> Name, email address, password, mobile number, and professional role (job seeker or professional).</li>
               <li><strong>Profile Data:</strong> Work history, skills, education, resume, bio, company name, job title, location, and professional links (LinkedIn, GitHub, portfolio).</li>
               <li><strong>Referral Data:</strong> Referral requests, messages, job postings, and application materials shared through the platform.</li>
-              <li><strong>Verification Data:</strong> Work email for OTP verification, government ID for identity verification.</li>
+              <li><strong>Verification Data:</strong> Work email for code verification, or a company ID card if you choose ID review.</li>
               <li><strong>Communications:</strong> Messages sent through the platform, support inquiries, and feedback.</li>
             </ul>
 
@@ -57,6 +59,12 @@ export default function PrivacyPolicy() {
               <li>To detect and prevent fraud, abuse, and security incidents.</li>
               <li>To comply with legal obligations.</li>
             </ul>
+            <p>
+              We process personal data under India's Digital Personal Data Protection Act, 2023 (DPDP Act). We rely on the consent you give when you create an account, fill in your profile or upload a file, and on the legitimate uses that the Act allows, such as meeting a legal duty. You can withdraw your consent at any time by removing the information or deleting your account. Withdrawal does not affect what was done before it.
+            </p>
+            <p>
+              <strong>ID cards.</strong> Uploading a company ID card is optional, and work email verification is the alternative. By uploading one, you consent to our team viewing it for a single purpose: checking where you work. Please cover any number or detail that is not needed for this check.
+            </p>
           </section>
 
           <section className="space-y-3">
@@ -75,6 +83,9 @@ export default function PrivacyPolicy() {
             <p>
               We retain your information for as long as your account is active or as needed to provide the Service. You may delete your account at any time from Settings. Upon deletion, we will remove your personal data within 30 days, except where retention is required by law.
             </p>
+            <p>
+              ID cards are kept in private storage. Only you and our administrators can open them, through links that expire. We keep an ID card until you delete your account, which also deletes the file from our storage. You can ask us to delete it sooner by writing to {SUPPORT_EMAIL}.
+            </p>
           </section>
 
           <section className="space-y-3">
@@ -86,29 +97,31 @@ export default function PrivacyPolicy() {
 
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">7. Your Rights</h2>
-            <p>Depending on your jurisdiction, you may have the right to:</p>
+            <p>Under the DPDP Act, and other laws that may apply to you, you have the right to:</p>
             <ul className="list-disc pl-5 space-y-1">
               <li>Access, correct, or delete your personal data.</li>
               <li>Export your data in a portable format.</li>
               <li>Opt out of non-essential data processing.</li>
               <li>Withdraw consent at any time.</li>
+              <li>Have a complaint about your personal data answered by us, and then take it to the Data Protection Board of India.</li>
+              <li>Name another person to use your rights if you die or cannot act for yourself.</li>
             </ul>
             <p>
-              You can manage most of your data directly through the Settings page. For additional requests, contact us at <a href="mailto:hello@directrefer.in" className="text-primary hover:underline">hello@directrefer.in</a>.
+              You can manage most of your data directly through the Settings page. For additional requests, contact us at <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">{SUPPORT_EMAIL}</a>.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">8. Cookies</h2>
             <p>
-              We use minimal cookies necessary for authentication and session management. We do not use third-party advertising cookies. See our <Link to="/cookies" className="text-primary hover:underline">Cookie Policy</Link> for details.
+              {COOKIE_SUMMARY} See our <Link to="/cookies" className="text-primary hover:underline">Cookie Policy</Link> for details.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">9. Children's Privacy</h2>
             <p>
-              The Service is not intended for users under the age of 16. We do not knowingly collect personal information from children.
+              The Service is only for people aged 18 or over. We do not knowingly collect personal data from anyone under 18. If you believe that a person under 18 has an account, write to us and we will delete it.
             </p>
           </section>
 
@@ -120,13 +133,18 @@ export default function PrivacyPolicy() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold text-foreground">11. Contact Us</h2>
+            <h2 className="text-lg font-semibold text-foreground">11. Grievances and Contact</h2>
             <p>
-              If you have questions about this Privacy Policy, contact us at:
+              For questions or complaints about your personal data, contact us at the address below and put "Grievance" in the subject line.
             </p>
             <p>
-              <strong>Direct Refer</strong><br />
-              Email: <a href="mailto:hello@directrefer.in" className="text-primary hover:underline">hello@directrefer.in</a><br />
+              {LEGAL.grievanceOfficer && (
+                <>
+                  <strong>Grievance Officer:</strong> {LEGAL.grievanceOfficer.name}, <a href={`mailto:${LEGAL.grievanceOfficer.email}`} className="text-primary hover:underline">{LEGAL.grievanceOfficer.email}</a>. Replies within {LEGAL.grievanceOfficer.responseTime}.<br />
+                </>
+              )}
+              <strong>{operatorLine()}</strong><br />
+              Email: <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">{SUPPORT_EMAIL}</a><br />
               Website: <a href="https://www.directrefer.in" className="text-primary hover:underline">www.directrefer.in</a>
             </p>
           </section>
