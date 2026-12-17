@@ -77,10 +77,10 @@ export function notifyNewMessage(senderName: string, text: string) {
   })
 }
 
-export function notifyReferralUpdate(studentName: string, status: string, jobTitle: string) {
+export function notifyReferralUpdate(title: string, body: string) {
   playNotificationSound()
-  showNotification(`Referral ${status}`, {
-    body: `${studentName}'s referral for ${jobTitle} has been ${status}.`,
+  showNotification(title, {
+    body,
     tag: 'referral-update',
   })
 }

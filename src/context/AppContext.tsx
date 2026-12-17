@@ -16,7 +16,7 @@ import { supabase } from '@/lib/supabase'
 import { mapNotificationType } from '@/lib/notificationMapping'
 import { nextState, type ReferralAction, type ReferralActor } from '@/lib/referralFlow'
 import { runReferralAction } from '@/lib/referralActions'
-import { referralNotice } from '@/lib/referralNotice'
+import { referralNotice, referralUpdateNotice } from '@/lib/referralNotice'
 import { shouldAskNps } from '@/lib/nps'
 import { notifyNewMessage, notifyReferralUpdate, notifyUser } from '@/lib/notifications'
 import { setWorkspaceCookie, getWorkspaceCookie, clearWorkspaceCookie } from '@/lib/utils'
@@ -649,10 +649,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
           const { fetchReferrals } = await loadDb()
           const ref = payload.new as { status?: string; requester_id?: string; job_title?: string }
           fetchReferrals(currentUser.id).then((refs) => setRequests(refs)).catch((err) => { console.error('Failed to refresh referrals:', err); logClientError(`Real-time referral refresh failed: ${err}`, 'realtime', 'warning'); toast.error('Failed to refresh referrals') })
-          // Show browser notification on status change
-          if (ref.status && ref.status !== 'pending' && ref.job_title) {
-            notifyReferralUpdate('A candidate', ref.status, ref.job_title)
-          }
+          const notice = ref.job_title ? referralUpdateNotice(ref.status, ref.job_title) : null
+          if (notice) notifyReferralUpdate(notice.title, notice.body)
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'referrals', filter: `professional_id=eq.${currentUser.id}` },
+        async () => {
+          const { fetchReferrals } = await loadDb()
+          fetchReferrals(currentUser.id).then((refs) => setRequests(refs)).catch((err) => { logClientError(`Real-time referral refresh failed: ${err}`, 'realtime', 'warning') })
         }
       )
       .subscribe()

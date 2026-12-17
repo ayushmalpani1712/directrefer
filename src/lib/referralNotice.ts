@@ -25,3 +25,16 @@ export function referralNotice(action: ReferralAction, ctx: { role: string; stud
       return { type: 'referral_closed', title: 'Referral closed', description: `${ctx.student} closed the referral for ${role}.` }
   }
 }
+
+export function referralUpdateNotice(status: string | undefined, jobTitle: string): { title: string; body: string } | null {
+  switch (status) {
+    case 'accepted':
+      return { title: 'Referral accepted', body: `Your request for ${jobTitle} was accepted.` }
+    case 'rejected':
+      return { title: 'Referral declined', body: `Your request for ${jobTitle} was declined.` }
+    case 'referral_submitted':
+      return { title: 'Referral submitted', body: `Your referral for ${jobTitle} was submitted.` }
+    default:
+      return null
+  }
+}
