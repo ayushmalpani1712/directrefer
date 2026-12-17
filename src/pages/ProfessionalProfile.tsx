@@ -430,12 +430,12 @@ export default function ProfessionalProfile() {
                   <span className="font-medium">Max referrals per month</span>
                   <span className="font-mono font-semibold tabular-nums text-primary">{capacity}</span>
                 </div>
-                <Slider value={[capacity]} min={1} max={20} step={1} onValueChange={([v]) => { setCapacity(v); capacityRef.current = v }} className="mt-3" onValueCommit={() => { updateProfessional(ME.id, { maxPerMonth: capacityRef.current }); toast.success(`Capacity set to ${capacityRef.current}/month`) }} />
+                <Slider value={[capacity]} min={1} max={20} step={1} onValueChange={([v]) => { setCapacity(v); capacityRef.current = v }} className="mt-3" onValueCommit={() => { const v = capacityRef.current; void updateProfessional(ME.id, { maxPerMonth: v }).then((ok) => { if (ok) toast.success(`Capacity set to ${v}/month`) }) }} />
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="referral-policy" className="text-sm font-medium">Your referral policy</label>
                 <p className="text-xs text-muted-foreground">Shown to job seekers before they request. Saved when you click away.</p>
-                <Textarea id="referral-policy" aria-label="Referral policy" value={referralPolicy} onChange={(e) => setReferralPolicy(e.target.value)} rows={3} className="resize-none" onBlur={() => { try { updateProfessional(ME.id, { referralPolicy }); toast.success('Policy saved') } catch { toast.error('Failed to save policy') } }} />
+                <Textarea id="referral-policy" aria-label="Referral policy" value={referralPolicy} onChange={(e) => setReferralPolicy(e.target.value)} rows={3} className="resize-none" onBlur={() => { if (referralPolicy === (p.referralPolicy ?? '')) return; void updateProfessional(ME.id, { referralPolicy }).then((ok) => { if (ok) toast.success('Policy saved') }) }} />
               </div>
               <div className="space-y-2">
                 <div className="text-sm font-medium">Roles you can refer for</div>
@@ -454,10 +454,9 @@ export default function ProfessionalProfile() {
                             onKeyDown={(e) => {
                               if (e.key === 'Enter' && editingPositionValue.trim()) {
                                 const updated = p.openPositions.map((pos) => pos === o ? editingPositionValue.trim() : pos)
-                                updateProfessional(ME.id, { openPositions: updated })
                                 setEditingPosition(null)
                                 setEditingPositionValue('')
-                                toast.success('Position updated')
+                                void updateProfessional(ME.id, { openPositions: updated }).then((ok) => { if (ok) toast.success('Position updated') })
                               }
                               if (e.key === 'Escape') {
                                 setEditingPosition(null)
@@ -465,7 +464,7 @@ export default function ProfessionalProfile() {
                               }
                             }}
                           />
-                          <Button size="sm" className="h-9 text-xs" disabled={!editingPositionValue.trim()} onClick={() => { updateProfessional(ME.id, { openPositions: p.openPositions.map((pos) => pos === o ? editingPositionValue.trim() : pos) }); setEditingPosition(null); setEditingPositionValue(''); toast.success('Position updated') }}>Save</Button>
+                          <Button size="sm" className="h-9 text-xs" disabled={!editingPositionValue.trim()} onClick={() => { const updated = p.openPositions.map((pos) => pos === o ? editingPositionValue.trim() : pos); setEditingPosition(null); setEditingPositionValue(''); void updateProfessional(ME.id, { openPositions: updated }).then((ok) => { if (ok) toast.success('Position updated') }) }}>Save</Button>
                           <Button variant="ghost" size="sm" className="h-9 text-xs" onClick={() => { setEditingPosition(null); setEditingPositionValue('') }}>Cancel</Button>
                         </div>
                       ) : (
@@ -491,10 +490,10 @@ export default function ProfessionalProfile() {
                           autoFocus
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' && newPosition.trim()) {
-                              updateProfessional(ME.id, { openPositions: [...p.openPositions, newPosition.trim()] })
+                              const updated = [...p.openPositions, newPosition.trim()]
                               setNewPosition('')
                               setShowPositionInput(false)
-                              toast.success('Position added')
+                              void updateProfessional(ME.id, { openPositions: updated }).then((ok) => { if (ok) toast.success('Position added') })
                             }
                             if (e.key === 'Escape') {
                               setNewPosition('')
@@ -502,7 +501,7 @@ export default function ProfessionalProfile() {
                             }
                           }}
                         />
-                        <Button size="sm" className="h-9 text-xs" disabled={!newPosition.trim()} onClick={() => { updateProfessional(ME.id, { openPositions: [...p.openPositions, newPosition.trim()] }); setNewPosition(''); setShowPositionInput(false); toast.success('Position added') }}>Add</Button>
+                        <Button size="sm" className="h-9 text-xs" disabled={!newPosition.trim()} onClick={() => { const updated = [...p.openPositions, newPosition.trim()]; setNewPosition(''); setShowPositionInput(false); void updateProfessional(ME.id, { openPositions: updated }).then((ok) => { if (ok) toast.success('Position added') }) }}>Add</Button>
                         <Button variant="ghost" size="sm" className="h-9 text-xs" onClick={() => { setNewPosition(''); setShowPositionInput(false) }}>Cancel</Button>
                       </div>
                     ) : (
@@ -601,11 +600,9 @@ export default function ProfessionalProfile() {
         confirmLabel="Remove"
         onConfirm={() => {
           if (deleteConfirm.type === 'skill') {
-            updateProfessional(ME.id, { skills: p.skills.filter((s) => s !== deleteConfirm.value) })
-            toast.success('Skill removed')
+            void updateProfessional(ME.id, { skills: p.skills.filter((s) => s !== deleteConfirm.value) }).then((ok) => { if (ok) toast.success('Skill removed') })
           } else {
-            updateProfessional(ME.id, { openPositions: p.openPositions.filter((o) => o !== deleteConfirm.value) })
-            toast.success('Position removed')
+            void updateProfessional(ME.id, { openPositions: p.openPositions.filter((o) => o !== deleteConfirm.value) }).then((ok) => { if (ok) toast.success('Position removed') })
           }
           setDeleteConfirm({ open: false, type: 'skill', value: '' })
         }}

@@ -210,15 +210,13 @@ export default function StudentProfile() {
   }
 
   function handleAddExperience(exp: { title: string; org: string; period: string; desc: string }) {
-    updateStudent({ experience: [...s.experience, exp] })
-    toast.success('Experience added')
+    void updateStudent({ experience: [...s.experience, exp] }).then((ok) => { if (ok) toast.success('Experience added') })
   }
 
   function handleEditExperience(i: number, exp: { title: string; org: string; period: string; desc: string }) {
     const updated = [...s.experience]
     updated[i] = exp
-    updateStudent({ experience: updated })
-    toast.success('Experience updated')
+    void updateStudent({ experience: updated }).then((ok) => { if (ok) toast.success('Experience updated') })
   }
 
   function handleDeleteExperience(i: number) {
@@ -227,15 +225,13 @@ export default function StudentProfile() {
   }
 
   function handleAddEducation(edu: { school: string; degree: string; period: string; detail: string }) {
-    updateStudent({ education: [...s.education, edu] })
-    toast.success('Education added')
+    void updateStudent({ education: [...s.education, edu] }).then((ok) => { if (ok) toast.success('Education added') })
   }
 
   function handleEditEducation(i: number, edu: { school: string; degree: string; period: string; detail: string }) {
     const updated = [...s.education]
     updated[i] = edu
-    updateStudent({ education: updated })
-    toast.success('Education updated')
+    void updateStudent({ education: updated }).then((ok) => { if (ok) toast.success('Education updated') })
   }
 
   function handleDeleteEducation(i: number) {
