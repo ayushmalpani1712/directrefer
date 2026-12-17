@@ -158,8 +158,6 @@ interface AppState {
   myPendingCount: number
   myRejectedCount: number
 
-  demoMode: boolean
-  toggleDemoMode: () => void
   visibleProfessionals: Professional[]
   getUserOnlineStatus: (userId: string) => boolean
 
@@ -215,7 +213,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false)
   const [authed, setAuthed] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [demoMode, setDemoMode] = useState(false)
   const [npsOpen, setNpsOpen] = useState(false)
   const [roleLoaded, setRoleLoaded] = useState(false)
   const [ownProfileLoaded, setOwnProfileLoaded] = useState(false)
@@ -1510,14 +1507,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const myPendingCount = useMemo(() => myRequests.filter((r) => r.status === 'requested' || r.status === 'under_review').length, [myRequests])
   const myRejectedCount = useMemo(() => myRequests.filter((r) => r.status === 'declined').length, [myRequests])
 
-  const toggleDemoMode = useCallback(() => {
-    setDemoMode((prev) => {
-      const next = !prev
-      toast.success(next ? 'Demo mode enabled — all demo accounts are now visible' : 'Demo mode disabled — all demo accounts are hidden')
-      return next
-    })
-  }, [])
-
   const profileCompletion = useMemo(() => {
     const checks = [
       !!student.resumeFile?.name,
@@ -1578,7 +1567,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     setAuthed(false)
     setIsAdmin(false)
-    setDemoMode(false)
     setRoleLoaded(false)
     setOwnProfileLoaded(false)
     setRole('student')
@@ -1703,8 +1691,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     myPendingCount,
     myRejectedCount,
 
-    demoMode,
-    toggleDemoMode,
     visibleProfessionals: professionals,
     getUserOnlineStatus,
     npsOpen,
@@ -1718,7 +1704,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     notifications, markNotificationRead, markAllNotificationsRead, unreadNotificationCount,
     jobs, setJobs, updateJob, candidates, refreshCandidates,
     myReferralCount, myAcceptedCount, myPendingCount, myRejectedCount,
-    demoMode, toggleDemoMode, activity, getUserOnlineStatus,
+    activity, getUserOnlineStatus,
     npsOpen, setNpsOpen, toggleStudentOpenToWork, toggleProfessionalOpenForReferrals, toggleProfessionalOpenToWork,
   ])
 
