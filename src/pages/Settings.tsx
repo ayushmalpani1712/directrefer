@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
-  BadgeCheck, Bell, Building2, Check, ChevronRight, CreditCard, FileImage, Globe, KeyRound, Laptop, Lock, Mail, Palette,
+  BadgeCheck, Bell, Building2, Check, ChevronRight, FileImage, KeyRound, Laptop, Lock, Mail,
   Repeat2, ShieldCheck, Trash2, Upload, X, Zap, Loader2, Download,
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -400,6 +400,14 @@ export default function Settings() {
   const [sessions, setSessions] = useState<Session[]>([])
   const [currentPassword, setCurrentPassword] = useState('')
   const [setLinkSending, setSetLinkSending] = useState(false)
+  const [signingOutOthers, setSigningOutOthers] = useState(false)
+  const signOutOtherDevices = async () => {
+    setSigningOutOthers(true)
+    const { error } = await supabase.auth.signOut({ scope: 'others' })
+    setSigningOutOthers(false)
+    if (error) toast.error('Couldn’t sign out other devices. Try again.')
+    else toast.success('Signed out on all other devices')
+  }
   const hasPasswordLogin = !user || (user.identities ?? []).length === 0 || (user.identities ?? []).some((i) => i.provider === 'email')
   const sendSetPasswordLink = async () => {
     if (!user?.email) return
@@ -453,11 +461,6 @@ export default function Settings() {
     loadPrefs()
   }, [user])
 
-  const [privacy, setPrivacy] = useState({
-    public_profile: true, show_salary: false, activity_status: true, search_indexing: false,
-  })
-  const [language, setLanguage] = useState('en')
-  const [timezone, setTimezone] = useState('ist')
   const [hideCompany, setHideCompany] = useState(false)
   const [hideCompanyReady, setHideCompanyReady] = useState(false)
 
@@ -496,31 +499,6 @@ export default function Settings() {
     }
   }
 
-  useEffect(() => {
-    try {
-      const priv = localStorage.getItem('dr_privacy_settings')
-      if (priv) setPrivacy((prev) => ({ ...prev, ...JSON.parse(priv) }))
-      const lang = localStorage.getItem('dr_language')
-      if (lang) setLanguage(lang)
-      const tz = localStorage.getItem('dr_timezone')
-      if (tz) setTimezone(tz)
-    } catch (e) {
-      console.error('Failed to load settings from localStorage:', e)
-    }
-  }, [])
-
-  const saveSettings = async (patch: Record<string, unknown>) => {
-    try {
-      if ('privacy_settings' in patch) localStorage.setItem('dr_privacy_settings', JSON.stringify(patch.privacy_settings))
-      if ('language' in patch) localStorage.setItem('dr_language', String(patch.language))
-      if ('timezone' in patch) localStorage.setItem('dr_timezone', String(patch.timezone))
-      toast.success('Settings saved')
-    } catch (err) {
-      console.error('Settings save failed:', err)
-      toast.error('Failed to save settings')
-    }
-  }
-
   const upsertNotifPref = async (type: string, channel: string, enabled: boolean): Promise<boolean> => {
     if (!user) return false
     const { error } = await supabase
@@ -551,12 +529,6 @@ export default function Settings() {
       setNotifPrefs(prev)
       toast.error('Couldn’t save that setting. Try again.')
     }
-  }
-
-  const handlePrivacyChange = (key: string, value: boolean) => {
-    const next = { ...privacy, [key]: value }
-    setPrivacy(next)
-    saveSettings({ privacy_settings: next })
   }
 
   useEffect(() => {
@@ -653,8 +625,6 @@ export default function Settings() {
           <TabsTrigger value="notifications"><Bell className="mr-1.5 h-4 w-4" /> Notifications</TabsTrigger>
           <TabsTrigger value="privacy"><Lock className="mr-1.5 h-4 w-4" /> Privacy</TabsTrigger>
           <TabsTrigger value="security"><ShieldCheck className="mr-1.5 h-4 w-4" /> Security</TabsTrigger>
-          <TabsTrigger value="appearance"><Palette className="mr-1.5 h-4 w-4" /> Appearance</TabsTrigger>
-          <TabsTrigger value="billing" disabled title="Billing is not available yet"><CreditCard className="mr-1.5 h-4 w-4" aria-hidden="true" /> Billing <Lock className="ml-1 h-3 w-3" aria-hidden="true" /></TabsTrigger>
         </TabsList>
 
         <TabsContent value="workspace" className="mt-5 space-y-5">
@@ -690,20 +660,15 @@ export default function Settings() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="privacy" className="mt-5">
+        <TabsContent value="privacy" className="mt-5 space-y-5">
+          {role === 'professional' && hideCompanyReady && (
           <Card className="">
             <CardHeader><CardTitle className="text-base">Privacy</CardTitle></CardHeader>
             <CardContent className="divide-y divide-border">
-              <p className="rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">Privacy controls are coming soon. These switches aren’t active yet.</p>
-              <Row title="Public profile" desc="Appear in search results for professionals and recruiters"><Switch checked={privacy.public_profile} disabled onCheckedChange={(v) => handlePrivacyChange('public_profile', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
-              <Row title="Show salary expectations" desc="Visible to verified recruiters only"><Switch checked={privacy.show_salary} disabled onCheckedChange={(v) => handlePrivacyChange('show_salary', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
-              <Row title="Activity status" desc="Show when you're online in messages"><Switch checked={privacy.activity_status} disabled onCheckedChange={(v) => handlePrivacyChange('activity_status', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
-              <Row title="Search engine indexing" desc="Allow your public profile to appear on Google"><Switch checked={privacy.search_indexing} disabled onCheckedChange={(v) => handlePrivacyChange('search_indexing', v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
-              {role === 'professional' && hideCompanyReady && (
                 <Row title="Hide my company name" desc="Search and public views show only your industry and role; job seekers whose request you accepted still see it"><Switch checked={hideCompany} onCheckedChange={(v) => void handleHideCompanyChange(v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
-              )}
             </CardContent>
           </Card>
+          )}
           <DataExportCard userId={user?.id} />
         </TabsContent>
 
@@ -730,12 +695,10 @@ export default function Settings() {
               {sessions.map((s) => (
                 <div key={s.id} className="flex min-w-0 items-center justify-between rounded-lg border border-border px-3.5 py-2.5 text-sm">
                   <span className="flex min-w-0 items-center gap-2 truncate"><Laptop className="h-4 w-4 shrink-0 text-muted-foreground" /> <span className="truncate">{s.device}</span></span>
-                  {s.isCurrent ? <Badge className="bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/10">This device</Badge> : <Button variant="ghost" size="sm" className="h-7 text-xs text-rose-500" onClick={() => {
-                    toast.info('To revoke all other sessions, change your password below. All sessions will be invalidated.')
-                    setActiveTab('security')
-                  }}>Revoke</Button>}
+                  {s.isCurrent && <Badge className="bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/10">This device</Badge>}
                 </div>
               ))}
+              <Button variant="outline" size="sm" className="mt-3" disabled={signingOutOthers} onClick={signOutOtherDevices}>{signingOutOthers ? 'Signing out...' : 'Sign out other devices'}</Button>
             </CardContent>
           </Card>
           <Card className="border-rose-500/30">
@@ -746,46 +709,6 @@ export default function Settings() {
                 if (role === 'admin') { toast.error('Admin accounts cannot be self-deleted. Contact another admin.'); return }
                 setDeleteDialogOpen(true)
               }}>{deleting ? 'Deleting...' : 'Delete account'}</Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="appearance" className="mt-5 space-y-5">
-          <Card className="">
-            <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Globe className="h-4 w-4 text-primary" /> Language & region</CardTitle></CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label>Language</Label>
-                <Select value={language} onValueChange={(v) => { setLanguage(v); saveSettings({ language: v }) }}><SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="en">English (US)</SelectItem>
-                    <SelectItem value="en-gb">English (UK)</SelectItem>
-                    <SelectItem value="es">Español</SelectItem>
-                    <SelectItem value="hi">हिन्दी</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label>Timezone</Label>
-                <Select value={timezone} onValueChange={(v) => { setTimezone(v); saveSettings({ timezone: v }) }}><SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="pt">Pacific Time (UTC−7)</SelectItem>
-                    <SelectItem value="et">Eastern Time (UTC−4)</SelectItem>
-                    <SelectItem value="ist">India Standard (UTC+5:30)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="billing" className="mt-5">
-          <Card className="">
-            <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted"><CreditCard className="h-6 w-6 text-muted-foreground" /></div>
-              <h3 className="mt-4 text-lg font-semibold">Billing & Payments</h3>
-              <p className="mt-2 max-w-sm text-sm text-muted-foreground">This feature is coming soon. Direct Refer is currently free for all users.</p>
-              <Badge className="mt-4 border border-border bg-muted/50 text-muted-foreground"><Lock className="mr-1 h-3 w-3" /> Coming soon</Badge>
             </CardContent>
           </Card>
         </TabsContent>
