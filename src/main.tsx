@@ -19,16 +19,25 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { reportWebVitals } from '@/lib/vitals'
 import { captureInstallPrompt } from '@/lib/install'
 import { markRoute } from '@/lib/routeAttr'
+import { createGlobalErrorReporter } from '@/lib/globalErrors'
 
 captureInstallPrompt()
 
 // ── Global error handlers (catch errors outside React tree) ─
+const reportGlobalError = createGlobalErrorReporter((message, stack) => {
+  void import('@/lib/log').then(({ logClientError }) => logClientError(message, 'window', 'error', undefined, stack))
+})
+
 window.addEventListener('error', (event) => {
   console.error('[GlobalError] Uncaught error:', event.error || event.message)
+  const err = event.error instanceof Error ? event.error : null
+  reportGlobalError(err?.message || String(event.message || 'Uncaught error'), err?.stack)
 })
 
 window.addEventListener('unhandledrejection', (event) => {
   console.error('[UnhandledRejection]', event.reason)
+  const reason = event.reason
+  reportGlobalError(reason instanceof Error ? reason.message : String(reason ?? 'Unhandled rejection'), reason instanceof Error ? reason.stack : undefined)
 })
 
 // ── TanStack Query Client ──────────────────────────────────────
