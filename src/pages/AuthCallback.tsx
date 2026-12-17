@@ -118,6 +118,7 @@ export default function AuthCallback() {
           goToDashboard()
           return
         }
+        setError(new URLSearchParams(window.location.search + '&' + window.location.hash.slice(1)).get('error') ? 'Sign-in was cancelled or failed. Please try again.' : 'Login failed. Please try again.')
       } catch (err) {
         console.error('Auth callback error:', err)
         clearTimeout(timeout)
