@@ -264,7 +264,7 @@ export default function RecruiterProfile() {
           onChange={async (g) => { const prev = bannerTheme; setBannerTheme(g); if (user?.id && !(await saveBannerTheme(user.id, g))) { setBannerTheme(prev); toast.error('Couldn’t save your banner. Try again.') } }}
         />
         <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
               <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
                 <CompanyChip name={c.name} className="h-20 w-20 rounded-2xl border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />
@@ -279,7 +279,7 @@ export default function RecruiterProfile() {
               </div>
             </div>
             {!editing && (
-              <div className="flex flex-wrap items-center gap-2 md:shrink-0">
+              <div className="flex flex-wrap items-center gap-2 xl:shrink-0">
                 <Button size="sm" variant="outline" onClick={startEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile</Button>
                 <ProfileImportButton
                   role="recruiter"

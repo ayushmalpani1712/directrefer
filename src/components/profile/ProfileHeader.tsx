@@ -80,7 +80,7 @@ export function ProfileHeader({
       <BannerColorModal open={bannerModalOpen} onOpenChange={setBannerModalOpen} value={bannerTheme} onChange={(g) => { onBannerThemeChange(g) }} />
 
       <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
             <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
               <GAvatar name={s.name} color={getProfileTheme(bannerTheme).color} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />
@@ -105,7 +105,7 @@ export function ProfileHeader({
           </div>
 
           {!editing && (
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 lg:shrink-0 lg:justify-end">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 xl:shrink-0 xl:justify-end">
               <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border px-2.5 py-1.5 text-xs font-medium">
                 <Switch checked={openToWork} onCheckedChange={onToggleOpenToWork} aria-label="Open to work" />
                 <span className={openToWork ? 'text-success' : 'text-muted-foreground'}>Open to work</span>
