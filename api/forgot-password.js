@@ -1,25 +1,33 @@
 import { createClient } from '@supabase/supabase-js';
 import { handleCors, checkRateLimit, getClientIp } from './_lib.js';
+import { durableLimit } from './_shared/rateLimit.js';
+
+const EMAIL = /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/;
+const HOUR = 3_600_000;
+const GENERIC = { success: true, message: 'If an account exists with that email, a reset link has been sent.' };
+
+function minResponseMs() {
+  const n = Number(process.env.RESET_MIN_RESPONSE_MS);
+  return Number.isFinite(n) && n >= 0 ? n : 800;
+}
+
+async function padTo(startedAt) {
+  const wait = minResponseMs() - (Date.now() - startedAt);
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+}
 
 export default async function handler(req, res) {
   if (handleCors(req, res)) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
+  const startedAt = Date.now();
   try {
-    const { email } = req.body;
-    if (!email || typeof email !== 'string') {
+    const { email } = req.body || {};
+    const normalizedEmail = typeof email === 'string' ? email.toLowerCase().trim() : '';
+    if (!normalizedEmail || normalizedEmail.length > 254 || !EMAIL.test(normalizedEmail)) {
       return res.status(400).json({ error: 'Valid email is required' });
     }
-
     const ip = getClientIp(req);
-    const rateKey = `forgot-password:${ip}:${email.toLowerCase().trim()}`;
-    const { allowed, retryAfterMs } = checkRateLimit(rateKey, 3, 10);
-    if (!allowed) {
-      return res.status(429).json({
-        error: 'Too many requests. Please try again later.',
-        retryAfterMs,
-      });
-    }
 
     const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -33,7 +41,17 @@ export default async function handler(req, res) {
     const supabase = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const normalizedEmail = email.toLowerCase().trim();
+
+    const byEmail = await durableLimit(supabase, 'forgot-email', normalizedEmail, 3, HOUR);
+    const byIp = byEmail.allowed === false ? byEmail : await durableLimit(supabase, 'forgot-ip', ip, 10, HOUR);
+    let allowed = byEmail.allowed !== false && byIp.allowed !== false;
+    if (byEmail.allowed === null || byIp.allowed === null) {
+      allowed = allowed && checkRateLimit(`forgot-password:${ip}:${normalizedEmail}`, 3, 10).allowed;
+    }
+    if (!allowed) {
+      await padTo(startedAt);
+      return res.status(429).json({ error: 'Too many requests. Please try again later.' });
+    }
 
     const { data: linkData, error: linkError } = await supabase.auth.admin.generateLink({
       type: 'recovery',
@@ -45,10 +63,8 @@ export default async function handler(req, res) {
       if (linkError && linkError.status !== 404 && !/not found/i.test(linkError.message || '')) {
         console.error('Recovery link error:', linkError.status, linkError.message);
       }
-      return res.status(200).json({
-        success: true,
-        message: 'If an account exists with that email, a reset link has been sent.'
-      });
+      await padTo(startedAt);
+      return res.status(200).json(GENERIC);
     }
 
     const appUrl = (process.env.APP_URL || 'https://www.directrefer.in').replace(/\/$/, '');
@@ -61,7 +77,7 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        from: 'DirectRefer <noreply@directrefer.in>',
+        from: process.env.FROM_EMAIL || 'DirectRefer <noreply@directrefer.in>',
         to: [normalizedEmail],
         subject: 'Reset your DirectRefer password',
         html: `<!DOCTYPE html>
@@ -88,20 +104,14 @@ export default async function handler(req, res) {
     });
 
     if (!emailResponse.ok) {
-      const errText = await emailResponse.text();
-      console.error('Resend failed:', emailResponse.status, errText);
+      console.error('Resend failed:', emailResponse.status);
     }
 
-    return res.status(200).json({
-      success: true,
-      message: 'If an account exists with that email, a reset link has been sent.'
-    });
-
+    await padTo(startedAt);
+    return res.status(200).json(GENERIC);
   } catch (err) {
-    console.error('Forgot password error:', err);
-    return res.status(200).json({
-      success: true,
-      message: 'If an account exists with that email, a reset link has been sent.'
-    });
+    console.error('Forgot password error:', err instanceof Error ? err.message : 'unknown');
+    await padTo(startedAt);
+    return res.status(200).json(GENERIC);
   }
 }

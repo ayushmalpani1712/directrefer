@@ -43,6 +43,19 @@ function makeReq(body) {
 }
 
 const fetchMock = vi.fn()
+let rateRows = []
+function rateTable() {
+  const filters = {}
+  const q = {
+    select: () => q,
+    eq: (c, v) => { filters[c] = v; return q },
+    gte: (c, v) => { filters.since = v; return q },
+    then: (resolve) => resolve({ count: rateRows.filter((r) => r.bucket === filters.bucket && r.key_hash === filters.key_hash).length, error: null }),
+    insert: async (row) => { rateRows.push(row); return { error: null } },
+    delete: () => ({ lt: async () => ({ error: null }) }),
+  }
+  return q
+}
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -51,6 +64,9 @@ beforeEach(() => {
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-key'
   process.env.RESEND_API_KEY = 'resend-key'
   delete process.env.APP_URL
+  process.env.RESET_MIN_RESPONSE_MS = '0'
+  rateRows = []
+  from.mockImplementation(rateTable)
 })
 
 describe('POST /api/forgot-password', () => {
@@ -63,7 +79,7 @@ describe('POST /api/forgot-password', () => {
 
     expect(auth.admin.generateLink).toHaveBeenCalledWith({ type: 'recovery', email: 'person@example.com' })
     expect(auth.admin.listUsers).not.toHaveBeenCalled()
-    expect(from).not.toHaveBeenCalled()
+    expect(from.mock.calls.every(([t]) => t === 'api_rate_events')).toBe(true)
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe('https://api.resend.com/emails')
     const sent = JSON.parse(init.body)
@@ -81,6 +97,28 @@ describe('POST /api/forgot-password', () => {
     expect(fetchMock).not.toHaveBeenCalled()
     expect(out.statusCode).toBe(200)
     expect(out.body.success).toBe(true)
+  })
+
+  it('stops after 3 reset emails to the same address in an hour, whatever the IP', async () => {
+    auth.admin.generateLink.mockResolvedValue({ data: { properties: { hashed_token: 'abc123' } }, error: null })
+    fetchMock.mockResolvedValue({ ok: true, text: async () => '' })
+    const codes = []
+    for (let i = 0; i < 4; i++) {
+      const { res, out } = makeRes()
+      await forgotPassword(makeReq({ email: 'victim@example.com' }), res)
+      codes.push(out.statusCode)
+    }
+    expect(codes).toEqual([200, 200, 200, 429])
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
+  it('rejects a malformed or oversized email without generating a link', async () => {
+    for (const email of ['not-an-email', `${'a'.repeat(300)}@example.com`]) {
+      const { res, out } = makeRes()
+      await forgotPassword(makeReq({ email }), res)
+      expect(out.statusCode).toBe(400)
+    }
+    expect(auth.admin.generateLink).not.toHaveBeenCalled()
   })
 
   it('rejects a missing email', async () => {
