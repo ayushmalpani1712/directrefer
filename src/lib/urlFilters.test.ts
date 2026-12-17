@@ -19,12 +19,18 @@ describe('writeFilters', () => {
   it('writes only values that differ from defaults and keeps unrelated params', () => {
     const base = new URLSearchParams('tab=2&q=old')
     const out = writeFilters(base, { q: 'design', company: 'all', open: true, skills: ['a', 'b'] }, defaults)
-    expect(out.toString()).toBe('tab=2&q=design&open=1&skills=a%2Cb')
+    expect(out.toString()).toBe('tab=2&q=design&open=1&skills=a&skills=b')
   })
 
   it('removes keys reset to their default', () => {
     const base = new URLSearchParams('q=x&open=1&skills=a')
     expect(writeFilters(base, defaults, defaults).toString()).toBe('')
+  })
+
+  it('keeps list values that contain a comma, like "City, State"', () => {
+    const state = { ...defaults, skills: ['Bengaluru, Karnataka', 'Pune, Maharashtra'] }
+    expect(parseFilters(writeFilters(new URLSearchParams(), state, defaults), defaults)).toEqual(state)
+    expect(parseFilters(new URLSearchParams('skills=Bengaluru%2C+Karnataka'), defaults).skills).toEqual(['Bengaluru, Karnataka'])
   })
 
   it('round-trips', () => {

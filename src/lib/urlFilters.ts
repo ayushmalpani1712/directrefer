@@ -7,7 +7,11 @@ export function parseFilters<T extends FilterState>(params: URLSearchParams, def
     const raw = params.get(key)
     if (raw === null) continue
     const def = defaults[key]
-    if (Array.isArray(def)) out[key] = raw.split(',').map((s) => s.trim()).filter(Boolean) as T[typeof key]
+    if (Array.isArray(def)) {
+      const all = params.getAll(key)
+      const items = all.length > 1 ? all : raw.split(/,(?! )/)
+      out[key] = items.map((s) => s.trim()).filter(Boolean) as T[typeof key]
+    }
     else if (typeof def === 'boolean') out[key] = (raw === '1' || raw === 'true') as T[typeof key]
     else out[key] = raw as T[typeof key]
   }
@@ -27,7 +31,12 @@ export function writeFilters<T extends FilterState>(base: URLSearchParams, state
       out.delete(key)
       continue
     }
-    out.set(key, Array.isArray(v) ? v.join(',') : typeof v === 'boolean' ? (v ? '1' : '0') : v)
+    if (Array.isArray(v)) {
+      out.delete(key)
+      for (const item of v) out.append(key, item)
+      continue
+    }
+    out.set(key, typeof v === 'boolean' ? (v ? '1' : '0') : v)
   }
   return out
 }
