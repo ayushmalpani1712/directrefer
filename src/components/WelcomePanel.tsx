@@ -124,7 +124,7 @@ export function WelcomePanel() {
           }}
           side={isMobile ? 'bottom' : 'right'}
           className={cn(
-            'gap-0 overflow-y-auto outline-none [&>button:last-child]:flex [&>button:last-child]:size-11 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:right-2 [&>button:last-child]:top-2 md:[&>button:last-child]:size-9',
+            'gap-0 overflow-y-auto outline-none [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:right-2 [&>button:last-child]:top-2',
             isMobile
               ? 'max-h-[88dvh] rounded-t-2xl pb-[max(1rem,env(safe-area-inset-bottom,0px))]'
               : 'w-full sm:max-w-[420px]',
