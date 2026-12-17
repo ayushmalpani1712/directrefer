@@ -55,6 +55,11 @@ describe('hosting routes', () => {
     }
   })
 
+  it('uses only flat patterns, because the host rejects a group inside a group', () => {
+    const nested = [...config.redirects, ...config.rewrites].map((r) => r.source).filter((source) => /\([^)]*\(/.test(source))
+    expect(nested).toEqual([])
+  })
+
   it('answers the access-denied and error pages with their real status codes', () => {
     expect(target('/forbidden')).toBe('/api/status?code=403')
     expect(target('/server-error')).toBe('/api/status?code=500')
