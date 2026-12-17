@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { settleSentMessage } from '@/lib/settleSentMessage'
+import { loadsOwnProfessional, mergeOwnProfessional } from '@/lib/ownProfessional'
 import { useAuth } from '@/context/AuthContext'
 import {
   GRADIENTS,
@@ -430,14 +431,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ])
 
       const list = profs.status === 'fulfilled' ? profs.value : []
-      if (mappedRole === 'professional') {
+      if (loadsOwnProfessional(mappedRole)) {
         if (list.some((p) => p.id === userId)) {
           ownRead = true
           setProfessionals(list)
         } else {
           const direct = await fetchOwnProfessional(userId).catch(() => ({ ok: false, professional: null }))
           ownRead = direct.ok
-          setProfessionals([...list, direct.professional ?? {
+          setProfessionals(mergeOwnProfessional(mappedRole, list, direct.professional, {
             id: userId,
             name: displayName,
             designation: '', company: '', industry: '', location: locationParts || '',
@@ -449,7 +450,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             badges: [], gradient: GRADIENTS[0], phone: '', whatsapp: '',
             email: currentUser.email ?? '', hiringTimeline: [],
             referralDuration: '', linkedinUrl: '', githubUrl: '',
-          }])
+          }))
         }
       } else if (list.length > 0) {
         setProfessionals(list)
