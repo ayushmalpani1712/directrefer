@@ -112,15 +112,24 @@ function RoleUnavailable() {
       <div className="max-w-sm text-center">
         <h1 className="text-lg font-semibold text-foreground">Workspace unavailable</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {"We couldn't determine your account role, so we can't route you to a dashboard. Sign in again or contact support."}
+          {"We couldn't load your account. Check your connection and try again. If it keeps happening, sign out and sign in again."}
         </p>
-        <button
-          type="button"
-          onClick={async () => { logout(); await signOut() }}
-          className="mt-4 inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-        >
-          Sign out
-        </button>
+        <div className="mt-4 flex justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Try again
+          </button>
+          <button
+            type="button"
+            onClick={async () => { logout(); await signOut() }}
+            className="inline-flex h-10 items-center rounded-lg border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            Sign out
+          </button>
+        </div>
       </div>
     </div>
   )
