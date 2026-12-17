@@ -1482,6 +1482,23 @@ export async function banUser(userId: string): Promise<boolean> {
   }
 }
 
+export type AdminUserChanges = {
+  full_name?: string
+  city?: string | null
+  linkedin?: string | null
+  verified?: boolean
+  status?: string
+}
+
+export async function adminUpdateUser(userId: string, changes: AdminUserChanges): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.from('users').update(changes).eq('id', userId).select('id')
+    return !error && !!data?.length
+  } catch {
+    return false
+  }
+}
+
 export async function updateUserRole(userId: string, newRole: string): Promise<boolean> {
   try {
     const { error } = await supabase

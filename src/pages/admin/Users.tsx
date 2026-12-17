@@ -15,7 +15,7 @@ import { GRADIENTS, RECRUITER_VISIBLE } from '@/data/constants'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import {
-  fetchAllUsersFull, banUser, unbanUser, deleteUser, updateUserRole,
+  fetchAllUsersFull, banUser, unbanUser, deleteUser, updateUserRole, adminUpdateUser, type AdminUserChanges,
   fetchUserDetail, logAdminAction, toggleShowOnFind, adminToggleProfessionalField, adminToggleJobSeekerField,
   type AdminUserFull, type AdminUserDetail,
 } from '@/lib/db'
@@ -176,10 +176,20 @@ export default function AdminUsers() {
     if (!masterEditorUser) return
     setMasterSaving(true)
     try {
-      const ok = await updateUserRole(masterEditorUser.id, masterEditRole as 'student' | 'professional' | 'recruiter' | 'admin')
+      const before = masterEditorUser
+      const changes: AdminUserChanges = {}
+      if (masterEditName.trim() && masterEditName.trim() !== before.full_name) changes.full_name = masterEditName.trim()
+      if (masterEditCity.trim() !== (before.city || '')) changes.city = masterEditCity.trim() || null
+      if (masterEditLinkedin.trim() !== (before.linkedin || '')) changes.linkedin = masterEditLinkedin.trim() || null
+      if (masterEditVerified !== before.verified) changes.verified = masterEditVerified
+      if (masterEditStatus !== before.status) changes.status = masterEditStatus
+      const roleChanged = masterEditRole !== before.role
+      const fieldsOk = Object.keys(changes).length === 0 || await adminUpdateUser(before.id, changes)
+      const roleOk = !roleChanged || await updateUserRole(before.id, masterEditRole as 'student' | 'professional' | 'recruiter' | 'admin')
+      const ok = fieldsOk && roleOk
       if (ok) {
         toast.success('User profile updated')
-        logAdminAction('updated_user_profile', masterEditorUser.id, { fields: 'role' })
+        logAdminAction('updated_user_profile', before.id, { fields: [...Object.keys(changes), ...(roleChanged ? ['role'] : [])].join(',') || 'none' })
         const users = await fetchAllUsersFull()
         setAllUsers(users)
         setSuspendedIds(new Set(users.filter((u) => u.status === 'suspended').map((u) => u.id)))
@@ -591,7 +601,8 @@ export default function AdminUsers() {
 
             <div>
               <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Bio / Headline</label>
-              <textarea value={masterEditBio} onChange={(e) => setMasterEditBio(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none" />
+              <textarea value={masterEditBio} readOnly rows={3} className="mt-1 w-full rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm resize-none text-muted-foreground" />
+              <p className="mt-1 text-xs text-muted-foreground">Only the user can change their bio.</p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
