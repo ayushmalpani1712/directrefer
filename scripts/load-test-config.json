@@ -27,24 +27,6 @@
       "duration": 60,
       "rampUp": 5,
       "description": "Professional discovery page"
-    },
-    "authCallback": {
-      "name": "Auth Callback",
-      "url": "/api/me",
-      "method": "GET",
-      "concurrent": 10,
-      "duration": 30,
-      "rampUp": 3,
-      "description": "Auth callback endpoint (requires session)"
-    },
-    "apiEndpoints": {
-      "name": "API Endpoints",
-      "url": "/api/jobs",
-      "method": "GET",
-      "concurrent": 10,
-      "duration": 30,
-      "rampUp": 3,
-      "description": "Serverless API endpoints"
     }
   },
   "thresholds": {

@@ -63,7 +63,6 @@
     "tailwind-merge": "^3.4.0",
     "tesseract.js": "^7.0.0",
     "web-push": "^3.6.7",
-    "zod": "^4.4.3",
     "zustand": "^5.0.15"
   },
   "devDependencies": {
