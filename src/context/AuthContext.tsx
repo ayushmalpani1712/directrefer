@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { toast } from 'sonner'
+import { userRowPayloads } from '@/lib/userRow'
 import { supabase } from '@/lib/supabase'
 import { isPwnedPassword } from '@/lib/hibp'
 import { checkSessionInvalidation } from '@/lib/sessionInvalidation'
@@ -43,40 +44,18 @@ function readSignupRole(): string | null {
 }
 
 async function ensureUserRow(user: User) {
-  const meta = user.user_metadata
   const storedRole = readSignupRole()
-  const role = (meta?.role as string) || storedRole || 'job_seeker'
-  const fullName = meta?.full_name || meta?.name || user.email?.split('@')[0] || 'User'
-  const provider = user.app_metadata?.provider || 'email'
-  const photo =
-    typeof meta?.avatar_url === 'string' && meta.avatar_url
-      ? meta.avatar_url
-      : typeof meta?.picture === 'string' && meta.picture
-        ? meta.picture
-        : ''
-
-  const common = {
-    email: user.email || '',
-    full_name: fullName,
-    email_verified: provider !== 'email',
-    verified: provider !== 'email',
-    last_login_at: new Date().toISOString(),
-  }
+  const { update, insert, photo } = userRowPayloads(user, storedRole)
 
   const { data, error } = await supabase
     .from('users')
-    .update(common)
+    .update(update)
     .eq('id', user.id)
     .select('id, avatar_url')
   if (error) throw error
 
   if (!data?.length) {
-    await supabase.from('users').insert({
-      id: user.id,
-      ...common,
-      role,
-      ...(photo ? { avatar_url: photo } : {}),
-    })
+    await supabase.from('users').insert(insert)
     try {
       localStorage.setItem(CONFIRM_PENDING_KEY, '1')
     } catch {
