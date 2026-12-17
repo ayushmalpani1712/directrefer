@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Button, EmptyState, PageHeader, SkeletonRows, StatGrid, StatTile, StatusBadge, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { LinkedInShareButton } from '@/components/LinkedInShareButton'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ReferralTimeline } from '@/components/referral/ReferralTimeline'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -32,6 +33,7 @@ export default function MyReferrals() {
   const [tab, setTab] = useState<Tab>('all')
   const [open, setOpen] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const [withdrawing, setWithdrawing] = useState<ReferralRequest | null>(null)
 
   const mine = useMemo(() => requests.filter((r) => r.requesterId === user?.id), [requests, user?.id])
   const current = TABS.find((t) => t.key === tab)!
@@ -178,7 +180,7 @@ export default function MyReferrals() {
                             </Button>
                           )}
                           {actions.includes('cancel') && (
-                            <Button size="sm" variant="danger" loading={busy === `${r.id}:cancel`} onClick={() => run(r, 'cancel', () => cancelReferral(r.id), 'Request withdrawn')}>
+                            <Button size="sm" variant="danger" loading={busy === `${r.id}:cancel`} onClick={() => setWithdrawing(r)}>
                               <Ban className="size-3.5" aria-hidden /> Withdraw
                             </Button>
                           )}
@@ -203,6 +205,19 @@ export default function MyReferrals() {
           })}
         </ul>
       )}
+      <ConfirmDialog
+        open={!!withdrawing}
+        onOpenChange={(open) => { if (!open) setWithdrawing(null) }}
+        title="Withdraw this request?"
+        description="The professional will no longer see it. You can send a new request later."
+        confirmLabel="Withdraw"
+        variant="destructive"
+        onConfirm={() => {
+          const r = withdrawing
+          setWithdrawing(null)
+          if (r) run(r, 'cancel', () => cancelReferral(r.id), 'Request withdrawn')
+        }}
+      />
     </div>
   )
 }
