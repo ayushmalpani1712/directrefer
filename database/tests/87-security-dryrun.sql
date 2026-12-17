@@ -45,9 +45,7 @@ BEGIN
 
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_other, 'role', 'authenticated')::text, true);
   SET LOCAL ROLE authenticated;
-  SELECT count(*) INTO v_n FROM public.state_history sh
-   WHERE NOT (sh.changed_by = v_other
-     OR (sh.entity_type = 'referral' AND EXISTS (SELECT 1 FROM public.referrals r WHERE r.id = sh.entity_id AND v_other IN (r.requester_id, r.professional_id))));
+  SELECT count(*) INTO v_n FROM public.state_history;
   RESET ROLE;
   v_out := v_out || E'\n' || CASE WHEN v_n = 0 THEN 'ok   a new user sees no one else''s referral history' ELSE 'FAIL new user sees ' || v_n || ' history rows of others' END;
   SELECT count(*) INTO v_n FROM public.state_history;

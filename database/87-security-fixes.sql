@@ -125,7 +125,7 @@ BEGIN
     RETURN json_build_object('success', false, 'message', 'No active code. Request a new one.');
   END IF;
 
-  IF v_request.otp_hash <> encode(extensions.digest(p_user_id::text || ':' || trim(coalesce(p_code, '')), 'sha256'), 'hex') THEN
+  IF v_request.otp_hash IS NULL OR v_request.otp_hash <> encode(extensions.digest(p_user_id::text || ':' || trim(coalesce(p_code, '')), 'sha256'), 'hex') THEN
     UPDATE public.verification_requests
     SET otp_attempts = otp_attempts + 1,
         status = CASE WHEN otp_attempts + 1 >= 5 THEN 'rejected' ELSE status END
