@@ -1164,8 +1164,8 @@ export async function updateUserProfile(
 export async function updateJobSeekerProfile(
   userId: string,
   updates: {
-    qualification?: string
-    college?: string
+    qualification?: string | null
+    college?: string | null
     graduation_year?: number
     preferred_role?: string
     preferred_location?: string
@@ -1179,9 +1179,9 @@ export async function updateJobSeekerProfile(
     resume_uploaded_at?: string
     headline?: string
     is_open_to_work?: boolean
-    certifications?: string
-    achievements?: string
-    projects?: string
+    certifications?: string[]
+    achievements?: string[]
+    projects?: unknown[]
     preferred_companies?: string[]
     [key: string]: unknown
   }
@@ -1232,7 +1232,7 @@ export async function updateProfessionalProfile(
     referral_policy?: string
     bio?: string
     skills?: string[]
-    open_positions?: string
+    open_positions?: string[]
     [key: string]: unknown
   }
 ): Promise<boolean> {

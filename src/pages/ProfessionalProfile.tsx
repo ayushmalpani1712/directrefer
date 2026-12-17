@@ -434,7 +434,7 @@ export default function ProfessionalProfile() {
               <div className="space-y-1.5">
                 <label htmlFor="referral-policy" className="text-sm font-medium">Your referral policy</label>
                 <p className="text-xs text-muted-foreground">Shown to job seekers before they request. Saved when you click away.</p>
-                <Textarea id="referral-policy" value={referralPolicy} onChange={(e) => setReferralPolicy(e.target.value)} rows={3} className="resize-none" onBlur={() => { try { updateProfessional(ME.id, { referralPolicy }); toast.success('Policy saved') } catch { toast.error('Failed to save policy') } }} />
+                <Textarea id="referral-policy" aria-label="Referral policy" value={referralPolicy} onChange={(e) => setReferralPolicy(e.target.value)} rows={3} className="resize-none" onBlur={() => { try { updateProfessional(ME.id, { referralPolicy }); toast.success('Policy saved') } catch { toast.error('Failed to save policy') } }} />
               </div>
               <div className="space-y-2">
                 <div className="text-sm font-medium">Roles you can refer for</div>
@@ -464,6 +464,7 @@ export default function ProfessionalProfile() {
                               }
                             }}
                           />
+                          <Button size="sm" className="h-9 text-xs" disabled={!editingPositionValue.trim()} onClick={() => { updateProfessional(ME.id, { openPositions: p.openPositions.map((pos) => pos === o ? editingPositionValue.trim() : pos) }); setEditingPosition(null); setEditingPositionValue(''); toast.success('Position updated') }}>Save</Button>
                           <Button variant="ghost" size="sm" className="h-9 text-xs" onClick={() => { setEditingPosition(null); setEditingPositionValue('') }}>Cancel</Button>
                         </div>
                       ) : (
@@ -500,6 +501,7 @@ export default function ProfessionalProfile() {
                             }
                           }}
                         />
+                        <Button size="sm" className="h-9 text-xs" disabled={!newPosition.trim()} onClick={() => { updateProfessional(ME.id, { openPositions: [...p.openPositions, newPosition.trim()] }); setNewPosition(''); setShowPositionInput(false); toast.success('Position added') }}>Add</Button>
                         <Button variant="ghost" size="sm" className="h-9 text-xs" onClick={() => { setNewPosition(''); setShowPositionInput(false) }}>Cancel</Button>
                       </div>
                     ) : (

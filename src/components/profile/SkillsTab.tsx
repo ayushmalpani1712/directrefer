@@ -30,6 +30,7 @@ export function SkillsTab({ skills, onAdd, onRemove }: SkillsTabProps) {
             variant="ghost"
             size="sm"
             className="h-8 text-primary"
+            aria-label="Add skill"
             onClick={() => setShowInput(!showInput)}
           >
             <Zap className="h-3.5 w-3.5" />
@@ -78,7 +79,9 @@ export function SkillsTab({ skills, onAdd, onRemove }: SkillsTabProps) {
                 ) : null}
                 {sk}
                 <button
-                  className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full text-current/60 opacity-0 transition-opacity hover:bg-current/20 group-hover:opacity-100"
+                  type="button"
+                  aria-label={`Remove ${sk}`}
+                  className="tap-target relative ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full text-current/60 opacity-0 transition-opacity hover:bg-current/20 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
                   onClick={() => { onRemove(sk) }}
                 >
                   <X className="h-2.5 w-2.5" />

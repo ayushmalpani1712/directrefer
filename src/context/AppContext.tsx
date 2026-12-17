@@ -750,7 +750,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (patch.referralPolicy !== undefined) profilePatch.referral_policy = patch.referralPolicy
       if (patch.bio !== undefined) profilePatch.bio = patch.bio
       if (patch.skills) profilePatch.skills = patch.skills
-      if (patch.openPositions) profilePatch.open_positions = JSON.stringify(patch.openPositions)
+      if (patch.openPositions) profilePatch.open_positions = patch.openPositions
       if (patch.githubUrl !== undefined) profilePatch.github_url = patch.githubUrl
       if (patch.college !== undefined) profilePatch.college = patch.college
       if (patch.gradient !== undefined) profilePatch.avatar_color = patch.gradient
@@ -805,10 +805,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (patch.preferredCompanies !== undefined) profilePatch.preferred_companies = patch.preferredCompanies
       if (patch.experience !== undefined) {
         profilePatch.experience_years = patch.experience.length
-        profilePatch.experience = JSON.stringify(patch.experience)
+        profilePatch.experience = patch.experience
       }
       if (patch.education !== undefined) {
-        profilePatch.education = JSON.stringify(patch.education)
+        profilePatch.education = patch.education
         if (patch.education?.[0]?.school) profilePatch.college = patch.education[0].school
         if (patch.education?.[0]?.degree) profilePatch.qualification = patch.education[0].degree
         if (patch.education?.[0]?.period) {
@@ -816,14 +816,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
           if (!isNaN(year)) profilePatch.graduation_year = year
         }
       }
-      if (patch.languages !== undefined) profilePatch.languages = JSON.stringify(patch.languages)
+      if (patch.languages !== undefined) profilePatch.languages = patch.languages
       if (patch.links && patch.links.linkedin !== undefined) profilePatch.portfolio_url = patch.links.linkedin
       if (patch.links && patch.links.github !== undefined) profilePatch.github_url = patch.links.github
       if (patch.headline !== undefined) profilePatch.headline = patch.headline
       if (patch.openToWork !== undefined) profilePatch.is_open_to_work = patch.openToWork
-      if (patch.certifications !== undefined) profilePatch.certifications = JSON.stringify(patch.certifications)
-      if (patch.achievements !== undefined) profilePatch.achievements = JSON.stringify(patch.achievements)
-      if (patch.projects !== undefined) profilePatch.projects = JSON.stringify(patch.projects)
+      if (patch.certifications !== undefined) profilePatch.certifications = patch.certifications
+      if (patch.achievements !== undefined) profilePatch.achievements = patch.achievements
+      if (patch.projects !== undefined) profilePatch.projects = patch.projects
       if (patch.gradient !== undefined) profilePatch.avatar_color = patch.gradient
       if (patch.careerInterests !== undefined || patch.expectedSalary !== undefined) {
         const { careerPrefsSupported } = await loadDb()
@@ -873,7 +873,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       studentSnapshotRef.current = next
       return next
     })
-    if (user) updateJobSeekerProfile(user.id, { certifications: JSON.stringify([...student.certifications, cert]) }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+    if (user) updateJobSeekerProfile(user.id, { certifications: [...student.certifications, cert] }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
   }, [user, student.certifications])
 
   const addStudentAchievement = useCallback(async (ach: string) => {
@@ -884,7 +884,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       studentSnapshotRef.current = next
       return next
     })
-    if (user) updateJobSeekerProfile(user.id, { achievements: JSON.stringify([...student.achievements, ach]) }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+    if (user) updateJobSeekerProfile(user.id, { achievements: [...student.achievements, ach] }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
   }, [user, student.achievements])
 
   const addStudentProject = useCallback(async (proj: { name: string; desc: string; tags: string[] }) => {
@@ -895,7 +895,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       studentSnapshotRef.current = next
       return next
     })
-    if (user) queueProjectWrite(() => updateJobSeekerProfile(user.id, { projects: JSON.stringify([...student.projects, proj]) })).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+    if (user) queueProjectWrite(() => updateJobSeekerProfile(user.id, { projects: [...student.projects, proj] })).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
   }, [user, student.projects])
 
   const addStudentSkill = useCallback(async (skill: string) => {
@@ -928,7 +928,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       studentSnapshotRef.current = next
       return next
     })
-    if (user) updateJobSeekerProfile(user.id, { certifications: JSON.stringify(student.certifications.filter((c) => c !== cert)) }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+    if (user) updateJobSeekerProfile(user.id, { certifications: student.certifications.filter((c) => c !== cert) }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
   }, [user, student.certifications])
 
   const removeStudentAchievement = useCallback(async (ach: string) => {
@@ -939,7 +939,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       studentSnapshotRef.current = next
       return next
     })
-    if (user) updateJobSeekerProfile(user.id, { achievements: JSON.stringify(student.achievements.filter((a) => a !== ach)) }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+    if (user) updateJobSeekerProfile(user.id, { achievements: student.achievements.filter((a) => a !== ach) }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
   }, [user, student.achievements])
 
   const removeStudentProject = useCallback(async (name: string) => {
@@ -950,7 +950,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       studentSnapshotRef.current = next
       return next
     })
-    if (user) queueProjectWrite(() => updateJobSeekerProfile(user.id, { projects: JSON.stringify(student.projects.filter((p) => p.name !== name)) })).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+    if (user) queueProjectWrite(() => updateJobSeekerProfile(user.id, { projects: student.projects.filter((p) => p.name !== name) })).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
   }, [user, student.projects])
 
   const replaceStudentProject = useCallback(async (oldName: string, proj: { name: string; desc: string; tags: string[] }) => {
@@ -962,7 +962,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const next = { ...student, projects }
     studentSnapshotRef.current = next
     setStudent(next)
-    if (user) queueProjectWrite(() => updateJobSeekerProfile(user.id, { projects: JSON.stringify(projects) })).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+    if (user) queueProjectWrite(() => updateJobSeekerProfile(user.id, { projects: projects })).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
   }, [user, student])
 
   const addStudentExperience = useCallback(async (exp: { title: string; org: string; period: string; desc: string }) => {
@@ -975,7 +975,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     })
     if (user) {
       const updatedExp = [...student.experience, exp]
-      updateJobSeekerProfile(user.id, { experience_years: updatedExp.length, experience: JSON.stringify(updatedExp) }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+      updateJobSeekerProfile(user.id, { experience_years: updatedExp.length, experience: updatedExp }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
     }
   }, [user, student.experience])
 
@@ -989,7 +989,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     })
     if (user) {
       const updatedExp = student.experience.filter((_, i) => i !== index)
-      updateJobSeekerProfile(user.id, { experience_years: updatedExp.length, experience: JSON.stringify(updatedExp) }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+      updateJobSeekerProfile(user.id, { experience_years: updatedExp.length, experience: updatedExp }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
     }
   }, [user, student.experience])
 
@@ -1003,7 +1003,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     })
     if (user) {
       const next = [...student.education, edu]
-      updateJobSeekerProfile(user.id, { education: JSON.stringify(next), college: next[0]?.school || edu.school, qualification: next[0]?.degree || edu.degree }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+      updateJobSeekerProfile(user.id, { education: next, college: next[0]?.school || edu.school, qualification: next[0]?.degree || edu.degree }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
     }
   }, [user, student.education])
 
@@ -1017,7 +1017,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     })
     if (user) {
       const next = student.education.filter((_, i) => i !== index)
-      updateJobSeekerProfile(user.id, { education: JSON.stringify(next), college: next[0]?.school || undefined, qualification: next[0]?.degree || undefined }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
+      updateJobSeekerProfile(user.id, { education: next, college: next[0]?.school || null, qualification: next[0]?.degree || null }).catch(() => { setStudent(prev); studentSnapshotRef.current = prev; toast.error('Failed to save. Please try again.') })
     }
   }, [user, student.education])
 

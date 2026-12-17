@@ -19,8 +19,10 @@ import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { ProfileImportButton } from '@/components/ProfileImportButton'
+import { TextListCard } from '@/components/profile/TextListCard'
 import { LanguagesCard } from '@/components/profile/LanguagesCard'
 import { CertificationList } from '@/components/profile/ProfileLists'
+import { splitCertifications } from '@/lib/resumeLists'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { useProfileDraft, draftDiffers } from '@/hooks/useProfileDraft'
@@ -549,16 +551,33 @@ export default function StudentProfile() {
             }}
           />
 
-          {(s.certifications.length > 0 || s.achievements.length > 0) && (
-            <div className="grid gap-5 sm:grid-cols-2">
-              <ProfileSection title="Certifications" icon={<BadgeCheck className="h-4 w-4 text-primary" />} empty={s.certifications.length === 0}>
-                <CertificationList items={s.certifications} />
-              </ProfileSection>
-              <ProfileSection title="Achievements" icon={<Award className="h-4 w-4 text-primary" />} empty={s.achievements.length === 0}>
-                <ul className="space-y-2 text-sm">{s.achievements.map((a) => <li key={a} className="break-words">{a}</li>)}</ul>
-              </ProfileSection>
-            </div>
-          )}
+          <div className="grid gap-5 sm:grid-cols-2">
+            <TextListCard
+              title="Certifications"
+              noun="certification"
+              icon={<BadgeCheck className="h-4 w-4 text-primary" />}
+              items={splitCertifications(s.certifications)}
+              placeholder="e.g. AWS Cloud Practitioner, Amazon"
+              renderItems={(items) => <CertificationList items={items} />}
+              onSave={async (certifications) => {
+                const ok = await updateStudent({ certifications })
+                if (ok) toast.success('Certifications updated')
+                return ok
+              }}
+            />
+            <TextListCard
+              title="Achievements"
+              noun="achievement"
+              icon={<Award className="h-4 w-4 text-primary" />}
+              items={s.achievements}
+              placeholder="e.g. Won the college hackathon, 2025"
+              onSave={async (achievements) => {
+                const ok = await updateStudent({ achievements })
+                if (ok) toast.success('Achievements updated')
+                return ok
+              }}
+            />
+          </div>
         </>}
         rail={<>
           <div id="profile-resume" className="scroll-mt-24">
@@ -630,6 +649,7 @@ export default function StudentProfile() {
         onOpenChange={setShowResumeConfirm}
         title="Delete resume?"
         description="This will permanently remove your uploaded resume from your profile."
+        confirmLabel="Delete"
         onConfirm={handleDeleteResume}
       />
 
