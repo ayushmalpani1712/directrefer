@@ -26,7 +26,7 @@ export default async function handler(req, res) {
   if (handleCors(req, res)) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const auth = await authenticate(req);
+  const auth = await authenticate(req, { allowInactive: true });
   if (auth.error) return res.status(auth.status).json({ error: auth.error });
   const userId = auth.user.id;
   const token = req.headers.authorization.slice(7);

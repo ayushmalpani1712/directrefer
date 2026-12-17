@@ -7,7 +7,7 @@ import { getServiceClient } from './db.js';
  * user = Supabase auth user object
  * profile = row from public.users (includes role)
  */
-export async function authenticate(req) {
+export async function authenticate(req, { allowInactive = false } = {}) {
   const authHeader = req.headers.authorization;
   if (!authHeader?.startsWith('Bearer ')) {
     return { error: 'Missing or invalid Authorization header', status: 401 };
@@ -31,7 +31,7 @@ export async function authenticate(req) {
     return { error: 'User profile not found', status: 404 };
   }
 
-  if (profile.status !== 'active') {
+  if (!allowInactive && profile.status !== 'active') {
     return { error: 'Account is not active', status: 403 };
   }
 
