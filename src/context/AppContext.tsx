@@ -1446,17 +1446,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     )
-    markNotificationReadDb(id).catch(() => {
-      toast.error('Something went wrong. Please try again.')
-    })
+    const ok = await markNotificationReadDb(id).catch(() => false)
+    if (!ok) {
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: false } : n)))
+      toast.error('Couldn’t mark that as read. Try again.')
+    }
   }, [])
 
   const markAllNotificationsRead = useCallback(async () => {
     const { markAllNotificationsRead: markAllNotificationsReadDb } = await loadDb()
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
-    if (user) markAllNotificationsReadDb(user.id).catch(() => {
-      toast.error('Something went wrong. Please try again.')
-    })
+    if (!user) return
+    let before: AppNotification[] = []
+    setNotifications((prev) => { before = prev; return prev.map((n) => ({ ...n, read: true })) })
+    const ok = await markAllNotificationsReadDb(user.id).catch(() => false)
+    if (!ok) {
+      setNotifications(before)
+      toast.error('Couldn’t mark everything as read. Try again.')
+    }
   }, [user])
 
   const unreadNotificationCount = useMemo(
