@@ -3,6 +3,7 @@ import { WritingAssist } from '@/components/WritingAssist'
 import { useMemo, useEffect, useRef, useState, useCallback } from 'react'
 import { saveBannerTheme, saveShowOnFind } from '@/lib/profileSettings'
 import { profileLink } from '@/lib/safeHref'
+import { responseLabel } from '@/lib/proStats'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router'
 import {
@@ -49,17 +50,17 @@ export default function ProfessionalProfile() {
     location: '',
     yearsExp: 0,
     skills: [],
-    responseRate: 0,
-    avgReplyHours: 0,
+    responseRate: null,
+    avgReplyHours: null,
     referralsCompleted: 0,
-    rating: 0,
+    rating: null,
     reviews: 0,
     verified: false,
     openForReferrals: false,
     isOpenToWork: false,
     maxPerMonth: 5,
     usedThisMonth: 0,
-    successRate: 0,
+    successRate: null,
     followers: 0,
     joinedDaysAgo: 0,
     activityScore: 0,
@@ -341,7 +342,7 @@ export default function ProfessionalProfile() {
 
       <StatGrid>
         <StatTile label="Referrals done" value={p.referralsCompleted} hint="All time" />
-        <StatTile label="Response rate" value={`${p.responseRate}%`} hint={p.rating > 0 ? `Rating ${p.rating.toFixed(1)}` : 'No ratings yet'} />
+        <StatTile label="Response rate" value={responseLabel(p.responseRate)} hint={p.rating !== null ? `Rating ${p.rating.toFixed(1)}` : 'No ratings yet'} />
         <StatTile label="Reputation" value={<>{p.activityScore}<span className="text-base text-muted-foreground">/100</span></>} hint={p.badges.length > 0 ? `${p.badges.length} badge${p.badges.length !== 1 ? 's' : ''}` : undefined} />
         <StatTile label="Slots this month" value={<>{p.usedThisMonth}<span className="text-base text-muted-foreground">/{p.maxPerMonth}</span></>} hint={`${slotsLeft} left`} />
       </StatGrid>

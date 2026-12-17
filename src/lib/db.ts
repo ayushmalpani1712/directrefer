@@ -10,6 +10,7 @@ export { logClientError, logAdminAction } from '@/lib/log'
 import { fromDb, toDb, dbFromStatuses, targetState, type ReferralAction, type FlowState } from '@/lib/referralFlow'
 import { mapNotificationType } from '@/lib/notificationMapping'
 import { isProfessionalVerified, replyHours } from '@/lib/professionalRules'
+import { statValue } from '@/lib/proStats'
 import { supabase } from '@/lib/supabase'
 import { normalizeSkills } from '@/lib/skills'
 import { referralFunnel } from '@/lib/admin/funnel'
@@ -208,17 +209,17 @@ function mapProfessionalRow(row: ProUserRow, profile: ProProfileRow | undefined,
     location: buildLocation(row.city, row.state, row.country),
     yearsExp: profile?.years_experience ?? 0,
     skills: normalizeSkills(profile?.skills),
-    responseRate: Number(profile?.response_rate ?? 0),
+    responseRate: statValue(profile?.response_rate),
     avgReplyHours: replyHours(profile?.avg_reply_hours),
     referralsCompleted: profile?.referrals_used ?? 0,
-    rating: Number(profile?.rating ?? 0),
+    rating: statValue(profile?.rating),
     reviews: profile?.review_count ?? 0,
     verified: isProfessionalVerified(row),
     openForReferrals: profile?.open_for_referrals ?? false,
     isOpenToWork: profile?.is_open_to_work ?? false,
     maxPerMonth: profile?.referral_capacity ?? 5,
     usedThisMonth: profile?.referrals_used ?? 0,
-    successRate: Number(profile?.success_rate ?? 0),
+    successRate: statValue(profile?.success_rate),
     followers: 0,
     joinedDaysAgo: daysSince(row.created_at),
     activityScore: 0,

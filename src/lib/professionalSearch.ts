@@ -16,11 +16,11 @@ export interface ProSearchable {
   company: string
   location: string
   skills: string[]
-  responseRate: number
-  successRate: number
-  rating: number
+  responseRate: number | null
+  successRate: number | null
+  rating: number | null
   reviews: number
-  avgReplyHours: number
+  avgReplyHours: number | null
   referralsCompleted: number
   joinedDaysAgo: number
 }
@@ -43,11 +43,11 @@ export function searchProfessionals<T extends ProSearchable>(list: T[], f: ProFi
     return true
   })
   const score = (p: T) => matchScores?.get(p.id) ?? 0
-  const reply = (p: T) => (p.avgReplyHours > 0 ? p.avgReplyHours : Number.POSITIVE_INFINITY)
+  const reply = (p: T) => (p.avgReplyHours !== null ? p.avgReplyHours : Number.POSITIVE_INFINITY)
   const by: Record<ProSort, (a: T, b: T) => number> = {
     best_match: (a, b) => score(b) - score(a),
-    recommended: (a, b) => b.responseRate * b.successRate - a.responseRate * a.successRate,
-    top_rated: (a, b) => b.rating - a.rating || b.reviews - a.reviews,
+    recommended: (a, b) => (b.responseRate ?? 0) * (b.successRate ?? 0) - (a.responseRate ?? 0) * (a.successRate ?? 0),
+    top_rated: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviews - a.reviews,
     fastest: (a, b) => reply(a) - reply(b),
     most_referrals: (a, b) => b.referralsCompleted - a.referralsCompleted,
     recent: (a, b) => a.joinedDaysAgo - b.joinedDaysAgo,

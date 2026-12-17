@@ -15,12 +15,14 @@ describe('isProfessionalVerified', () => {
 })
 
 describe('replyHours', () => {
-  it('keeps real reply times and treats missing data as unknown (0), never a made-up figure', () => {
+  it('keeps real reply times and treats missing data as unknown (null), never a made-up figure', () => {
     expect(replyHours(6.5)).toBe(6.5)
     expect(replyHours('3')).toBe(3)
-    expect(replyHours(null)).toBe(0)
-    expect(replyHours(undefined)).toBe(0)
-    expect(replyHours('abc')).toBe(0)
+    expect(replyHours(0)).toBe(0)
+    expect(replyHours(null)).toBeNull()
+    expect(replyHours(undefined)).toBeNull()
+    expect(replyHours('abc')).toBeNull()
+    expect(replyHours(-2)).toBeNull()
   })
 })
 
@@ -34,7 +36,7 @@ const base: Professional = {
 
 describe('reply-speed badges', () => {
   it('does not award speed badges or bonus when there is no reply data yet', () => {
-    const r = calculateReputationScore({ ...base, avgReplyHours: 0, responseRate: 95 })
+    const r = calculateReputationScore({ ...base, avgReplyHours: null, responseRate: 95 })
     expect(r.badges).not.toContain('fast_track')
     expect(r.badges).not.toContain('quick_responder')
     expect(r.breakdown.responseReliability).toBe(19)

@@ -8,7 +8,8 @@ export function isProfessionalVerified(flags: VerificationFlags | null | undefin
   return !!(flags?.verified || flags?.professional_verified || flags?.work_email_verified)
 }
 
-export function replyHours(raw: unknown): number {
+export function replyHours(raw: unknown): number | null {
+  if (raw === null || raw === undefined || raw === '') return null
   const hours = Number(raw)
-  return Number.isFinite(hours) && hours > 0 ? hours : 0
+  return Number.isFinite(hours) && hours >= 0 ? hours : null
 }

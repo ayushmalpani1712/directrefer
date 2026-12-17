@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { profileLink } from '@/lib/safeHref'
+import { replyPromise } from '@/lib/proStats'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -309,10 +310,10 @@ export default function RequestReferral() {
                         <div className="flex items-center gap-1.5 text-sm font-semibold">{p.name} {p.verified && <ShieldCheck className="h-3.5 w-3.5 text-sky-500" />}</div>
                         <TrustLabel professionalId={p.id} linkedin={p.linkedinUrl} className="mb-1" />
                         <div className="truncate text-xs text-muted-foreground">{p.designation} · {p.company}</div>
-                        <div className="mt-0.5 text-xs text-muted-foreground sm:hidden"><span className="font-semibold text-emerald-500">{p.responseRate}% responds</span> · {p.maxPerMonth - p.usedThisMonth} slots left</div>
+                        <div className="mt-0.5 text-xs text-muted-foreground sm:hidden"><span className="font-semibold text-emerald-500">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</span> · {p.maxPerMonth - p.usedThisMonth} slots left</div>
                       </div>
                       <div className="hidden text-right text-xs text-muted-foreground sm:block">
-                        <div className="font-semibold text-emerald-500">{p.responseRate}% responds</div>
+                        <div className="font-semibold text-emerald-500">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</div>
                         <div>{p.maxPerMonth - p.usedThisMonth} slots left</div>
                       </div>
                       {draft.professionalId === p.id && <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />}
@@ -601,7 +602,7 @@ export default function RequestReferral() {
                  <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="relative">
                    <h2 className="font-display mt-6 text-2xl font-bold">Referral request sent</h2>
                    <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-                     {pro.name} typically replies within ~{pro.avgReplyHours} hours. We'll notify you the moment they respond, and you can track progress in My Referrals.
+                     {replyPromise(pro.name, pro.avgReplyHours)} We'll notify you the moment they respond, and you can track progress in My Referrals.
                    </p>
                    <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
                      <Button className="bg-primary" asChild>

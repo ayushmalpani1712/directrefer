@@ -28,15 +28,16 @@ import { getMessagesPath, calculateReputationScore, BADGE_DEFINITIONS, type Prof
 import { useAuth } from '@/context/AuthContext'
 import { getBannerStyle, getProfileTheme } from '@/lib/utils'
 import NotFound from '@/pages/NotFound'
+import { replySpeed, statValue } from '@/lib/proStats'
 
 interface PublicProfessional {
   id: string; slug?: string; name: string; designation: string; company: string; location: string
   yearsExp: number; verified: boolean; gradient: string; bio: string; skills: string[]
   openPositions: string[]; openForReferrals: boolean; maxPerMonth: number
-  usedThisMonth: number; referralDuration: string; avgReplyHours: number
-  referralsCompleted: number; rating: number; linkedinUrl: string; githubUrl: string
+  usedThisMonth: number; referralDuration: string; avgReplyHours: number | null
+  referralsCompleted: number; rating: number | null; linkedinUrl: string; githubUrl: string
   email: string; phone: string; whatsapp: string
-  responseRate?: number; successRate?: number; joinedDaysAgo?: number; referralPolicy?: string
+  responseRate?: number | null; successRate?: number | null; joinedDaysAgo?: number; referralPolicy?: string
   trustScore?: number; trustTier?: 'verified' | 'provisional' | 'unverified'
 }
 
@@ -44,11 +45,11 @@ function toProfessional(p: PublicProfessional): Professional {
   return {
     id: p.id, slug: p.slug, name: p.name, designation: p.designation, company: p.company,
     industry: '', location: p.location, yearsExp: p.yearsExp, skills: p.skills,
-    responseRate: p.responseRate ?? 0, avgReplyHours: p.avgReplyHours,
+    responseRate: p.responseRate ?? null, avgReplyHours: p.avgReplyHours,
     referralsCompleted: p.referralsCompleted, rating: p.rating, reviews: 0,
     verified: p.verified, openForReferrals: p.openForReferrals, isOpenToWork: false,
     maxPerMonth: p.maxPerMonth, usedThisMonth: p.usedThisMonth,
-    successRate: p.successRate ?? 0, followers: 0,
+    successRate: p.successRate ?? null, followers: 0,
     joinedDaysAgo: p.joinedDaysAgo ?? 0, activityScore: 0,
     referralPolicy: p.referralPolicy ?? '', openPositions: p.openPositions,
     bio: p.bio, badges: [], gradient: p.gradient, phone: p.phone,
@@ -163,7 +164,7 @@ export default function ProfessionalPublic() {
           referralDuration: '2 weeks',
           avgReplyHours: replyHours(data.avg_reply_hours),
           referralsCompleted: data.referrals_used || 0,
-          rating: data.rating || 0,
+          rating: statValue(data.rating),
           linkedinUrl: userData?.linkedin || '',
           githubUrl: data.github_url || '',
           email: contact?.email || '',
@@ -378,7 +379,7 @@ export default function ProfessionalPublic() {
                   : 'Fully booked for this month. Check back later or send a message.'}
               </p>
               <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
-                <Calendar className="h-4 w-4 shrink-0 text-primary" /> Typically replies {pro.avgReplyHours <= 8 ? 'same day' : pro.avgReplyHours <= 16 ? 'within a day' : 'within 2 days'}
+                <Calendar className="h-4 w-4 shrink-0 text-primary" /> {replySpeed(pro.avgReplyHours) ?? 'New to DirectRefer, no reply history yet'}
               </div>
             </div>
           </ProfileSection>
