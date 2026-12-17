@@ -1,4 +1,4 @@
--- Migration 89: a professional can start a new chat with a job seeker only if
+-- Migration 89: APPLIED to production 2026-12-18 (backup Documents\DirectRefer-backups\2026-12-18-before-89). A professional can start a new chat with a job seeker only if
 -- that job seeker has asked them for a referral. Existing chats, chats started
 -- by job seekers, recruiters and admins are unchanged.
 -- Rollback: database/89-professional-chat-scope-rollback.sql
