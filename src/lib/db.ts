@@ -467,6 +467,7 @@ export async function createReferral(params: {
       policyAcknowledged: data.policy_acknowledged as boolean ?? false,
     }
   } catch (err) {
+    if (err instanceof FriendlyDbError) throw err
     console.error('createReferral failed:', err)
     return null
   }
