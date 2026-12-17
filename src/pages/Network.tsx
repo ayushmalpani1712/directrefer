@@ -18,11 +18,13 @@ import { cn } from '@/lib/utils'
 import { notificationRoute } from '@/lib/notificationMapping'
 import { ProfessionalCard } from '@/pages/FindProfessionals'
 import { ListSkeleton } from '@/components/ui/skeleton'
+import { dateGroup } from '@/lib/notificationGroups'
 
 
 const ICONS: Record<string, { icon: typeof Bell; cls: string }> = {
   accepted: { icon: CheckCheck, cls: 'bg-emerald-500/10 text-emerald-500' },
   rejected: { icon: Mail, cls: 'bg-rose-500/10 text-rose-500' },
+  declined: { icon: Mail, cls: 'bg-rose-500/10 text-rose-500' },
   message: { icon: MessageSquare, cls: 'bg-sky-500/10 text-sky-500' },
   view: { icon: Search, cls: 'bg-primary/10 text-primary' },
   reminder: { icon: Bell, cls: 'bg-amber-500/10 text-amber-500' },
@@ -40,14 +42,6 @@ const TYPE_LABELS: Record<string, string> = {
   view: 'System',
   reminder: 'System',
   system: 'System',
-}
-
-function getDateGroup(timeStr: string): string {
-  const lower = timeStr.toLowerCase()
-  if (lower.includes('just now') || lower.includes('seconds') || lower.includes('minute') || lower.includes('hour')) return 'Today'
-  if (lower.includes('yesterday') || lower.includes('1 day')) return 'Yesterday'
-  if (lower.includes('days') || lower.includes('a week') || lower.includes('week')) return 'This Week'
-  return 'Earlier'
 }
 
 function getRelativeTime(timeStr: string): string {
@@ -77,7 +71,7 @@ const DATE_ORDER = ['Today', 'Yesterday', 'This Week', 'Earlier']
 function groupNotifications(notifications: AppNotification[]) {
   const groups: Record<string, AppNotification[]> = {}
   for (const n of notifications) {
-    const group = getDateGroup(n.time)
+    const group = dateGroup(n.time)
     if (!groups[group]) groups[group] = []
     groups[group].push(n)
   }
@@ -94,7 +88,7 @@ export function NotificationsPage() {
   const [page, setPage] = useState(1)
 
   const shown = useMemo(() => {
-    let result = filter === 'all' ? notifications : filter === 'unread' ? notifications.filter((n) => !n.read) : notifications.filter((n) => n.type === filter)
+    let result = filter === 'all' ? notifications : filter === 'unread' ? notifications.filter((n) => !n.read) : notifications.filter((n) => n.type === filter || (filter === 'rejected' && (n.type as string) === 'declined'))
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase()
       result = result.filter((n) => n.title.toLowerCase().includes(q) || n.description.toLowerCase().includes(q))
