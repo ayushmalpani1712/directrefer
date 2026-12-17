@@ -64,7 +64,7 @@ export default function RequestReferral() {
   const { id } = useParams()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const { addRequest, visibleProfessionals: professionals, student, requests, canSendReferral, nextReferralReset, role } = useApp()
+  const { addRequest, updateStudent, setStudentResume, visibleProfessionals: professionals, student, requests, canSendReferral, nextReferralReset, role } = useApp()
   const requestsPaused = actionBlocked(usePlatformFlags(), 'referralRequests', role)
   const { user } = useAuth()
   const loading = usePageLoading(350)
@@ -74,7 +74,7 @@ export default function RequestReferral() {
     relationshipType: '',
     relationshipNote: '',
     policyAcknowledged: false,
-    resumeName: '', resumeUrl: '',
+    resumeName: student.resumeFile?.name ?? '', resumeUrl: student.resumeFile?.url ?? '',
     portfolioUrl: student.links.website || '',
     linkedinUrl: student.links.linkedin || '',
     githubUrl: student.links.github || '',
@@ -101,14 +101,26 @@ export default function RequestReferral() {
     [q, professionals],
   )
 
+  useEffect(() => {
+    const file = student.resumeFile
+    if (file?.name) setDraft((d) => (d.resumeName ? d : { ...d, resumeName: file.name, resumeUrl: file.url ?? '' }))
+  }, [student.resumeFile])
+
   const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file || !user) return
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      toast.error('Please upload your resume as a PDF.')
+      e.target.value = ''
+      return
+    }
     setUploading(true)
     try {
       const result = await uploadResume(user.id, file)
       if (result) {
         setDraft((d) => ({ ...d, resumeName: result.name, resumeUrl: result.url }))
+        const sizeKB = result.size / 1024
+        setStudentResume({ name: result.name, size: sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${Math.round(sizeKB)} KB`, date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), url: result.url })
       } else {
         toast.error('Failed to upload resume. Please try again.')
       }
@@ -207,6 +219,10 @@ export default function RequestReferral() {
       if (!saved.ok) {
         toast.error(saved.message || 'Your request wasn’t sent. Check your connection and try again.')
         return
+      }
+      const links = { linkedin: draft.linkedinUrl.trim(), github: draft.githubUrl.trim(), website: draft.portfolioUrl.trim() }
+      if (links.linkedin !== (student.links.linkedin || '') || links.github !== (student.links.github || '') || links.website !== (student.links.website || '')) {
+        void updateStudent({ links: { ...student.links, ...links } }).catch(() => undefined)
       }
       setStep(7)
       toast.success(`Referral request sent to ${pro?.name ?? 'professional'} for ${draft.role || pro?.openPositions[0] || 'Open role'}`)
@@ -405,7 +421,7 @@ export default function RequestReferral() {
                   ref={fileInputRef}
                   type="file"
                   className="hidden"
-                  accept=".pdf,.doc,.docx"
+                  accept=".pdf,application/pdf"
                   onChange={handleResumeUpload}
                 />
                 {!draft.resumeName ? (
@@ -415,7 +431,7 @@ export default function RequestReferral() {
                   >
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary"><FileUp className="h-5 w-5" /></div>
                     <div className="mt-3 text-sm font-semibold"><span className="md:hidden">Tap</span><span className="hidden md:inline">Click</span> to upload</div>
-                    <div className="mt-1 text-xs text-muted-foreground">PDF, DOC up to 10MB</div>
+                    <div className="mt-1 text-xs text-muted-foreground">PDF up to 10MB</div>
                   </button>
                 ) : (
                   <div className="mt-4 space-y-3">
