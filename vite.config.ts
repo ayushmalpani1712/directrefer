@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react"
 import { defineConfig, loadEnv, type Plugin } from "vite"
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, createReadStream } from "fs"
 import { buildSitemap, sitemapEntries, type ProfileRow } from "./src/lib/sitemap"
+import { pageHtml, staticPages } from "./src/lib/staticMeta"
 
 function serviceWorkerBuildId(): Plugin {
   let outDir = "dist"
@@ -98,8 +99,29 @@ function sitemap(mode: string): Plugin {
   }
 }
 
+function pageMeta(): Plugin {
+  let outDir = "dist"
+  return {
+    name: "page-meta",
+    apply: "build",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    closeBundle() {
+      const html = readFileSync(path.join(outDir, "index.html"), "utf8")
+      const pages = staticPages()
+      for (const page of pages) {
+        const target = path.join(outDir, page.file)
+        mkdirSync(path.dirname(target), { recursive: true })
+        writeFileSync(target, pageHtml(html, page))
+      }
+      this.info?.(`page-meta: ${pages.length} pages`)
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
-  const plugins = [react(), serviceWorkerBuildId(), sitemap(mode), ocrAssets()]
+  const plugins = [react(), serviceWorkerBuildId(), sitemap(mode), pageMeta(), ocrAssets()]
 
   return {
     plugins,
