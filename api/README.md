@@ -1,211 +1,27 @@
-# DirectRefer Backend API Documentation
+# DirectRefer server endpoints
 
-## Architecture Overview
+Most reads and writes go straight from the browser to Supabase and are guarded by row-level security and database triggers. The Vercel functions in this folder exist only for work that needs a server secret (the Supabase service key, the Resend key or the push keys).
 
-```
-┌─────────────────────────────────────────────────────┐
-│                    Client (React)                     │
-│  Supabase anon client (RLS-respected reads/writes)  │
-└──────────────┬──────────────────────────┬───────────┘
-               │ GET /api/me              │ CRUD via Supabase client
-               │ Admin operations         │ (RLS enforced)
-               │ Job/Referral management  │
-               ▼                          ▼
-┌─────────────────────────────────────────────────────┐
-│              Vercel Serverless Functions              │
-│  ┌─────────────┐  ┌──────────────┐  ┌────────────┐ │
-│  │  /api/me     │  │ /api/admin/* │  │ /api/jobs  │ │
-│  │  /api/ref/*  │  │              │  │            │ │
-│  └──────┬──────┘  └──────┬───────┘  └─────┬──────┘ │
-│         │                │                 │         │
-│    ┌────▼────────────────▼─────────────────▼────┐   │
-│    │           Auth Middleware                    │   │
-│    │  1. Extract Bearer token from header        │   │
-│    │  2. Verify JWT via supabase.auth.getUser()  │   │
-│    │  3. Fetch profile from users table          │   │
-│    │  4. Check role against required roles       │   │
-│    └────────────────────┬───────────────────────┘   │
-│                         │                           │
-│    ┌────────────────────▼───────────────────────┐   │
-│    │      Service-role Supabase Client           │   │
-│    │  Bypasses RLS (server-side only)            │   │
-│    │  Used AFTER auth verification               │   │
-│    └────────────────────┬───────────────────────┘   │
-└─────────────────────────┼───────────────────────────┘
-                          ▼
-┌─────────────────────────────────────────────────────┐
-│                  PostgreSQL (Supabase)                │
-│  RLS policies enforce row-level access               │
-│  Triggers auto-create profiles on signup             │
-│  SECURITY DEFINER functions for admin operations     │
-└─────────────────────────────────────────────────────┘
-```
+Every endpoint accepts `POST` only. Signed-in endpoints expect `Authorization: Bearer <Supabase access token>`; `_shared/auth.js` checks the token with Supabase before anything else runs.
 
-## Authentication
+| Endpoint | Who can call it | What it does |
+| --- | --- | --- |
+| `/api/send-email` | Signed-in user who is part of the referral | Sends one referral email (`template` + `referral_id`). The template must be on the allow-list and the caller must be the requester or the professional. Respects each recipient's email preferences and logs to `email_log`. |
+| `/api/file-url` | Signed-in user | Turns a stored file link into a short-lived signed URL. Resumes: the owner, a professional on a referral from the owner, or a recruiter through an application. Chat files: participants of the conversation the file was sent in. ID cards: the owner or an admin. Rate limited. |
+| `/api/forgot-password` | Anyone | Emails a password reset link. Always gives the same reply whether or not the account exists. Limited to 3 per email and 10 per IP per hour, stored in `api_rate_events` (falls back to in-memory limits if that table is missing). |
+| `/api/reset-password` | Anyone with a valid reset link | Sets the new password after checking length and known-breached passwords. Rate limited. |
+| `/api/work-email-otp` | Signed-in user | Emails a 6-digit code to a company address so a professional can verify where they work. Needs migration 87 (`send_work_email_otp`), `RESEND_API_KEY` and `FROM_EMAIL`. The code is never returned to the browser; the browser confirms it with the `verify_work_email_otp` database function. |
+| `/api/delete-account` | Signed-in user | Deletes the caller's account through `delete_my_account`, then removes their files from the resumes, avatars, id-cards and video-interviews buckets. Nothing is removed if the database step fails. |
+| `/api/push/send` | Supabase webhook only | Sends web push notifications. Requires `Authorization: Bearer $PUSH_WEBHOOK_SECRET`. |
 
-All protected endpoints require a valid JWT in the `Authorization` header:
+## Shared code
 
-```
-Authorization: Bearer <supabase_access_token>
-```
+- `_lib.js` re-exports the helpers below.
+- `_shared/auth.js`: `getServiceClient`, `getUserClient`, `authenticate`, `requireRole`, `requireAdmin`.
+- `_shared/cors.js`: production origins only; localhost is allowed when `VERCEL_ENV` is not `production`.
+- `_shared/rateLimit.js`: durable limits in `api_rate_events` (keys are SHA-256 hashed) plus an in-memory fallback.
+- `_shared/response.js`: JSON response helpers.
 
-### How It Works
+## Tests
 
-1. Client calls `supabase.auth.getSession()` to get the access token
-2. Token is sent in `Authorization: Bearer <token>` header
-3. Server verifies token via `supabase.auth.getUser(token)` (service-role client)
-4. Server fetches the user's profile from `public.users` to get the `role`
-5. If role is not in the allowed list, returns 403
-
-### Role Extraction
-
-Roles are stored in the `public.users` table (set on signup via the `on_auth_user_created` trigger). The role is NOT in the JWT claims — it's fetched from the database on each API call. This ensures:
-- Role changes take effect immediately (no stale JWT)
-- No client-side JWT manipulation possible
-- Single source of truth in the database
-
-## API Endpoints
-
-### Authentication
-
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| `GET` | `/api/me` | Required | Get current user profile |
-
-### Jobs
-
-| Method | Path | Auth | Roles | Description |
-|--------|------|------|-------|-------------|
-| `GET` | `/api/jobs` | Required | All | List jobs (filtered by role) |
-| `POST` | `/api/jobs` | Required | recruiter, admin | Create a job |
-| `GET` | `/api/jobs/:id` | Required | All | Get a single job |
-| `PUT` | `/api/jobs/:id` | Required | recruiter (own), admin | Update a job |
-| `DELETE` | `/api/jobs/:id` | Required | recruiter (own), admin | Delete a job |
-
-### Referrals
-
-| Method | Path | Auth | Roles | Description |
-|--------|------|------|-------|-------------|
-| `GET` | `/api/referrals` | Required | All (filtered) | List referrals |
-| `POST` | `/api/referrals` | Required | job_seeker, admin | Create a referral request |
-| `GET` | `/api/referrals/:id` | Required | Owner, professional, admin | Get a single referral |
-| `PATCH` | `/api/referrals/:id/status` | Required | professional (own), admin | Update referral status |
-| `DELETE` | `/api/referrals/:id` | Required | requester (pending), admin | Delete a referral |
-
-### Admin
-
-| Method | Path | Auth | Roles | Description |
-|--------|------|------|-------|-------------|
-| `GET` | `/api/admin/users` | Required | admin | List all users |
-| `PATCH` | `/api/admin/users/:id/role` | Required | admin | Change user role |
-| `PATCH` | `/api/admin/users/:id/status` | Required | admin | Ban/suspend/reactivate user |
-| `DELETE` | `/api/admin/users/:id` | Required | admin | Delete user |
-| `GET` | `/api/admin/jobs` | Required | admin | List all jobs |
-| `PATCH` | `/api/admin/jobs/:id/status` | Required | admin | Change job status |
-| `DELETE` | `/api/admin/jobs/:id` | Required | admin | Delete a job |
-
-## Request/Response Format
-
-### Success Response
-
-```json
-{
-  "success": true,
-  "data": { ... }
-}
-```
-
-### Created Response (201)
-
-```json
-{
-  "success": true,
-  "data": { ... }
-}
-```
-
-### Error Response
-
-```json
-{
-  "success": false,
-  "error": "Error message",
-  "details": [
-    { "path": "title", "message": "Required" }
-  ]
-}
-```
-
-### Pagination Response
-
-```json
-{
-  "success": true,
-  "data": {
-    "jobs": [...],
-    "pagination": {
-      "page": 1,
-      "limit": 20,
-      "total": 150,
-      "totalPages": 8
-    }
-  }
-}
-```
-
-## RBAC Matrix
-
-| Resource | job_seeker | professional | recruiter | admin |
-|----------|-----------|--------------|-----------|-------|
-| **Own profile** | Read/Update | Read/Update | Read/Update | Full |
-| **Other profiles** | Read (active) | Read (active) | Read (active) | Full |
-| **Jobs** | Read (active) | Read (active) | CRUD (own) + Read (active) | Full |
-| **Referrals** | Create (own) + Read (own) | Read (own) + Update (own) | — | Full |
-| **Notifications** | Read/Update (own) | Read/Update (own) | Read/Update (own) | Full |
-| **Reports** | Create + Read (own) | Create + Read (own) | Create + Read (own) | Full |
-| **Admin logs** | — | — | — | Read/Create |
-| **Platform settings** | Read | Read | Read | Full |
-
-## Validation
-
-All input payloads are validated using Zod schemas:
-
-- **CreateJob**: title (required, max 200), company_name, department, location, description, type, salary_range, stage
-- **CreateReferral**: professional_id (UUID), job_id (UUID, optional), job_title (required), note
-- **UpdateReferralStatus**: status (enum: accepted, rejected, offered, hired)
-- **UpdateUserRole**: role (enum: job_seeker, professional, recruiter, admin)
-- **BanUser**: status (enum: suspended, deactivated, active), reason
-
-## Rate Limiting
-
-Rate limiting is enforced at the Vercel/CDN level. For additional protection:
-- Admin endpoints: logged to `admin_logs` table
-- All mutations: server-side validation prevents injection
-- JWT verification: prevents token replay
-
-## CORS
-
-API endpoints accept requests from:
-- `https://www.directrefer.in`
-- `https://directrefer.in`
-- `http://localhost:5173` (development)
-- `http://localhost:3000` (development)
-
-## File Structure
-
-```
-api/
-├── _lib.js              # re-exports the helpers below + rate limiting (underscore = not a function)
-├── _shared/
-│   ├── auth.js          # JWT verification + role checking
-│   ├── cors.js          # CORS headers + preflight handling
-│   ├── db.js            # Supabase clients (service + user-scoped)
-│   ├── response.js      # JSON response helpers
-│   └── validation.js    # Zod schemas for all inputs
-├── me.js                # GET /api/me
-├── admin.js             # /api/admin/users + /api/admin/jobs (RBAC-guarded)
-├── jobs.js              # /api/jobs + /api/jobs/:id
-├── referrals.js         # /api/referrals + /api/referrals/:id
-├── forgot-password.js   # Password reset token generation (Resend)
-└── reset-password.js    # Password reset token validation
-```
+`npx vitest run tests/api` runs the endpoint tests with Supabase and Resend mocked.
