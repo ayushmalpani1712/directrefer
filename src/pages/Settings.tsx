@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
-  BadgeCheck, Bell, Building2, Check, ChevronRight, CreditCard, FileImage, Globe, KeyRound, Laptop, Lock, Mail, Monitor, Palette,
-  Repeat2, ShieldCheck, Trash2, Upload, User, X, Zap, Loader2, Download,
+  BadgeCheck, Bell, Building2, Check, ChevronRight, CreditCard, FileImage, Globe, KeyRound, Laptop, Lock, Mail, Palette,
+  Repeat2, ShieldCheck, Trash2, Upload, X, Zap, Loader2, Download,
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { toast } from 'sonner'
@@ -20,6 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
+import { localNotifPref, setLocalNotifPref } from '@/lib/notifPrefs'
 import { supabase } from '@/lib/supabase'
 import { fetchMyPrivateProfile } from '@/lib/privateFields'
 import { isPwnedPassword } from '@/lib/hibp'
@@ -420,8 +421,7 @@ export default function Settings() {
   const [deleting, setDeleting] = useState(false)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [notifPrefs, setNotifPrefs] = useState({
-    referral_updates: true, new_messages: true, profile_views: true,
-    completion_reminders: true, product_announcements: false, weekly_digest: false, email_opt_out: false,
+    referral_updates: true, new_messages: true, email_opt_out: false,
     referral_emails: true, reminder_emails: true,
     notification_sound: true,
   })
@@ -439,20 +439,16 @@ export default function Settings() {
         if (row.channel === 'in_app') {
           if (row.type === 'referral_update') map.referral_updates = row.enabled
           if (row.type === 'message') map.new_messages = row.enabled
-          if (row.type === 'profile_view') map.profile_views = row.enabled
-          if (row.type === 'completion_reminder') map.completion_reminders = row.enabled
         }
         if (row.channel === 'email') {
-          if (row.type === 'product_announcement') map.product_announcements = row.enabled
-          if (row.type === 'weekly_digest') map.weekly_digest = row.enabled
           if (row.type === 'all_email') map.email_opt_out = !row.enabled
           if (row.type === 'referral_update') map.referral_emails = row.enabled
           if (row.type === 'referral_reminder') map.reminder_emails = row.enabled
         }
       }
-      setNotifPrefs((prev) => ({ ...prev, ...map }))
-      const sound = localStorage.getItem('dr_notif_prefs_sound')
-      if (sound !== null) setNotifPrefs((prev) => ({ ...prev, notification_sound: sound === 'true' }))
+      if (map.referral_updates !== undefined) setLocalNotifPref('referral_updates', map.referral_updates)
+      if (map.new_messages !== undefined) setLocalNotifPref('new_messages', map.new_messages)
+      setNotifPrefs((prev) => ({ ...prev, ...map, notification_sound: localNotifPref('notification_sound') }))
     }
     loadPrefs()
   }, [user])
@@ -538,17 +534,11 @@ export default function Settings() {
     const prev = notifPrefs
     const next = { ...notifPrefs, [key]: value }
     setNotifPrefs(next)
-    if (key === 'notification_sound') {
-      localStorage.setItem('dr_notif_prefs_sound', String(value))
-      return
-    }
+    if (key === 'notification_sound' || key === 'referral_updates' || key === 'new_messages') setLocalNotifPref(key, value)
+    if (key === 'notification_sound') return
     const typeMap: Record<string, { type: string; channel: string }> = {
       referral_updates: { type: 'referral_update', channel: 'in_app' },
       new_messages: { type: 'message', channel: 'in_app' },
-      profile_views: { type: 'profile_view', channel: 'in_app' },
-      completion_reminders: { type: 'completion_reminder', channel: 'in_app' },
-      product_announcements: { type: 'product_announcement', channel: 'email' },
-      weekly_digest: { type: 'weekly_digest', channel: 'email' },
       email_opt_out: { type: 'all_email', channel: 'email' },
       referral_emails: { type: 'referral_update', channel: 'email' },
       reminder_emails: { type: 'referral_reminder', channel: 'email' },
@@ -683,10 +673,6 @@ export default function Settings() {
               {([
                 { key: 'referral_updates' as const, t: 'Referral status updates', d: 'Accepted, declined, review started — instantly', icon: Zap },
                 { key: 'new_messages' as const, t: 'New messages', d: 'When someone messages you', icon: Mail },
-                { key: 'profile_views' as const, t: 'Profile views', d: 'When a recruiter or professional views your profile', icon: User },
-                { key: 'completion_reminders' as const, t: 'Profile completion reminders', d: 'Weekly nudge until you hit 90%', icon: Bell },
-                { key: 'product_announcements' as const, t: 'Product announcements', d: 'New features and improvements', icon: Monitor },
-                { key: 'weekly_digest' as const, t: 'Weekly digest email', d: 'A Sunday summary of your pipeline', icon: Mail },
                 { key: 'referral_emails' as const, t: 'Referral status emails', d: 'An email when a professional accepts, declines or submits your request', icon: Mail },
                 { key: 'reminder_emails' as const, t: 'Reminder emails', d: 'An email when a request to you has waited more than 3 days', icon: Mail },
               ]).map((n) => (

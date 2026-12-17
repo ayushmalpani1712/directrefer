@@ -1,3 +1,4 @@
+import { localNotifPref } from '@/lib/notifPrefs'
 // ============================================================================
 // Direct Refer — Browser Push Notifications
 // ============================================================================
@@ -32,13 +33,7 @@ function getAudioContext(): AudioContext | null {
 }
 
 export function playNotificationSound() {
-  const enabled = localStorage.getItem('dr_notif_prefs')
-  if (enabled) {
-    try {
-      const prefs = JSON.parse(enabled)
-      if (prefs.notification_sound === false) return
-    } catch { /* play by default */ }
-  }
+  if (!localNotifPref('notification_sound')) return
 
   const ctx = getAudioContext()
   if (!ctx) return
@@ -70,6 +65,7 @@ export function playNotificationSound() {
 }
 
 export function notifyNewMessage(senderName: string, text: string) {
+  if (!localNotifPref('new_messages')) return
   playNotificationSound()
   showNotification(`New message from ${senderName}`, {
     body: text.length > 100 ? text.slice(0, 100) + '\u2026' : text,
@@ -78,6 +74,7 @@ export function notifyNewMessage(senderName: string, text: string) {
 }
 
 export function notifyReferralUpdate(title: string, body: string) {
+  if (!localNotifPref('referral_updates')) return
   playNotificationSound()
   showNotification(title, {
     body,
