@@ -456,7 +456,7 @@ export default function AdminUsers() {
                             onCheckedChange={() => handleToggleProfessionalOpenToWork(u.id, u.is_open_to_work ?? false)}
                             aria-label="Open to work (professional)"
                           />
-                        ) : u.role === 'job-seeker' ? (
+                        ) : u.role === 'student' ? (
                           <Switch
                             checked={u.job_seeker_open_to_work ?? false}
                             onCheckedChange={() => handleToggleJobSeekerOpenToWork(u.id, u.job_seeker_open_to_work ?? false)}
@@ -474,7 +474,7 @@ export default function AdminUsers() {
                         )}
                       </div>
                       <div className="hidden sm:block w-28 shrink-0">
-                        {u.role === 'job-seeker' && (
+                        {u.role === 'student' && (
                           <Switch
                             checked={u.job_seeker_open_to_work ?? false}
                             onCheckedChange={() => handleToggleJobSeekerOpenToWork(u.id, u.job_seeker_open_to_work ?? false)}

@@ -296,7 +296,7 @@ export default function AdminSettings() {
     try {
       const ok = await toggleAnnouncement(id, active)
       if (!ok) { toast.error('Failed to update announcement'); return }
-      setAnnouncements((prev) => prev.map((a) => a.id === id ? { ...a, active } : a))
+      setAnnouncements((prev) => prev.map((a) => a.id === id ? { ...a, is_active: active } : a))
       toast.success(active ? 'Announcement activated' : 'Announcement deactivated')
     } catch {
       toast.error('Failed to update announcement')

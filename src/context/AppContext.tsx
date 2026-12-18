@@ -1054,10 +1054,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const { toggleBookmark: toggleBookmarkDb } = await loadDb()
     const wasBookmarked = bookmarks.includes(id)
     setBookmarks((b) => (b.includes(id) ? b.filter((x) => x !== id) : [...b, id]))
-    if (user) toggleBookmarkDb(user.id, id).catch(() => {
+    if (!user) return
+    const undo = () => {
       toast.error('Something went wrong. Please try again.')
-      setBookmarks((b) => (wasBookmarked ? [...b, id] : b.filter((x) => x !== id)))
-    })
+      setBookmarks((b) => (wasBookmarked ? (b.includes(id) ? b : [...b, id]) : b.filter((x) => x !== id)))
+    }
+    toggleBookmarkDb(user.id, id).then((ok) => { if (!ok) undo() }).catch(undo)
   }, [user, bookmarks])
 
   const toggleCandidate = useCallback((candidateId: string) => {

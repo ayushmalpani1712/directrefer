@@ -8,6 +8,10 @@ const SAFE_MESSAGES = [
   /^You already have an open request/,
   /^You are doing that too often/,
   /^You can message a job seeker once they ask you for a referral/,
+  /^New referral requests are paused for now/,
+  /^Posting new jobs is paused for now/,
+  /^Messaging is paused for now/,
+  /^DirectRefer is under maintenance/,
 ]
 
 export function friendlyDbMessage(error: { code?: string | null; message?: string | null } | null | undefined): string | null {
