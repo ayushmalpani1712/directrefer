@@ -1,4 +1,4 @@
--- Migration 93: close two more anonymous reads. Written and dry-run, NOT applied.
+-- Migration 93: close two more anonymous reads. APPLIED to production 2026-12-18 (backup Documents\DirectRefer-backups\2026-12-18\before-93-policies.json).
 -- 1. profile_skills: a visitor who is not signed in could read every user's
 --    skills. No signed-out page uses them, so such a visitor now reads none.
 -- 2. trust_scores: a visitor who is not signed in could read every trust score.
