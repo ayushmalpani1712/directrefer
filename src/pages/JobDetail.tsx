@@ -262,7 +262,7 @@ export default function JobDetailPage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-36 pt-6 sm:px-6 lg:px-8 lg:pb-10">
       <div className="flex items-center gap-2">
-        <Link to={role === 'recruiter' ? '/recruiter/jobs' : '/job-seeker/browse-jobs'} className="text-muted-foreground hover:text-foreground transition-colors">
+        <Link to={role === 'recruiter' ? '/recruiter/jobs' : '/job-seeker/browse-jobs'} aria-label="Back to jobs" className="text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <span className="text-xs text-muted-foreground">Back to jobs</span>

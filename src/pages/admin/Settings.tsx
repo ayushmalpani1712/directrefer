@@ -378,6 +378,7 @@ export default function AdminSettings() {
                 <Switch
                   checked={f.key in settings ? settings[f.key] !== false : false}
                   onCheckedChange={(v) => handleSaveSetting(f.key, v)}
+                  aria-label={f.label}
                 />
               </CardContent>
             </Card>
@@ -446,8 +447,8 @@ export default function AdminSettings() {
                     <p className="text-xs text-muted-foreground mt-1">{a.content}</p>
                     <div className="text-xs text-muted-foreground mt-1">{new Date(a.created_at).toLocaleDateString()}</div>
                   </div>
-                    <Switch checked={a.is_active} onCheckedChange={(v) => handleToggleAnnouncement(a.id, v)} />
-                  <Button variant="ghost" size="icon" className="text-destructive" onClick={() => setDeleteAnnId(a.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                    <Switch checked={a.is_active} onCheckedChange={(v) => handleToggleAnnouncement(a.id, v)} aria-label={`Show announcement: ${a.title}`} />
+                  <Button variant="ghost" size="icon" className="text-destructive" aria-label={`Delete announcement: ${a.title}`} onClick={() => setDeleteAnnId(a.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                 </CardContent>
               </Card>
             ))

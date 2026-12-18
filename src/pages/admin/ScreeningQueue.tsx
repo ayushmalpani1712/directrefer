@@ -379,15 +379,15 @@ export default function ScreeningQueue() {
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
                           {attempt.job_id && (
-                            <Link to={`/jobs/${attempt.job_id}`}>
+                            <Link to={`/jobs/${attempt.job_id}`} aria-label="Open job">
                               <Button variant="ghost" size="sm"><ExternalLink className="h-4 w-4" /></Button>
                             </Link>
                           )}
-                          <Link to={attempt.candidate_id ? `/job-seekers/${attempt.candidate_id}` : '#'}>
+                          <Link to={attempt.candidate_id ? `/job-seekers/${attempt.candidate_id}` : '#'} aria-label="Open candidate profile">
                             <Button variant="ghost" size="sm"><Eye className="h-4 w-4" /></Button>
                           </Link>
                           {attempt.video_url && (
-                            <Button variant="ghost" size="sm" onClick={() => setReviewingId(attempt.id)}>
+                            <Button variant="ghost" size="sm" aria-label="Review submission" onClick={() => setReviewingId(attempt.id)}>
                               <FileText className="h-4 w-4" />
                             </Button>
                           )}

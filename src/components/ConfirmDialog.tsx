@@ -19,6 +19,7 @@ interface ConfirmDialogProps {
   cancelLabel?: string
   variant?: 'default' | 'destructive'
   onConfirm: () => void
+  pending?: boolean
   children?: ReactNode
 }
 
@@ -31,10 +32,11 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   variant = 'destructive',
   onConfirm,
+  pending = false,
   children,
 }: ConfirmDialogProps) {
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog open={open} onOpenChange={(next) => { if (!pending) onOpenChange(next) }}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
@@ -42,10 +44,12 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter>
-          <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
             className={variant === 'destructive' ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90' : undefined}
             onClick={onConfirm}
+            disabled={pending}
+            aria-busy={pending || undefined}
           >
             {confirmLabel}
           </AlertDialogAction>

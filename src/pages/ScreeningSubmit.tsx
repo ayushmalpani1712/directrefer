@@ -204,7 +204,7 @@ export default function ScreeningSubmit() {
     return (
       <div className="space-y-6 max-w-2xl mx-auto">
         <div className="flex items-center gap-2">
-          <Link to="/job-seeker/browse-jobs" className="text-muted-foreground hover:text-foreground transition-colors">
+          <Link to="/job-seeker/browse-jobs" aria-label="Back to jobs" className="text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <span className="text-xs text-muted-foreground">Back to jobs</span>
@@ -285,7 +285,7 @@ export default function ScreeningSubmit() {
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
       <div className="flex items-center gap-2">
-        <Link to="/job-seeker/browse-jobs" className="text-muted-foreground hover:text-foreground transition-colors">
+        <Link to="/job-seeker/browse-jobs" aria-label="Back to jobs" className="text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <span className="text-xs text-muted-foreground">Back to jobs</span>

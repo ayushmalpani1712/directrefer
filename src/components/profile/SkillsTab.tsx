@@ -47,7 +47,7 @@ export function SkillsTab({ skills, onAdd, onRemove }: SkillsTabProps) {
               onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
             />
             <Button size="sm" onClick={handleAdd}>Add</Button>
-            <Button size="sm" variant="ghost" onClick={() => { setShowInput(false); setSkillName('') }}>
+            <Button size="sm" variant="ghost" aria-label="Cancel adding a skill" onClick={() => { setShowInput(false); setSkillName('') }}>
               <X className="h-4 w-4" />
             </Button>
           </div>

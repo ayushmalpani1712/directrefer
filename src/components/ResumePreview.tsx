@@ -207,7 +207,7 @@ export default function ResumePreview({ url, fileName, open, onOpenChange }: Res
             >
               <Download className="h-3 w-3" /> Download
             </Button>
-            <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => onOpenChange(false)}>
+            <Button size="sm" variant="ghost" className="h-7 w-7 p-0" aria-label="Close preview" onClick={() => onOpenChange(false)}>
               <X className="h-3.5 w-3.5" />
             </Button>
           </div>

@@ -34,6 +34,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
         className="h-8 w-8"
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage <= 1}
+        aria-label="Previous page"
       >
         <ChevronLeft className="h-4 w-4" />
       </Button>
@@ -49,6 +50,8 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
             size="icon"
             className={cn('h-8 w-8 text-xs', page === currentPage && 'bg-primary text-white')}
             onClick={() => onPageChange(page)}
+            aria-label={`Page ${page}`}
+            aria-current={page === currentPage ? 'page' : undefined}
           >
             {page}
           </Button>
@@ -60,6 +63,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
         className="h-8 w-8"
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage >= totalPages}
+        aria-label="Next page"
       >
         <ChevronRight className="h-4 w-4" />
       </Button>

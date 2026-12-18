@@ -256,7 +256,7 @@ export default function RecruiterScreening() {
             >
               <XCircle className="h-3.5 w-3.5" /> Reject
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())}>
+            <Button variant="ghost" size="sm" aria-label="Clear selection" onClick={() => setSelectedIds(new Set())}>
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
           </div>
@@ -333,6 +333,8 @@ export default function RecruiterScreening() {
                           variant="ghost"
                           size="sm"
                           onClick={() => setExpandedId(expandedId === attempt.id ? null : attempt.id)}
+                          aria-label={expandedId === attempt.id ? 'Hide details' : 'Show details'}
+                          aria-expanded={expandedId === attempt.id}
                         >
                           <Eye className="h-4 w-4" />
                         </Button>

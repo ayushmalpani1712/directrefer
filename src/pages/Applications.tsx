@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { EmptyState } from '@/components/ui-kit'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { PageHeader, StatGrid, StatTile, StatusBadge, statusLabel } from '@/components/ds'
 import { useAuth } from '@/context/AuthContext'
 import { toast } from 'sonner'
@@ -42,6 +43,7 @@ export default function Applications() {
   const navigate = useNavigate()
   const [applications, setApplications] = useState<(Application & { jobs?: JobInfo })[]>([])
   const [loading, setLoading] = useState(true)
+  const [withdrawId, setWithdrawId] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -226,7 +228,7 @@ export default function Applications() {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={(e) => { e.stopPropagation(); handleWithdraw(app.id) }}
+                              onClick={(e) => { e.stopPropagation(); setWithdrawId(app.id) }}
                               className="h-10 rounded-lg sm:h-8 border-rose-500/30 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
                             >
                               <XCircle className="mr-1 h-3.5 w-3.5" />
@@ -243,6 +245,14 @@ export default function Applications() {
           )}
         </TabsContent>
       </Tabs>
+      <ConfirmDialog
+        open={withdrawId !== null}
+        onOpenChange={(o) => { if (!o) setWithdrawId(null) }}
+        title="Withdraw this application?"
+        description="Your application will be marked as withdrawn."
+        confirmLabel="Withdraw"
+        onConfirm={() => { const id = withdrawId; setWithdrawId(null); if (id) void handleWithdraw(id) }}
+      />
     </div>
   )
 }

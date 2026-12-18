@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, Copy, Inbox, MessageSquare, Search, Send, Sha
 import { toast } from 'sonner'
 import { Button, EmptyState, PageHeader, SectionHeading, SkeletonRows, SkeletonTiles, StatGrid, StatTile, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { IncentiveTracker } from '@/components/IncentiveTracker'
@@ -62,6 +63,7 @@ export default function ProfessionalDashboard() {
   const [inviteCode, setInviteCode] = useState<string | null>(null)
   const [inviteStats, setInviteStats] = useState<{ totalInvites: number; successfulSignups: number } | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [declineTarget, setDeclineTarget] = useState<ReferralRequest | null>(null)
 
   useEffect(() => {
     if (!user?.id) return
@@ -177,7 +179,7 @@ export default function ProfessionalDashboard() {
             ) : (
               <ul className="mt-1 divide-y divide-[hsl(var(--surface-border))]">
                 {pending.slice(0, 5).map((r) => (
-                  <PendingRow key={r.id} r={r} busy={busyId === r.id} onAccept={() => act(r, 'accepted')} onDecline={() => act(r, 'declined')} />
+                  <PendingRow key={r.id} r={r} busy={busyId === r.id} onAccept={() => act(r, 'accepted')} onDecline={() => setDeclineTarget(r)} />
                 ))}
               </ul>
             )}
@@ -285,6 +287,14 @@ export default function ProfessionalDashboard() {
 
         </div>
       </div>
+      <ConfirmDialog
+        open={declineTarget !== null}
+        onOpenChange={(o) => { if (!o) setDeclineTarget(null) }}
+        title={`Decline ${declineTarget?.student || 'this request'}?`}
+        description="The candidate is told the request was declined."
+        confirmLabel="Decline"
+        onConfirm={() => { const r = declineTarget; setDeclineTarget(null); if (r) void act(r, 'declined') }}
+      />
     </div>
   )
 }

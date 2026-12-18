@@ -73,6 +73,8 @@ export function AnnouncementBanner() {
                 <span className="font-medium">{a.title}</span>
                 <span className="text-muted-foreground hidden sm:inline">{a.content}</span>
                 <button
+                  type="button"
+                  aria-label="Dismiss announcement"
                   onClick={() => dismiss(a.id)}
                   className="ml-auto shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground"
                 >

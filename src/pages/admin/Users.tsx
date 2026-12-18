@@ -41,6 +41,7 @@ export default function AdminUsers() {
   const [editingUserId, setEditingUserId] = useState<string | null>(null)
   const [editUserRole, setEditUserRole] = useState('')
   const [deleteUserId, setDeleteUserId] = useState<string | null>(null)
+  const [suspendUserId, setSuspendUserId] = useState<string | null>(null)
   const [masterEditorUser, setMasterEditorUser] = useState<AdminUserDetail | null>(null)
   const [masterEditorLoading, setMasterEditorLoading] = useState(false)
   const [masterEditName, setMasterEditName] = useState('')
@@ -496,16 +497,16 @@ export default function AdminUsers() {
                       </>
                     ) : (
                       <>
-                        <Button variant="ghost" size="icon" title="Open master editor" onClick={() => openMasterEditor(u.id)}>
+                        <Button variant="ghost" size="icon" title="Open master editor" aria-label={`Edit ${u.name}`} onClick={() => openMasterEditor(u.id)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className={u.status === 'suspended' ? 'text-emerald-600' : 'text-rose-600'} onClick={() => handleSuspendAccount(u.id)}>
+                        <Button variant="ghost" size="icon" className={u.status === 'suspended' ? 'text-emerald-600' : 'text-rose-600'} aria-label={u.status === 'suspended' ? `Reactivate ${u.name}` : `Suspend ${u.name}`} onClick={() => (u.status === 'suspended' ? handleSuspendAccount(u.id) : setSuspendUserId(u.id))}>
                           {u.status === 'suspended' ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Ban className="h-3.5 w-3.5" />}
                         </Button>
-                        <Button variant="ghost" size="icon" title="Sign out user's sessions" onClick={() => handleSignOutSessions(u.id)}>
+                        <Button variant="ghost" size="icon" title="Sign out user's sessions" aria-label={`Sign out ${u.name} everywhere`} onClick={() => handleSignOutSessions(u.id)}>
                           <LogOut className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => setDeleteUserId(u.id)}>
+                        <Button variant="ghost" size="icon" className="text-destructive" aria-label={`Delete ${u.name}`} onClick={() => setDeleteUserId(u.id)}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </>
@@ -517,6 +518,15 @@ export default function AdminUsers() {
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={suspendUserId !== null}
+        onOpenChange={(o) => { if (!o) setSuspendUserId(null) }}
+        title="Suspend this account?"
+        description="The account will be marked as suspended until you reactivate it."
+        confirmLabel="Suspend"
+        onConfirm={() => { const id = suspendUserId; setSuspendUserId(null); if (id) void handleSuspendAccount(id) }}
+      />
 
       <ConfirmDialog
         open={deleteUserId !== null}
@@ -551,6 +561,7 @@ export default function AdminUsers() {
         title="Master User Editor"
         description={masterEditorLoading ? 'Loading user data...' : `Editing ${masterEditorUser?.full_name}`}
         confirmLabel={masterSaving ? 'Saving...' : 'Save Changes'}
+        pending={masterSaving}
         variant="default"
         onConfirm={saveMasterEditor}
       >

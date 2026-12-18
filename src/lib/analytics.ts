@@ -69,7 +69,7 @@ export function trackPageVisit(page: string, metadata?: Record<string, string>):
 }
 
 export async function persistUTMEvent(userId?: string | null): Promise<void> {
-  if (typeof window === 'undefined' || !hasCookieConsent()) return
+  if (typeof window === 'undefined' || !userId || !hasCookieConsent()) return
   const utm = getStoredUTMParams()
   if (Object.keys(utm).length === 0 && !document.referrer) return
   const { supabase } = await import('@/lib/supabase')
@@ -77,7 +77,7 @@ export async function persistUTMEvent(userId?: string | null): Promise<void> {
   sessionStorage.setItem('session_id', sessionId)
   try {
     await supabase.from('utm_events').insert({
-      user_id: userId || null,
+      user_id: userId,
       session_id: sessionId,
       utm_source: utm.source || null,
       utm_medium: utm.medium || null,

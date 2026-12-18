@@ -232,6 +232,7 @@ export function CompanyTeam({ companyId, currentUserId }: CompanyTeamProps) {
                               size="icon-sm"
                               className="text-destructive hover:text-destructive"
                               onClick={() => setRemoveMemberTarget(member)}
+                              aria-label="Remove team member"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>

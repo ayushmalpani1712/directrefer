@@ -27,7 +27,7 @@ export function ChartCard({ title, children, data, filename, headerRight }: Char
             {data && data.length > 0 && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground">
+                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground" aria-label="Download chart">
                     <Download className="h-3.5 w-3.5" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -63,7 +63,7 @@ export function ChartCardGrid({ title, children, data, filename, span }: ChartCa
           {data && data.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground">
+                <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground" aria-label="Download chart">
                   <Download className="h-3.5 w-3.5" />
                 </Button>
               </DropdownMenuTrigger>
