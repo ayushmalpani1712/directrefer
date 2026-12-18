@@ -1,3 +1,4 @@
+import { hasCookieConsent } from '@/lib/cookie-consent'
 export const SNOOZE_MS = 14 * 86_400_000
 const VISITS_KEY = 'dr_visits'
 const SNOOZE_KEY = 'dr_install_snooze_until'
@@ -49,7 +50,7 @@ export function captureInstallPrompt(): void {
     try { localStorage.setItem(INSTALLED_KEY, 'true') } catch { void 0 }
   })
   try {
-    if (!sessionStorage.getItem(VISITS_KEY)) {
+    if (hasCookieConsent() && !sessionStorage.getItem(VISITS_KEY)) {
       sessionStorage.setItem(VISITS_KEY, '1')
       localStorage.setItem(VISITS_KEY, String(Number(localStorage.getItem(VISITS_KEY) || '0') + 1))
     }

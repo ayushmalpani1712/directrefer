@@ -1,3 +1,4 @@
+import { hasCookieConsent } from '@/lib/cookie-consent'
 // ============================================================================
 // DirectRefer — Core Web Vitals Monitoring
 // ============================================================================
@@ -29,6 +30,7 @@ function getRating(name: string, value: number): 'good' | 'needs-improvement' | 
 }
 
 function storeMetric(metric: WebVital) {
+  if (!hasCookieConsent()) return
   try {
     const stored = JSON.parse(localStorage.getItem('dr_web_vitals') || '[]')
     stored.push({

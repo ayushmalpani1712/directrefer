@@ -1,3 +1,5 @@
+import { hasCookieConsent } from '@/lib/cookie-consent'
+
 export interface UTMParams {
   source?: string
   medium?: string
@@ -19,7 +21,7 @@ export function captureUTMFromURL(): UTMParams {
 }
 
 export function storeUTMParams(utm: UTMParams): void {
-  if (typeof window === 'undefined') return
+  if (typeof window === 'undefined' || !hasCookieConsent()) return
   if (Object.keys(utm).length > 0) {
     sessionStorage.setItem('utm_params', JSON.stringify(utm))
   }
@@ -53,7 +55,7 @@ export function getReferrerSource(): string | null {
 }
 
 export function trackPageVisit(page: string, metadata?: Record<string, string>): void {
-  if (typeof window === 'undefined') return
+  if (typeof window === 'undefined' || !hasCookieConsent()) return
   const event = {
     page,
     timestamp: new Date().toISOString(),
@@ -67,7 +69,7 @@ export function trackPageVisit(page: string, metadata?: Record<string, string>):
 }
 
 export async function persistUTMEvent(userId?: string | null): Promise<void> {
-  if (typeof window === 'undefined') return
+  if (typeof window === 'undefined' || !hasCookieConsent()) return
   const utm = getStoredUTMParams()
   if (Object.keys(utm).length === 0 && !document.referrer) return
   const { supabase } = await import('@/lib/supabase')
