@@ -1,4 +1,4 @@
--- Migration 94: read helpers for profile privacy (part A, additive). Written and dry-run, NOT applied.
+-- Migration 94: read helpers for profile privacy (part A, additive). APPLIED to production 2026-12-18.
 -- Adds two things and takes nothing away, so the live app keeps working unchanged:
 -- 1. professional_directory: the view signed-in users read professionals through.
 --    It leaves out professionals who switched off "Show in search results"

@@ -1,4 +1,4 @@
--- Migration 95: close direct profile reads (part B, restrictive). Written and dry-run, NOT applied.
+-- Migration 95: close direct profile reads (part B, restrictive). APPLIED to production 2026-12-18 (backup Documents\DirectRefer-backups\2026-12-18\before-95-policies.json and before-95-grants.json).
 -- Apply only after migration 94 is applied AND the app version that reads
 -- professional_directory and seeker_resume_paths is live.
 -- 1. Job seeker profiles: a visitor who is not signed in reads none. A signed-in
