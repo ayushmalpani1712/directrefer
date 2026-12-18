@@ -15,7 +15,7 @@ export async function fetchSavedCandidates(recruiterId: string): Promise<string[
 export async function setCandidateSaved(recruiterId: string, candidateId: string, saved: boolean): Promise<boolean> {
   try {
     if (saved) {
-      const { error } = await supabase.from(TABLE).upsert({ recruiter_id: recruiterId, candidate_id: candidateId })
+      const { error } = await supabase.from(TABLE).upsert({ recruiter_id: recruiterId, candidate_id: candidateId }, { ignoreDuplicates: true })
       return !error
     }
     const { error } = await supabase.from(TABLE).delete().eq('recruiter_id', recruiterId).eq('candidate_id', candidateId)

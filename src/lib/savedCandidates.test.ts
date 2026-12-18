@@ -13,8 +13,8 @@ vi.mock('@/lib/supabase', () => ({
           return fail ? { data: null, error: { message: 'denied' } } : { data: rows, error: null }
         },
       }),
-      upsert: async (row: Record<string, string>) => {
-        calls.push(`upsert ${table} ${row.recruiter_id}>${row.candidate_id}`)
+      upsert: async (row: Record<string, string>, opts?: { ignoreDuplicates?: boolean }) => {
+        calls.push(`upsert ${table} ${row.recruiter_id}>${row.candidate_id}${opts?.ignoreDuplicates ? ' insert-only' : ''}`)
         return { error: fail ? { message: 'denied' } : null }
       },
       delete: () => ({
@@ -43,9 +43,9 @@ describe('saved candidates', () => {
     fail = true
     expect(await fetchSavedCandidates('r1')).toEqual([])
   })
-  it('stores a save', async () => {
+  it('stores a save without needing update rights', async () => {
     expect(await setCandidateSaved('r1', 'c1', true)).toBe(true)
-    expect(calls).toEqual(['upsert saved_candidates r1>c1'])
+    expect(calls).toEqual(['upsert saved_candidates r1>c1 insert-only'])
   })
   it('removes a save', async () => {
     expect(await setCandidateSaved('r1', 'c1', false)).toBe(true)

@@ -1,4 +1,4 @@
--- Migration 98: three small Phase 2 pieces. Written and dry-run, NOT applied.
+-- Migration 98: three small Phase 2 pieces. APPLIED to production 2026-12-18.
 -- 1. saved_candidates: a recruiter's "Save candidate" choices are stored, so they survive a reload.
 --    A user reads, adds and removes only their own rows.
 -- 2. Signup records acceptance: when the signup form sends terms_accepted (the box
