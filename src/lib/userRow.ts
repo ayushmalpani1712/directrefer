@@ -33,3 +33,13 @@ export function userRowPayloads(user: AuthUserLike, storedRole: string | null) {
   }
   return { update, insert, photo }
 }
+
+const SIGNUP_ROLE_MAP: Record<string, string> = { student: 'job_seeker', job_seeker: 'job_seeker', professional: 'professional', recruiter: 'recruiter' }
+
+export function signupMeta(meta?: { full_name?: string; role?: string; acceptedTerms?: boolean }): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  if (meta?.full_name) out.full_name = meta.full_name
+  out.role = SIGNUP_ROLE_MAP[meta?.role || ''] || 'job_seeker'
+  if (meta?.acceptedTerms === true) out.terms_accepted = true
+  return out
+}

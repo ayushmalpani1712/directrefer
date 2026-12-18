@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { toast } from 'sonner'
-import { userRowPayloads } from '@/lib/userRow'
+import { signupMeta, userRowPayloads } from '@/lib/userRow'
 import { supabase } from '@/lib/supabase'
 import { isPwnedPassword } from '@/lib/hibp'
 import { checkSessionInvalidation } from '@/lib/sessionInvalidation'
@@ -17,7 +17,7 @@ interface AuthState {
   professionalVerified: boolean
   recruiterVerified: boolean
   activeWorkspace: string
-  signUp: (email: string, password: string, meta?: { full_name?: string; role?: string }) => Promise<{ error?: string; needsVerification?: boolean }>
+  signUp: (email: string, password: string, meta?: { full_name?: string; role?: string; acceptedTerms?: boolean }) => Promise<{ error?: string; needsVerification?: boolean }>
   signIn: (email: string, password: string) => Promise<{ error?: string; needsVerification?: boolean }>
   signInWithGoogle: () => Promise<{ error?: string }>
   signInWithGoogleIdToken: (idToken: string, nonce?: string) => Promise<{ error?: string }>
@@ -202,19 +202,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe()
   }, [])
 
-  const signUp = useCallback(async (email: string, password: string, meta?: { full_name?: string; role?: string }) => {
+  const signUp = useCallback(async (email: string, password: string, meta?: { full_name?: string; role?: string; acceptedTerms?: boolean }) => {
     if (password.length < 8) return { error: 'Password must be at least 8 characters' }
     if (await isPwnedPassword(password)) return { error: 'This password has appeared in a data breach. Please choose a different one.' }
 
-    const allowedRoles = ['job_seeker', 'professional', 'recruiter']
-    const roleMap: Record<string, string> = {
-      student: 'job_seeker',
-      professional: 'professional',
-      recruiter: 'recruiter',
-    }
-    const requestedRole = roleMap[meta?.role || ''] || 'job_seeker'
-    const safeRole = allowedRoles.includes(requestedRole) ? requestedRole : 'job_seeker'
-    const dbMeta = meta ? { ...meta, role: safeRole } : { role: 'job_seeker' }
+    const dbMeta = signupMeta(meta)
     const { data, error } = await supabase.auth.signUp({
       email,
       password,

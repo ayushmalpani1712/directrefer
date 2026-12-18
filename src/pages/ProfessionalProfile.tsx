@@ -39,7 +39,7 @@ import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { HIDDEN } from '@/config/features'
 
 export default function ProfessionalProfile() {
-  const { professionals, updateProfessional, student, toggleProfessionalOpenForReferrals, toggleProfessionalOpenToWork } = useApp()
+  const { professionals, updateProfessional, student, toggleProfessionalOpenForReferrals } = useApp()
   const { user } = useAuth()
   const { loaded: ownProfileReady } = useOnboardingData()
   const loading = usePageLoading(450)
@@ -83,7 +83,6 @@ export default function ProfessionalProfile() {
   const ME = professionals.find((p) => p.id === user?.id) ?? fallback
 
   const [open, setOpen] = useState(ME.openForReferrals)
-  const [isOpenToWork, setIsOpenToWork] = useState(ME.isOpenToWork)
   const [capacity, setCapacity] = useState(ME.maxPerMonth)
   const [editingHeader, setEditingHeader] = useState(false)
   const [editingAbout, setEditingAbout] = useState(false)
@@ -213,7 +212,6 @@ export default function ProfessionalProfile() {
   // Sync local state when ME changes (DB data loads)
   useEffect(() => {
     setOpen((prev) => prev === ME.openForReferrals ? prev : ME.openForReferrals)
-    setIsOpenToWork((prev) => prev === ME.isOpenToWork ? prev : ME.isOpenToWork)
     setCapacity((prev) => prev === ME.maxPerMonth ? prev : ME.maxPerMonth)
     setBio((prev) => prev === ME.bio ? prev : ME.bio)
     setReferralPolicy((prev) => prev === ME.referralPolicy ? prev : ME.referralPolicy)
@@ -226,7 +224,7 @@ export default function ProfessionalProfile() {
     setLinkedinUrl((prev) => prev === ME.linkedinUrl ? prev : ME.linkedinUrl)
     setGithubUrl((prev) => prev === ME.githubUrl ? prev : ME.githubUrl)
     capacityRef.current = ME.maxPerMonth
-  }, [ME.openForReferrals, ME.isOpenToWork, ME.maxPerMonth, ME.bio, ME.referralPolicy, ME.name, ME.designation, ME.company, ME.location, ME.industry, ME.college, ME.linkedinUrl, ME.githubUrl])
+  }, [ME.openForReferrals, ME.maxPerMonth, ME.bio, ME.referralPolicy, ME.name, ME.designation, ME.company, ME.location, ME.industry, ME.college, ME.linkedinUrl, ME.githubUrl])
 
   if (loading) {
     return (
@@ -261,7 +259,6 @@ export default function ProfessionalProfile() {
     profileSavedToast('Profile saved')
   }
   const toggleOpen = async (v: boolean) => { setOpen(v); const ok = await toggleProfessionalOpenForReferrals(v); if (ok) toast.success(v ? 'Now accepting referral requests' : 'Referral requests paused') }
-  const toggleWork = async (v: boolean) => { setIsOpenToWork(v); const ok = await toggleProfessionalOpenToWork(v); if (ok) toast.success(v ? 'You are now visible in search' : 'Profile hidden from search') }
   const toggleShowOnFind = async (v: boolean) => {
     if (!user?.id) return
     setShowOnFind(v)
@@ -552,10 +549,7 @@ export default function ProfessionalProfile() {
               <SettingRow id="pro-open-referrals" title="Open for referrals" description="Job seekers can send you referral requests.">
                 <Switch id="pro-open-referrals" checked={open} onCheckedChange={toggleOpen} />
               </SettingRow>
-              <SettingRow id="pro-open-work" title="Open to work" description="Shows you're also exploring roles yourself.">
-                <Switch id="pro-open-work" checked={isOpenToWork} onCheckedChange={toggleWork} />
-              </SettingRow>
-              <SettingRow id="pro-show-find" title="Show in search results" description={showOnFind ? 'Job seekers can find and contact you.' : 'Hidden. Only people with your link can reach you.'}>
+              <SettingRow id="pro-show-find" title="Show in search results" description={showOnFind ? 'Job seekers can find and contact you.' : 'Hidden. New people cannot find you or send you requests.'}>
                 <Switch id="pro-show-find" checked={showOnFind} onCheckedChange={toggleShowOnFind} />
               </SettingRow>
             </div>

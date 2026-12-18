@@ -27,6 +27,8 @@ import { autoAwardOnAcceptance } from '@/lib/incentives'
 import { mergeSkills, normalizeSkills } from '@/lib/skills'
 import { FriendlyDbError } from '@/lib/dbErrors'
 import { fetchResumePaths } from '@/lib/resumePaths'
+import { fetchSavedCandidates, setCandidateSaved } from '@/lib/savedCandidates'
+import { syncNotifPrefs } from '@/lib/notifPrefsSync'
 
 async function loadDb() {
   return await import('@/lib/db')
@@ -479,6 +481,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         fetchJobs(),
       ]).then(([bms, notifs, jbs]) => {
         if (bms.status === 'fulfilled') setBookmarks(bms.value)
+        void syncNotifPrefs(userId)
+        void fetchSavedCandidates(userId).then(setSavedCandidates)
         if (notifs.status === 'fulfilled' && notifs.value.length > 0) setNotifications(notifs.value)
         if (jbs.status === 'fulfilled' && jbs.value.length > 0) setJobs(jbs.value)
       })
@@ -1063,12 +1067,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [user, bookmarks])
 
   const toggleCandidate = useCallback((candidateId: string) => {
-    setSavedCandidates((prev) => {
-      return prev.includes(candidateId)
-        ? prev.filter((id) => id !== candidateId)
-        : [...prev, candidateId]
+    const wasSaved = savedCandidates.includes(candidateId)
+    setSavedCandidates((prev) => (wasSaved ? prev.filter((id) => id !== candidateId) : prev.includes(candidateId) ? prev : [...prev, candidateId]))
+    if (!user) return
+    void setCandidateSaved(user.id, candidateId, !wasSaved).then((ok) => {
+      if (ok) return
+      toast.error('Something went wrong. Please try again.')
+      setSavedCandidates((prev) => (wasSaved ? (prev.includes(candidateId) ? prev : [...prev, candidateId]) : prev.filter((id) => id !== candidateId)))
     })
-  }, [])
+  }, [user, savedCandidates])
 
   const toggleStudentOpenToWork = useCallback(async (value: boolean): Promise<boolean> => {
     if (!user) return false

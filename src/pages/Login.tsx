@@ -187,6 +187,7 @@ export default function Login() {
         const { error: signUpError, needsVerification } = await signUp(email, password, {
           full_name: fullName || email.split('@')[0],
           role: selected,
+          acceptedTerms: isAdult,
         })
         if (signUpError) {
           setError(signUpError)

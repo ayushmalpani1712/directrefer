@@ -225,17 +225,6 @@ export default function AdminUsers() {
     }
   }
 
-  const handleToggleProfessionalOpenToWork = async (userId: string, currentValue: boolean) => {
-    const ok = await adminToggleProfessionalField(userId, 'is_open_to_work', !currentValue)
-    if (ok) {
-      setAllUsers((prev) => prev.map((u) => u.id === userId ? { ...u, is_open_to_work: !currentValue } : u))
-      toast.success(currentValue ? 'Hidden from recruiters' : 'Visible to recruiters')
-      logAdminAction('toggled_professional_open_to_work', userId, { is_open_to_work: !currentValue })
-    } else {
-      toast.error('Failed to update open-to-work toggle')
-    }
-  }
-
   const handleToggleJobSeekerOpenToWork = async (userId: string, currentValue: boolean) => {
     const ok = await adminToggleJobSeekerField(userId, 'is_open_to_work', !currentValue)
     if (ok) {
@@ -450,13 +439,7 @@ export default function AdminUsers() {
                         )}
                       </div>
                       <div className="hidden lg:block w-20 shrink-0">
-                        {u.role === 'professional' ? (
-                          <Switch
-                            checked={u.is_open_to_work ?? false}
-                            onCheckedChange={() => handleToggleProfessionalOpenToWork(u.id, u.is_open_to_work ?? false)}
-                            aria-label="Open to work (professional)"
-                          />
-                        ) : u.role === 'student' ? (
+                        {u.role === 'student' ? (
                           <Switch
                             checked={u.job_seeker_open_to_work ?? false}
                             onCheckedChange={() => handleToggleJobSeekerOpenToWork(u.id, u.job_seeker_open_to_work ?? false)}

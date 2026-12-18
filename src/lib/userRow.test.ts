@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { userRowPayloads } from './userRow'
+import { signupMeta, userRowPayloads } from './userRow'
 
 const base = { id: 'u1', email: 'a@b.com', app_metadata: { provider: 'google' }, user_metadata: { full_name: 'Google Name', picture: 'https://img/x.png' } }
 
@@ -30,5 +30,18 @@ describe('userRowPayloads', () => {
 
   it('falls back to the email name when there is no profile name', () => {
     expect(userRowPayloads({ ...base, user_metadata: {} }, null).insert.full_name).toBe('a')
+  })
+})
+
+describe('signupMeta', () => {
+  it('records that the terms box was ticked', () => {
+    expect(signupMeta({ full_name: 'A', role: 'professional', acceptedTerms: true })).toEqual({ full_name: 'A', role: 'professional', terms_accepted: true })
+  })
+  it('does not claim acceptance that was not given', () => {
+    expect(signupMeta({ full_name: 'A', role: 'student' })).toEqual({ full_name: 'A', role: 'job_seeker' })
+    expect(signupMeta(undefined)).toEqual({ role: 'job_seeker' })
+  })
+  it('falls back to job seeker for an unknown role', () => {
+    expect(signupMeta({ role: 'admin' })).toEqual({ role: 'job_seeker' })
   })
 })

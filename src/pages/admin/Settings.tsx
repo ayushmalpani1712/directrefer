@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  Shield, Megaphone, ToggleLeft, Globe, Mail, FileText,
-  Briefcase, MessageSquare, Wrench, ExternalLink, Plus, Send, Trash2, Award,
+  Shield, Megaphone, ToggleLeft, FileText,
+  Briefcase, MessageSquare, Wrench, Plus, Send, Trash2, Award,
   ShieldCheck, Filter,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -355,9 +355,6 @@ export default function AdminSettings() {
             { key: 'referral_requests_enabled', label: 'Referral Requests', desc: 'When off, the request form shows a notice and can’t be sent.', icon: FileText },
             { key: 'job_postings_enabled', label: 'Job Postings', desc: 'When off, recruiters see a notice and can’t post new jobs.', icon: Briefcase },
             { key: 'messaging_enabled', label: 'Messaging', desc: 'When off, conversations are read-only.', icon: MessageSquare },
-            { key: 'google_oauth_enabled', label: 'Google OAuth', desc: 'Not applied yet: the sign-in page is frozen. Turn the provider off in Supabase Auth instead.', icon: Globe },
-            { key: 'linkedin_oauth_enabled', label: 'LinkedIn OAuth', desc: 'Not applied yet: the sign-in page is frozen. Turn the provider off in Supabase Auth instead.', icon: ExternalLink },
-            { key: 'email_auth_enabled', label: 'Email/Password Auth', desc: 'Not applied yet: the sign-in page is frozen. Turn the provider off in Supabase Auth instead.', icon: Mail },
           ].map((f) => (
             <Card key={f.key} className={`${f.destructive && settings[f.key] === true ? 'border-rose-500/40 bg-rose-500/5' : ''}`}>
               <CardContent className="flex items-center gap-4 p-4">
