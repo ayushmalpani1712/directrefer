@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback } from 'react'
 import { safeHref } from '@/lib/safeHref'
 import { isStoredFileLink, openStoredFile } from '@/lib/fileUrl'
@@ -27,6 +28,7 @@ interface VerificationRequest {
 }
 
 export default function AdminApprovals() {
+  const refreshing = useBusy()
   const [requests, setRequests] = useState<VerificationRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [processingId, setProcessingId] = useState<string | null>(null)
@@ -124,7 +126,7 @@ export default function AdminApprovals() {
         <p className="text-body-sm text-muted-foreground tabular">
           {pendingCount} pending, {reviewedCount} reviewed
         </p>
-        <Button variant="ghost" size="sm" onClick={loadRequests}>
+        <Button variant="ghost" size="sm" loading={refreshing.busy} onClick={() => refreshing.run(loadRequests)}>
           <Loader2 className="mr-1 h-3.5 w-3.5" /> Refresh
         </Button>
       </div>

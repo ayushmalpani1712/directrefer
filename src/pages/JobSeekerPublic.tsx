@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { CertificationList } from '@/components/profile/ProfileLists'
 import { useState, useEffect } from 'react'
 import { safeHref, profileLink } from '@/lib/safeHref'
@@ -47,6 +48,7 @@ export default function JobSeekerPublic() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const { startConversation, role } = useApp()
+  const messaging = useBusy()
   const loading = usePageLoading(400)
   const [seeker, setSeeker] = useState<PublicJobSeeker | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
@@ -137,11 +139,11 @@ export default function JobSeekerPublic() {
   const hasLinks = !!(profileLink(seeker.links.linkedin, 'linkedin') || profileLink(seeker.links.github, 'github') || safeHref(seeker.links.website))
   const years = yearsLabel(seeker.experienceYears)
 
-  const openConversation = async (draft?: string) => {
+  const openConversation = (draft?: string) => messaging.run(async () => {
     const convId = await startConversation(seeker.id)
     if (!convId) return
     navigate(`${getMessagesPath(role)}?conversation=${convId}${draft ? `&draft=${encodeURIComponent(draft)}` : ''}`)
-  }
+  }, draft ? 'offer' : 'message')
 
   return (
     <ProfilePage>
@@ -167,7 +169,7 @@ export default function JobSeekerPublic() {
           </> : undefined}
           actions={!isOwnProfile ? <>
             {role === 'professional' && (
-              <Button className="bg-primary" onClick={() => {
+              <Button className="bg-primary" loading={messaging.busyKey === 'offer'} disabled={messaging.busy} onClick={() => {
                 const firstName = seeker.name.split(' ')[0] || 'there'
                 const roleText = seeker.preferredRole ? ` for ${seeker.preferredRole} roles` : ''
                 openConversation(`Hi ${firstName}, I saw your profile on DirectRefer and I'd be glad to refer you${roleText} at my company. Send me a referral request with the role you want and I'll take it from there.`)
@@ -175,7 +177,7 @@ export default function JobSeekerPublic() {
                 <Send className="mr-1.5 h-4 w-4" /> Offer a referral
               </Button>
             )}
-            <Button variant="outline" onClick={() => openConversation()}>
+            <Button variant="outline" loading={messaging.busyKey === 'message'} disabled={messaging.busy} onClick={() => openConversation()}>
               <MessageSquare className="mr-1.5 h-4 w-4" /> Message
             </Button>
           </> : undefined}

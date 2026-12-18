@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Ban, CheckCircle2, ChevronDown, Clock, Download, FileCheck, MessageSquare, Send, ShieldCheck, Users } from 'lucide-react'
@@ -48,10 +49,11 @@ export default function MyReferrals() {
     }
   }
 
-  const message = async (r: ReferralRequest) => {
+  const messaging = useBusy()
+  const message = (r: ReferralRequest) => messaging.run(async () => {
     const convId = await startConversation(r.professionalId)
     if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
-  }
+  }, r.id)
 
   const count = (s: (st: ReferralStatus) => boolean) => mine.filter((r) => s(r.status)).length
 
@@ -187,7 +189,7 @@ export default function MyReferrals() {
                           {r.status === 'accepted' && company && (
                             <LinkedInShareButton role={r.role} company={company} professionalName={proName} size="sm" showCopy={false} />
                           )}
-                          <Button size="sm" variant="secondary" onClick={() => message(r)}>
+                          <Button size="sm" variant="secondary" loading={messaging.busyKey === r.id} disabled={messaging.busy} onClick={() => message(r)}>
                             <MessageSquare className="size-3.5" aria-hidden /> Message
                           </Button>
                           {p && (

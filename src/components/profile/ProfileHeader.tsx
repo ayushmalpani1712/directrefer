@@ -25,6 +25,7 @@ interface ProfileHeaderProps {
   setEditLinkedin: (v: string) => void
   setEditGithub: (v: string) => void
   handleSaveProfile: () => void
+  saving?: boolean
   handleCancelEdit: () => void
   openToWork: boolean
   onToggleOpenToWork: (v: boolean) => void
@@ -44,7 +45,7 @@ export function ProfileHeader({
   editing,
   editName, editHeadline, editLocation, editLinkedin, editGithub,
   setEditName, setEditHeadline, setEditLocation, setEditLinkedin, setEditGithub,
-  handleSaveProfile, handleCancelEdit,
+  handleSaveProfile, handleCancelEdit, saving = false,
   openToWork, onToggleOpenToWork,
   bannerTheme,
   onResumeDownload,
@@ -126,7 +127,7 @@ export function ProfileHeader({
             </div>
             <div className="mt-4 flex justify-end gap-2">
               <Button variant="outline" size="sm" onClick={handleCancelEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
-              <Button size="sm" onClick={handleSaveProfile}><CheckCircle2 className="mr-1.5 h-3.5 w-3.5" /> Save</Button>
+              <Button size="sm" loading={saving} onClick={handleSaveProfile}><CheckCircle2 className="mr-1.5 h-3.5 w-3.5" /> Save</Button>
             </div>
           </div>
         )}

@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { profileSavedToast } from '@/lib/profileToast'
 import { useMemo, useState, useRef, useEffect } from 'react'
 import { profileLink } from '@/lib/safeHref'
@@ -50,6 +51,7 @@ export default function StudentProfile() {
     removeStudentResume, removeStudentSkill,
     toggleStudentOpenToWork,
   } = useApp()
+  const saving = useBusy()
   const { user } = useAuth()
   const { loaded: ownProfileReady } = useOnboardingData()
   const [profileTab, setProfileTab] = useState('about')
@@ -375,7 +377,8 @@ export default function StudentProfile() {
           setEditLocation={setEditLocation}
           setEditLinkedin={setEditLinkedin}
           setEditGithub={setEditGithub}
-          handleSaveProfile={handleSaveProfile}
+          handleSaveProfile={() => saving.run(handleSaveProfile, 'header')}
+          saving={saving.busyKey === 'header'}
           handleCancelEdit={handleCancelEdit}
           openToWork={openToWork}
           onToggleOpenToWork={async (v) => {
@@ -462,7 +465,7 @@ export default function StudentProfile() {
                 <p className="text-xs text-muted-foreground">Separate values with commas.</p>
                 <div className="flex justify-end gap-2">
                   <Button size="sm" variant="outline" onClick={handleCancelCareerEdit}>Cancel</Button>
-                  <Button size="sm" onClick={handleSaveCareer}>Save</Button>
+                  <Button size="sm" loading={saving.busyKey === 'career'} onClick={() => saving.run(handleSaveCareer, 'career')}>Save</Button>
                 </div>
               </div>
             ) : (
@@ -516,7 +519,7 @@ export default function StudentProfile() {
                 </EditField>
                 <div className="flex justify-end gap-2">
                   <Button size="sm" variant="outline" onClick={handleCancelJobPrefEdit}>Cancel</Button>
-                  <Button size="sm" onClick={handleSaveJobPrefs}>Save</Button>
+                  <Button size="sm" loading={saving.busyKey === 'prefs'} onClick={() => saving.run(handleSaveJobPrefs, 'prefs')}>Save</Button>
                 </div>
               </div>
             ) : (

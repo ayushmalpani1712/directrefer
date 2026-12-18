@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, CheckCircle2, Copy, Inbox, MessageSquare, Search, Send, Share2 } from 'lucide-react'
@@ -95,7 +96,8 @@ export default function ProfessionalDashboard() {
     }
   }
 
-  const generateInvite = async () => {
+  const inviting = useBusy()
+  const generateInvite = () => inviting.run(async () => {
     if (!user?.id) return
     const code = await generateInviteCode(user.id)
     if (!code) {
@@ -104,7 +106,7 @@ export default function ProfessionalDashboard() {
     }
     setInviteCode(code)
     fetchUserInviteStats(user.id).then(setInviteStats).catch(() => {})
-  }
+  })
 
   const copyInvite = async () => {
     if (!inviteCode) return
@@ -281,7 +283,7 @@ export default function ProfessionalDashboard() {
                 <Button variant="ghost" size="sm" onClick={shareInvite}><Share2 className="size-3.5" aria-hidden /> Share</Button>
               </div>
             ) : (
-              <Button variant="secondary" className="mt-4 w-full" onClick={generateInvite}>Create invite link</Button>
+              <Button variant="secondary" className="mt-4 w-full" loading={inviting.busy} onClick={generateInvite}>Create invite link</Button>
             )}
           </Surface>
 

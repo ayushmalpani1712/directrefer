@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback } from 'react'
 import { barPercent } from '@/lib/admin/funnel'
 import { useNavigate } from 'react-router'
@@ -93,6 +94,7 @@ function HorizontalFunnelBar({ label, value, total, color }: { label: string; va
 }
 
 export default function AdminOverview() {
+  const refreshing = useBusy()
   const navigate = useNavigate()
   const [analytics, setAnalytics] = useState<PlatformAnalytics | null>(null)
   const [systemHealth, setSystemHealth] = useState<SystemHealth | null>(null)
@@ -167,7 +169,7 @@ export default function AdminOverview() {
     <div className="space-y-6">
       {/* Page action (title lives in shell header) */}
       <div className="flex justify-end">
-        <Button variant="outline" size="sm" className="gap-2" onClick={loadData}>
+        <Button variant="outline" size="sm" className="gap-2" loading={refreshing.busy} onClick={() => refreshing.run(loadData)}>
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
         </Button>

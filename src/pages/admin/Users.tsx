@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { FilterBar } from '@/components/ds'
 import { motion } from 'framer-motion'
@@ -32,6 +33,7 @@ const ROLE_TABS: { key: RoleTab; label: string; icon: typeof Users; role: string
 ]
 
 export default function AdminUsers() {
+  const working = useBusy()
   const [allUsers, setAllUsers] = useState<AdminUserFull[]>([])
   const [usersLoading, setUsersLoading] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -330,7 +332,7 @@ export default function AdminUsers() {
         onClear={userSearch || userStatusFilter !== 'all' ? () => { setUserSearch(''); setUserStatusFilter('all') } : undefined}
       />
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={loadUsers}>
+        <Button variant="ghost" size="sm" loading={working.busyKey === 'refresh'} onClick={() => working.run(loadUsers, 'refresh')}>
           <RefreshCw className="mr-1 h-3.5 w-3.5" />Refresh
         </Button>
         {allUsers.length > 0 && (
@@ -492,7 +494,7 @@ export default function AdminUsers() {
                   <div className="flex shrink-0 items-center gap-1 w-32 sm:w-40 justify-end">
                     {editingUserId === u.id ? (
                       <>
-                        <Button variant="ghost" size="sm" onClick={saveEditUser} className="text-emerald-600">Save</Button>
+                        <Button variant="ghost" size="sm" loading={working.busyKey === 'inline'} onClick={() => working.run(saveEditUser, 'inline')} className="text-emerald-600">Save</Button>
                         <Button variant="ghost" size="sm" onClick={() => setEditingUserId(null)}>Cancel</Button>
                       </>
                     ) : (
@@ -500,10 +502,10 @@ export default function AdminUsers() {
                         <Button variant="ghost" size="icon" title="Open master editor" aria-label={`Edit ${u.name}`} onClick={() => openMasterEditor(u.id)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className={u.status === 'suspended' ? 'text-emerald-600' : 'text-rose-600'} aria-label={u.status === 'suspended' ? `Reactivate ${u.name}` : `Suspend ${u.name}`} onClick={() => (u.status === 'suspended' ? handleSuspendAccount(u.id) : setSuspendUserId(u.id))}>
+                        <Button variant="ghost" size="icon" className={u.status === 'suspended' ? 'text-emerald-600' : 'text-rose-600'} aria-label={u.status === 'suspended' ? `Reactivate ${u.name}` : `Suspend ${u.name}`} disabled={working.busy} onClick={() => (u.status === 'suspended' ? working.run(() => handleSuspendAccount(u.id), u.id) : setSuspendUserId(u.id))}>
                           {u.status === 'suspended' ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Ban className="h-3.5 w-3.5" />}
                         </Button>
-                        <Button variant="ghost" size="icon" title="Sign out user's sessions" aria-label={`Sign out ${u.name} everywhere`} onClick={() => handleSignOutSessions(u.id)}>
+                        <Button variant="ghost" size="icon" title="Sign out user's sessions" aria-label={`Sign out ${u.name} everywhere`} disabled={working.busy} onClick={() => working.run(() => handleSignOutSessions(u.id), u.id)}>
                           <LogOut className="h-3.5 w-3.5" />
                         </Button>
                         <Button variant="ghost" size="icon" className="text-destructive" aria-label={`Delete ${u.name}`} onClick={() => setDeleteUserId(u.id)}>
@@ -525,7 +527,7 @@ export default function AdminUsers() {
         title="Suspend this account?"
         description="The account will be marked as suspended until you reactivate it."
         confirmLabel="Suspend"
-        onConfirm={() => { const id = suspendUserId; setSuspendUserId(null); if (id) void handleSuspendAccount(id) }}
+        onConfirm={() => { const id = suspendUserId; setSuspendUserId(null); if (id) void working.run(() => handleSuspendAccount(id), id) }}
       />
 
       <ConfirmDialog

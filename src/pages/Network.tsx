@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useState, useMemo } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
@@ -80,6 +81,7 @@ function groupNotifications(notifications: AppNotification[]) {
 
 export function NotificationsPage() {
   const { notifications, markNotificationRead, markAllNotificationsRead, loading, role } = useApp()
+  const marking = useBusy()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const prefix = ROLE_ROUTE[getRoleFromPath(pathname) ?? role]
@@ -110,7 +112,7 @@ export function NotificationsPage() {
         title="Notifications"
         description={`${unreadCount} unread`}
         actions={<>
-          <Button variant="outline" size="sm" onClick={() => markAllNotificationsRead()}><CheckCheck className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Mark all read</Button>
+          <Button variant="outline" size="sm" loading={marking.busy} disabled={unreadCount === 0} onClick={() => marking.run(() => markAllNotificationsRead())}><CheckCheck className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Mark all read</Button>
           <Button variant="ghost" size="icon" asChild><Link to={`${prefix}/settings`} aria-label="Notification settings" title="Notification settings"><Settings2 className="h-4.5 w-4.5" aria-hidden="true" /></Link></Button>
         </>}
       />

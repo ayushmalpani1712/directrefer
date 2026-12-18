@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { Briefcase, Calendar, Building2, FileText, XCircle, Search, Clock, Star, ClipboardList } from 'lucide-react'
@@ -95,7 +96,8 @@ export default function Applications() {
     return list
   }, [applications, activeTab, searchQuery])
 
-  const handleWithdraw = async (appId: string) => {
+  const withdrawing = useBusy()
+  const handleWithdraw = (appId: string) => withdrawing.run(async () => {
     if (!user) return
     try {
       const { withdrawApplication } = await import('@/lib/v2/applications')
@@ -108,7 +110,7 @@ export default function Applications() {
       console.error('Failed to withdraw application:', err)
       toast.error('Failed to withdraw application')
     }
-  }
+  }, appId)
 
   if (loading) {
     return (
@@ -228,6 +230,8 @@ export default function Applications() {
                             <Button
                               variant="outline"
                               size="sm"
+                              loading={withdrawing.busyKey === app.id}
+                              disabled={withdrawing.busy}
                               onClick={(e) => { e.stopPropagation(); setWithdrawId(app.id) }}
                               className="h-10 rounded-lg sm:h-8 border-rose-500/30 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
                             >

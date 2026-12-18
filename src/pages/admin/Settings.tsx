@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback } from 'react'
 import {
   Shield, Megaphone, ToggleLeft, FileText,
@@ -34,6 +35,7 @@ const SETTINGS_TABS: { key: SettingsTab; label: string; icon: typeof Shield }[] 
 ]
 
 export default function AdminSettings() {
+  const working = useBusy()
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('feature-flags')
   const [settings, setSettings] = useState<Record<string, unknown>>({})
   const [maintenanceMessage, setMaintenanceMessage] = useState('We are currently performing scheduled maintenance. Please check back later.')
@@ -424,7 +426,7 @@ export default function AdminSettings() {
                     <option value="recruiter" disabled={!targetSupported}>Recruiters only</option>
                   </select>
                   {!targetSupported && <span className="text-xs text-muted-foreground">Role targeting needs database migration 62.</span>}
-                  <Button size="sm" onClick={handleCreateAnnouncement}><Send className="mr-1 h-3.5 w-3.5" />Publish</Button>
+                  <Button size="sm" loading={working.busyKey === 'publish'} onClick={() => working.run(handleCreateAnnouncement, 'publish')}><Send className="mr-1 h-3.5 w-3.5" />Publish</Button>
                   <Button variant="ghost" size="sm" onClick={() => setShowNewAnnouncement(false)}>Cancel</Button>
                 </div>
               </CardContent>
@@ -535,7 +537,7 @@ export default function AdminSettings() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button size="sm" onClick={() => handleOverrideTrustScore(overrideUserId)}>Save Override</Button>
+                  <Button size="sm" loading={working.busyKey === 'override'} onClick={() => working.run(() => handleOverrideTrustScore(overrideUserId), 'override')}>Save Override</Button>
                   <Button variant="ghost" size="sm" onClick={() => setOverrideUserId(null)}>Cancel</Button>
                 </div>
               </CardContent>
@@ -596,7 +598,7 @@ export default function AdminSettings() {
                   </select>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button size="sm" onClick={() => handleApplyTemplate(applyingTemplate)}>Apply Template</Button>
+                  <Button size="sm" loading={working.busyKey === 'template'} onClick={() => working.run(() => handleApplyTemplate(applyingTemplate), 'template')}>Apply Template</Button>
                   <Button variant="ghost" size="sm" onClick={() => { setApplyingTemplate(null); setTemplateJobId('') }}>Cancel</Button>
                 </div>
               </CardContent>
@@ -651,10 +653,10 @@ export default function AdminSettings() {
                               <div className="text-xs text-muted-foreground">{u.email} — Joined {new Date(u.created_at).toLocaleDateString()}</div>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Button variant="ghost" size="sm" onClick={() => handleExportUserData(u.id, u.email)}>
+                              <Button variant="ghost" size="sm" loading={working.busyKey === `export:${u.id}`} disabled={working.busy} onClick={() => working.run(() => handleExportUserData(u.id, u.email), `export:${u.id}`)}>
                                 Export Data
                               </Button>
-                              <Button variant="ghost" size="sm" className="text-destructive" onClick={() => handleRequestDeletion(u.id)}>
+                              <Button variant="ghost" size="sm" className="text-destructive" loading={working.busyKey === `delete:${u.id}`} disabled={working.busy} onClick={() => working.run(() => handleRequestDeletion(u.id), `delete:${u.id}`)}>
                                 Request Deletion
                               </Button>
                             </div>
@@ -680,7 +682,7 @@ export default function AdminSettings() {
                               </div>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Button variant="ghost" size="sm" onClick={() => handleExportUserData(u.id, u.email)}>
+                              <Button variant="ghost" size="sm" loading={working.busyKey === `export:${u.id}`} disabled={working.busy} onClick={() => working.run(() => handleExportUserData(u.id, u.email), `export:${u.id}`)}>
                                 Export Data
                               </Button>
                             </div>

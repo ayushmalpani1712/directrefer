@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { motion } from 'framer-motion'
@@ -43,6 +44,7 @@ export default function RecruiterPublic() {
   const navigate = useNavigate()
   const loading = usePageLoading(400)
   const { jobs, startConversation, role } = useApp()
+  const messaging = useBusy()
   const [recruiter, setRecruiter] = useState<RecruiterData | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
   const [bannerTheme, setBannerTheme] = useState<string | null>(null)
@@ -123,10 +125,10 @@ export default function RecruiterPublic() {
           title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{c.company_name}</span>{c.user.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-sky-500" aria-label="Verified" />}</span>}
           subtitle={c.hiring_department ? <span className="inline-flex items-center gap-1"><Building2 className="h-3.5 w-3.5" aria-hidden="true" /> {c.hiring_department}</span> : undefined}
           actions={<>
-            <Button variant="outline" onClick={async () => {
+            <Button variant="outline" loading={messaging.busy} onClick={() => messaging.run(async () => {
               const convId = await startConversation(recruiter?.user.id ?? '')
               if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
-            }}>
+            })}>
               <Send className="mr-1.5 h-4 w-4" /> Contact Recruiter
             </Button>
             <ReportDialog targetUserId={recruiter?.user.id ?? ''} targetUserName={c.company_name} />

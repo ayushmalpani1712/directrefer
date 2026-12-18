@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { motion } from 'framer-motion'
@@ -42,6 +43,7 @@ interface ScreeningAttempt {
 export default function RecruiterScreening() {
   const { jobId } = useParams<{ jobId: string }>()
   const { user } = useAuth()
+  const reviewing = useBusy()
   const [attempts, setAttempts] = useState<ScreeningAttempt[]>([])
   const [loading, setLoading] = useState(true)
   const [q, setQ] = useState('')
@@ -344,7 +346,9 @@ export default function RecruiterScreening() {
                               variant="outline"
                               size="sm"
                               className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400"
-                              onClick={() => reviewAttempt(attempt.id, true)}
+                              loading={reviewing.busyKey === `${attempt.id}:pass`}
+                              disabled={reviewing.busy}
+                              onClick={() => reviewing.run(() => reviewAttempt(attempt.id, true), `${attempt.id}:pass`)}
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" /> Pass
                             </Button>
@@ -352,7 +356,9 @@ export default function RecruiterScreening() {
                               variant="outline"
                               size="sm"
                               className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400"
-                              onClick={() => reviewAttempt(attempt.id, false)}
+                              loading={reviewing.busyKey === `${attempt.id}:fail`}
+                              disabled={reviewing.busy}
+                              onClick={() => reviewing.run(() => reviewAttempt(attempt.id, false), `${attempt.id}:fail`)}
                             >
                               <XCircle className="h-3.5 w-3.5" /> Fail
                             </Button>

@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { FilterBar } from '@/components/ds'
 import { onScreeningPassed } from '@/lib/v2/behaviorScore'
@@ -50,6 +51,7 @@ interface ScreeningAttempt {
 }
 
 export default function ScreeningQueue() {
+  const refreshing = useBusy()
   const { user } = useAuth()
   const [attempts, setAttempts] = useState<ScreeningAttempt[]>([])
   const [loading, setLoading] = useState(true)
@@ -264,7 +266,7 @@ export default function ScreeningQueue() {
   return (
     <div className="space-y-6">
       <div className="flex items-end justify-end gap-4">
-        <Button variant="ghost" size="sm" onClick={loadAttempts}>
+        <Button variant="ghost" size="sm" loading={refreshing.busy} onClick={() => refreshing.run(loadAttempts)}>
           <Loader2 className="mr-1 h-3.5 w-3.5" /> Refresh
         </Button>
       </div>

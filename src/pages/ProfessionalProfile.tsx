@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { profileSavedToast } from '@/lib/profileToast'
 import { WritingAssist } from '@/components/WritingAssist'
 import { useMemo, useEffect, useRef, useState, useCallback } from 'react'
@@ -40,6 +41,7 @@ import { HIDDEN } from '@/config/features'
 
 export default function ProfessionalProfile() {
   const { professionals, updateProfessional, student, toggleProfessionalOpenForReferrals } = useApp()
+  const saving = useBusy()
   const { user } = useAuth()
   const { loaded: ownProfileReady } = useOnboardingData()
   const loading = usePageLoading(450)
@@ -332,7 +334,7 @@ export default function ProfessionalProfile() {
               </div>
               <div className="mt-4 flex justify-end gap-2">
                 <Button variant="outline" size="sm" onClick={cancelHeaderEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
-                <Button size="sm" onClick={saveHeader}><Check className="mr-1.5 h-4 w-4" /> Save</Button>
+                <Button size="sm" loading={saving.busyKey === 'header'} onClick={() => saving.run(saveHeader, 'header')}><Check className="mr-1.5 h-4 w-4" /> Save</Button>
               </div>
             </div>
           )}
@@ -359,7 +361,7 @@ export default function ProfessionalProfile() {
                 <div className="flex justify-end"><WritingAssist value={bio} onApply={setBio} /></div>
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" size="sm" onClick={() => { setBio(ME.bio); setEditingAbout(false) }}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
-                  <Button size="sm" onClick={async () => { const ok = await updateProfessional(ME.id, { bio }); if (!ok) return; await saveProfileSnapshot({ bio }); setEditingAbout(false); toast.success('About section saved') }}><Check className="mr-1 h-3.5 w-3.5" /> Save</Button>
+                  <Button size="sm" loading={saving.busyKey === 'about'} onClick={() => saving.run(async () => { const ok = await updateProfessional(ME.id, { bio }); if (!ok) return; await saveProfileSnapshot({ bio }); setEditingAbout(false); toast.success('About section saved') }, 'about')}><Check className="mr-1 h-3.5 w-3.5" /> Save</Button>
                 </div>
               </div>
             ) : p.bio?.trim() ? (

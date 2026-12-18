@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'framer-motion'
@@ -269,6 +270,7 @@ function RecruiterJobsManager() {
   const { jobs: allJobs, setJobs, candidates, updateJob, professionals, loading, role } = useApp()
   const postingPaused = actionBlocked(usePlatformFlags(), 'jobPostings', role)
   const { user } = useAuth()
+  const jobAction = useBusy()
   const jobs = useMemo(() => (role === 'admin' ? allJobs : allJobs.filter((j) => j.recruiterId === user?.id)), [allJobs, role, user?.id])
   const autoClosedRef = useRef(new Set<string>())
 
@@ -617,7 +619,7 @@ function RecruiterJobsManager() {
                               <Pencil className="h-4 w-4" />
                             </Button>
                             {j.stage === 'Draft' && (
-                              <Button variant="ghost" size="icon" onClick={() => handlePauseResume(j.id)} title="Publish job" aria-label="Publish job">
+                              <Button variant="ghost" size="icon" disabled={jobAction.busy} onClick={() => jobAction.run(() => handlePauseResume(j.id), j.id)} title="Publish job" aria-label="Publish job">
                                 <Play className="h-4 w-4 text-emerald-500" />
                               </Button>
                             )}
@@ -627,7 +629,7 @@ function RecruiterJobsManager() {
                               </Button>
                             )}
                             {(j.stage === 'Paused' || j.stage === 'Closed') && (
-                              <Button variant="ghost" size="icon" onClick={() => handlePauseResume(j.id)} title={j.stage === 'Closed' ? 'Reopen job' : 'Resume job'} aria-label={`${j.stage === 'Closed' ? 'Reopen' : 'Resume'} job ${j.title}`}>
+                              <Button variant="ghost" size="icon" disabled={jobAction.busy} onClick={() => jobAction.run(() => handlePauseResume(j.id), j.id)} title={j.stage === 'Closed' ? 'Reopen job' : 'Resume job'} aria-label={`${j.stage === 'Closed' ? 'Reopen' : 'Resume'} job ${j.title}`}>
                                 <Play className="h-4 w-4 text-emerald-500" />
                               </Button>
                             )}

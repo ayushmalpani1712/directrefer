@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { CheckCheck, ChevronDown, FileCheck, FileText, Inbox, MessageSquare, Send, ShieldCheck, Users, XCircle } from 'lucide-react'
@@ -97,11 +98,12 @@ export default function ReferralInbox() {
     })
   }
 
-  const message = async (r: ReferralRequest) => {
+  const messaging = useBusy()
+  const message = (r: ReferralRequest) => messaging.run(async () => {
     if (!r.requesterId) return
     const convId = await startConversation(r.requesterId)
     if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
-  }
+  }, r.id)
 
   return (
     <div className="space-y-8">
@@ -212,7 +214,7 @@ export default function ReferralInbox() {
                           {actions.includes('review') && (
                             <Button size="sm" variant="secondary" loading={busy === `${r.id}:review`} disabled={!!busy} onClick={() => review(r)}>Mark in review</Button>
                           )}
-                          <Button size="sm" variant="secondary" disabled={!r.requesterId} onClick={() => message(r)}>
+                          <Button size="sm" variant="secondary" loading={messaging.busyKey === r.id} disabled={!r.requesterId || messaging.busy} onClick={() => message(r)}>
                             <MessageSquare className="size-3.5" aria-hidden /> Message
                           </Button>
                           <Button

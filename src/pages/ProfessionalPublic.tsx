@@ -1,3 +1,4 @@
+import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect } from 'react'
 import { profileLink } from '@/lib/safeHref'
 import { PROFESSIONAL_DIRECTORY_VIEW, PROFESSIONAL_PUBLIC_SELECT, PROFESSIONAL_PUBLIC_VIEW } from '@/lib/publicColumns'
@@ -75,6 +76,7 @@ export default function ProfessionalPublic() {
   const { id: paramId } = useParams()
   const navigate = useNavigate()
   const app = useApp()
+  const messaging = useBusy()
   const { user, loading: authLoading } = useAuth()
   const { bookmarks, toggleBookmark, requests } = app ?? {}
   const loading = usePageLoading(400)
@@ -245,10 +247,10 @@ export default function ProfessionalPublic() {
                 ? <Link to={`/job-seeker/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" /> Request Referral</Link>
                 : <span>At capacity</span>}
             </Button>
-            <Button variant="outline" onClick={async () => {
+            <Button variant="outline" loading={messaging.busy} onClick={() => messaging.run(async () => {
               const convId = await app.startConversation(pro.id)
               if (convId) navigate(`${getMessagesPath(app.role)}?conversation=${convId}`)
-            }}><MessageSquare className="mr-1.5 h-4 w-4" /> Message</Button>
+            })}><MessageSquare className="mr-1.5 h-4 w-4" /> Message</Button>
             <Button variant="outline" size="icon" className="rounded-full" aria-label={saved ? 'Remove from bookmarks' : 'Save to bookmarks'} onClick={() => { toggleBookmark?.(pro.id); toast(saved ? 'Removed from bookmarks' : 'Saved to bookmarks') }}>
               {saved ? <BookmarkCheck className="h-4.5 w-4.5 text-primary" /> : <Bookmark className="h-4.5 w-4.5" />}
             </Button>
