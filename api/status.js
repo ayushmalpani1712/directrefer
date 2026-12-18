@@ -12,6 +12,10 @@ export function statusCode(value) {
   return String(value) === '500' ? 500 : 403;
 }
 
+export function isAppShell(html) {
+  return html.includes('<div id="root"') && html.includes('DirectRefer');
+}
+
 export function withNoIndex(html) {
   return html.replace(/<meta name="robots" content="[^"]*" \/>/, '<meta name="robots" content="noindex" />');
 }
@@ -23,7 +27,8 @@ export default async function handler(req, res) {
     const host = req.headers['x-forwarded-host'] || req.headers.host;
     const shell = await fetch(`https://${host}/app.html`, { signal: AbortSignal.timeout(3000) });
     const type = shell.headers.get('content-type') || '';
-    if (shell.ok && type.includes('text/html')) html = withNoIndex(await shell.text());
+    const body = shell.ok && type.includes('text/html') ? await shell.text() : '';
+    if (isAppShell(body)) html = withNoIndex(body);
   } catch {
     html = fallbackHtml(code);
   }

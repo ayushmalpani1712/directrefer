@@ -60,6 +60,10 @@ describe('hosting routes', () => {
     expect(nested).toEqual([])
   })
 
+  it('redirects a trailing slash instead of answering 404', () => {
+    expect((config as { trailingSlash?: boolean }).trailingSlash).toBe(false)
+  })
+
   it('answers the access-denied and error pages with their real status codes', () => {
     expect(target('/forbidden')).toBe('/api/status?code=403')
     expect(target('/server-error')).toBe('/api/status?code=500')
