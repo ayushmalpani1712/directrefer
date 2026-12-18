@@ -1,4 +1,4 @@
--- Migration 92: close two anonymous reads. Written and dry-run, NOT applied.
+-- Migration 92: close two anonymous reads. APPLIED to production 2026-12-18 (backup Documents\DirectRefer-backups\2026-12-18\before-92-views.json).
 -- 1. public_profiles: a visitor who is not signed in could list every user's
 --    name, city and photo, job seekers included. Now such a visitor sees only
 --    professionals who are shown on Find. Signed-in users and server code see
