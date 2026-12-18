@@ -55,6 +55,10 @@ describe('pages that signed-out visitors open', () => {
   })
 
   it('the public professional page reads the view when signed out', () => {
-    expect(professionalPublic).toContain(".from(user ? 'profiles_professional' : PROFESSIONAL_PUBLIC_VIEW)")
+    expect(professionalPublic).toContain('.from(user ? PROFESSIONAL_DIRECTORY_VIEW : PROFESSIONAL_PUBLIC_VIEW)')
+  })
+
+  it('the public professional page never reads the professional table directly', () => {
+    expect(professionalPublic).not.toContain("from('profiles_professional')")
   })
 })

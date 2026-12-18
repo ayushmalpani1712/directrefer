@@ -26,6 +26,7 @@ import { recordStateTransition } from '@/lib/v2/state-history'
 import { autoAwardOnAcceptance } from '@/lib/incentives'
 import { mergeSkills, normalizeSkills } from '@/lib/skills'
 import { FriendlyDbError } from '@/lib/dbErrors'
+import { fetchResumePaths } from '@/lib/resumePaths'
 
 async function loadDb() {
   return await import('@/lib/db')
@@ -380,7 +381,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const profilePromise = (mappedRole === 'student' || mappedRole === 'admin')
         ? (async () => {
             const { candidateFieldsSupported, careerPrefsSupported } = await loadDb()
-            const baseSelect = 'headline, is_open_to_work, certifications, achievements, projects, preferred_companies, preferred_role, skills, portfolio_url, github_url, website, experience, education, languages, resume_url, resume_name, resume_size_bytes, resume_uploaded_at, avatar_color'
+            const baseSelect = 'headline, is_open_to_work, certifications, achievements, projects, preferred_companies, preferred_role, skills, portfolio_url, github_url, website, experience, education, languages, resume_name, resume_size_bytes, resume_uploaded_at, avatar_color'
             const extraSelect = await candidateFieldsSupported()
               ? ', notice_period, work_preference, why_me'
               : ''
@@ -396,7 +397,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             if (first.error) return null
             if (first.data) {
               ownRead = true
-              return first.data
+              return { ...first.data, resume_url: (await fetchResumePaths([userId])).get(userId) }
             }
             await supabase
               .from('profiles_job_seeker')

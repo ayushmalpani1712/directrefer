@@ -6,6 +6,7 @@
 // ============================================================================
 
 import { supabase } from '@/lib/supabase'
+import { PROFESSIONAL_DIRECTORY_VIEW } from '@/lib/publicColumns'
 import { trustScoresSupported } from './probes'
 
 export type TrustTier = 'verified' | 'provisional' | 'unverified'
@@ -32,7 +33,7 @@ const NEUTRAL_SCORE = 13
  */
 export async function calculateTrustScore(userId: string): Promise<TrustScore> {
   const { data: profile } = await supabase
-    .from('profiles_professional')
+    .from(PROFESSIONAL_DIRECTORY_VIEW)
     .select('*')
     .eq('user_id', userId)
     .maybeSingle()

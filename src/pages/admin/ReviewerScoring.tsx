@@ -93,7 +93,7 @@ export default function ReviewerScoring() {
           ? supabase.from('jobs').select('id, title').in('id', jobIds)
           : { data: [] },
         candidateIds.length > 0
-          ? supabase.from('profiles_job_seeker').select('user_id, resume_url').in('user_id', candidateIds)
+          ? supabase.rpc('seeker_resume_paths', { p_ids: candidateIds })
           : { data: [] },
       ])
 

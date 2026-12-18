@@ -7,6 +7,7 @@
 // ============================================================================
 
 import { supabase } from '@/lib/supabase'
+import { PROFESSIONAL_DIRECTORY_VIEW } from '@/lib/publicColumns'
 import { getTrustScore, type TrustScore, type TrustTier } from './trust-score'
 
 const SEEKER_MATCH_COLUMNS = 'user_id, education, experience_years, is_open_to_work, skills'
@@ -234,7 +235,7 @@ export async function findMatchesForJobSeeker(
   const jobRequiredSkills = (jobSkills ?? []).map(s => s.skill_id)
 
   const { data: professionals } = await supabase
-    .from('profiles_professional')
+    .from(PROFESSIONAL_DIRECTORY_VIEW)
     .select('*')
     .eq('open_for_referrals', true)
 
@@ -326,7 +327,7 @@ export async function findMatchesForProfessional(
   limit = 10
 ): Promise<MatchResult[]> {
   const { data: proProfile } = await supabase
-    .from('profiles_professional')
+    .from(PROFESSIONAL_DIRECTORY_VIEW)
     .select('*')
     .eq('user_id', professionalId)
     .single()

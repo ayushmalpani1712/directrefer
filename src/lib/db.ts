@@ -14,6 +14,8 @@ import { mapNotificationType } from '@/lib/notificationMapping'
 import { isProfessionalVerified, replyHours } from '@/lib/professionalRules'
 import { statValue } from '@/lib/proStats'
 import { supabase } from '@/lib/supabase'
+import { PROFESSIONAL_DIRECTORY_VIEW } from '@/lib/publicColumns'
+import { fetchResumePaths } from '@/lib/resumePaths'
 import { normalizeSkills } from '@/lib/skills'
 import { referralFunnel } from '@/lib/admin/funnel'
 import {
@@ -280,7 +282,7 @@ export async function fetchProfessionals(currentUserId?: string, opts: { limit?:
   try {
     const { select, showOnFind, hideCompany } = await professionalSelect()
     const allProfilesRes = await supabase
-      .from('profiles_professional')
+      .from(PROFESSIONAL_DIRECTORY_VIEW)
       .select(select)
       .order('user_id')
       .range(offset, offset + limit - 1) as { data: Record<string, unknown>[] | null; error: unknown }
@@ -362,12 +364,14 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
     }
 
     const requesterIds = [...new Set(data.map(r => r.requester_id).filter(Boolean))]
-    const baseSeekerSelect = 'user_id, resume_url, headline, skills, experience, education, preferred_role, college'
+    const baseSeekerSelect = 'user_id, headline, skills, experience, education, preferred_role, college'
     const seekerSelect = (await candidateFieldsSupported())
       ? baseSeekerSelect + ', notice_period, work_preference, why_me'
       : baseSeekerSelect
     const { data: seekerProfiles } = await selectIn<Record<string, unknown>>(requesterIds, (c) =>
       supabase.from('profiles_job_seeker').select(seekerSelect).in('user_id', c) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: unknown }>)
+
+    const resumePaths = await fetchResumePaths(requesterIds)
 
     const seekerMap = new Map<string, Record<string, unknown>>()
     for (const sp of seekerProfiles ?? []) {
@@ -386,7 +390,7 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
         id: row.id,
         student: requester?.full_name ?? '',
         requesterId: row.requester_id,
-        studentResumeUrl: (sp?.resume_url as string) || undefined,
+        studentResumeUrl: resumePaths.get(row.requester_id) || undefined,
         professionalId: row.professional_id,
         professionalName: userMap.get(row.professional_id)?.full_name ?? undefined,
         role: row.job_title,
@@ -993,7 +997,7 @@ export async function fetchCandidates(_userId?: string): Promise<
         .eq('is_open_to_work', true)
         .limit(300),
       supabase
-        .from('profiles_professional')
+        .from(PROFESSIONAL_DIRECTORY_VIEW)
         .select('user_id, company_name, job_title, skills, years_experience, open_for_referrals')
         .eq('open_for_referrals', true)
         .limit(300),
@@ -1043,7 +1047,7 @@ export async function fetchCandidates(_userId?: string): Promise<
     const [usersRes, seekerProfilesRes, profProfilesRes] = await Promise.all([
       selectIn<{ id: string; full_name: string; city: string | null; state: string | null; country: string | null; slug: string | null; role: string | null }>(allUserIds, (c) => supabase.from('users').select('id, full_name, city, state, country, slug, role').in('id', c)),
       selectIn<{ user_id: string; skills: string[]; experience_years: number; preferred_role: string | null }>(requesterIds, (c) => supabase.from('profiles_job_seeker').select('user_id, skills, experience_years, preferred_role').in('user_id', c)),
-      selectIn<{ user_id: string; company_name: string }>(professionalIds, (c) => supabase.from('profiles_professional').select('user_id, company_name').in('user_id', c)),
+      selectIn<{ user_id: string; company_name: string }>(professionalIds, (c) => supabase.from(PROFESSIONAL_DIRECTORY_VIEW).select('user_id, company_name').in('user_id', c)),
     ])
 
     const userMap = new Map<string, { id: string; full_name: string; city: string | null; state: string | null; country: string | null; slug?: string | null; role: string | null }>()

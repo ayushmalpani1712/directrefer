@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { profileLink } from '@/lib/safeHref'
-import { PROFESSIONAL_PUBLIC_SELECT, PROFESSIONAL_PUBLIC_VIEW } from '@/lib/publicColumns'
+import { PROFESSIONAL_DIRECTORY_VIEW, PROFESSIONAL_PUBLIC_SELECT, PROFESSIONAL_PUBLIC_VIEW } from '@/lib/publicColumns'
 import { isProfessionalVerified, replyHours } from '@/lib/professionalRules'
 import { Link, useNavigate, useParams } from 'react-router'
 import { motion } from 'framer-motion'
@@ -95,7 +95,7 @@ export default function ProfessionalPublic() {
         if (!userId) { setLoadingData(false); return }
         setUserId(userId)
         const { data } = await supabase
-          .from(user ? 'profiles_professional' : PROFESSIONAL_PUBLIC_VIEW)
+          .from(user ? PROFESSIONAL_DIRECTORY_VIEW : PROFESSIONAL_PUBLIC_VIEW)
           .select(PROFESSIONAL_PUBLIC_SELECT)
           .eq('user_id', userId)
           .maybeSingle()
@@ -150,7 +150,7 @@ export default function ProfessionalPublic() {
         setContactUnlocked(accepted)
         let experience: ExperienceEntry[] = []
         if (user) {
-          const { data: exp } = await supabase.from('profiles_professional').select('experience').eq('user_id', userId).maybeSingle()
+          const { data: exp } = await supabase.from(PROFESSIONAL_DIRECTORY_VIEW).select('experience').eq('user_id', userId).maybeSingle()
           experience = normalizeExperience((exp as { experience?: unknown } | null)?.experience)
         }
         setPro({

@@ -4,4 +4,5 @@ export const PROFESSIONAL_PUBLIC_SELECT =
 export const PROFESSIONAL_PUBLIC_COLUMNS = PROFESSIONAL_PUBLIC_SELECT.split(', ')
 
 export const PROFESSIONAL_PUBLIC_VIEW = 'professional_public_profiles'
+export const PROFESSIONAL_DIRECTORY_VIEW = 'professional_directory'
 export const PUBLIC_JOBS_VIEW = 'public_jobs'
