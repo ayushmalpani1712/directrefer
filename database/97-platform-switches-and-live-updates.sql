@@ -1,5 +1,5 @@
 -- Migration 97: the admin pause switches are enforced by the database, and live updates are switched on.
--- Written and dry-run, NOT applied.
+-- APPLIED to production 2026-12-18.
 -- 1. Until now "Referral requests", "Job postings", "Messaging" and "Maintenance mode" in admin
 --    settings only hid buttons in the browser. After this the database refuses a new referral
 --    request, a new job or a new message while the matching switch is off, or while maintenance

@@ -1,4 +1,4 @@
--- Migration 96: signed-in users can no longer list every account. Written and dry-run, NOT applied.
+-- Migration 96: signed-in users can no longer list every account. APPLIED to production 2026-12-18.
 -- Until now any signed-in user could read the name, role, city and status of all users,
 -- from the users table and from the public_profiles view.
 -- After this a signed-in user reads another account only when one of these is true:
