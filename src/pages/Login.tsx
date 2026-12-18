@@ -96,6 +96,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [isSignUp, setIsSignUp] = useState(false)
   const [fullName, setFullName] = useState('')
+  const [isAdult, setIsAdult] = useState(false)
   const [inviteCode, setInviteCode] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [readyToNavigate, setReadyToNavigate] = useState(false)
@@ -173,6 +174,11 @@ export default function Login() {
         }
       }
       if (isSignUp) {
+        if (!isAdult) {
+          setError('Please confirm that you are 18 or older.')
+          setLoading(false)
+          return
+        }
         if (password.length < 8) {
           setError('Password must be at least 8 characters.')
           setLoading(false)
@@ -248,7 +254,7 @@ export default function Login() {
 
   return (
     <div className="legacy-mobile grid min-h-screen md:grid-cols-2">
-      <h1 className="sr-only">Sign in to Direct Refer</h1>
+      <h1 className="sr-only">Sign in to DirectRefer</h1>
 
       <div className="relative hidden md:flex flex-col justify-between overflow-hidden bg-black p-10 lg:p-14">
         <div className="pointer-events-none absolute -left-32 -top-32 h-[500px] w-[500px] rounded-full bg-primary/[0.07] blur-[120px]" />
@@ -478,6 +484,22 @@ export default function Login() {
               <p className="text-[11px] text-slate-500">You can switch roles later from your profile.</p>
             </div>
 
+            {isSignUp && (
+              <label className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-400">
+                <input
+                  type="checkbox"
+                  checked={isAdult}
+                  onChange={(e) => setIsAdult(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/20 bg-white/[0.04] accent-primary"
+                />
+                <span>
+                  I am 18 or older and I agree to the{' '}
+                  <Link to="/terms" className="text-slate-300 underline underline-offset-2 hover:text-white">Terms</Link>{' '}and{' '}
+                  <Link to="/privacy" className="text-slate-300 underline underline-offset-2 hover:text-white">Privacy Policy</Link>.
+                </span>
+              </label>
+            )}
+
             <div className="pt-2">
               <Button
                 type="submit"
@@ -524,7 +546,7 @@ export default function Login() {
           </div>
 
           <p className="mt-6 text-center text-sm text-slate-400">
-            {isSignUp ? 'Already have an account?' : 'New to Direct Refer?'}{' '}
+            {isSignUp ? 'Already have an account?' : 'New to DirectRefer?'}{' '}
             <button
               type="button"
               onClick={() => { setIsSignUp(!isSignUp); setError(null) }}

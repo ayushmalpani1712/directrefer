@@ -38,6 +38,6 @@ describe('routeMeta', () => {
   })
 
   it('leaves the sign-in page text as it is', () => {
-    expect(routeMeta('/login')).toEqual({ title: 'Sign In', description: 'Sign in to your Direct Refer account. Access referrals, messaging, and analytics.', noindex: false })
+    expect(routeMeta('/login')).toEqual({ title: 'Sign In', description: 'Sign in to your DirectRefer account. Access referrals, messaging, and analytics.', noindex: false })
   })
 })

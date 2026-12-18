@@ -12,7 +12,7 @@ export const DEFAULT_META: RouteMeta = {
 
 const STATIC: Record<string, { title: string; description: string }> = {
   '/': { title: 'DirectRefer: Get Referred by Verified Professionals', description: 'Find the right opportunity and request a referral from a professional at the company you want to join. Track every request instead of cold-applying.' },
-  '/login': { title: 'Sign In', description: 'Sign in to your Direct Refer account. Access referrals, messaging, and analytics.' },
+  '/login': { title: 'Sign In', description: 'Sign in to your DirectRefer account. Access referrals, messaging, and analytics.' },
   '/about': { title: 'About Us', description: 'DirectRefer helps job seekers ask professionals for referrals. Read why we built it, how it works and who is behind it.' },
   '/contact': { title: 'Contact Us', description: 'Get in touch with the DirectRefer team for support, partnerships, or feedback.' },
   '/help': { title: 'Help & Support', description: 'Answers about referral requests, verification, limits, privacy and deleting your account, and how to reach DirectRefer support.' },
