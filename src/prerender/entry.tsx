@@ -31,11 +31,11 @@ export function render(path: string, data?: InitialData): string {
           <Route path="/" element={<Landing />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/help" element={<Help />} />
+          <Route path="/help" element={<main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8"><Help /></main>} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/cookies" element={<CookiePolicy />} />
-          <Route path="/referral-jobs" element={<ReferralJobs />} />
+          <Route path="/referral-jobs" element={<main><ReferralJobs /></main>} />
           <Route path="/guides" element={<GuidesPage />} />
           <Route path="/guides/:topic" element={<GuidesPage />} />
           <Route path="/for/freshers" element={<AudiencePage audience="freshers" />} />

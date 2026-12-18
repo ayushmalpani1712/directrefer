@@ -34,13 +34,19 @@ describe('pageHtml', () => {
 })
 
 describe('pageHtml with a page body', () => {
-  const SHELL = HTML.replace('<html>', '<html lang="en">').replace('<head>', '<head>\n<meta name="robots" content="index, follow" />').replace('<body></body>', '<body><div id="root"></div></body>')
+  const SHELL = HTML.replace('<html>', '<html lang="en">').replace('<head>', '<head>\n<meta name="robots" content="index, follow" />\n<script src="/theme-init.js"></script>').replace('<body></body>', '<body><div id="root"></div></body>')
 
   it('puts the page content before the app root and marks which address it belongs to', () => {
     const out = pageHtml(SHELL, { title: 'T', description: 'D', url: 'https://www.directrefer.in/about', body: '<h1>About $1 us</h1>' })
     expect(out).toContain('<html lang="en" data-prerender="/about">')
     expect(out).toContain('<div id="prerender"><h1>About $1 us</h1></div>')
     expect(out.indexOf('id="prerender"')).toBeLessThan(out.indexOf('id="root"'))
+  })
+
+  it('preloads the fonts of the first screen so the text does not jump', () => {
+    const out = pageHtml(SHELL, { title: 'T', description: 'D', url: 'https://www.directrefer.in/a', body: '', fonts: ['/assets/inter-latin-400-normal-abc.woff2'] })
+    expect(out).toContain('<link rel="preload" href="/assets/inter-latin-400-normal-abc.woff2" as="font" type="font/woff2" crossorigin />')
+    expect(out.indexOf('rel="preload"')).toBeLessThan(out.indexOf('theme-init.js'))
   })
 
   it('marks the home page as / and a catch-all page as *', () => {

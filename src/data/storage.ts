@@ -1,4 +1,9 @@
-export const COOKIE_SUMMARY = 'We use two first-party cookies, one for your last workspace and one for your sidebar, and browser storage to keep you signed in. We use no advertising cookies and no third-party analytics.'
+export const COOKIE_SUMMARY_PARTS = [
+  'We use two first-party cookies, one for your last workspace and one for your sidebar, and browser storage to keep you signed in.',
+  'We use no advertising cookies and no third-party analytics.',
+]
+
+export const COOKIE_SUMMARY = COOKIE_SUMMARY_PARTS.join(' ')
 
 export interface StorageItem {
   name: string

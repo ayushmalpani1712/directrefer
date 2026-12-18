@@ -3,7 +3,7 @@ import path from "path"
 import react from "@vitejs/plugin-react"
 import { build, defineConfig, loadEnv, type Plugin } from "vite"
 import { pathToFileURL } from "url"
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, createReadStream } from "fs"
+import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync, copyFileSync, createReadStream } from "fs"
 import { buildSitemap, sitemapEntries } from "./src/lib/sitemap"
 import { appShellHtml, NOT_FOUND_PAGE, NO_LIVE_DATA, pageHtml, staticPages, type LiveData } from "./src/lib/staticMeta"
 
@@ -124,14 +124,15 @@ function staticSite(mode: string): Plugin {
 
       const shell = readFileSync(path.join(outDir, "index.html"), "utf8")
       const pages = staticPages(live)
+      const fonts = readdirSync(path.join(outDir, "assets")).filter((f) => /^(inter-latin-400|plus-jakarta-sans-latin-600)-normal-[\w-]+\.woff2$/.test(f)).map((f) => `/assets/${f}`)
       for (const page of pages) {
         const target = path.join(outDir, page.file)
         mkdirSync(path.dirname(target), { recursive: true })
-        writeFileSync(target, pageHtml(shell, { ...page, body: entry.render(page.path, page.data) }))
+        writeFileSync(target, pageHtml(shell, { ...page, fonts, body: entry.render(page.path, page.data) }))
       }
       const bare = appShellHtml(shell)
       writeFileSync(path.join(outDir, "app.html"), bare)
-      writeFileSync(path.join(outDir, "404.html"), pageHtml(bare, { ...NOT_FOUND_PAGE, body: entry.render("/page-not-found") }))
+      writeFileSync(path.join(outDir, "404.html"), pageHtml(bare, { ...NOT_FOUND_PAGE, fonts, body: entry.render("/page-not-found") }))
 
       const entries = sitemapEntries(pages)
       writeFileSync(path.join(outDir, "sitemap.xml"), buildSitemap(entries, "https://www.directrefer.in"))

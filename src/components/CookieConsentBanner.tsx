@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router'
 import { Cookie } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { COOKIE_SUMMARY } from '@/data/storage'
+import { COOKIE_SUMMARY_PARTS } from '@/data/storage'
 import { hasCookieDecision, setCookieConsent } from '@/lib/cookie-consent'
 
 export function CookieConsentBanner() {
@@ -32,8 +32,11 @@ export function CookieConsentBanner() {
         <div className="flex items-start gap-3">
           <Cookie className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
           <div className="text-sm text-muted-foreground">
-            {COOKIE_SUMMARY}
-            <Link to="/cookies" className="ml-1 underline hover:text-foreground">Learn more</Link>
+            <p>{COOKIE_SUMMARY_PARTS[0]}</p>
+            <p>
+              {COOKIE_SUMMARY_PARTS[1]}
+              <Link to="/cookies" className="ml-1 underline hover:text-foreground">Learn more about cookies</Link>
+            </p>
           </div>
         </div>
         <div className="flex shrink-0 gap-2">

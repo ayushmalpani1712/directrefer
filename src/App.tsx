@@ -315,8 +315,8 @@ export default function App() {
                 <Route path="/cookies" element={<CookiePolicy />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<Contact />} />
-                <Route path="/help" element={<Help />} />
-                <Route path="/referral-jobs" element={<ReferralJobs />} />
+                <Route path="/help" element={<main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8"><Help /></main>} />
+                <Route path="/referral-jobs" element={<main><ReferralJobs /></main>} />
                 <Route path="/forbidden" element={<Forbidden />} />
                 <Route path="/server-error" element={<ServerError />} />
 
