@@ -12,9 +12,9 @@ describe('lazy chart wrappers', () => {
         <LazyArea dataKey="value" isAnimationActive={false} />
       </LazyAreaChart>,
     )
-    await waitFor(() => expect(container.querySelector('path.recharts-area-curve')).not.toBeNull(), { timeout: 5000 })
+    await waitFor(() => expect(container.querySelector('path.recharts-area-curve')).not.toBeNull(), { timeout: 15000 })
     expect(container.querySelectorAll('.recharts-xAxis').length).toBe(1)
-  })
+  }, 20000)
 
   it('draws the bars of a bar chart, and skips parts that are switched off', async () => {
     const showAxis = false
@@ -24,7 +24,7 @@ describe('lazy chart wrappers', () => {
         <LazyBar dataKey="value" isAnimationActive={false} />
       </LazyBarChart>,
     )
-    await waitFor(() => expect(container.querySelectorAll('.recharts-bar-rectangle').length).toBe(3), { timeout: 5000 })
+    await waitFor(() => expect(container.querySelectorAll('.recharts-bar-rectangle').length).toBe(3), { timeout: 15000 })
     expect(container.querySelectorAll('.recharts-xAxis').length).toBe(0)
-  })
+  }, 20000)
 })

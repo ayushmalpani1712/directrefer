@@ -50,8 +50,8 @@ export function EducationTab({ education, onAdd, onEdit, onDelete }: EducationTa
   return (
     <Card className="w-full overflow-hidden">
       <CardContent className="p-6">
-        <div className="flex items-center justify-between mb-5">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Education</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground"><GraduationCap className="h-4 w-4 shrink-0 text-primary" aria-hidden />Education</h3>
           <Button
             variant="ghost"
             size="sm"

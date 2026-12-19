@@ -36,6 +36,7 @@ import { supabase } from '@/lib/supabase'
 import { cn, getBannerStyle, getProfileTheme } from '@/lib/utils'
 import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
+import { formatHistoryDate, historyEntries } from '@/lib/profileHistory'
 import { HIDDEN } from '@/config/features'
 
 export default function ProfessionalProfile() {
@@ -524,17 +525,16 @@ export default function ProfessionalProfile() {
             <ProfileSection title="Change history" icon={<History className="h-4 w-4 text-primary" />}>
               <ol className="divide-y divide-border">
                 {profileHistory.map((entry, i) => {
-                  const snapshot = entry.snapshot as Record<string, unknown>
-                  const fields = Object.keys(snapshot).filter((k) => snapshot[k] !== undefined && snapshot[k] !== '')
+                  const fields = historyEntries(entry.snapshot)
                   return (
                     <li key={i} className="py-3 first:pt-0 last:pb-0">
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Clock className="h-3.5 w-3.5" />
-                        <span className="font-mono tabular-nums">{new Date(entry.created_at).toLocaleString()}</span>
+                        <span className="font-mono tabular-nums">{formatHistoryDate(entry.created_at)}</span>
                       </div>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {fields.map((f) => (
-                          <Chip key={f} tone="default">{f}: {String(snapshot[f]).slice(0, 30)}</Chip>
+                          <Chip key={f.key} tone="default">{f.label}: {f.value}</Chip>
                         ))}
                       </div>
                     </li>

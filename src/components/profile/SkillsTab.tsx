@@ -2,7 +2,7 @@ import { Button } from '@/components/ds'
 import { useState } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
-import { X, Zap, CheckCircle2 } from 'lucide-react'
+import { X, Zap, CheckCircle2, Wrench } from 'lucide-react'
 
 interface SkillsTabProps {
   skills: string[]
@@ -24,8 +24,8 @@ export function SkillsTab({ skills, onAdd, onRemove }: SkillsTabProps) {
   return (
     <Card className="w-full overflow-hidden">
       <CardContent className="p-6">
-        <div className="flex items-center justify-between mb-5">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Skills</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground"><Wrench className="h-4 w-4 shrink-0 text-primary" aria-hidden />Skills</h3>
           <Button
             variant="ghost"
             size="sm"

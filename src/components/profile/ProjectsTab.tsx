@@ -2,7 +2,7 @@ import { Button, IconButton } from '@/components/ds'
 import { useState } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Chip } from '@/components/ui-kit'
-import { Pencil, Trash2, Sparkles, Plus } from 'lucide-react'
+import { Pencil, Trash2, Sparkles, Plus, FolderOpen } from 'lucide-react'
 
 interface Project {
   name: string
@@ -49,8 +49,8 @@ export function ProjectsTab({ projects, onAdd, onEdit, onDelete }: ProjectsTabPr
   return (
     <Card className="w-full overflow-hidden">
       <CardContent className="p-6">
-        <div className="flex items-center justify-between mb-5">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Projects</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground"><FolderOpen className="h-4 w-4 shrink-0 text-primary" aria-hidden />Projects</h3>
           <Button
             variant="ghost"
             size="sm"
