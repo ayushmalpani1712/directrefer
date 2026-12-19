@@ -8,27 +8,41 @@ const FOLDERS = [
   ['video-interviews', (id) => id],
 ];
 
-async function removeFolder(storage, bucket, prefix, depth = 0) {
+async function emptyFolder(storage, bucket, prefix, depth = 0) {
   let removed = 0;
   for (let round = 0; round < 20; round++) {
     const { data, error } = await storage.from(bucket).list(prefix, { limit: 100 });
-    if (error || !data?.length) break;
+    if (error) return { removed, complete: false };
+    if (!data?.length) return { removed, complete: true };
     let progressed = 0;
     if (depth < 4) {
       for (const folder of data.filter((f) => !f.id)) {
-        progressed += await removeFolder(storage, bucket, `${prefix}/${folder.name}`, depth + 1);
+        progressed += (await emptyFolder(storage, bucket, `${prefix}/${folder.name}`, depth + 1)).removed;
       }
     }
     const paths = data.filter((f) => f.id).map((f) => `${prefix}/${f.name}`);
     if (paths.length) {
       const { error: removeError } = await storage.from(bucket).remove(paths);
-      if (removeError) break;
-      progressed += paths.length;
+      if (!removeError) progressed += paths.length;
     }
-    if (!progressed) break;
     removed += progressed;
+    if (!progressed) return { removed, complete: false };
   }
-  return removed;
+  return { removed, complete: false };
+}
+
+async function removeFolder(storage, bucket, prefix) {
+  let removed = 0;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const result = await emptyFolder(storage, bucket, prefix);
+      removed += result.removed;
+      if (result.complete) return { removed, complete: true };
+    } catch {
+      continue;
+    }
+  }
+  return { removed, complete: false };
 }
 
 export default async function handler(req, res) {
@@ -46,15 +60,28 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'We could not delete your account. Contact support.' });
   }
 
-  const storage = getServiceClient().storage;
+  const service = getServiceClient();
   let filesRemoved = 0;
+  const leftovers = [];
   for (const [bucket, prefix] of FOLDERS) {
+    const result = await removeFolder(service.storage, bucket, prefix(userId));
+    filesRemoved += result.removed;
+    if (!result.complete) leftovers.push({ bucket, prefix: prefix(userId) });
+  }
+
+  if (leftovers.length) {
+    console.error('File cleanup incomplete after account deletion:', leftovers.map((l) => `${l.bucket}/${l.prefix}`).join(', '));
     try {
-      filesRemoved += await removeFolder(storage, bucket, prefix(userId));
+      await service.from('error_logs').insert({
+        severity: 'error',
+        source: 'delete-account',
+        message: 'File cleanup incomplete after account deletion',
+        detail: { leftovers },
+      });
     } catch {
-      console.error('File cleanup failed for bucket', bucket);
+      console.error('Could not record the incomplete file cleanup');
     }
   }
 
-  return res.status(200).json({ success: true, filesRemoved });
+  return res.status(200).json({ success: true, filesRemoved, cleanupComplete: leftovers.length === 0 });
 }
