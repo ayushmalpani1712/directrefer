@@ -17,6 +17,7 @@ import { isImpersonating } from '@/lib/impersonation'
 
 import { usePlatformFlags } from '@/hooks/usePlatformFlags'
 import { MaintenanceScreen } from '@/components/system/MaintenanceScreen'
+import { TermsGate } from '@/components/system/TermsGate'
 import { UpdatePrompt } from '@/components/system/UpdatePrompt'
 const AppShell = lazyWithRetry(() => import('@/components/layout'))
 const NPSSurveyModal = lazyWithRetry(() => import('@/components/NPSSurveyModal').then(m => ({ default: m.NPSSurveyModal })))
@@ -216,7 +217,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   if (!emailVerified) return <Navigate to="/verify-email" replace />
   if (flags.maintenance && roleLoaded && role !== 'admin') return <MaintenanceScreen message={flags.maintenanceMessage} />
   if (roleLoaded && isHiddenPath(pathname, effectiveRole)) return <Navigate to={ROLE_ROUTE[effectiveRole]} replace />
-  return <>{children}</>
+  return <TermsGate>{children}</TermsGate>
 }
 
 function RequireRole({ allowed, children }: { allowed: Role[]; children: React.ReactNode }) {
