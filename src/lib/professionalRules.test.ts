@@ -3,10 +3,13 @@ import { isProfessionalVerified, replyHours, slotsLeft, canTakeRequest } from '.
 import { calculateReputationScore, type Professional } from '@/data/constants'
 
 describe('isProfessionalVerified', () => {
-  it('counts any one of the three checks', () => {
-    expect(isProfessionalVerified({ verified: true })).toBe(true)
-    expect(isProfessionalVerified({ professional_verified: true })).toBe(true)
+  it('counts only a verified work email', () => {
     expect(isProfessionalVerified({ work_email_verified: true })).toBe(true)
+  })
+  it('does not count the older flags, which were never backed by a check', () => {
+    expect(isProfessionalVerified({ verified: true })).toBe(false)
+    expect(isProfessionalVerified({ professional_verified: true })).toBe(false)
+    expect(isProfessionalVerified({ verified: true, professional_verified: true, work_email_verified: false })).toBe(false)
   })
   it('is false when none pass or the data is missing', () => {
     expect(isProfessionalVerified({ verified: false, professional_verified: null, work_email_verified: false })).toBe(false)

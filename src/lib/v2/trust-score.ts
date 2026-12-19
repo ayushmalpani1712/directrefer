@@ -169,9 +169,9 @@ export async function getTrustScore(userId: string): Promise<TrustScore | null> 
  */
 export function getTierLabel(tier: TrustTier): string {
   switch (tier) {
-    case 'verified': return 'Verified Professional'
-    case 'provisional': return 'Provisional'
-    case 'unverified': return 'Unverified'
+    case 'verified': return 'High'
+    case 'provisional': return 'Building'
+    case 'unverified': return 'New'
   }
 }
 

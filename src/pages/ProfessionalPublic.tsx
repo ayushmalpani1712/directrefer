@@ -215,7 +215,7 @@ export default function ProfessionalPublic() {
         <ProfileHero
           bannerStyle={getBannerStyle(userId, bannerTheme).style}
           avatar={<GAvatar name={pro.name} color={getProfileTheme(bannerTheme).color} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />}
-          title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{pro.name}</span>{pro.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-sky-500" aria-label="Verified" />}</span>}
+          title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{pro.name}</span>{pro.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-sky-500" aria-label="Work email verified" />}</span>}
           subtitle={<>
             {pro.designation && <span className="break-words">{pro.designation}</span>}
             {pro.designation && pro.company && <span aria-hidden>·</span>}

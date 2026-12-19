@@ -1,3 +1,4 @@
+import { isProfessionalVerified } from '@/lib/professionalRules'
 import { useEffect, useMemo, useState } from 'react'
 import { safeHref } from '@/lib/safeHref'
 import { useUrlFilters } from '@/hooks/useUrlFilters'
@@ -194,7 +195,7 @@ export default function ReferralJobs() {
           userMap.set(u.id, {
             full_name: u.full_name,
             slug: u.slug,
-            verified: !!(u.verified || u.professional_verified || u.work_email_verified),
+            verified: isProfessionalVerified(u),
           })
         }
 

@@ -5,7 +5,7 @@ export interface VerificationFlags {
 }
 
 export function isProfessionalVerified(flags: VerificationFlags | null | undefined): boolean {
-  return !!(flags?.verified || flags?.professional_verified || flags?.work_email_verified)
+  return flags?.work_email_verified === true
 }
 
 export function replyHours(raw: unknown): number | null {

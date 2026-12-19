@@ -290,7 +290,7 @@ export default function ProfessionalProfile() {
               <div className="min-w-0">
                 <h1 className="flex flex-wrap items-center gap-2 break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">
                   {p.name}
-                  {p.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-success" aria-label="Verified" />}
+                  {p.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-success" aria-label="Work email verified" />}
                 </h1>
                 <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
                   {p.designation && <span className="break-words">{p.designation}</span>}

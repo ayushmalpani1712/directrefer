@@ -45,6 +45,7 @@ const TIER_CONFIG: Record<TrustTier, {
 export function TrustBadge({ tier, score, className, showScore = false }: TrustBadgeProps) {
   const config = TIER_CONFIG[tier]
   const Icon = config.icon
+  const withScore = showScore && score !== undefined
 
   return (
     <div className={cn(
@@ -54,10 +55,7 @@ export function TrustBadge({ tier, score, className, showScore = false }: TrustB
       className,
     )}>
       <Icon className="h-3 w-3" />
-      <span>{config.label}</span>
-      {showScore && score !== undefined && (
-        <span className="ml-0.5">({score})</span>
-      )}
+      <span>{withScore ? `Trust score ${score}` : config.label}</span>
     </div>
   )
 }

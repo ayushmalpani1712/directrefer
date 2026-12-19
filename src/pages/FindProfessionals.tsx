@@ -37,7 +37,7 @@ export const ProfessionalCard = memo(function ProfessionalCard({ p, matchResult 
             <Link to={profileUrl('professional', p.id, p.slug)} className="truncate after:absolute after:inset-0 after:rounded-card focus-visible:outline-none">
               {p.name}
             </Link>
-            {p.verified && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label="Verified" />}
+            {p.verified && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label="Work email verified" />}
           </h3>
           {role && <p className="mt-0.5 truncate text-sm text-muted-foreground">{role}</p>}
         </div>
