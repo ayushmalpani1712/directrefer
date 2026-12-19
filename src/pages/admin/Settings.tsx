@@ -21,6 +21,7 @@ import { TrustBadge } from '@/components/TrustBadge'
 import { manualOverrideTrustScore, type TrustTier } from '@/lib/v2/trust-score'
 import { supabase } from '@/lib/supabase'
 import { screeningTemplates } from '@/data/screeningTemplates'
+import { missingTemplateCriteria } from '@/lib/screeningQuestions'
 
 type SettingsTab = 'feature-flags' | 'rate-limits' | 'announcements' | 'trust-scores' | 'gdpr' | 'screening-criteria'
 
@@ -166,14 +167,27 @@ export default function AdminSettings() {
     const template = screeningTemplates.find(t => t.id === templateId)
     if (!template) return
     try {
-      const inserts = template.criteria.map(c => ({
+      const jobId = templateJobId || null
+      const { data: existing, error: existingError } = await supabase
+        .from('screening_criteria')
+        .select('name, criterion_type, job_id')
+        .eq('is_active', true)
+      if (existingError) throw existingError
+      const toAdd = missingTemplateCriteria(template.criteria, existing ?? [], jobId)
+      if (toAdd.length === 0) {
+        toast.info(`"${template.name}" is already applied here. Nothing was added.`)
+        setApplyingTemplate(null)
+        setTemplateJobId('')
+        return
+      }
+      const inserts = toAdd.map(c => ({
         name: c.name,
         category: c.category,
         criterion_type: c.criterion_type,
         criterion_key: c.criterion_key,
         criterion_value: c.criterion_value,
         weight: c.weight,
-        job_id: templateJobId || null,
+        job_id: jobId,
         is_active: true,
       }))
       const { error } = await supabase.from('screening_criteria').insert(inserts)

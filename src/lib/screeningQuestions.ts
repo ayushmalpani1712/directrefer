@@ -34,3 +34,13 @@ export function pickScreeningQuestions<T extends ScreeningQuestionRow>(rows: T[]
   }
   return [...newest.values()]
 }
+
+export function missingTemplateCriteria<T extends { name: string; criterion_type: string }>(
+  criteria: T[],
+  existing: { name: string; criterion_type: string | null; job_id: string | null }[],
+  jobId: string | null,
+): T[] {
+  const key = (name: string, type: string | null) => `${(type ?? '').trim().toLowerCase()}|${name.trim().toLowerCase()}`
+  const saved = new Set(existing.filter(e => (e.job_id ?? null) === jobId).map(e => key(e.name, e.criterion_type)))
+  return criteria.filter(c => !saved.has(key(c.name, c.criterion_type)))
+}

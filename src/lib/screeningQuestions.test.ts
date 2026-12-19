@@ -62,3 +62,34 @@ describe('screeningCategoryLabel', () => {
     expect(screeningCategoryLabel(null)).toBe('')
   })
 })
+
+import { missingTemplateCriteria } from '@/lib/screeningQuestions'
+
+describe('missingTemplateCriteria', () => {
+  const template = [
+    { name: 'Minimum Experience', criterion_type: 'experience' },
+    { name: 'Technical Skills', criterion_type: 'skills' },
+  ]
+
+  it('returns every question when none is saved yet', () => {
+    expect(missingTemplateCriteria(template, [], null)).toEqual(template)
+  })
+
+  it('returns nothing when the template is already applied to all jobs', () => {
+    const existing = template.map(t => ({ ...t, job_id: null }))
+    expect(missingTemplateCriteria(template, existing, null)).toEqual([])
+  })
+
+  it('returns only the questions that are not saved yet', () => {
+    const existing = [{ name: ' minimum experience ', criterion_type: 'experience', job_id: null }]
+    expect(missingTemplateCriteria(template, existing, null)).toEqual([template[1]])
+  })
+
+  it('treats one job and all jobs as separate places', () => {
+    const existing = template.map(t => ({ ...t, job_id: null }))
+    expect(missingTemplateCriteria(template, existing, 'job-1')).toEqual(template)
+    const forJob = template.map(t => ({ ...t, job_id: 'job-1' }))
+    expect(missingTemplateCriteria(template, forJob, 'job-1')).toEqual([])
+    expect(missingTemplateCriteria(template, forJob, 'job-2')).toEqual(template)
+  })
+})
