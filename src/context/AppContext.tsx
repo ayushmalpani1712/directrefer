@@ -1209,6 +1209,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       requester_id: user.id,
       professional_id: r.professionalId,
       job_title: r.role,
+      job_url: r.jobUrl ?? null,
       note: r.note,
       relationship_type: r.relationshipType,
       relationship_note: r.relationshipNote,

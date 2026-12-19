@@ -350,7 +350,7 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
   try {
     const { data, error } = await supabase
       .from('referrals')
-      .select('id, requester_id, professional_id, job_title, status, pipeline_stage, created_at, note, progress, relationship_type, relationship_note, policy_acknowledged, requester:users!referrals_requester_id_fkey(id, full_name), professional:users!referrals_professional_id_fkey(id, full_name)')
+      .select('id, requester_id, professional_id, job_title, job_url, status, pipeline_stage, created_at, note, progress, relationship_type, relationship_note, policy_acknowledged, requester:users!referrals_requester_id_fkey(id, full_name), professional:users!referrals_professional_id_fkey(id, full_name)')
       .or(`requester_id.eq.${userId},professional_id.eq.${userId}`)
       .order('created_at', { ascending: false })
 
@@ -406,6 +406,7 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
         relationshipType: (row.relationship_type as ReferralRequest['relationshipType']) ?? undefined,
         relationshipNote: (row.relationship_note as string) ?? undefined,
         policyAcknowledged: (row.policy_acknowledged as boolean) ?? false,
+        jobUrl: (row.job_url as string | null) ?? undefined,
         candidate: {
           headline: (sp?.headline as string) || undefined,
           location: undefined,
@@ -430,6 +431,7 @@ export async function createReferral(params: {
   requester_id: string
   professional_id: string
   job_title: string
+  job_url?: string | null
   note?: string
   relationship_type?: string
   relationship_note?: string
@@ -442,6 +444,7 @@ export async function createReferral(params: {
         requester_id: params.requester_id,
         professional_id: params.professional_id,
         job_title: params.job_title,
+        job_url: params.job_url ?? null,
         note: params.note ?? null,
         relationship_type: params.relationship_type ?? null,
         relationship_note: params.relationship_note ?? null,
@@ -450,7 +453,7 @@ export async function createReferral(params: {
         status: 'pending',
         progress: 15,
       })
-      .select('id, professional_id, job_title, status, created_at, note, progress, relationship_type, relationship_note, policy_acknowledged, requester:users!referrals_requester_id_fkey(full_name)')
+      .select('id, professional_id, job_title, job_url, status, created_at, note, progress, relationship_type, relationship_note, policy_acknowledged, requester:users!referrals_requester_id_fkey(full_name)')
       .single()
 
     if (error) {
@@ -478,6 +481,7 @@ export async function createReferral(params: {
       relationshipType: data.relationship_type as ReferralRequest['relationshipType'] ?? undefined,
       relationshipNote: data.relationship_note as string ?? undefined,
       policyAcknowledged: data.policy_acknowledged as boolean ?? false,
+      jobUrl: (data.job_url as string | null) ?? undefined,
     }
   } catch (err) {
     if (err instanceof FriendlyDbError) throw err

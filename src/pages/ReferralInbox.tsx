@@ -16,6 +16,7 @@ import { referralNextStep } from '@/lib/referralNextStep'
 import { runCandidateScreening } from '@/lib/v2/api'
 import { onReferralAccepted, onReferralRejected } from '@/lib/v2/behaviorScore'
 import { cn } from '@/lib/utils'
+import { JobLink } from '@/components/JobLink'
 
 type Tab = 'new' | 'accepted' | 'referral_submitted' | 'done' | 'all'
 
@@ -206,6 +207,7 @@ export default function ReferralInbox() {
                           )}
                         </div>
                         {r.relationshipNote && <p className="text-sm text-muted-foreground">“{r.relationshipNote}”</p>}
+                        <JobLink url={r.jobUrl} />
                         {r.note && <p className="text-sm">“{r.note}”</p>}
                         <CandidateCard request={r} />
                         <div className="flex flex-wrap gap-2">

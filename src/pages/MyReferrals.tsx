@@ -15,6 +15,7 @@ import { allowedActions } from '@/lib/referralFlow'
 import { referralNextStep } from '@/lib/referralNextStep'
 import { exportReferralsCSV } from '@/lib/export'
 import { cn } from '@/lib/utils'
+import { JobLink } from '@/components/JobLink'
 
 type Tab = 'all' | 'waiting' | 'accepted' | 'referral_submitted' | 'application_submitted' | 'ended'
 
@@ -156,6 +157,7 @@ export default function MyReferrals() {
                             )}
                           </div>
                         )}
+                        <JobLink url={r.jobUrl} />
                         {r.note && <p className="text-sm text-muted-foreground">“{r.note}”</p>}
                         <div className="flex flex-wrap gap-2">
                           {actions.includes('mark_applied') && (

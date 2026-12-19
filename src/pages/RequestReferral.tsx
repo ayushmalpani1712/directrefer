@@ -27,6 +27,8 @@ import { usePageLoading } from '@/hooks/usePageLoading'
 import { type Professional, type RelationshipType, REFERRAL_RELATIONSHIPS, POLICY_ACKNOWLEDGMENT } from '@/data/constants'
 import { uploadResume } from '@/lib/db'
 import { cn } from '@/lib/utils'
+import { JOB_LINK_MAX_LENGTH, parseJobLink } from '@/lib/jobLink'
+import { JobLink } from '@/components/JobLink'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { TrustLabel } from '@/components/TrustLabel'
 import { canTakeRequest, slotsLeft } from '@/lib/professionalRules'
@@ -56,6 +58,7 @@ interface Draft {
   githubUrl: string
   message: string
   role: string
+  jobLink: string
 }
 
 const DEFAULT_MSG = (p?: Professional, s?: { name: string }) =>
@@ -79,7 +82,7 @@ export default function RequestReferral() {
     portfolioUrl: student.links.website || '',
     linkedinUrl: student.links.linkedin || '',
     githubUrl: student.links.github || '',
-    message: '', role: searchParams.get('role')?.trim() ?? '',
+    message: '', role: searchParams.get('role')?.trim() ?? '', jobLink: '',
   })
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
@@ -161,12 +164,14 @@ export default function RequestReferral() {
     )
   }
 
+  const jobLink = parseJobLink(draft.jobLink)
+
   const canNext =
     step === 1 ? !!pro && canTakeRequest(pro)
     : step === 2 ? !!draft.relationshipType && draft.policyAcknowledged
     : step === 3 ? !!draft.resumeName
     : step === 4 ? true
-    : step === 5 ? draft.message.trim().length >= 40
+    : step === 5 ? draft.message.trim().length >= 40 && !jobLink.error
     : true
 
   const next = () => {
@@ -218,6 +223,7 @@ export default function RequestReferral() {
         studentEmail: user?.email,
         professionalId: draft.professionalId,
         role: draft.role || pro?.openPositions[0] || 'Open role',
+        jobUrl: jobLink.url ?? undefined,
         status: 'requested',
         pipelineStage: 'requested',
         date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
@@ -519,6 +525,25 @@ export default function RequestReferral() {
                   <Input id="role" value={draft.role} onChange={(e) => setDraft((d) => ({ ...d, role: e.target.value }))} className="h-12 rounded-xl" placeholder="e.g. Software Engineer III" />
                 </div>
                 <div className="mt-4 space-y-1.5">
+                  <Label htmlFor="job-link">Job link <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                  <Input
+                    id="job-link"
+                    type="url"
+                    inputMode="url"
+                    autoComplete="off"
+                    maxLength={JOB_LINK_MAX_LENGTH}
+                    value={draft.jobLink}
+                    onChange={(e) => setDraft((d) => ({ ...d, jobLink: e.target.value }))}
+                    aria-invalid={!!jobLink.error}
+                    aria-describedby="job-link-help"
+                    className="h-12 rounded-xl"
+                    placeholder="https://company.com/careers/job-id"
+                  />
+                  <p id="job-link-help" role={jobLink.error ? 'alert' : undefined} className={cn('text-xs', jobLink.error ? 'text-destructive' : 'text-muted-foreground')}>
+                    {jobLink.error ?? 'Paste the job posting so they can refer you to the exact role.'}
+                  </p>
+                </div>
+                <div className="mt-4 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="msg">Message</Label>
                     <span className={cn('text-xs', draft.message.length >= 40 ? 'text-emerald-500' : 'text-muted-foreground')}>{draft.message.length} / 40+ chars</span>
@@ -557,6 +582,7 @@ export default function RequestReferral() {
                         <button onClick={() => setStep(5)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
                       </div>
                       <div className="mt-1 text-sm font-medium">{draft.role || pro.openPositions[0] || 'Open role'}</div>
+                      <JobLink url={jobLink.url} className="mt-1" />
                     </div>
                     <div className="rounded-xl border border-border p-4">
                       <div className="flex items-center justify-between">
