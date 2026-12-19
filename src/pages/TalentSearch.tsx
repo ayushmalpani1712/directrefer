@@ -100,7 +100,7 @@ export default function TalentSearch() {
       {loading ? (
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]" aria-hidden>
           {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="surface space-y-3 p-5"><div className="flex gap-3"><Skeleton className="size-11 rounded-full" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-1/2" /><Skeleton className="h-3 w-2/3" /></div></div><Skeleton className="h-3 w-1/3" /><Skeleton className="h-9" /></div>
+            <div key={i} className="surface space-y-3 p-5"><div className="flex gap-3"><Skeleton className="size-11 rounded-full" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/2" /></div></div><Skeleton className="h-3 w-1/3" /><Skeleton className="h-9" /></div>
           ))}
         </div>
       ) : results.length === 0 ? (
@@ -127,14 +127,14 @@ export default function TalentSearch() {
                         <h3 className="truncate text-sm font-semibold">
                           <Link to={profileUrl(c.profileRole || 'job-seeker', c.id, c.slug)} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none">{c.name}</Link>
                         </h3>
-                        <p className="truncate text-sm text-muted-foreground">{[c.role, c.exp ? `${c.exp} yrs` : ''].filter(Boolean).join(' · ')}</p>
+                        <p className="mt-0.5 truncate text-sm text-muted-foreground">{[c.role, c.exp ? `${c.exp} yrs` : ''].filter(Boolean).join(' · ')}</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => { toggleCandidate(c.id); toast(saved ? 'Removed from saved' : 'Saved', { duration: 1500 }) }}
                         aria-pressed={saved}
                         aria-label={saved ? `Remove ${c.name} from saved` : `Save ${c.name}`}
-                        className="focus-ring relative z-10 -m-1 flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-[hsl(var(--surface-hover))] hover:text-foreground"
+                        className="focus-ring relative z-10 -m-1 flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-[hsl(var(--surface-hover))] hover:text-foreground"
                       >
                         {saved ? <BookmarkCheck className="size-4 text-primary" /> : <Bookmark className="size-4" />}
                       </button>
