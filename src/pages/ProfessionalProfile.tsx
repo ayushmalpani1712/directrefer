@@ -366,7 +366,7 @@ export default function ProfessionalProfile() {
             ) : p.bio?.trim() ? (
               <ExpandableText text={p.bio} />
             ) : (
-              <button type="button" onClick={() => { setBio(ME.bio); setEditingAbout(true) }} className="text-sm text-muted-foreground hover:text-foreground">
+              <button type="button" onClick={() => { setBio(ME.bio); setEditingAbout(true) }} className="text-left text-sm text-muted-foreground hover:text-foreground">
                 Add a short bio so job seekers know who they're asking. <span className="text-primary">Write one</span>
               </button>
             )}
@@ -392,10 +392,10 @@ export default function ProfessionalProfile() {
           >
             <div className="flex flex-wrap gap-2">
               {p.skills.map((s) => (
-                <span key={s} className="group inline-flex max-w-full items-center gap-1 rounded-md bg-muted py-0.5 pl-2 pr-1 text-xs text-foreground/90">
+                <span key={s} className="group inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground transition-colors">
                   <span className="break-words">{s}</span>
-                  <button type="button" aria-label={`Remove ${s}`} className="rounded p-0.5 text-muted-foreground hover:bg-background hover:text-foreground" onClick={() => setDeleteConfirm({ open: true, type: 'skill', value: s })}>
-                    <X className="h-3 w-3" />
+                  <button type="button" aria-label={`Remove ${s}`} className="tap-target relative ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full text-current/60 opacity-0 transition-opacity hover:bg-current/20 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100" onClick={() => setDeleteConfirm({ open: true, type: 'skill', value: s })}>
+                    <X className="h-2.5 w-2.5" />
                   </button>
                 </span>
               ))}
@@ -566,7 +566,7 @@ export default function ProfessionalProfile() {
                 </div>
               </div>
             ) : (
-              <button type="button" onClick={startHeaderEdit} className="text-sm text-muted-foreground hover:text-foreground">Add where you work. <span className="text-primary">Edit profile</span></button>
+              <button type="button" onClick={startHeaderEdit} className="text-left text-sm text-muted-foreground hover:text-foreground">Add where you work. <span className="text-primary">Edit profile</span></button>
             )}
           </ProfileSection>
 
