@@ -17,6 +17,7 @@ import { ScreeningProgress } from '@/components/ScreeningProgress'
 import { VideoUpload } from '@/components/VideoUpload'
 import { SkillsAssessment } from '@/components/SkillsAssessment'
 import { pickScreeningQuestions, screeningCategoryLabel } from '@/lib/screeningQuestions'
+import { bestSubmissionScore, groupScreeningAttempts } from '@/lib/screeningAttempts'
 
 interface Criteria {
   id: string
@@ -35,9 +36,9 @@ interface ScreeningAnswer {
 
 interface PreviousAttempt {
   id: string
-  score: number
-  max_score: number
+  score: number | null
   passed: boolean
+  reviewed: boolean
   created_at: string
   attempt_number: number
 }
@@ -81,34 +82,34 @@ export default function ScreeningSubmit() {
 
         const { data: allAttempts } = await supabase
           .from('screening_attempts')
-          .select('id, score, max_score, passed, created_at')
+          .select('id, score, max_score, passed, created_at, reviewed_at')
           .eq('candidate_id', user.id)
           .eq('job_id', jobId)
           .order('created_at', { ascending: false })
 
         if (allAttempts && allAttempts.length > 0) {
-          const passedAttempt = allAttempts.find(a => a.passed)
+          const submissions = groupScreeningAttempts(allAttempts)
+          const passedAttempt = submissions.find(a => a.passed)
           if (passedAttempt) {
             setExistingAttempt(passedAttempt.id)
             setLoading(false)
             return
           }
 
-          const best = Math.max(...allAttempts.map(a => a.score))
-          setBestScore(best)
-          setAttemptNumber(allAttempts.length + 1)
+          setBestScore(bestSubmissionScore(submissions))
+          setAttemptNumber(submissions.length + 1)
 
-          const mappedAttempts: PreviousAttempt[] = allAttempts.map((a, idx) => ({
+          const mappedAttempts: PreviousAttempt[] = submissions.map((a) => ({
             id: a.id,
             score: a.score,
-            max_score: a.max_score,
             passed: a.passed,
+            reviewed: a.reviewed,
             created_at: a.created_at,
-            attempt_number: allAttempts.length - idx,
+            attempt_number: a.attempt_number,
           }))
           setPreviousAttempts(mappedAttempts)
 
-          const lastAttempt = allAttempts[0]
+          const lastAttempt = submissions[0]
           const lastDate = new Date(lastAttempt.created_at)
           const cooldownEnd = new Date(lastDate.getTime() + COOLDOWN_DAYS * 24 * 60 * 60 * 1000)
           const now = new Date()
@@ -150,7 +151,7 @@ export default function ScreeningSubmit() {
   const allAnswered = answers.every(a => a.answer.trim().length > 0)
 
   const handleSubmit = async () => {
-    if (!user || !jobId || !allAnswered) return
+    if (!user || !jobId || !allAnswered || criteria.length === 0) return
     setSubmitting(true)
     try {
       const rows = criteria.map((crit) => {
@@ -265,11 +266,13 @@ export default function ScreeningSubmit() {
                       <div>
                         <div className="flex items-center gap-2">
                           <Trophy className="h-3.5 w-3.5 text-muted-foreground" />
-                          <span className="text-sm font-medium">{attempt.score}%</span>
+                          {attempt.score !== null && <span className="text-sm font-medium">{attempt.score}%</span>}
                           {attempt.passed ? (
                             <Badge variant="success" className="text-xs">Passed</Badge>
-                          ) : (
+                          ) : attempt.reviewed ? (
                             <Badge variant="secondary" className="text-xs">Failed</Badge>
+                          ) : (
+                            <Badge variant="secondary" className="text-xs">Awaiting review</Badge>
                           )}
                         </div>
                         <span className="text-xs text-muted-foreground">
@@ -291,6 +294,21 @@ export default function ScreeningSubmit() {
         </motion.div>
 
         <Button variant="secondary" className="w-full" asChild>
+          <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
+        </Button>
+      </div>
+    )
+  }
+
+  if (criteria.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 py-20">
+        <FileText className="h-12 w-12 text-muted-foreground/30" />
+        <h2 className="text-lg font-semibold">Screening is not ready yet</h2>
+        <p className="text-sm text-muted-foreground text-center max-w-sm">
+          This job has no screening questions yet. Check back later.
+        </p>
+        <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
           <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
@@ -338,8 +356,8 @@ export default function ScreeningSubmit() {
                       {previousAttempts.map((a) => (
                         <li key={a.id} className="flex items-center gap-3 rounded-lg border border-border/60 px-3 py-2">
                           <span className="font-mono text-muted-foreground">#{a.attempt_number}</span>
-                          <span className="font-medium">{a.score}%</span>
-                          <span className={a.passed ? 'text-success' : 'text-muted-foreground'}>{a.passed ? 'Passed' : 'Not passed'}</span>
+                          {a.score !== null && <span className="font-medium">{a.score}%</span>}
+                          <span className={a.passed ? 'text-success' : 'text-muted-foreground'}>{a.passed ? 'Passed' : a.reviewed ? 'Not passed' : 'Awaiting review'}</span>
                           <span className="ml-auto text-muted-foreground">{new Date(a.created_at).toLocaleDateString('en-IN')}</span>
                         </li>
                       ))}
@@ -383,7 +401,7 @@ export default function ScreeningSubmit() {
                       'text-xs font-medium',
                       attempt.passed ? 'text-emerald-500' : 'text-muted-foreground',
                     )}>
-                      {attempt.score}%
+                      {attempt.score !== null ? `${attempt.score}%` : attempt.reviewed ? 'Not passed' : 'Awaiting review'}
                     </span>
                     {attempt.passed && <CheckCircle2 className="h-3 w-3 text-emerald-500" />}
                   </div>

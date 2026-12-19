@@ -14,12 +14,13 @@ import { ListSkeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/lib/utils'
 import { supabase } from '@/lib/supabase'
+import { bestSubmissionScore, groupScreeningAttempts, type ScreeningSubmission } from '@/lib/screeningAttempts'
 
 interface AttemptRecord {
   id: string
-  score: number
-  max_score: number
-  passed: boolean
+  score: number | null
+  max_score: number | null
+  passed: boolean | null
   evidence: Record<string, unknown>
   created_at: string
   reviewed_at: string | null
@@ -27,10 +28,12 @@ interface AttemptRecord {
 }
 
 interface ScreeningResults {
-  bestScore: number
-  latestScore: number
+  bestScore: number | null
+  latestScore: number | null
   passed: boolean
+  awaitingReview: boolean
   attempts: AttemptRecord[]
+  submissions: ScreeningSubmission<AttemptRecord>[]
   totalAttempts: number
   qualityTier: string
   feedback: string | null
@@ -75,9 +78,11 @@ export default function ScreeningResults() {
         return
       }
 
-      const bestScore = Math.max(...attempts.map(a => a.score))
-      const latestScore = attempts[0].score
-      const passed = attempts.some(a => a.passed)
+      const submissions = groupScreeningAttempts(attempts as AttemptRecord[])
+      const bestScore = bestSubmissionScore(submissions)
+      const latestScore = submissions[0].score
+      const passed = submissions.some(a => a.passed)
+      const awaitingReview = !passed && !submissions[0].reviewed
 
       let feedback: string | null = null
       const reviewedAttempt = attempts.find(a => a.reviewed_at && a.evidence?.admin_notes)
@@ -87,11 +92,11 @@ export default function ScreeningResults() {
 
       // Determine quality tier
       let qualityTier = 'unscreened'
-      if (bestScore >= 80) qualityTier = 'premium'
-      else if (bestScore >= 60) qualityTier = 'standard'
+      if (bestScore !== null && bestScore >= 80) qualityTier = 'premium'
+      else if (bestScore !== null && bestScore >= 60) qualityTier = 'standard'
 
       // Check cooldown for retake
-      const lastAttempt = attempts[0]
+      const lastAttempt = submissions[0]
       const lastAttemptDate = new Date(lastAttempt.created_at)
       const cooldownEnd = new Date(lastAttemptDate.getTime() + COOLDOWN_DAYS * 24 * 60 * 60 * 1000)
       const now = new Date()
@@ -108,8 +113,10 @@ export default function ScreeningResults() {
         bestScore,
         latestScore,
         passed,
+        awaitingReview,
         attempts,
-        totalAttempts: attempts.length,
+        submissions,
+        totalAttempts: submissions.length,
         qualityTier,
         feedback,
       })
@@ -177,6 +184,8 @@ export default function ScreeningResults() {
             )}>
               {results.passed ? (
                 <CheckCircle2 className="h-10 w-10 text-emerald-500" />
+              ) : results.awaitingReview ? (
+                <Clock className="h-10 w-10 text-amber-500" />
               ) : (
                 <XCircle className="h-10 w-10 text-amber-500" />
               )}
@@ -191,7 +200,7 @@ export default function ScreeningResults() {
               <div className="text-center">
                 <div className="flex items-center gap-1.5">
                   <Trophy className={cn('h-5 w-5', results.passed ? 'text-emerald-500' : 'text-amber-500')} />
-                  <span className="text-3xl font-bold">{results.bestScore}%</span>
+                  <span className="text-3xl font-bold">{results.bestScore !== null ? `${results.bestScore}%` : '–'}</span>
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">Best Score</p>
               </div>
@@ -213,7 +222,9 @@ export default function ScreeningResults() {
             )}>
               {results.passed
                 ? 'Congratulations! You passed the screening.'
-                : 'You did not pass this time. You can retake after the cooldown period.'}
+                : results.awaitingReview
+                  ? 'Your answers are with a reviewer. Your result will show here.'
+                  : 'You did not pass this time. You can retake after the cooldown period.'}
             </p>
           </CardContent>
         </Card>
@@ -260,20 +271,22 @@ export default function ScreeningResults() {
           <CardContent className="p-5 space-y-3">
             <h3 className="text-sm font-semibold">Attempt History</h3>
             <div className="space-y-2">
-              {results.attempts.map((attempt, idx) => (
+              {results.submissions.map((attempt) => (
                 <div
                   key={attempt.id}
                   className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2.5"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-mono text-muted-foreground">#{results.totalAttempts - idx}</span>
+                    <span className="text-xs font-mono text-muted-foreground">#{attempt.attempt_number}</span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium">{attempt.score}%</span>
+                        {attempt.score !== null && <span className="text-sm font-medium">{attempt.score}%</span>}
                         {attempt.passed ? (
                           <Badge variant="success" className="text-xs">Passed</Badge>
-                        ) : (
+                        ) : attempt.reviewed ? (
                           <Badge variant="secondary" className="text-xs">Failed</Badge>
+                        ) : (
+                          <Badge variant="secondary" className="text-xs">Awaiting review</Badge>
                         )}
                       </div>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
