@@ -42,10 +42,11 @@ export default async function handler(req, res) {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const byEmail = await durableLimit(supabase, 'forgot-email', normalizedEmail, 3, HOUR);
-    const byIp = byEmail.allowed === false ? byEmail : await durableLimit(supabase, 'forgot-ip', ip, 10, HOUR);
-    let allowed = byEmail.allowed !== false && byIp.allowed !== false;
-    if (byEmail.allowed === null || byIp.allowed === null) {
+    const byIp = await durableLimit(supabase, 'forgot-ip', ip, 10, HOUR);
+    const bySender = byIp.allowed === false ? byIp : await durableLimit(supabase, 'forgot-ip-email', `${ip}|${normalizedEmail}`, 3, HOUR);
+    const byEmail = bySender.allowed === false ? bySender : await durableLimit(supabase, 'forgot-email', normalizedEmail, 6, HOUR);
+    let allowed = byIp.allowed !== false && bySender.allowed !== false && byEmail.allowed !== false;
+    if (byIp.allowed === null || bySender.allowed === null || byEmail.allowed === null) {
       allowed = allowed && checkRateLimit(`forgot-password:${ip}:${normalizedEmail}`, 3, 10).allowed;
     }
     if (!allowed) {

@@ -6,7 +6,12 @@ const state = {}
 
 function storageFor(bucket) {
   return {
-    list: async (prefix) => ({ data: (state.files[bucket] || []).filter((p) => p.startsWith(`${prefix}/`) && !p.slice(prefix.length + 1).includes('/')).map((p) => ({ name: p.slice(prefix.length + 1), id: p })), error: null }),
+    list: async (prefix) => {
+      const rest = (state.files[bucket] || []).filter((p) => p.startsWith(`${prefix}/`)).map((p) => p.slice(prefix.length + 1))
+      const files = rest.filter((r) => !r.includes('/')).map((name) => ({ name, id: `${prefix}/${name}` }))
+      const folders = [...new Set(rest.filter((r) => r.includes('/')).map((r) => r.split('/')[0]))].map((name) => ({ name, id: null }))
+      return { data: [...folders, ...files], error: null }
+    },
     remove: async (paths) => {
       state.removed.push(...paths.map((p) => `${bucket}/${p}`))
       state.files[bucket] = (state.files[bucket] || []).filter((p) => !paths.includes(p))
@@ -67,6 +72,16 @@ describe('POST /api/delete-account', () => {
       `resumes/chat/${ME}/1_a.pdf`,
     ])
     expect(state.files.resumes).toEqual([`${OTHER}/resume.pdf`, `chat/${OTHER}/2_b.pdf`])
+  })
+
+  it('removes video interview files, which are stored one folder down', async () => {
+    state.files['video-interviews'] = [`${ME}/attempt-1/clip.webm`, `${ME}/general/intro.webm`, `${OTHER}/attempt-9/clip.webm`]
+    const res = await call()
+    expect(res.statusCode).toBe(200)
+    expect(state.removed).toContain(`video-interviews/${ME}/attempt-1/clip.webm`)
+    expect(state.removed).toContain(`video-interviews/${ME}/general/intro.webm`)
+    expect(state.files['video-interviews']).toEqual([`${OTHER}/attempt-9/clip.webm`])
+    expect(res.body.filesRemoved).toBe(6)
   })
 
   it('keeps every file when the account deletion fails', async () => {

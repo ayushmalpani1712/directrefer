@@ -8,16 +8,25 @@ const FOLDERS = [
   ['video-interviews', (id) => id],
 ];
 
-async function removeFolder(storage, bucket, prefix) {
+async function removeFolder(storage, bucket, prefix, depth = 0) {
   let removed = 0;
   for (let round = 0; round < 20; round++) {
     const { data, error } = await storage.from(bucket).list(prefix, { limit: 100 });
     if (error || !data?.length) break;
+    let progressed = 0;
+    if (depth < 4) {
+      for (const folder of data.filter((f) => !f.id)) {
+        progressed += await removeFolder(storage, bucket, `${prefix}/${folder.name}`, depth + 1);
+      }
+    }
     const paths = data.filter((f) => f.id).map((f) => `${prefix}/${f.name}`);
-    if (!paths.length) break;
-    const { error: removeError } = await storage.from(bucket).remove(paths);
-    if (removeError) break;
-    removed += paths.length;
+    if (paths.length) {
+      const { error: removeError } = await storage.from(bucket).remove(paths);
+      if (removeError) break;
+      progressed += paths.length;
+    }
+    if (!progressed) break;
+    removed += progressed;
   }
   return removed;
 }

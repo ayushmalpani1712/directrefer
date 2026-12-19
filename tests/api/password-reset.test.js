@@ -44,6 +44,7 @@ function makeReq(body) {
 
 const fetchMock = vi.fn()
 let rateRows = []
+let rateId = 1
 function rateTable() {
   const filters = {}
   const q = {
@@ -51,8 +52,11 @@ function rateTable() {
     eq: (c, v) => { filters[c] = v; return q },
     gte: (c, v) => { filters.since = v; return q },
     then: (resolve) => resolve({ count: rateRows.filter((r) => r.bucket === filters.bucket && r.key_hash === filters.key_hash).length, error: null }),
-    insert: async (row) => { rateRows.push(row); return { error: null } },
-    delete: () => ({ lt: async () => ({ error: null }) }),
+    insert: (row) => ({ select: () => ({ single: async () => { const saved = { id: rateId++, ...row }; rateRows.push(saved); return { data: { id: saved.id }, error: null } } }) }),
+    delete: () => ({
+      lt: async () => ({ error: null }),
+      eq: async (c, v) => { rateRows = rateRows.filter((r) => r[c] !== v); return { error: null } },
+    }),
   }
   return q
 }
@@ -99,17 +103,42 @@ describe('POST /api/forgot-password', () => {
     expect(out.body.success).toBe(true)
   })
 
-  it('stops after 3 reset emails to the same address in an hour, whatever the IP', async () => {
+  const reqFrom = (ip, email = 'victim@example.com') => ({ method: 'POST', headers: { 'x-forwarded-for': ip }, body: { email } })
+  const send = async (req) => { const { res, out } = makeRes(); await forgotPassword(req, res); return out.statusCode }
+  const linksWork = () => {
     auth.admin.generateLink.mockResolvedValue({ data: { properties: { hashed_token: 'abc123' } }, error: null })
     fetchMock.mockResolvedValue({ ok: true, text: async () => '' })
+  }
+
+  it('stops one sender after 3 reset emails to the same address in an hour', async () => {
+    linksWork()
     const codes = []
-    for (let i = 0; i < 4; i++) {
-      const { res, out } = makeRes()
-      await forgotPassword(makeReq({ email: 'victim@example.com' }), res)
-      codes.push(out.statusCode)
-    }
+    for (let i = 0; i < 4; i++) codes.push(await send(reqFrom('203.0.113.7')))
     expect(codes).toEqual([200, 200, 200, 429])
     expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
+  it('still lets the owner ask for a reset after a stranger has used up their own tries', async () => {
+    linksWork()
+    for (let i = 0; i < 5; i++) await send(reqFrom('203.0.113.7'))
+    expect(await send(reqFrom('198.51.100.20'))).toBe(200)
+    expect(fetchMock).toHaveBeenCalledTimes(4)
+  })
+
+  it('sends at most 6 reset emails to one address in an hour, however many senders ask', async () => {
+    linksWork()
+    const codes = []
+    for (let i = 1; i <= 8; i++) codes.push(await send(reqFrom(`198.51.100.${i}`)))
+    expect(codes).toEqual([200, 200, 200, 200, 200, 200, 429, 429])
+    expect(fetchMock).toHaveBeenCalledTimes(6)
+  })
+
+  it('does not count a sender who is over their own hourly limit against the address', async () => {
+    linksWork()
+    for (let i = 0; i < 10; i++) await send(reqFrom('203.0.113.7', `other${i}@example.com`))
+    expect(await send(reqFrom('203.0.113.7'))).toBe(429)
+    const emailRows = rateRows.filter((r) => r.bucket === 'forgot-email')
+    expect(emailRows).toHaveLength(10)
   })
 
   it('rejects a malformed or oversized email without generating a link', async () => {
