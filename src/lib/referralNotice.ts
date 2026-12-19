@@ -38,3 +38,21 @@ export function referralUpdateNotice(status: string | undefined, jobTitle: strin
       return null
   }
 }
+
+export function createReferralStatusTracker() {
+  const known = new Map<string, string>()
+  return {
+    seed(referrals: { id: string; status: string }[]) {
+      for (const r of referrals) if (!known.has(r.id)) known.set(r.id, r.status)
+    },
+    changed(id: string | undefined, status: string | undefined): boolean {
+      if (!id || !status) return false
+      const previous = known.get(id)
+      known.set(id, status)
+      return previous !== status
+    },
+    clear() {
+      known.clear()
+    },
+  }
+}

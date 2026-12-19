@@ -17,7 +17,7 @@ import { supabase } from '@/lib/supabase'
 import { mapNotificationType } from '@/lib/notificationMapping'
 import { nextState, type ReferralAction, type ReferralActor } from '@/lib/referralFlow'
 import { runReferralAction } from '@/lib/referralActions'
-import { referralNotice, referralUpdateNotice } from '@/lib/referralNotice'
+import { createReferralStatusTracker, referralNotice, referralUpdateNotice } from '@/lib/referralNotice'
 import { shouldAskNps } from '@/lib/nps'
 import { notifyNewMessage, notifyReferralUpdate, notifyUser } from '@/lib/notifications'
 import { setWorkspaceCookie, getWorkspaceCookie, clearWorkspaceCookie } from '@/lib/utils'
@@ -271,6 +271,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [bookmarks, setBookmarks] = useState<string[]>([])
   const [savedCandidates, setSavedCandidates] = useState<string[]>([])
   const [requests, setRequests] = useState<ReferralRequest[]>([])
+  const referralStatusTracker = useRef(createReferralStatusTracker()).current
+  useEffect(() => { referralStatusTracker.clear() }, [user?.id, referralStatusTracker])
+  useEffect(() => { referralStatusTracker.seed(requests) }, [requests, referralStatusTracker])
   const [requestTimestamps, setRequestTimestamps] = useState<number[]>([])
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [notifications, setNotifications] = useState<AppNotification[]>([])
@@ -650,9 +653,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         { event: 'UPDATE', schema: 'public', table: 'referrals', filter: `requester_id=eq.${currentUser.id}` },
         async (payload) => {
           const { fetchReferrals } = await loadDb()
-          const ref = payload.new as { status?: string; requester_id?: string; job_title?: string }
+          const ref = payload.new as { id?: string; status?: string; requester_id?: string; job_title?: string }
+          const statusChanged = referralStatusTracker.changed(ref.id, ref.status)
           fetchReferrals(currentUser.id).then((refs) => setRequests(refs)).catch((err) => { console.error('Failed to refresh referrals:', err); logClientError(`Real-time referral refresh failed: ${err}`, 'realtime', 'warning'); toast.error('Failed to refresh referrals') })
-          const notice = ref.job_title ? referralUpdateNotice(ref.status, ref.job_title) : null
+          const notice = statusChanged && ref.job_title ? referralUpdateNotice(ref.status, ref.job_title) : null
           if (notice) notifyReferralUpdate(notice.title, notice.body)
         }
       )
