@@ -48,7 +48,7 @@ for (const w of WIDTHS) {
       expect(await page.locator('text=View as').count(), 'menu view-as items').toBe(0);
       expect(await page.locator('text=Viewing as:').count(), 'menu viewing-as line').toBe(0);
       // menu itself is usable (sanity: it opened)
-      expect(await page.locator('text=Account Settings').count()).toBeGreaterThan(0);
+      expect(await page.locator('text=Account settings').count()).toBeGreaterThan(0);
 
       await ctx.close();
     });

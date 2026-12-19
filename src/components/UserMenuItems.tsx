@@ -56,7 +56,7 @@ export function useUserMenu() {
     ...(isViewingOther
       ? [{
           key: 'switch-back',
-          label: 'Switch back to Admin',
+          label: 'Switch back to admin',
           icon: ShieldCheck,
           onClick: () => {
             setViewingAs('admin')
@@ -66,7 +66,7 @@ export function useUserMenu() {
       : []),
     {
       key: 'profile',
-      label: 'My Profile',
+      label: 'My profile',
       icon: User,
       onClick: () => navigate(`${prefix}/profile`),
     },
@@ -93,7 +93,7 @@ export function useUserMenu() {
       : []),
     {
       key: 'settings',
-      label: 'Account Settings',
+      label: 'Account settings',
       icon: Settings,
       onClick: () => navigate(urlRole === 'admin' ? '/settings' : `${prefix}/settings`),
     },

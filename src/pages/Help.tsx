@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
@@ -16,6 +17,7 @@ import { SUPPORT_EMAIL } from '@/config/legal'
 const FAQS = HELP_FAQS
 
 export default function Help() {
+  const inApp = useLocation().pathname !== '/help'
   const [sent, setSent] = useState(false)
   const [searchQ, setSearchQ] = useState('')
   const [subject, setSubject] = useState('')
@@ -27,7 +29,7 @@ export default function Help() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-10 pb-12">
-      <BackButton />
+      <BackButton className={inApp ? 'hidden md:inline-flex' : undefined} />
       <PageHeader className="mb-0 md:mb-0" title="Help & Support" description="Answers, guides, and a human when you need one" />
 
       {/* Email support — premium card */}

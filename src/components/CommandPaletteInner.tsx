@@ -22,16 +22,16 @@ function navFor(role: Role): NavGroup[] {
   if (role === 'student') {
     items.push(
       { label: 'Dashboard', icon: Search, href: `${base}/dashboard` },
-      { label: 'Find Professionals', icon: Search, href: `${base}/professionals` },
-      { label: 'My Referrals', icon: Search, href: `${base}/referrals` },
+      { label: 'Find professionals', icon: Search, href: `${base}/professionals` },
+      { label: 'My referrals', icon: Search, href: `${base}/referrals` },
       { label: 'Messages', icon: Search, href: getMessagesPath(role) },
       { label: 'Profile', icon: Search, href: `${base}/profile` },
     )
   } else if (role === 'professional') {
     items.push(
       { label: 'Dashboard', icon: Search, href: `${base}/dashboard` },
-      { label: 'Referral Requests', icon: Search, href: `${base}/referrals` },
-      { label: 'Find Job Seekers', icon: Search, href: `${base}/talent` },
+      { label: 'Referral requests', icon: Search, href: `${base}/referrals` },
+      { label: 'Find job seekers', icon: Search, href: `${base}/talent` },
       { label: 'Messages', icon: Search, href: getMessagesPath(role) },
       { label: 'Profile', icon: Search, href: `${base}/profile` },
     )
@@ -39,13 +39,13 @@ function navFor(role: Role): NavGroup[] {
     items.push(
       { label: 'Dashboard', icon: Search, href: `${base}/dashboard` },
       { label: 'Jobs', icon: Search, href: `${base}/jobs` },
-      { label: 'Talent Search', icon: Search, href: `${base}/talent` },
+      { label: 'Talent search', icon: Search, href: `${base}/talent` },
       { label: 'Messages', icon: Search, href: getMessagesPath(role) },
       { label: 'Profile', icon: Search, href: `${base}/profile` },
     )
   } else {
     items.push(
-      { label: 'Admin Dashboard', icon: Search, href: '/admin/overview' },
+      { label: 'Admin dashboard', icon: Search, href: '/admin/overview' },
       { label: 'Workspaces', icon: Search, href: '/admin/users' },
       { label: 'Messages', icon: Search, href: getMessagesPath(role) },
       { label: 'Settings', icon: Search, href: '/admin/settings' },

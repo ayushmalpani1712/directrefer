@@ -15,12 +15,12 @@ const ROOT_PATHS = ['/', '/login', '/signup', '/auth']
 
 const ROUTE_TITLES: Record<string, string> = {
   '/job-seeker/applications': 'Applications',
-  '/job-seeker/professionals': 'Find Professionals',
+  '/job-seeker/professionals': 'Find professionals',
   '/job-seeker/companies': 'Companies',
   '/professional/companies': 'Companies',
-  '/job-seeker/browse-jobs': 'Browse Jobs',
-  '/job-seeker/request-referral': 'Request Referral',
-  '/job-seeker/job-alerts': 'Job Alerts',
+  '/job-seeker/browse-jobs': 'Browse jobs',
+  '/job-seeker/request-referral': 'Request referral',
+  '/job-seeker/job-alerts': 'Job alerts',
   '/job-seeker/profile': 'Profile',
   '/job-seeker/messages': 'Messages',
   '/job-seeker/notifications': 'Notifications',
@@ -30,9 +30,9 @@ const ROUTE_TITLES: Record<string, string> = {
   '/job-seeker/settings': 'Settings',
   '/job-seeker/help': 'Help',
   '/professional/referrals': 'Referrals',
-  '/professional/talent': 'Talent Search',
-  '/professional/professionals': 'Find Professionals',
-  '/professional/browse-jobs': 'Browse Jobs',
+  '/professional/talent': 'Talent search',
+  '/professional/professionals': 'Find professionals',
+  '/professional/browse-jobs': 'Browse jobs',
   '/professional/profile': 'Profile',
   '/professional/messages': 'Messages',
   '/professional/notifications': 'Notifications',
@@ -41,7 +41,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/professional/settings': 'Settings',
   '/professional/help': 'Help',
   '/recruiter/jobs': 'Jobs',
-  '/recruiter/talent': 'Talent Search',
+  '/recruiter/talent': 'Talent search',
   '/recruiter/profile': 'Profile',
   '/recruiter/messages': 'Messages',
   '/recruiter/notifications': 'Notifications',
@@ -60,7 +60,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/admin/analytics': 'Analytics',
   '/admin/acquisition': 'Acquisition',
   '/admin/settings': 'Settings',
-  '/admin/audit-log': 'Audit Log',
+  '/admin/audit-log': 'Audit log',
   '/admin/profile': 'Profile',
   '/admin/notifications': 'Notifications',
   '/messages': 'Messages',
@@ -73,17 +73,15 @@ const ROUTE_TITLES: Record<string, string> = {
 function titleFor(pathname: string): string {
   const exact = ROUTE_TITLES[pathname]
   if (exact) return exact
-  if (pathname.startsWith('/recruiter/screening/analytics')) return 'Screening Analytics'
+  if (pathname.startsWith('/recruiter/screening/analytics')) return 'Screening analytics'
   if (pathname.startsWith('/recruiter/screening')) return 'Screening'
-  if (pathname.startsWith('/job-seeker/screening-results')) return 'Screening Results'
+  if (pathname.startsWith('/job-seeker/screening-results')) return 'Screening results'
   if (pathname.startsWith('/job-seeker/screening')) return 'Screening'
-  if (pathname.startsWith('/job-seeker/request-referral')) return 'Request Referral'
-  if (pathname.startsWith('/jobs/')) return 'Job Details'
+  if (pathname.startsWith('/job-seeker/request-referral')) return 'Request referral'
+  if (pathname.startsWith('/jobs/')) return 'Job details'
   const seg = pathname.split('/').filter(Boolean).pop() || 'Home'
-  return seg
-    .split('-')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ')
+  const words = seg.split('-').join(' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
 export function MobileHeader() {
