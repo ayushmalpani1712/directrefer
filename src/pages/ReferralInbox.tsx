@@ -157,15 +157,13 @@ export default function ReferralInbox() {
                     >
                       <GAvatar name={r.student || '?'} userId={r.requesterId} className="size-10 text-xs" />
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2">
-                          <span className="truncate text-sm font-medium">{r.student || 'Candidate'}</span>
-                          <StatusBadge status={r.status} size="sm" />
-                        </span>
+                        <span className="block truncate text-sm font-medium">{r.student || 'Candidate'}</span>
                         <span className="mt-0.5 block truncate text-xs text-muted-foreground">{r.role || 'Open role'} · {r.date}</span>
                         <span className="mt-1 block truncate text-xs text-muted-foreground/90">
                           {referralNextStep(r.status, 'professional', { name: r.student?.split(' ')[0], company })}
                         </span>
                       </span>
+                      <StatusBadge status={r.status} />
                       <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-base', expanded && 'rotate-180')} aria-hidden />
                     </button>
                     {(actions.includes('accept') || actions.includes('submit')) && (
