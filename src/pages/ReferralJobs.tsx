@@ -3,11 +3,11 @@ import { safeHref } from '@/lib/safeHref'
 import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { Link, useNavigate } from 'react-router'
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, Briefcase, Building2, CheckCircle2, Clock, ExternalLink, GraduationCap, MapPin, Sparkles, Users,
+  ArrowRight, BadgeCheck, Briefcase, Building2, CheckCircle2, Clock, ExternalLink, GraduationCap, MapPin, Sparkles, Users,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
-import { Button, EmptyState, FilterBar, PageHeader, Skeleton, StatusBadge, Surface } from '@/components/ds'
+import { Button, EmptyState, FilterBar, PageHeader, Skeleton, StatusBadge, Surface, BackButton } from '@/components/ds'
 import { Chip, CompanyChip } from '@/components/ui-kit'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { MatchScore } from '@/components/MatchScore'
@@ -305,13 +305,7 @@ export default function ReferralJobs() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 pb-24 sm:py-10 md:pb-10">
-      <button
-        type="button"
-        onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
-        className="focus-ring -mb-2 inline-flex items-center gap-1.5 rounded text-sm text-muted-foreground transition-colors duration-fast hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden /> Back
-      </button>
+      <BackButton className="-mb-2" />
       <PageHeader
         title="Referral jobs"
         description="Open roles posted by recruiters, marked when a verified professional can refer you."

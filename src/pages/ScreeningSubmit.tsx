@@ -1,3 +1,4 @@
+import { BackButton } from '@/components/ds'
 import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
@@ -204,10 +205,7 @@ export default function ScreeningSubmit() {
     return (
       <div className="space-y-6 max-w-2xl mx-auto">
         <div className="flex items-center gap-2">
-          <Link to="/job-seeker/browse-jobs" aria-label="Back to jobs" className="text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-          <span className="text-xs text-muted-foreground">Back to jobs</span>
+          <BackButton to="/job-seeker/browse-jobs" label="Back to jobs" />
         </div>
 
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
@@ -285,10 +283,7 @@ export default function ScreeningSubmit() {
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
       <div className="flex items-center gap-2">
-        <Link to="/job-seeker/browse-jobs" aria-label="Back to jobs" className="text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="h-4 w-4" />
-        </Link>
-        <span className="text-xs text-muted-foreground">Back to jobs</span>
+        <BackButton to="/job-seeker/browse-jobs" label="Back to jobs" />
       </div>
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>

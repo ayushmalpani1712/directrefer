@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { EmptyState } from '@/components/ui-kit'
-import { PageHeader } from '@/components/ds'
+import { PageHeader, IconButton } from '@/components/ds'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 
@@ -166,9 +166,9 @@ export default function JobAlerts() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-base">New Job Alert</CardTitle>
-              <Button variant="ghost" size="icon" aria-label="Close" onClick={() => { setShowForm(false); setTitle(''); setLocation(''); setType('') }}>
+              <IconButton label="Close" variant="ghost" size="icon" onClick={() => { setShowForm(false); setTitle(''); setLocation(''); setType('') }}>
                 <X className="h-4 w-4" />
-              </Button>
+              </IconButton>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-3">
@@ -229,9 +229,9 @@ export default function JobAlerts() {
                       <span>Created {new Date(alert.createdAt).toLocaleDateString()}</span>
                     </div>
                   </div>
-                  <Button variant="ghost" size="icon" aria-label={`Delete alert ${alert.title}`} className="shrink-0 text-destructive hover:text-destructive md:h-9 md:w-9" onClick={() => handleDelete(alert.id)}>
+                  <IconButton label={`Delete alert ${alert.title}`} variant="ghost" size="icon" className="shrink-0 text-destructive hover:text-destructive md:h-9 md:w-9" onClick={() => handleDelete(alert.id)}>
                     <Trash2 className="h-4 w-4" />
-                  </Button>
+                  </IconButton>
                 </CardContent>
               </Card>
             </motion.div>

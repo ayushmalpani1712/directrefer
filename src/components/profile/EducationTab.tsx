@@ -1,3 +1,4 @@
+import { IconButton } from '@/components/ds'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -120,16 +121,16 @@ export function EducationTab({ education, onAdd, onEdit, onDelete }: EducationTa
                       <div className="flex items-center justify-between gap-2">
                         <div className="text-sm font-semibold min-w-0 truncate">{e.school}</div>
                         <div className="flex items-center gap-1 shrink-0 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
-                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0" aria-label={`Edit ${e.school}`} onClick={() => {
+                          <IconButton label={`Edit ${e.school}`} variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => {
                             setEditIndex(i)
                             setSchool(e.school); setDegree(e.degree); setPeriod(e.period); setDetail(e.detail)
                             setShowForm(false)
                           }}>
                             <Pencil className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-rose-500" aria-label={`Remove ${e.school}`} onClick={() => setDeleteIndex(i)}>
+                          </IconButton>
+                          <IconButton label={`Remove ${e.school}`} variant="ghost" size="sm" className="h-7 w-7 p-0 text-rose-500" onClick={() => setDeleteIndex(i)}>
                             <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
+                          </IconButton>
                         </div>
                       </div>
                       <div className="text-sm text-muted-foreground truncate">{e.degree} &middot; {e.period}</div>

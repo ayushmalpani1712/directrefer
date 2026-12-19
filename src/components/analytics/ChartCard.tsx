@@ -1,6 +1,6 @@
+import { IconButton } from '@/components/ds'
 import { useRef, type ReactNode } from 'react'
 import { Download, Image, FileText, Table2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { exportChartToCSV, exportChartToPNG, exportChartToPDF } from '@/lib/chartExport'
@@ -27,9 +27,9 @@ export function ChartCard({ title, children, data, filename, headerRight }: Char
             {data && data.length > 0 && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground" aria-label="Download chart">
+                  <IconButton label="Download chart" variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground">
                     <Download className="h-3.5 w-3.5" />
-                  </Button>
+                  </IconButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-40">
                   <DropdownMenuItem onClick={() => exportChartToPNG(ref, filename || title)}>
@@ -63,9 +63,9 @@ export function ChartCardGrid({ title, children, data, filename, span }: ChartCa
           {data && data.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground" aria-label="Download chart">
+                <IconButton label="Download chart" variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground">
                   <Download className="h-3.5 w-3.5" />
-                </Button>
+                </IconButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-40">
                 <DropdownMenuItem onClick={() => exportChartToPNG(ref, filename || title)}>

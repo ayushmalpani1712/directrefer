@@ -1,3 +1,4 @@
+import { IconButton } from '@/components/ds'
 import type { ReactNode } from 'react'
 import { MapPin, Share2, Download, CheckCircle2, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -101,12 +102,12 @@ export function ProfileHeader({
                 <span className={openToWork ? 'text-success' : 'text-muted-foreground'}>Open to work</span>
               </label>
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <Button variant="ghost" size="sm" className="h-8 w-8 rounded-full p-0 text-muted-foreground" onClick={share} aria-label="Copy public profile link" title="Copy public profile link">
+                <IconButton label="Copy public profile link" variant="ghost" size="sm" className="h-8 w-8 rounded-full p-0 text-muted-foreground" onClick={share}>
                   <Share2 className="h-4 w-4" />
-                </Button>
-                <Button variant="ghost" size="sm" className="h-8 w-8 rounded-full p-0 text-muted-foreground" onClick={onResumeDownload} aria-label="Download resume" title="Download resume">
+                </IconButton>
+                <IconButton label="Download resume" variant="ghost" size="sm" className="h-8 w-8 rounded-full p-0 text-muted-foreground" onClick={onResumeDownload}>
                   <Download className="h-4 w-4" />
-                </Button>
+                </IconButton>
               </div>
               {importAction}
             </div>

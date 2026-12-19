@@ -6,12 +6,12 @@ import { isProfessionalVerified, replyHours } from '@/lib/professionalRules'
 import { Link, useNavigate, useParams } from 'react-router'
 import { motion } from 'framer-motion'
 import {
-  ArrowLeft, BadgeCheck, Bookmark, BookmarkCheck, Briefcase, Calendar,
+  BadgeCheck, Bookmark, BookmarkCheck, Briefcase, Calendar,
   Globe, Linkedin, MapPin, MessageSquare, Phone, Send, TrendingUp, Star,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { ExpandableText, SkillChips } from '@/components/ds'
+import { ExpandableText, SkillChips, BackButton, IconButton } from '@/components/ds'
 import { normalizeExperience, type ExperienceEntry } from '@/lib/proExperience'
 import { MetaItem, ProfileHero, ProfilePage, ProfileSection, yearsLabel } from '@/components/profile/ProfileShell'
 import { Card, CardContent } from '@/components/ui/card'
@@ -210,9 +210,7 @@ export default function ProfessionalPublic() {
   const years = yearsLabel(pro.yearsExp)
   return (
     <ProfilePage>
-        <button onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/')} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="h-4 w-4" /> Back
-        </button>
+        <BackButton />
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <ProfileHero
@@ -251,9 +249,9 @@ export default function ProfessionalPublic() {
               const convId = await app.startConversation(pro.id)
               if (convId) navigate(`${getMessagesPath(app.role)}?conversation=${convId}`)
             })}><MessageSquare className="mr-1.5 h-4 w-4" /> Message</Button>
-            <Button variant="outline" size="icon" className="rounded-full" aria-label={saved ? 'Remove from bookmarks' : 'Save to bookmarks'} onClick={() => { toggleBookmark?.(pro.id); toast(saved ? 'Removed from bookmarks' : 'Saved to bookmarks') }}>
+            <IconButton label={saved ? 'Remove from bookmarks' : 'Save to bookmarks'} variant="outline" size="icon" className="rounded-full" onClick={() => { toggleBookmark?.(pro.id); toast(saved ? 'Removed from bookmarks' : 'Saved to bookmarks') }}>
               {saved ? <BookmarkCheck className="h-4.5 w-4.5 text-primary" /> : <Bookmark className="h-4.5 w-4.5" />}
-            </Button>
+            </IconButton>
             <ReportDialog targetUserId={pro.id} targetUserName={pro.name} />
           </>}
           meta={<>

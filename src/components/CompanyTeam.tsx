@@ -1,3 +1,4 @@
+import { IconButton } from '@/components/ds'
 import { useState, useEffect, useCallback } from 'react'
 import { Crown, Shield, UserPlus, Trash2, Loader2, Users } from 'lucide-react'
 import { toast } from 'sonner'
@@ -227,15 +228,15 @@ export function CompanyTeam({ companyId, currentUserId }: CompanyTeamProps) {
                                 <SelectItem value="viewer">Viewer</SelectItem>
                               </SelectContent>
                             </Select>
-                            <Button
+                            <IconButton label="Remove team member"
                               variant="ghost"
                               size="icon-sm"
                               className="text-destructive hover:text-destructive"
                               onClick={() => setRemoveMemberTarget(member)}
-                              aria-label="Remove team member"
+                             
                             >
                               <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
+                            </IconButton>
                           </div>
                         )}
                       </td>

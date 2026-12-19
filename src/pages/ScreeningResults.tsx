@@ -1,8 +1,9 @@
+import { BackButton } from '@/components/ds'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router'
 import { motion } from 'framer-motion'
 import {
-  ArrowLeft, CheckCircle2, XCircle, Trophy, RotateCcw,
+  CheckCircle2, XCircle, Trophy, RotateCcw,
   ChevronRight, FileText, Clock, Star,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -164,10 +165,7 @@ export default function ScreeningResults() {
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
       <div className="flex items-center gap-2">
-        <Link to="/job-seeker/browse-jobs" aria-label="Back to jobs" className="text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="h-4 w-4" />
-        </Link>
-        <span className="text-xs text-muted-foreground">Back to jobs</span>
+        <BackButton to="/job-seeker/browse-jobs" label="Back to jobs" />
       </div>
 
       {/* Header card */}

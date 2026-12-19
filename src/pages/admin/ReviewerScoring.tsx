@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
-import { FilterBar } from '@/components/ds'
+import { FilterBar, BackButton } from '@/components/ds'
 import { onScreeningPassed } from '@/lib/v2/behaviorScore'
 import { motion } from 'framer-motion'
 import {
   CheckCircle2, XCircle, Loader2, FileText, Clock,
-  Star, ChevronLeft, History,
+  Star,  History,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -277,9 +277,7 @@ export default function ReviewerScoring() {
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base">{selectedAttempt.candidate_name}</CardTitle>
-                  <Button variant="ghost" size="sm" onClick={() => setSelectedAttempt(null)}>
-                    <ChevronLeft className="h-4 w-4" /> Back to list
-                  </Button>
+                  <BackButton label="Back to list" onClick={() => setSelectedAttempt(null)} />
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">

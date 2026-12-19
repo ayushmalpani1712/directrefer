@@ -1,3 +1,4 @@
+import { IconButton } from '@/components/ds'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -108,16 +109,16 @@ export function ProjectsTab({ projects, onAdd, onEdit, onDelete }: ProjectsTabPr
                   <div className="flex items-center justify-between gap-2">
                     <div className="text-sm font-semibold min-w-0 truncate">{p.name}</div>
                     <div className="flex items-center gap-1 shrink-0 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
-                      <Button variant="ghost" size="sm" className="h-7 w-7 p-0" aria-label={`Edit ${p.name}`} onClick={() => {
+                      <IconButton label={`Edit ${p.name}`} variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => {
                         setEditName(p.name)
                         setName(p.name); setDesc(p.desc); setTags(p.tags.join(', '))
                         setShowForm(false)
                       }}>
                         <Pencil className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-rose-500" aria-label={`Remove ${p.name}`} onClick={() => setDeleteName(p.name)}>
+                      </IconButton>
+                      <IconButton label={`Remove ${p.name}`} variant="ghost" size="sm" className="h-7 w-7 p-0 text-rose-500" onClick={() => setDeleteName(p.name)}>
                         <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
+                      </IconButton>
                     </div>
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground break-words line-clamp-2">{p.desc}</p>

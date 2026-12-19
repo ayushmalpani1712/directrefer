@@ -3,10 +3,10 @@ import { useState, useEffect } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { motion } from 'framer-motion'
 import {
-  ArrowLeft, BadgeCheck, Briefcase, Building2, Globe, Send, Users,
+  BadgeCheck, Briefcase, Building2, Globe, Send, Users,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ExpandableText } from '@/components/ds'
+import { ExpandableText, BackButton } from '@/components/ds'
 import { MetaItem, ProfileHero, ProfilePage, ProfileSection } from '@/components/profile/ProfileShell'
 import { Card, CardContent } from '@/components/ui/card'
 
@@ -114,9 +114,7 @@ export default function RecruiterPublic() {
 
   return (
     <ProfilePage>
-        <button onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/')} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="h-4 w-4" /> Back
-        </button>
+        <BackButton />
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <ProfileHero

@@ -1,3 +1,4 @@
+import { IconButton } from '@/components/ds'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { validateChatFile, CHAT_FILE_ACCEPT } from '@/lib/chatFile'
 import { Link, useLocation, useSearchParams } from 'react-router'
@@ -5,7 +6,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft, CheckCheck, Download, FileText, Image, MessageSquare, MoreVertical, Paperclip, Pin, Search, Send,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { EmptyState, GAvatar } from '@/components/ui-kit'
@@ -609,7 +609,7 @@ export default function Messages() {
               {active.online ? <><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online · {active.subtitle}</> : `Away · ${active.subtitle}`}
             </div>
           </div>
-          <Button variant="ghost" size="icon" onClick={copyChat} aria-label="Copy conversation" title="Copy conversation"><MoreVertical className="h-4 w-4" aria-hidden="true" /></Button>
+          <IconButton label="Copy conversation" variant="ghost" size="icon" onClick={copyChat}><MoreVertical className="h-4 w-4" aria-hidden="true" /></IconButton>
         </div>
 
         {/* Messages */}
@@ -661,19 +661,17 @@ export default function Messages() {
           {messagingPaused && <PausedNotice action="messaging" className="mb-2" />}
               <fieldset disabled={messagingPaused} className="m-0 min-w-0 border-0 p-0"><div className="flex items-center gap-2">
             <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept={CHAT_FILE_ACCEPT} />
-            <Button variant="ghost" size="icon" className="size-10 shrink-0" onClick={() => fileInputRef.current?.click()} disabled={uploading} title="Send file" aria-label="Send file">
+            <IconButton label="Send file" variant="ghost" size="icon" className="size-10 shrink-0" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
               {uploading ? (
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
               ) : (
                 <Paperclip className="h-4.5 w-4.5" />
               )}
-            </Button>
-            <Button
+            </IconButton>
+            <IconButton label={student?.resumeFile?.url ? 'Share your resume' : 'No resume attached'}
               variant="ghost"
               size="icon"
               className="size-10 shrink-0"
-              title={student?.resumeFile?.url ? 'Share your resume' : 'No resume attached'}
-              aria-label={student?.resumeFile?.url ? 'Share your resume' : 'No resume attached'}
               disabled={!student?.resumeFile?.url || uploading}
               onClick={() => {
                 if (student?.resumeFile?.url) {
@@ -685,7 +683,7 @@ export default function Messages() {
               }}
             >
               <FileText className={cn('h-4.5 w-4.5', student?.resumeFile?.url ? 'text-primary' : 'text-muted-foreground opacity-50')} />
-            </Button>
+            </IconButton>
             <Input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
@@ -694,9 +692,9 @@ export default function Messages() {
               aria-label="Message"
               className="h-10 rounded-lg bg-muted/50"
             />
-            <Button size="icon" className="h-10 w-10 shrink-0 rounded-lg" onClick={() => send()} disabled={!draft.trim() || uploading} aria-label="Send message">
+            <IconButton label="Send message" variant="default" size="icon" className="h-10 w-10 shrink-0 rounded-lg" onClick={() => send()} disabled={!draft.trim() || uploading}>
               <Send className="h-4 w-4" aria-hidden="true" />
-            </Button>
+            </IconButton>
           </div></fieldset>
         </div>
         </>)}

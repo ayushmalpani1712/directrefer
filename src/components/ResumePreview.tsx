@@ -1,3 +1,4 @@
+import { IconButton } from '@/components/ds'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { Download, ExternalLink, FileText, Loader2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -207,9 +208,9 @@ export default function ResumePreview({ url, fileName, open, onOpenChange }: Res
             >
               <Download className="h-3 w-3" /> Download
             </Button>
-            <Button size="sm" variant="ghost" className="h-7 w-7 p-0" aria-label="Close preview" onClick={() => onOpenChange(false)}>
+            <IconButton label="Close preview" size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => onOpenChange(false)}>
               <X className="h-3.5 w-3.5" />
-            </Button>
+            </IconButton>
           </div>
         </div>
 

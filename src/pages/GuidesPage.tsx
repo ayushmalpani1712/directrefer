@@ -1,6 +1,7 @@
+import { BackButton } from '@/components/ds'
 import type { ReactNode } from 'react'
-import { Link, Navigate, useParams, useNavigate } from 'react-router'
-import { ArrowLeft, ArrowRight, BookOpen, Clock, Users } from 'lucide-react'
+import { Link, Navigate, useParams } from 'react-router'
+import { ArrowRight, BookOpen, Clock, Users } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { GUIDES, GUIDE_AUTHOR, readMinutes, type GuideBlock } from '@/data/guides'
 import { longDate } from '@/config/legal'
@@ -35,7 +36,6 @@ function Block({ block }: { block: GuideBlock }) {
 
 export default function GuidesPage() {
   const { topic } = useParams<{ topic: string }>()
-  const navigate = useNavigate()
 
   if (topic === 'tech-job-referral-guide-2024') return <Navigate to="/guides/tech-job-referral-guide" replace />
 
@@ -61,9 +61,7 @@ export default function GuidesPage() {
         </header>
         <main>
         <article className="mx-auto max-w-3xl px-4 py-12">
-          <button onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/guides')} className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft className="h-4 w-4" /> Back to guides
-          </button>
+          <BackButton label="Back to guides" fallback="/guides" className="mb-6" />
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <BookOpen className="h-3.5 w-3.5" /> {guide.category} &middot; {readMinutes(guide)} min read
           </div>

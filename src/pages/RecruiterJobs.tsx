@@ -26,7 +26,7 @@ import { supabase } from '@/lib/supabase'
 import { jobTemplates, type JobTemplate } from '@/data/jobTemplates'
 import BrowseJobs from '@/pages/BrowseJobs'
 import { JobEditModal } from '@/components/jobs/JobEditModal'
-import { PageHeader, StatusBadge } from '@/components/ds'
+import { PageHeader, StatusBadge, SegmentedTabs, IconButton } from '@/components/ds'
 
 const STAGE_COLORS: Record<string, string> = {
   Applied: 'border-t-slate-400',
@@ -615,28 +615,28 @@ function RecruiterJobsManager() {
                       <div className="ml-auto flex items-center gap-1 sm:ml-0">
                         {(
                           <>
-                            <Button variant="ghost" size="icon" onClick={() => startEdit(j.id)} title="Edit job" aria-label={`Edit job ${j.title}`}>
+                            <IconButton label={`Edit job ${j.title}`} variant="ghost" size="icon" onClick={() => startEdit(j.id)}>
                               <Pencil className="h-4 w-4" />
-                            </Button>
+                            </IconButton>
                             {j.stage === 'Draft' && (
-                              <Button variant="ghost" size="icon" disabled={jobAction.busy} onClick={() => jobAction.run(() => handlePauseResume(j.id), j.id)} title="Publish job" aria-label="Publish job">
+                              <IconButton label="Publish job" variant="ghost" size="icon" disabled={jobAction.busy} onClick={() => jobAction.run(() => handlePauseResume(j.id), j.id)}>
                                 <Play className="h-4 w-4 text-emerald-500" />
-                              </Button>
+                              </IconButton>
                             )}
                             {j.stage === 'Active' && (
-                              <Button variant="ghost" size="icon" onClick={() => setPauseTargetId(j.id)} title="Pause job" aria-label={`Pause job ${j.title}`}>
+                              <IconButton label={`Pause job ${j.title}`} variant="ghost" size="icon" onClick={() => setPauseTargetId(j.id)}>
                                 <Pause className="h-4 w-4 text-amber-500" />
-                              </Button>
+                              </IconButton>
                             )}
                             {(j.stage === 'Paused' || j.stage === 'Closed') && (
-                              <Button variant="ghost" size="icon" disabled={jobAction.busy} onClick={() => jobAction.run(() => handlePauseResume(j.id), j.id)} title={j.stage === 'Closed' ? 'Reopen job' : 'Resume job'} aria-label={`${j.stage === 'Closed' ? 'Reopen' : 'Resume'} job ${j.title}`}>
+                              <IconButton label={`${j.stage === 'Closed' ? 'Reopen' : 'Resume'} job ${j.title}`} variant="ghost" size="icon" disabled={jobAction.busy} onClick={() => jobAction.run(() => handlePauseResume(j.id), j.id)}>
                                 <Play className="h-4 w-4 text-emerald-500" />
-                              </Button>
+                              </IconButton>
                             )}
                             {j.stage !== 'Closed' && (
-                              <Button variant="ghost" size="icon" onClick={() => setDeleteTargetId(j.id)} title="Close job" aria-label={`Close job ${j.title}`}>
+                              <IconButton label={`Close job ${j.title}`} variant="ghost" size="icon" onClick={() => setDeleteTargetId(j.id)}>
                                 <X className="h-4 w-4 text-destructive" />
-                              </Button>
+                              </IconButton>
                             )}
                           </>
                         )}
@@ -663,28 +663,13 @@ function RecruiterJobsManager() {
         <TabsContent value="pipeline" className="mt-5">
           {/* Mobile: stage selector tabs */}
           <div className="mb-4 md:hidden">
-            <div className="flex gap-1.5 overflow-x-auto pb-1">
-              {STAGES.map((stage) => {
-                const cands = allCandidates.filter((c) => candidateStages[c.id] === stage)
-                return (
-                  <button
-                    key={stage}
-                    onClick={() => setMobileStage(stage)}
-                    className={cn(
-                      'flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors',
-                      mobileStage === stage
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                    )}
-                  >
-                    {stage}
-                    <Badge variant="outline" className={cn('ml-0.5 h-5 min-w-[20px] justify-center text-xs', mobileStage === stage && 'border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground')}>
-                      {cands.length}
-                    </Badge>
-                  </button>
-                )
-              })}
-            </div>
+            <SegmentedTabs
+              label="Pipeline stage"
+              variant="pill"
+              tabs={STAGES.map((stage) => ({ key: stage, label: stage, count: allCandidates.filter((c) => candidateStages[c.id] === stage).length }))}
+              value={mobileStage}
+              onChange={setMobileStage}
+            />
           </div>
 
           {/* Mobile: single stage view */}
@@ -705,9 +690,9 @@ function RecruiterJobsManager() {
                     <span className="text-sm font-semibold">{stage}</span>
                     <div className="flex items-center gap-1.5">
                       <Badge variant="outline" className="text-xs">{cands.length}</Badge>
-                      <Button variant="ghost" size="icon-sm" className="p-0 text-primary hover:bg-primary/10" aria-label={isAdding ? 'Stop adding candidates' : `Add a candidate to ${stage}`} onClick={() => { setAddingToStage(isAdding ? null : stage); setAddCandidateQuery('') }}>
+                      <IconButton label={isAdding ? 'Stop adding candidates' : `Add a candidate to ${stage}`} variant="ghost" size="icon-sm" className="p-0 text-primary hover:bg-primary/10" onClick={() => { setAddingToStage(isAdding ? null : stage); setAddCandidateQuery('') }}>
                         {isAdding ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                      </Button>
+                      </IconButton>
                     </div>
                   </div>
                   {isAdding && (
@@ -776,9 +761,9 @@ function RecruiterJobsManager() {
                     <span className="text-sm font-semibold">{stage}</span>
                     <div className="flex items-center gap-1.5">
                       <Badge variant="outline" className="text-xs">{cands.length}</Badge>
-                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-primary hover:bg-primary/10" aria-label={isAdding ? 'Stop adding candidates' : `Add a candidate to ${stage}`} onClick={() => { setAddingToStage(isAdding ? null : stage); setAddCandidateQuery('') }}>
+                      <IconButton label={isAdding ? 'Stop adding candidates' : `Add a candidate to ${stage}`} variant="ghost" size="sm" className="h-6 w-6 p-0 text-primary hover:bg-primary/10" onClick={() => { setAddingToStage(isAdding ? null : stage); setAddCandidateQuery('') }}>
                         {isAdding ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                      </Button>
+                      </IconButton>
                     </div>
                   </div>
                   {isAdding && (

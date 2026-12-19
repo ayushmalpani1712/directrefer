@@ -1,3 +1,4 @@
+import { SegmentedTabs, IconButton } from '@/components/ds'
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback } from 'react'
 import {
@@ -9,7 +10,6 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
-import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import {
@@ -331,23 +331,13 @@ export default function AdminSettings() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-muted/50 p-1">
-        {SETTINGS_TABS.map(({ key, label, icon: Icon }) => (
-          <button
-            key={key}
-            onClick={() => setSettingsTab(key)}
-            className={cn(
-              'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-all',
-              settingsTab === key
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            <Icon className="h-3.5 w-3.5" />
-            {label}
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs
+        label="Settings sections"
+        className="flex-wrap overflow-visible"
+        tabs={SETTINGS_TABS}
+        value={settingsTab}
+        onChange={setSettingsTab}
+      />
 
       {settingsTab === 'feature-flags' && (
         <div className="space-y-4">
@@ -450,7 +440,7 @@ export default function AdminSettings() {
                     <div className="text-xs text-muted-foreground mt-1">{new Date(a.created_at).toLocaleDateString()}</div>
                   </div>
                     <Switch checked={a.is_active} onCheckedChange={(v) => handleToggleAnnouncement(a.id, v)} aria-label={`Show announcement: ${a.title}`} />
-                  <Button variant="ghost" size="icon" className="text-destructive" aria-label={`Delete announcement: ${a.title}`} onClick={() => setDeleteAnnId(a.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                  <IconButton label={`Delete announcement: ${a.title}`} variant="ghost" size="icon" className="text-destructive" onClick={() => setDeleteAnnId(a.id)}><Trash2 className="h-3.5 w-3.5" /></IconButton>
                 </CardContent>
               </Card>
             ))

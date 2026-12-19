@@ -5,14 +5,14 @@ import { safeHref, profileLink } from '@/lib/safeHref'
 import { useParams, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import {
-  ArrowLeft, Briefcase, Clock, ExternalLink, GraduationCap,
+  Briefcase, Clock, ExternalLink, GraduationCap,
   Globe, Github, MapPin, MessageSquare, Send, Sparkles, Star, Trophy,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 import { SkeletonCard } from '@/components/ui/skeleton'
 import { GAvatar } from '@/components/ui-kit'
-import { ExpandableText, SkillChips } from '@/components/ds'
+import { ExpandableText, SkillChips, BackButton } from '@/components/ds'
 import { ProfileBadge, ProfileColumns, ProfileHero, ProfilePage, ProfileSection, tidyDescription, yearsLabel } from '@/components/profile/ProfileShell'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -147,9 +147,7 @@ export default function JobSeekerPublic() {
 
   return (
     <ProfilePage>
-      <button onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/')} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Back
-      </button>
+      <BackButton />
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <ProfileHero

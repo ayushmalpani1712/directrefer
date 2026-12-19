@@ -17,7 +17,7 @@ import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
 import { ProgressiveChips } from '@/components/ProgressiveChips'
 import { Button } from '@/components/ui/button'
-import { ExpandableText, StatGrid, StatTile } from '@/components/ds'
+import { ExpandableText, StatGrid, StatTile, IconButton } from '@/components/ds'
 import { EditField, MetaItem, OwnerColumns, ProfileSection, SettingRow, editInputClass, yearsLabel } from '@/components/profile/ProfileShell'
 
 import { Slider } from '@/components/ui/slider'
@@ -479,8 +479,8 @@ export default function ProfessionalProfile() {
                         <>
                           <span className="min-w-0 break-words text-sm">{o}</span>
                           <span className="flex shrink-0 items-center">
-                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-muted-foreground" aria-label={`Rename ${o}`} onClick={() => { setEditingPosition(o); setEditingPositionValue(o) }}><Pencil className="h-3.5 w-3.5" /></Button>
-                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-muted-foreground" aria-label={`Remove ${o}`} onClick={() => setDeleteConfirm({ open: true, type: 'position', value: o })}><X className="h-3.5 w-3.5" /></Button>
+                            <IconButton label={`Rename ${o}`} variant="ghost" size="sm" className="h-8 w-8 p-0 text-muted-foreground" onClick={() => { setEditingPosition(o); setEditingPositionValue(o) }}><Pencil className="h-3.5 w-3.5" /></IconButton>
+                            <IconButton label={`Remove ${o}`} variant="ghost" size="sm" className="h-8 w-8 p-0 text-muted-foreground" onClick={() => setDeleteConfirm({ open: true, type: 'position', value: o })}><X className="h-3.5 w-3.5" /></IconButton>
                           </span>
                         </>
                       )}

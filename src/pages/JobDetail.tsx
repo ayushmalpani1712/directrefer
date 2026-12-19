@@ -1,9 +1,10 @@
+import { BackButton, IconButton } from '@/components/ds'
 import { useEffect, useState } from 'react'
 import { safeHref } from '@/lib/safeHref'
 import { useParams, Link } from 'react-router'
 import { motion } from 'framer-motion'
 import {
-  Briefcase, MapPin, Clock, DollarSign, Building2, ArrowLeft,
+  Briefcase, MapPin, Clock, DollarSign, Building2, 
   Bookmark, BookmarkCheck, Share2, Users, Star, ExternalLink, Copy,
   CalendarClock, AlertTriangle,
 } from 'lucide-react'
@@ -262,10 +263,7 @@ export default function JobDetailPage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-36 pt-6 sm:px-6 lg:px-8 lg:pb-10">
       <div className="flex items-center gap-2">
-        <Link to={role === 'recruiter' ? '/recruiter/jobs' : '/job-seeker/browse-jobs'} aria-label="Back to jobs" className="text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="h-4 w-4" />
-        </Link>
-        <span className="text-xs text-muted-foreground">Back to jobs</span>
+        <BackButton to={role === 'recruiter' ? '/recruiter/jobs' : '/job-seeker/browse-jobs'} label="Back to jobs" />
       </div>
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
@@ -299,18 +297,18 @@ export default function JobDetailPage() {
                 ) : (
                   <Badge variant="outline" className="text-xs capitalize text-muted-foreground">{job.status.replace(/_/g, ' ')}</Badge>
                 )}
-                <Button
+                <IconButton label={bookmarked ? 'Remove from saved jobs' : 'Save job'}
                   variant="outline"
                   size="icon"
-                  aria-label={bookmarked ? 'Remove from saved jobs' : 'Save job'}
+                 
                   onClick={toggleBookmark}
                   disabled={bookmarkLoading}
                 >
                   {bookmarked ? <BookmarkCheck className="h-4 w-4 text-primary fill-primary" /> : <Bookmark className="h-4 w-4" />}
-                </Button>
-                <Button variant="outline" size="icon" aria-label="Share job" onClick={shareNative}>
+                </IconButton>
+                <IconButton label="Share job" variant="outline" size="icon" onClick={shareNative}>
                   {copied ? <Copy className="h-4 w-4 text-primary" /> : <Share2 className="h-4 w-4" />}
-                </Button>
+                </IconButton>
               </div>
             </div>
 

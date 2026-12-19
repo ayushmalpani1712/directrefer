@@ -1,6 +1,6 @@
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { FilterBar } from '@/components/ds'
+import { FilterBar, SegmentedTabs, IconButton } from '@/components/ds'
 import { motion } from 'framer-motion'
 import {
   Ban, CheckCircle2, Trash2, Download, RefreshCw, Pencil, LogOut,
@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
-import { cn } from '@/lib/utils'
 import { GAvatar } from '@/components/ui-kit'
 import { GRADIENTS, RECRUITER_VISIBLE } from '@/data/constants'
 import { toast } from 'sonner'
@@ -295,26 +294,13 @@ export default function AdminUsers() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted/50 p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {ROLE_TABS.map(({ key, label, icon: Icon, role }) => (
-          <button
-            key={key}
-            onClick={() => { setUserRoleFilter(key); setSelectedIds(new Set()) }}
-            className={cn(
-              'flex-1 rounded-md px-4 py-2 text-sm font-medium transition-all',
-              userRoleFilter === key
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            <Icon className="mr-2 inline h-4 w-4" />
-            {label}
-            <Badge variant="outline" className="ml-2 text-xs">
-              {allUsers.filter((u) => !role || u.role === role).length}
-            </Badge>
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs
+        label="Filter users by role"
+        stretch
+        tabs={ROLE_TABS.map(({ key, label, icon, role }) => ({ key, label, icon, count: allUsers.filter((u) => !role || u.role === role).length }))}
+        value={userRoleFilter}
+        onChange={(key) => { setUserRoleFilter(key); setSelectedIds(new Set()) }}
+      />
 
       <FilterBar
         sticky={false}
@@ -499,18 +485,18 @@ export default function AdminUsers() {
                       </>
                     ) : (
                       <>
-                        <Button variant="ghost" size="icon" title="Open master editor" aria-label={`Edit ${u.name}`} onClick={() => openMasterEditor(u.id)}>
+                        <IconButton label={`Edit ${u.name}`} variant="ghost" size="icon" onClick={() => openMasterEditor(u.id)}>
                           <Pencil className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className={u.status === 'suspended' ? 'text-emerald-600' : 'text-rose-600'} aria-label={u.status === 'suspended' ? `Reactivate ${u.name}` : `Suspend ${u.name}`} disabled={working.busy} onClick={() => (u.status === 'suspended' ? working.run(() => handleSuspendAccount(u.id), u.id) : setSuspendUserId(u.id))}>
+                        </IconButton>
+                        <IconButton label={u.status === 'suspended' ? `Reactivate ${u.name}` : `Suspend ${u.name}`} variant="ghost" size="icon" className={u.status === 'suspended' ? 'text-emerald-600' : 'text-rose-600'} disabled={working.busy} onClick={() => (u.status === 'suspended' ? working.run(() => handleSuspendAccount(u.id), u.id) : setSuspendUserId(u.id))}>
                           {u.status === 'suspended' ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Ban className="h-3.5 w-3.5" />}
-                        </Button>
-                        <Button variant="ghost" size="icon" title="Sign out user's sessions" aria-label={`Sign out ${u.name} everywhere`} disabled={working.busy} onClick={() => working.run(() => handleSignOutSessions(u.id), u.id)}>
+                        </IconButton>
+                        <IconButton label={`Sign out ${u.name} everywhere`} variant="ghost" size="icon" disabled={working.busy} onClick={() => working.run(() => handleSignOutSessions(u.id), u.id)}>
                           <LogOut className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="text-destructive" aria-label={`Delete ${u.name}`} onClick={() => setDeleteUserId(u.id)}>
+                        </IconButton>
+                        <IconButton label={`Delete ${u.name}`} variant="ghost" size="icon" className="text-destructive" onClick={() => setDeleteUserId(u.id)}>
                           <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
+                        </IconButton>
                       </>
                     )}
                   </div>

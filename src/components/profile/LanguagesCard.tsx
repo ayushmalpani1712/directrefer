@@ -1,3 +1,4 @@
+import { IconButton } from '@/components/ds'
 import { useState } from 'react'
 import { Languages, Pencil, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -90,16 +91,16 @@ export function LanguagesCard({
                   <option key={l} value={l}>{l}</option>
                 ))}
               </select>
-              <Button
+              <IconButton label={`Remove ${r.name.trim() || `language ${i + 1}`}`}
                 type="button"
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9 shrink-0"
-                aria-label={`Remove ${r.name.trim() || `language ${i + 1}`}`}
+               
                 onClick={() => setRows((prev) => prev.filter((_, j) => j !== i))}
               >
                 <X className="h-4 w-4" />
-              </Button>
+              </IconButton>
             </div>
           ))}
           <Button type="button" variant="outline" size="sm" onClick={() => setRows((prev) => [...prev, { name: '' }])}>

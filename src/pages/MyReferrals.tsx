@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Ban, CheckCircle2, ChevronDown, Clock, Download, FileCheck, MessageSquare, Send, ShieldCheck, Users } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, EmptyState, PageHeader, SkeletonRows, StatGrid, StatTile, StatusBadge, Surface } from '@/components/ds'
+import { Button, EmptyState, PageHeader, SkeletonRows, StatGrid, StatTile, StatusBadge, Surface, SegmentedTabs } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { LinkedInShareButton } from '@/components/LinkedInShareButton'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -85,26 +85,13 @@ export default function MyReferrals() {
         <StatTile label="Referred" value={count((s) => s === 'referral_submitted' || s === 'application_submitted' || s === 'closed')} icon={FileCheck} />
       </StatGrid>
 
-      <div role="tablist" aria-label="Filter referrals" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
-        {TABS.map((t) => {
-          const active = t.key === tab
-          return (
-            <button
-              key={t.key}
-              role="tab"
-              aria-selected={active}
-              onClick={() => setTab(t.key)}
-              className={cn(
-                'focus-ring tap-target relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors',
-                active ? 'border-primary/40 bg-primary/10 text-foreground' : 'border-[hsl(var(--surface-border))] text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {t.label}
-              <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{count(t.match)}</span>
-            </button>
-          )
-        })}
-      </div>
+      <SegmentedTabs
+        label="Filter referrals"
+        variant="pill"
+        tabs={TABS.map((t) => ({ key: t.key, label: t.label, count: count(t.match) }))}
+        value={tab}
+        onChange={setTab}
+      />
 
       {loading ? (
         <Surface><SkeletonRows rows={5} /></Surface>

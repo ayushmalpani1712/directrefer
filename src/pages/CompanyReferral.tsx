@@ -1,6 +1,7 @@
+import { BackButton } from '@/components/ds'
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams, useNavigate } from 'react-router'
-import { ArrowLeft, ArrowRight, ChevronRight, FileText } from 'lucide-react'
+import { Link, useParams } from 'react-router'
+import { ArrowRight, ChevronRight, FileText } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { getCompanyBySlug, getRoleBySlug, getLocationBySlug, COMPANIES, type CompanyData } from '@/data/referral-seo'
 import { applyHead, SITE_NAME } from '@/lib/applyHead'
@@ -95,7 +96,6 @@ function ReferralFooter() {
 
 export default function CompanyReferral() {
   const { company, role, location } = useParams<{ company: string; role?: string; location?: string }>()
-  const navigate = useNavigate()
 
   const companyData = company ? getCompanyBySlug(company) : undefined
   const roleData = role ? getRoleBySlug(role) : undefined
@@ -156,9 +156,7 @@ export default function CompanyReferral() {
     return (
       <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl space-y-8">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft className="h-4 w-4" /> Back to home
-          </Link>
+          <BackButton to="/" label="Back to home" />
           <div className="text-center space-y-4">
             <h1 className="font-display text-3xl font-bold tracking-tight">Company Not Found</h1>
             <p className="text-muted-foreground">The company you're looking for doesn't exist on our platform yet.</p>
@@ -200,9 +198,7 @@ export default function CompanyReferral() {
         </nav>
 
         <div className="mb-12 space-y-6">
-          <button onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/')} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft className="h-4 w-4" /> Back
-          </button>
+          <BackButton />
           <div className="flex items-center gap-4">
             <span className="text-5xl" aria-hidden="true">{companyData.logo}</span>
             <div>

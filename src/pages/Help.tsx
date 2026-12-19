@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import {
-  ArrowLeft, BookOpen, ChevronRight, LifeBuoy, Mail, Search, Send, Zap,
+  BookOpen, ChevronRight, LifeBuoy, Mail, Search, Send, Zap,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
@@ -11,14 +10,13 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { PageHeader } from '@/components/ds'
+import { PageHeader, BackButton } from '@/components/ds'
 import { HELP_FAQS } from '@/data/faqs'
 import { SUPPORT_EMAIL } from '@/config/legal'
 
 const FAQS = HELP_FAQS
 
 export default function Help() {
-  const navigate = useNavigate()
   const [sent, setSent] = useState(false)
   const [searchQ, setSearchQ] = useState('')
   const [subject, setSubject] = useState('')
@@ -30,9 +28,7 @@ export default function Help() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-10 pb-12">
-      <button onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/')} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-        <ArrowLeft className="h-4 w-4" /> Back
-      </button>
+      <BackButton />
       <PageHeader className="mb-0 md:mb-0" title="Help & Support" description="Answers, guides, and a human when you need one" />
 
       {/* Email support — premium card */}

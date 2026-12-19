@@ -1,13 +1,11 @@
-import { ArrowLeft, Mail, Linkedin, Target, Users, Shield, Zap } from 'lucide-react'
-import { Link } from 'react-router'
+import { BackButton } from '@/components/ds'
+import { Mail, Linkedin, Target, Users, Shield, Zap } from 'lucide-react'
 
 export default function About() {
   return (
     <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
       <main className="mx-auto max-w-3xl space-y-10">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="h-4 w-4" /> Back to home
-        </Link>
+        <BackButton to="/" label="Back to home" />
 
         {/* Hero */}
         <div className="space-y-4">

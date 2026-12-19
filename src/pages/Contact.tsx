@@ -1,13 +1,12 @@
-import { ArrowLeft, Mail, Linkedin, MessageSquare, MapPin, Clock } from 'lucide-react'
+import { BackButton } from '@/components/ds'
+import { Mail, Linkedin, MessageSquare, MapPin, Clock } from 'lucide-react'
 import { Link } from 'react-router'
 
 export default function Contact() {
   return (
     <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl space-y-10">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="h-4 w-4" /> Back to home
-        </Link>
+        <BackButton to="/" label="Back to home" />
 
         <div className="space-y-2">
           <h1 className="font-display text-3xl font-bold tracking-tight">Contact Us</h1>

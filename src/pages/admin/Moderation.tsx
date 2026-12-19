@@ -1,3 +1,4 @@
+import { SegmentedTabs } from '@/components/ds'
 import { useState, useEffect, useCallback } from 'react'
 import { Flag, Ban, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -117,24 +118,12 @@ export default function AdminModeration() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/50 p-1">
-        {tabs.map(t => (
-          <button
-            key={t.key}
-            onClick={() => setActiveTab(t.key)}
-            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-all ${
-              activeTab === t.key
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {t.label}
-            <Badge variant="outline" className="ml-1 text-xs">
-              {t.key === 'all' ? reports.length : countByStatus(t.key)}
-            </Badge>
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs
+        label="Filter reports"
+        tabs={tabs.map((t) => ({ ...t, count: t.key === 'all' ? reports.length : countByStatus(t.key) }))}
+        value={activeTab}
+        onChange={setActiveTab}
+      />
 
       {loading ? (
         <div className="space-y-3">
