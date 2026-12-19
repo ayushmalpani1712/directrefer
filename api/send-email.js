@@ -80,6 +80,7 @@ export default async function handler(req, res) {
       recipientName: recipient.full_name?.split(' ')[0] ?? '',
       otherName: other?.full_name ?? '',
       jobTitle: referral.job_title ?? '',
+      jobUrl: referral.job_url ?? '',
       siteUrl,
     });
     const to = testInbox || recipient.email;

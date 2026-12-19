@@ -5,7 +5,7 @@ export function createEmailStore() {
   return {
     async getReferral(id) {
       const { data } = await db.from('referrals')
-        .select('id, requester_id, professional_id, status, pipeline_stage, job_title, created_at')
+        .select('id, requester_id, professional_id, status, pipeline_stage, job_title, job_url, created_at')
         .eq('id', id).maybeSingle();
       return data ?? null;
     },
