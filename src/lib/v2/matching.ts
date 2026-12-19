@@ -203,9 +203,9 @@ export async function findMatchesForJobSeeker(
     .from('profiles_job_seeker')
     .select(SEEKER_MATCH_COLUMNS)
     .eq('user_id', candidateId)
-    .single()) as unknown as { data: SeekerMatchRow | null }
+    .maybeSingle()) as unknown as { data: SeekerMatchRow | null }
 
-  if (!seekerProfile) throw new Error('Job seeker profile not found')
+  if (!seekerProfile) return []
 
   const { data: profileSkills } = await supabase
     .from('profile_skills')
