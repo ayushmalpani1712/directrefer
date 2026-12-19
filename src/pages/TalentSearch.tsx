@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Bookmark, BookmarkCheck, MapPin, MessageSquare, Search, Target, X } from 'lucide-react'
+import { Bookmark, BookmarkCheck, MapPin, MessageSquare, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, EmptyState, FilterBar, NativeSelect, PageHeader, Skeleton, SkillChips, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
+import { MatchScore } from '@/components/MatchScore'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -45,6 +46,7 @@ export default function TalentSearch() {
   const scored = useMemo(() => candidates.map((c) => ({
     ...c,
     matchScore: matchById.get(c.id)?.match_score ?? 0,
+    matchConfidence: matchById.get(c.id)?.confidence,
     matchReasons: matchById.get(c.id)?.match_reasons ?? [],
   })), [candidates, matchById])
   const results = useMemo(() => searchTalent(scored, f, role), [scored, f, role])
@@ -143,11 +145,6 @@ export default function TalentSearch() {
                     <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
                       {c.location && <span className="inline-flex min-w-0 max-w-full items-center gap-1"><MapPin className="size-3 shrink-0" aria-hidden /><span className="truncate">{c.location}</span></span>}
                       <span className={cn('rounded-full px-2 py-0.5', c.source === 'Referral' ? 'bg-primary/10 text-primary' : 'bg-muted')}>{c.source}</span>
-                      {c.matchScore > 0 && (
-                        <span className={cn('inline-flex items-center gap-1 font-medium', c.matchScore >= 70 ? 'text-success' : c.matchScore >= 40 ? 'text-warning' : '')}>
-                          <Target className="size-3" aria-hidden />{c.matchScore}% match
-                        </span>
-                      )}
                     </p>
 
                     {c.matchReasons.length > 0 && (
@@ -157,6 +154,11 @@ export default function TalentSearch() {
                     <SkillChips skills={c.skills} max={4} highlight={mySkills} className="mt-3" />
 
                     <div className="flex-1" />
+                    {c.matchScore > 0 && (
+                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[hsl(var(--surface-border))] pt-3 text-xs text-muted-foreground">
+                        <MatchScore score={c.matchScore} confidence={c.matchConfidence} />
+                      </div>
+                    )}
                     {!self && (
                       <Button
                         variant="secondary"
