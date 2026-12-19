@@ -248,7 +248,7 @@ export default function RecruiterScreening() {
               className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400"
               onClick={() => { setBulkAction('pass'); setBulkDialogOpen(true) }}
             >
-              <CheckCircle2 className="h-3.5 w-3.5" /> Approve
+              <CheckCircle2 className="h-3.5 w-3.5" /> Pass
             </Button>
             <Button
               variant="outline"
@@ -256,7 +256,7 @@ export default function RecruiterScreening() {
               className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400"
               onClick={() => { setBulkAction('fail'); setBulkDialogOpen(true) }}
             >
-              <XCircle className="h-3.5 w-3.5" /> Reject
+              <XCircle className="h-3.5 w-3.5" /> Fail
             </Button>
             <Button variant="ghost" size="sm" aria-label="Clear selection" onClick={() => setSelectedIds(new Set())}>
               <Trash2 className="h-3.5 w-3.5" />
@@ -392,18 +392,18 @@ export default function RecruiterScreening() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {bulkAction === 'pass' ? 'Bulk Approve' : 'Bulk Reject'}
+              {bulkAction === 'pass' ? 'Pass selected' : 'Fail selected'}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {bulkAction === 'pass'
-                ? `Approve ${selectedIds.size} pending screening attempt${selectedIds.size !== 1 ? 's' : ''}? This action cannot be undone.`
-                : `Reject ${selectedIds.size} pending screening attempt${selectedIds.size !== 1 ? 's' : ''}? This action cannot be undone.`}
+                ? `Pass ${selectedIds.size} pending screening attempt${selectedIds.size !== 1 ? 's' : ''}? This action cannot be undone.`
+                : `Fail ${selectedIds.size} pending screening attempt${selectedIds.size !== 1 ? 's' : ''}? This action cannot be undone.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={executeBulkAction}>
-              {bulkAction === 'pass' ? 'Approve All' : 'Reject All'}
+              {bulkAction === 'pass' ? 'Pass all' : 'Fail all'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

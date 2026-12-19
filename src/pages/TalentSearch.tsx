@@ -49,7 +49,7 @@ export default function TalentSearch() {
   })), [candidates, matchById])
   const results = useMemo(() => searchTalent(scored, f, role), [scored, f, role])
   const { visible, more, showMore, remaining } = useProgressive(results, 24, JSON.stringify(f))
-  const sources = isPro ? ['Referral', 'Open to work'] : ['Referral', 'Open to work', 'Open for referrals']
+  const sources = isPro ? ['Referral', 'Open to work'] : ['Referral', 'Open to work', 'Open to referrals']
 
   const contact = async (id: string, name: string) => {
     setBusy(id)

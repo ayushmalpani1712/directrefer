@@ -189,7 +189,7 @@ export function NPSSurveyModal({ open, onOpenChange, userId }: NPSSurveyModalPro
                 onClick={handleSubmit}
                 disabled={score === null || submitting}
               >
-                {submitting ? 'Submitting...' : 'Submit Feedback'}
+                {submitting ? 'Submitting…' : 'Submit Feedback'}
               </Button>
               <Button
                 variant="ghost"

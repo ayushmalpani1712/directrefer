@@ -75,9 +75,9 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
             <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Period (e.g. Jan 2024 - Present)" value={period} onChange={(e) => setPeriod(e.target.value)} />
             <textarea className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary resize-none" rows={2} placeholder="Description" value={desc} onChange={(e) => setDesc(e.target.value)} />
 <div className="flex justify-end"><WritingAssist value={desc} onApply={setDesc} /></div>
-            <div className="flex gap-2">
+            <div className="flex justify-end gap-2">
+              <Button size="sm" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
               <Button size="sm" onClick={handleAdd}>Add</Button>
-              <Button size="sm" variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
             </div>
           </div>
         )}
@@ -89,7 +89,7 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
             </div>
             <p className="mt-3 text-sm text-muted-foreground">No experience added yet.</p>
             <Button variant="link" size="sm" className="mt-1 h-auto p-0 text-xs text-primary" onClick={() => setShowForm(true)}>
-              Add Experience
+              Add experience
             </Button>
           </div>
         )}
@@ -113,9 +113,9 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
                       <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Period (e.g. Jan 2024 - Present)" value={period} onChange={(e) => setPeriod(e.target.value)} />
                       <textarea className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary resize-none" rows={2} placeholder="Description" value={desc} onChange={(e) => setDesc(e.target.value)} />
 <div className="flex justify-end"><WritingAssist value={desc} onApply={setDesc} /></div>
-                      <div className="flex gap-2">
+                      <div className="flex justify-end gap-2">
+                        <Button size="sm" variant="outline" onClick={() => { setEditIndex(null); setTitle(''); setOrg(''); setPeriod(''); setDesc('') }}>Cancel</Button>
                         <Button size="sm" onClick={handleSaveEdit}>Save</Button>
-                        <Button size="sm" variant="ghost" onClick={() => { setEditIndex(null); setTitle(''); setOrg(''); setPeriod(''); setDesc('') }}>Cancel</Button>
                       </div>
                     </div>
                   ) : (
@@ -130,7 +130,7 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
                           }}>
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
-                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-rose-500" aria-label={`Delete ${e.title}`} onClick={() => setDeleteIndex(i)}>
+                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-rose-500" aria-label={`Remove ${e.title}`} onClick={() => setDeleteIndex(i)}>
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
                         </div>
@@ -148,11 +148,11 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
         {deleteIndex !== null && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
             <div className="rounded-xl bg-card border border-border p-6 max-w-sm w-full mx-4 space-y-4">
-              <h4 className="text-sm font-semibold">Delete experience?</h4>
+              <h4 className="text-sm font-semibold">Remove experience?</h4>
               <p className="text-sm text-muted-foreground">This will permanently remove this experience entry.</p>
               <div className="flex gap-2 justify-end">
                 <Button size="sm" variant="ghost" onClick={() => setDeleteIndex(null)}>Cancel</Button>
-                <Button size="sm" className="bg-rose-500 hover:bg-rose-600 text-white" onClick={handleConfirmDelete}>Delete</Button>
+                <Button size="sm" className="bg-rose-500 hover:bg-rose-600 text-white" onClick={handleConfirmDelete}>Remove</Button>
               </div>
             </div>
           </div>

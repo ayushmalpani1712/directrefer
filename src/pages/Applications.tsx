@@ -169,7 +169,7 @@ export default function Applications() {
               icon={FileText}
               title={activeTab === 'all' ? 'No applications yet' : `No ${STATUS_TABS.find((t) => t.key === activeTab)?.label.toLowerCase()} applications`}
               description={activeTab === 'all' ? 'Start applying to jobs to track your applications here.' : 'Try a different filter.'}
-              primaryCtaLabel={activeTab === 'all' ? 'Browse Jobs' : undefined}
+              primaryCtaLabel={activeTab === 'all' ? 'Browse jobs' : undefined}
               primaryCtaHref="/job-seeker/browse-jobs"
             />
           ) : (
@@ -223,7 +223,7 @@ export default function Applications() {
                               className="inline-flex h-10 rounded-lg sm:h-8"
                               asChild
                             >
-                              <Link to={`/job-seeker/screening/${app.job_id}`} onClick={(e) => e.stopPropagation()}><ClipboardList className="mr-1 h-3.5 w-3.5" /> Take Screening</Link>
+                              <Link to={`/job-seeker/screening/${app.job_id}`} onClick={(e) => e.stopPropagation()}><ClipboardList className="mr-1 h-3.5 w-3.5" /> Take screening</Link>
                             </Button>
                           )}
                           {(app.status === 'submitted' || app.status === 'screening') && (

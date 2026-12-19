@@ -678,14 +678,14 @@ export default function Settings() {
             {!hasPasswordLogin ? (
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground">You sign in with Google, so there is no password on this account yet. We can email you a link to set one.</p>
-              <Button variant="outline" onClick={sendSetPasswordLink} disabled={setLinkSending}><KeyRound className="mr-1.5 h-4 w-4" /> {setLinkSending ? 'Sending...' : 'Email me a link'}</Button>
+              <Button variant="outline" onClick={sendSetPasswordLink} disabled={setLinkSending}><KeyRound className="mr-1.5 h-4 w-4" /> {setLinkSending ? 'Sending…' : 'Email me a link'}</Button>
             </CardContent>
             ) : (
             <CardContent className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5"><Label>Current password</Label><Input type="password" placeholder="••••••••" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></div>
               <div className="space-y-1.5"><Label>New password</Label><Input type="password" placeholder="••••••••" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div>
               <div className="space-y-1.5"><Label>Confirm new</Label><Input type="password" placeholder="••••••••" value={confirmNew} onChange={(e) => setConfirmNew(e.target.value)} /></div>
-              <div><Button className="mt-1" onClick={handleUpdatePassword} disabled={passwordLoading}><KeyRound className="mr-1.5 h-4 w-4" /> {passwordLoading ? 'Updating...' : 'Update password'}</Button></div>
+              <div><Button className="mt-1" onClick={handleUpdatePassword} disabled={passwordLoading}><KeyRound className="mr-1.5 h-4 w-4" /> {passwordLoading ? 'Updating…' : 'Update password'}</Button></div>
             </CardContent>
             )}
           </Card>
@@ -708,7 +708,7 @@ export default function Settings() {
               <Button variant="outline" className="border-rose-500/40 text-rose-500 hover:bg-rose-500/10" disabled={deleting} onClick={() => {
                 if (role === 'admin') { toast.error('Admin accounts cannot be self-deleted. Contact another admin.'); return }
                 setDeleteDialogOpen(true)
-              }}>{deleting ? 'Deleting...' : 'Delete account'}</Button>
+              }}>{deleting ? 'Deleting…' : 'Delete account'}</Button>
             </CardContent>
           </Card>
         </TabsContent>

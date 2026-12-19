@@ -145,7 +145,7 @@ export function CompanyTeam({ companyId, currentUserId }: CompanyTeamProps) {
         {isOwner && (
           <Button size="sm" onClick={() => setInviteOpen(true)}>
             <UserPlus className="h-4 w-4" />
-            Invite Member
+            Invite member
           </Button>
         )}
       </div>
@@ -286,7 +286,7 @@ export function CompanyTeam({ companyId, currentUserId }: CompanyTeamProps) {
             <Button variant="outline" onClick={() => setInviteOpen(false)}>Cancel</Button>
             <Button onClick={handleInvite} disabled={inviting}>
               {inviting && <Loader2 className="h-4 w-4 animate-spin" />}
-              Send Invitation
+              Send invitation
             </Button>
           </DialogFooter>
         </DialogContent>

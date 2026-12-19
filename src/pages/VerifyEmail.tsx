@@ -45,7 +45,7 @@ export default function VerifyEmail() {
       }
 
       setVerified(true)
-      toast.success('Email verified! Redirecting...')
+      toast.success('Email verified! Redirecting…')
       setViewingAs('admin')
       const { data: { user: verifyUser } } = await supabase.auth.getUser()
       let redirectRoute: string | null = null

@@ -309,7 +309,7 @@ export default function ProfessionalProfile() {
               <div className="flex flex-wrap items-center gap-2 xl:shrink-0">
                 <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium', open ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground')}>
                   <span className={cn('h-1.5 w-1.5 rounded-full', open ? 'bg-success' : 'bg-muted-foreground/60')} aria-hidden />
-                  {open ? 'Open for referrals' : 'Referrals paused'}
+                  {open ? 'Open to referrals' : 'Referrals paused'}
                 </span>
                 <Button size="sm" variant="outline" onClick={startHeaderEdit}>
                   <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile
@@ -548,7 +548,7 @@ export default function ProfessionalProfile() {
         rail={<>
           <ProfileSection title="Status" icon={showOnFind ? <Eye className="h-4 w-4 text-primary" /> : <EyeOff className="h-4 w-4 text-muted-foreground" />}>
             <div className="divide-y divide-border">
-              <SettingRow id="pro-open-referrals" title="Open for referrals" description="Job seekers can send you referral requests.">
+              <SettingRow id="pro-open-referrals" title="Open to referrals" description="Job seekers can send you referral requests.">
                 <Switch id="pro-open-referrals" checked={open} onCheckedChange={toggleOpen} />
               </SettingRow>
               <SettingRow id="pro-show-find" title="Show in search results" description={showOnFind ? 'Job seekers can find and contact you.' : 'Hidden. New people cannot find you or send you requests.'}>

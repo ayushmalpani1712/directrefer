@@ -357,7 +357,7 @@ export default function AdminUsers() {
       </div>
 
       <div className="text-sm text-muted-foreground">
-        {usersLoading ? 'Loading...' : `Showing ${filteredUsers.length} ${roleLabel}`}
+        {usersLoading ? 'Loading…' : `Showing ${filteredUsers.length} ${roleLabel}`}
       </div>
 
       {filteredUsers.length === 0 ? (
@@ -437,7 +437,7 @@ export default function AdminUsers() {
                           <Switch
                             checked={u.open_for_referrals ?? true}
                             onCheckedChange={() => handleToggleOpenForReferrals(u.id, u.open_for_referrals ?? true)}
-                            aria-label="Open for referrals"
+                            aria-label="Open to referrals"
                           />
                         )}
                       </div>
@@ -562,7 +562,7 @@ export default function AdminUsers() {
         onOpenChange={(o) => { if (!o) setMasterEditorUser(null) }}
         title="Master User Editor"
         description={masterEditorLoading ? 'Loading user data...' : `Editing ${masterEditorUser?.full_name}`}
-        confirmLabel={masterSaving ? 'Saving...' : 'Save Changes'}
+        confirmLabel={masterSaving ? 'Saving…' : 'Save changes'}
         pending={masterSaving}
         variant="default"
         onConfirm={saveMasterEditor}

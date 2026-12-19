@@ -409,7 +409,7 @@ export function SkillsAssessment({
               onClick={() => handleSubmitAnswer()}
               className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-1.5"
             >
-              Submit Answer
+              Submit answer
             </Button>
           )}
           {showFeedback && (

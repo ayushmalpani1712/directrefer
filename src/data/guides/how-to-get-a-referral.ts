@@ -57,7 +57,7 @@ export const howToGetAReferral: Guide = {
           'Someone who shares a college, a previous employer or a community with you.',
           'Anyone at the company who has said they are open to giving referrals.',
         ] },
-        'The fourth group is often underrated. A person who has chosen to be available is far more likely to answer than a perfect match who never reads messages. On DirectRefer, professionals switch on "open for referrals" and set how many they can handle each month, so you are only asking people who have agreed to be asked.',
+        'The fourth group is often underrated. A person who has chosen to be available is far more likely to answer than a perfect match who never reads messages. On DirectRefer, professionals switch on "open to referrals" and set how many they can handle each month, so you are only asking people who have agreed to be asked.',
         'You can start from a company page, such as [Google India](/referral/google-india), [Flipkart](/referral/flipkart) or [Razorpay](/referral/razorpay), or look through the full [company list](/referral).',
       ],
     },

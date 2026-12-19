@@ -402,7 +402,7 @@ export default function AdminSettings() {
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold">{announcements.length} announcements</h3>
             <Button size="sm" onClick={() => setShowNewAnnouncement(!showNewAnnouncement)}>
-              <Plus className="mr-1 h-3.5 w-3.5" />New Announcement
+              <Plus className="mr-1 h-3.5 w-3.5" />New announcement
             </Button>
           </div>
 
@@ -426,8 +426,8 @@ export default function AdminSettings() {
                     <option value="recruiter" disabled={!targetSupported}>Recruiters only</option>
                   </select>
                   {!targetSupported && <span className="text-xs text-muted-foreground">Role targeting needs database migration 62.</span>}
+                  <Button variant="outline" size="sm" className="ml-auto" onClick={() => setShowNewAnnouncement(false)}>Cancel</Button>
                   <Button size="sm" loading={working.busyKey === 'publish'} onClick={() => working.run(handleCreateAnnouncement, 'publish')}><Send className="mr-1 h-3.5 w-3.5" />Publish</Button>
-                  <Button variant="ghost" size="sm" onClick={() => setShowNewAnnouncement(false)}>Cancel</Button>
                 </div>
               </CardContent>
             </Card>
@@ -536,9 +536,9 @@ export default function AdminSettings() {
                     <TrustBadge tier={overrideTier} score={overrideScore} showScore />
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button size="sm" loading={working.busyKey === 'override'} onClick={() => working.run(() => handleOverrideTrustScore(overrideUserId), 'override')}>Save Override</Button>
-                  <Button variant="ghost" size="sm" onClick={() => setOverrideUserId(null)}>Cancel</Button>
+                <div className="flex items-center justify-end gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setOverrideUserId(null)}>Cancel</Button>
+                  <Button size="sm" loading={working.busyKey === 'override'} onClick={() => working.run(() => handleOverrideTrustScore(overrideUserId), 'override')}>Save override</Button>
                 </div>
               </CardContent>
             </Card>
@@ -569,7 +569,7 @@ export default function AdminSettings() {
                       size="sm"
                       onClick={() => setApplyingTemplate(template.id)}
                     >
-                      Use Template
+                      Use template
                     </Button>
                   </div>
                 ))}
@@ -597,9 +597,9 @@ export default function AdminSettings() {
                     ))}
                   </select>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button size="sm" loading={working.busyKey === 'template'} onClick={() => working.run(() => handleApplyTemplate(applyingTemplate), 'template')}>Apply Template</Button>
-                  <Button variant="ghost" size="sm" onClick={() => { setApplyingTemplate(null); setTemplateJobId('') }}>Cancel</Button>
+                <div className="flex items-center justify-end gap-2">
+                  <Button variant="outline" size="sm" onClick={() => { setApplyingTemplate(null); setTemplateJobId('') }}>Cancel</Button>
+                  <Button size="sm" loading={working.busyKey === 'template'} onClick={() => working.run(() => handleApplyTemplate(applyingTemplate), 'template')}>Apply template</Button>
                 </div>
               </CardContent>
             </Card>
@@ -637,7 +637,7 @@ export default function AdminSettings() {
             <CardContent>
               <p className="mb-4 text-sm text-muted-foreground">Monitor user consent status and data retention compliance.</p>
               {gdprLoading ? (
-                <p className="text-sm text-muted-foreground">Loading...</p>
+                <p className="text-sm text-muted-foreground">Loading…</p>
               ) : (
                 <div className="space-y-6">
                   <div>
@@ -654,10 +654,10 @@ export default function AdminSettings() {
                             </div>
                             <div className="flex items-center gap-2">
                               <Button variant="ghost" size="sm" loading={working.busyKey === `export:${u.id}`} disabled={working.busy} onClick={() => working.run(() => handleExportUserData(u.id, u.email), `export:${u.id}`)}>
-                                Export Data
+                                Export data
                               </Button>
                               <Button variant="ghost" size="sm" className="text-destructive" loading={working.busyKey === `delete:${u.id}`} disabled={working.busy} onClick={() => working.run(() => handleRequestDeletion(u.id), `delete:${u.id}`)}>
-                                Request Deletion
+                                Request deletion
                               </Button>
                             </div>
                           </div>
@@ -683,7 +683,7 @@ export default function AdminSettings() {
                             </div>
                             <div className="flex items-center gap-2">
                               <Button variant="ghost" size="sm" loading={working.busyKey === `export:${u.id}`} disabled={working.busy} onClick={() => working.run(() => handleExportUserData(u.id, u.email), `export:${u.id}`)}>
-                                Export Data
+                                Export data
                               </Button>
                             </div>
                           </div>

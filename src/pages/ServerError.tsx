@@ -43,12 +43,12 @@ export default function ServerError() {
             onClick={() => window.location.reload()}
           >
             <RotateCcw className="mr-1.5 size-4" />
-            Try Again
+            Try again
           </Button>
           <Button variant="outline" asChild>
             <Link to="/">
               <Home className="mr-1.5 size-4" />
-              Go Home
+              Go home
             </Link>
           </Button>
         </div>

@@ -129,7 +129,7 @@ export default function RecruiterPublic() {
               const convId = await startConversation(recruiter?.user.id ?? '')
               if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
             })}>
-              <Send className="mr-1.5 h-4 w-4" /> Contact Recruiter
+              <Send className="mr-1.5 h-4 w-4" /> Contact recruiter
             </Button>
             <ReportDialog targetUserId={recruiter?.user.id ?? ''} targetUserName={c.company_name} />
           </>}
@@ -161,7 +161,7 @@ export default function RecruiterPublic() {
                     <div className="mt-0.5 text-xs text-muted-foreground">{[j.location, j.type, j.salary].filter(Boolean).join(' · ')}</div>
                   </div>
                   <Button size="sm" variant="outline" className="text-xs" asChild>
-                    <Link to={`/job-seeker/request-referral/${recruiter?.user.id}`}><Send className="mr-1 h-3 w-3" /> Get Referral</Link>
+                    <Link to={`/job-seeker/request-referral/${recruiter?.user.id}`}><Send className="mr-1 h-3 w-3" /> Get referral</Link>
                   </Button>
                 </div>
               ))}

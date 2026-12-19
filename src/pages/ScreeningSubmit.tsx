@@ -194,7 +194,7 @@ export default function ScreeningSubmit() {
           You have already passed the screening for this position. You can proceed to request a referral.
         </p>
         <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
-          <Link to="/job-seeker/browse-jobs">Browse Jobs</Link>
+          <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
     )
@@ -267,7 +267,7 @@ export default function ScreeningSubmit() {
         </motion.div>
 
         <Button variant="outline" className="w-full" asChild>
-          <Link to="/job-seeker/browse-jobs">Browse Jobs</Link>
+          <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
     )
@@ -519,7 +519,7 @@ export default function ScreeningSubmit() {
                 disabled={!allAnswered || submitting}
                 className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-2"
               >
-                {submitting ? 'Submitting...' : <><Send className="h-4 w-4" /> Submit Screening</>}
+                {submitting ? 'Submitting…' : <><Send className="h-4 w-4" /> Submit Screening</>}
               </Button>
             </CardContent>
           </Card>

@@ -40,9 +40,9 @@ export class ProfilePage {
 
     // Toggle selectors — match the div wrapper containing the Switch + label text
     this.openToWorkToggle = page.locator('div[role="presentation"]').filter({ hasText: /open to work/i }).locator('button[role="switch"]');
-    this.openForReferralsToggle = page.locator('div[role="presentation"]').filter({ hasText: /open for referrals/i }).locator('button[role="switch"]');
+    this.openForReferralsToggle = page.locator('div[role="presentation"]').filter({ hasText: /open to referrals/i }).locator('button[role="switch"]');
     this.openToWorkLabel = page.locator('div[role="presentation"]').filter({ hasText: /open to work/i });
-    this.openForReferralsLabel = page.locator('div[role="presentation"]').filter({ hasText: /open for referrals/i });
+    this.openForReferralsLabel = page.locator('div[role="presentation"]').filter({ hasText: /open to referrals/i });
 
     this.editButton = page.getByRole('button', { name: /edit profile/i });
     this.saveButton = page.getByRole('button', { name: /^save$/i });
@@ -116,7 +116,7 @@ export class ProfilePage {
     }
   }
 
-  /** Toggle the "Open for referrals" switch to a specific state. */
+  /** Toggle the "Open to referrals" switch to a specific state. */
   async setOpenForReferrals(targetState: boolean) {
     const isOn = await this.isOpenForReferralsOn();
     if (isOn !== targetState) {

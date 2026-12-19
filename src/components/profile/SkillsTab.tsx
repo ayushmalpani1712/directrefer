@@ -60,7 +60,7 @@ export function SkillsTab({ skills, onAdd, onRemove }: SkillsTabProps) {
             </div>
             <p className="mt-3 text-sm text-muted-foreground">No skills added yet.</p>
             <Button variant="link" size="sm" className="mt-1 h-auto p-0 text-xs text-primary" onClick={() => setShowInput(true)}>
-              Add Skill
+              Add skill
             </Button>
           </div>
         )}

@@ -244,7 +244,7 @@ export default function ProfessionalPublic() {
               asChild={canTakeRequest(pro)}
             >
               {canTakeRequest(pro)
-                ? <Link to={`/job-seeker/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" /> Request Referral</Link>
+                ? <Link to={`/job-seeker/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" /> Request referral</Link>
                 : <span>At capacity</span>}
             </Button>
             <Button variant="outline" loading={messaging.busy} onClick={() => messaging.run(async () => {

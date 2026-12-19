@@ -596,14 +596,14 @@ export default function StudentProfile() {
                   <div className="flex flex-wrap gap-2">
                     {s.resumeFile.url && <Button variant="outline" size="sm" onClick={() => setShowResumePreview(true)}>Preview</Button>}
                     <Button variant="outline" size="sm" onClick={handleDownloadResume}><Download className="mr-1.5 h-3.5 w-3.5" /> Download</Button>
-                    <Button variant="ghost" size="sm" disabled={resumeUploading} onClick={() => resumeInputRef.current?.click()}>{resumeUploading ? 'Uploading...' : 'Replace'}</Button>
+                    <Button variant="ghost" size="sm" disabled={resumeUploading} onClick={() => resumeInputRef.current?.click()}>{resumeUploading ? 'Uploading…' : 'Replace'}</Button>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-3">
                   <p className="text-sm text-muted-foreground">Upload a PDF so professionals can read it before they refer you. Max 10 MB.</p>
                   <Button size="sm" disabled={resumeUploading} onClick={() => resumeInputRef.current?.click()}>
-                    <Upload className="mr-1.5 h-3.5 w-3.5" /> {resumeUploading ? 'Uploading...' : 'Upload resume'}
+                    <Upload className="mr-1.5 h-3.5 w-3.5" /> {resumeUploading ? 'Uploading…' : 'Upload resume'}
                   </Button>
                 </div>
               )}

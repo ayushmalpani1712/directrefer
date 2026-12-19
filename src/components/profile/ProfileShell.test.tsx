@@ -48,8 +48,8 @@ describe('OwnerColumns', () => {
 
 describe('SettingRow', () => {
   it('ties the switch label to its description', () => {
-    render(<SettingRow id="open" title="Open for referrals" description="Job seekers can request you"><input type="checkbox" id="open" /></SettingRow>)
-    expect(screen.getByText('Open for referrals').closest('label')).toHaveAttribute('for', 'open')
+    render(<SettingRow id="open" title="Open to referrals" description="Job seekers can request you"><input type="checkbox" id="open" /></SettingRow>)
+    expect(screen.getByText('Open to referrals').closest('label')).toHaveAttribute('for', 'open')
     expect(screen.getByText('Job seekers can request you')).toBeInTheDocument()
   })
 })

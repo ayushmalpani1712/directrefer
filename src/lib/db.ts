@@ -1143,7 +1143,7 @@ export async function fetchCandidates(_userId?: string): Promise<
           company: pro.company_name ?? '',
           stage: 'Open',
           rating: 0,
-          source: 'Open for referrals',
+          source: 'Open to referrals',
           gradient: GRADIENTS[(referralCandidates.length + openToWorkCandidates.length + idx) % GRADIENTS.length],
           skills: normalizeSkills(pro.skills),
           location: buildLocation(u.city, u.state, u.country),

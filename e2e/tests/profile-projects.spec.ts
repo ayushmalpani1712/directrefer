@@ -87,7 +87,7 @@ test.describe('Profile projects CRUD persistence (BUG-005)', () => {
     const panel = page.locator('[role="tabpanel"]:visible');
 
     // ── ADD ───────────────────────────────────────────────
-    await panel.getByRole('button', { name: 'Add Project' }).click();
+    await panel.getByRole('button', { name: 'Add project' }).click();
     await panel.getByPlaceholder('Project name *').fill(PROBE);
     await panel.getByPlaceholder('Description').last().fill('BUG-005 regression probe');
     await panel.getByPlaceholder('Tags (comma-separated)').fill('qa, regression');
@@ -125,7 +125,7 @@ test.describe('Profile projects CRUD persistence (BUG-005)', () => {
     const row = panel.locator('button:has(svg.lucide-trash-2)').first();
     if (await row.isVisible().catch(() => false)) {
       await row.click();
-      await page.locator('div.fixed').getByRole('button', { name: 'Delete', exact: true }).click();
+      await page.locator('div.fixed').getByRole('button', { name: 'Remove', exact: true }).click();
       await pollProjects(uid, (p) => !p.some((x) => x.name === PROBE_V2));
     }
     expect((await readProjects(uid)).map((x) => x.name).sort()).toEqual(baseline.map((x) => x.name).sort());

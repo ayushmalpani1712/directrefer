@@ -30,7 +30,7 @@ export const howToBeAGoodProfessional: Guide = {
       heading: 'Set a capacity you can keep',
       blocks: [
         'It is better to help two people properly than to accept ten and disappoint eight. Decide how many referrals you can handle in a month, including the messages around them, and set that number on your profile. On DirectRefer, you choose a monthly limit and can switch off new requests whenever you need a break.',
-        'If you are going on leave or have a busy quarter ahead, turn off "open for referrals" before requests begin to pile up. Candidates can have only five active requests at a time, so one that sits unanswered with you is a slot they cannot use elsewhere. Pending requests close after 14 days, but an early answer is kinder.',
+        'If you are going on leave or have a busy quarter ahead, turn off "open to referrals" before requests begin to pile up. Candidates can have only five active requests at a time, so one that sits unanswered with you is a slot they cannot use elsewhere. Pending requests close after 14 days, but an early answer is kinder.',
       ],
     },
     {

@@ -191,12 +191,12 @@ export default function JobAlerts() {
                   <Input id="alert-type" placeholder="e.g. Full-time" value={type} onChange={(e) => setType(e.target.value)} className="h-11 md:h-10" />
                 </div>
               </div>
-              <div className="flex gap-2">
-                <Button onClick={handleSave} disabled={loading} className="flex-1 md:flex-none">
-                  <Bell className="mr-1.5 h-4 w-4" /> Save Alert
-                </Button>
+              <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={() => { setShowForm(false); setTitle(''); setLocation(''); setType('') }}>
                   Cancel
+                </Button>
+                <Button onClick={handleSave} disabled={loading} className="flex-1 md:flex-none">
+                  <Bell className="mr-1.5 h-4 w-4" /> Save alert
                 </Button>
               </div>
             </CardContent>

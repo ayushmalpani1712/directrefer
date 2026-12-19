@@ -235,7 +235,7 @@ export default function RecruiterProfile() {
         aboutBefore.current = null
         setEditingCard(null)
       }}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
-      <Button size="sm" disabled={saving} onClick={onSave}><Check className="mr-1 h-3.5 w-3.5" /> {saving ? 'Saving...' : 'Save'}</Button>
+      <Button size="sm" disabled={saving} onClick={onSave}><Check className="mr-1 h-3.5 w-3.5" /> {saving ? 'Saving…' : 'Save'}</Button>
     </div>
   )
 
@@ -293,7 +293,7 @@ export default function RecruiterProfile() {
               </div>
               <div className="mt-4 flex justify-end gap-2">
                 <Button variant="outline" size="sm" onClick={cancelEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
-                <Button size="sm" disabled={savingHeader} onClick={saveHeader}><Check className="mr-1.5 h-3.5 w-3.5" /> {savingHeader ? 'Saving...' : 'Save'}</Button>
+                <Button size="sm" disabled={savingHeader} onClick={saveHeader}><Check className="mr-1.5 h-3.5 w-3.5" /> {savingHeader ? 'Saving…' : 'Save'}</Button>
               </div>
             </div>
           )}

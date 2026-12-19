@@ -659,7 +659,7 @@ export default function RequestReferral() {
                      <p className="mt-1 text-xs text-muted-foreground">Help others get referred — build your professional reputation and help your community. Verified employees get priority visibility.</p>
                    </div>
                    <Button variant="outline" className="shrink-0" asChild>
-                     <Link to="/login?role=professional">Become a Professional</Link>
+                     <Link to="/login?role=professional">Become a professional</Link>
                    </Button>
                  </CardContent>
                </Card>

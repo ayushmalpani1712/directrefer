@@ -46,7 +46,7 @@ export default function Contact() {
             <h3 className="font-semibold text-foreground">In-App Support</h3>
             <p className="text-sm text-muted-foreground">Already have an account? Use the help section inside the app for faster response.</p>
             <Link to="/help" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-              Visit Help Center
+              Visit help center
             </Link>
           </div>
 

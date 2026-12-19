@@ -320,10 +320,10 @@ export default function ScreeningQueue() {
         <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2">
           <span className="text-xs text-muted-foreground">{selectedIds.size} selected</span>
           <Button variant="outline" size="sm" className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400" onClick={() => { setBulkAction('pass'); setBulkDialogOpen(true) }}>
-            <CheckCircle2 className="h-3.5 w-3.5" /> Approve
+            <CheckCircle2 className="h-3.5 w-3.5" /> Pass
           </Button>
           <Button variant="outline" size="sm" className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400" onClick={() => { setBulkAction('fail'); setBulkDialogOpen(true) }}>
-            <XCircle className="h-3.5 w-3.5" /> Reject
+            <XCircle className="h-3.5 w-3.5" /> Fail
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())}>Clear</Button>
         </div>
@@ -433,16 +433,16 @@ export default function ScreeningQueue() {
       <AlertDialog open={bulkDialogOpen} onOpenChange={setBulkDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{bulkAction === 'pass' ? 'Bulk Approve' : 'Bulk Reject'}</AlertDialogTitle>
+            <AlertDialogTitle>{bulkAction === 'pass' ? 'Pass selected' : 'Fail selected'}</AlertDialogTitle>
             <AlertDialogDescription>
               {bulkAction === 'pass'
-                ? `Approve ${selectedIds.size} pending screening attempt${selectedIds.size !== 1 ? 's' : ''}? This action cannot be undone.`
-                : `Reject ${selectedIds.size} pending screening attempt${selectedIds.size !== 1 ? 's' : ''}? This action cannot be undone.`}
+                ? `Pass ${selectedIds.size} pending screening attempt${selectedIds.size !== 1 ? 's' : ''}? This action cannot be undone.`
+                : `Fail ${selectedIds.size} pending screening attempt${selectedIds.size !== 1 ? 's' : ''}? This action cannot be undone.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={executeBulkAction}>{bulkAction === 'pass' ? 'Approve All' : 'Reject All'}</AlertDialogAction>
+            <AlertDialogAction onClick={executeBulkAction}>{bulkAction === 'pass' ? 'Pass all' : 'Fail all'}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

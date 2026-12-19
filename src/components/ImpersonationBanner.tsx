@@ -37,7 +37,7 @@ export function ImpersonationBanner({ onStop }: ImpersonationBannerProps) {
         onClick={handleStop}
       >
         <X className="mr-1 h-3 w-3" />
-        Stop Impersonation
+        Stop impersonation
       </Button>
     </div>
   )

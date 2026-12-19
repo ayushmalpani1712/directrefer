@@ -385,7 +385,7 @@ export function VideoUpload({
           <CardContent className="p-5 space-y-3">
             <div className="flex items-center gap-2">
               <Upload className="h-4 w-4 text-primary animate-pulse" />
-              <span className="text-sm font-medium">Uploading...</span>
+              <span className="text-sm font-medium">Uploading…</span>
             </div>
             <Progress value={uploadProgress} className="h-2" />
             <p className="text-xs text-muted-foreground">{uploadProgress}% complete</p>

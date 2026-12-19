@@ -153,7 +153,7 @@ export function UserMenuList({ onAction }: { onAction?: () => void }) {
         className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-muted-foreground transition-colors active:bg-muted hover:bg-muted"
       >
         <LogOut className="h-[18px] w-[18px] shrink-0" />
-        <span>Log out</span>
+        <span>Sign out</span>
       </button>
     </div>
   )

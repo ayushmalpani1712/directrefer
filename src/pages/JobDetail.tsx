@@ -234,11 +234,11 @@ export default function JobDetailPage() {
     <>
       {applied ? (
         <Button className="w-full" disabled variant="outline">
-          Application Submitted
+          Application submitted
         </Button>
       ) : job.expires_at && new Date(job.expires_at) < new Date() ? (
         <Button className="w-full" disabled>
-          Applications Closed
+          Applications closed
         </Button>
       ) : (
         <Button
@@ -250,7 +250,7 @@ export default function JobDetailPage() {
         </Button>
       )}
       <Button variant="outline" className="w-full" asChild>
-        <Link to={`/job-seeker/request-referral?role=${encodeURIComponent(job.title)}`}>Request Referral</Link>
+        <Link to={`/job-seeker/request-referral?role=${encodeURIComponent(job.title)}`}>Request referral</Link>
       </Button>
     </>
   ) : role === 'professional' ? (
@@ -451,7 +451,7 @@ export default function JobDetailPage() {
                 {primaryActions && <div className="hidden space-y-3 lg:block">{primaryActions}</div>}
                 {role === 'student' && (
                   <Button variant="outline" className="w-full" asChild>
-                    <Link to="/job-seeker/professionals">Find a Professional</Link>
+                    <Link to="/job-seeker/professionals">Find a professional</Link>
                   </Button>
                 )}
                 {safeHref(job.application_url) && (

@@ -185,10 +185,10 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
               <span className="text-xs font-medium text-primary">{selectedAppIds.size} selected</span>
               <div className="ml-auto flex flex-wrap gap-1.5">
                 <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7" onClick={() => setBulkConfirmAction('shortlist')}>
-                  <CheckSquare className="mr-1 h-3 w-3" /> Shortlist All
+                  <CheckSquare className="mr-1 h-3 w-3" /> Shortlist all
                 </Button>
                 <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7 text-rose-600 border-rose-500/30" onClick={() => setBulkConfirmAction('reject')}>
-                  <Trash2 className="mr-1 h-3 w-3" /> Reject All
+                  <Trash2 className="mr-1 h-3 w-3" /> Reject all
                 </Button>
                 <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7" onClick={() => setBulkConfirmAction('export')}>
                   <FileText className="mr-1 h-3 w-3" /> Export
@@ -259,7 +259,7 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
         onOpenChange={(open) => { if (!open) setBulkConfirmAction(null) }}
         title={bulkConfirmAction === 'shortlist' ? 'Shortlist selected applications' : 'Reject selected applications'}
         description={`This will ${bulkConfirmAction === 'shortlist' ? 'shortlist' : 'reject'} ${selectedAppIds.size} application${selectedAppIds.size > 1 ? 's' : ''}. ${bulkConfirmAction === 'reject' ? 'This action cannot be undone.' : ''}`}
-        confirmLabel={bulkConfirmAction === 'shortlist' ? 'Shortlist All' : 'Reject All'}
+        confirmLabel={bulkConfirmAction === 'shortlist' ? 'Shortlist all' : 'Reject all'}
         onConfirm={handleBulkAction}
       />
     </div>
@@ -490,7 +490,7 @@ function RecruiterJobsManager() {
         <div className="relative flex gap-2" ref={templateMenuRef}>
           <div className="relative flex-1 sm:flex-none">
             <Button variant="outline" className="w-full sm:w-auto" onClick={() => setShowTemplateMenu(!showTemplateMenu)}>
-              <FileText className="mr-1.5 h-4 w-4" /> Use Template
+              <FileText className="mr-1.5 h-4 w-4" /> Use template
             </Button>
             {showTemplateMenu && (
               <div className="absolute left-0 top-full z-50 mt-1 w-64 rounded-xl sm:left-auto sm:right-0 border border-border bg-background p-1.5 shadow-lg">

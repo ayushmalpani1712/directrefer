@@ -358,7 +358,7 @@ export function VideoPlayer({
                 disabled={!noteText.trim()}
                 className="w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 text-xs"
               >
-                Add Note
+                Add note
               </Button>
             </div>
           </motion.div>

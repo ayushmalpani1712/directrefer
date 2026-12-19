@@ -138,7 +138,7 @@ export default function ScreeningResults() {
           You haven&apos;t completed the screening for this position yet.
         </p>
         <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
-          <Link to="/job-seeker/browse-jobs">Browse Jobs</Link>
+          <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
     )
@@ -302,7 +302,7 @@ export default function ScreeningResults() {
           <>
             {canRetake ? (
               <Button className="flex-1 w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-2" asChild>
-                <Link to={`/job-seeker/screening/${jobId}`}><RotateCcw className="h-4 w-4" /> Retake Screening</Link>
+                <Link to={`/job-seeker/screening/${jobId}`}><RotateCcw className="h-4 w-4" /> Retake screening</Link>
               </Button>
             ) : (
               <div className="flex-1">
@@ -312,7 +312,7 @@ export default function ScreeningResults() {
               </div>
             )}
             <Button variant="outline" className="flex-1 w-full" asChild>
-              <Link to="/job-seeker/browse-jobs">Browse Jobs</Link>
+              <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
             </Button>
           </>
         )}

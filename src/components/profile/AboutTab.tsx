@@ -29,7 +29,7 @@ export function AboutTab({ student: s, onEdit }: AboutTabProps) {
               </div>
               <p className="mt-3 text-sm text-muted-foreground">No bio added yet.</p>
               <Button variant="link" size="sm" className="mt-1 h-auto p-0 text-xs text-primary" onClick={onEdit}>
-                Add Bio
+                Add bio
               </Button>
             </div>
           )}

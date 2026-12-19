@@ -264,7 +264,7 @@ export function ReportDialog({ targetUserId, targetUserName }: { targetUserId: s
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
           <Button className="bg-rose-500 hover:bg-rose-600" onClick={handleSubmit} disabled={loading || !reason}>
-            {loading ? 'Submitting...' : 'Submit report'}
+            {loading ? 'Submitting…' : 'Submit report'}
           </Button>
         </DialogFooter>
       </DialogContent>

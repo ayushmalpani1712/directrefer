@@ -19,6 +19,6 @@ export const HELP_FAQS: Faq[] = [
   { q: 'Does a referral guarantee an interview or a job?', a: 'No. A referral means that an employee has put your application forward. The company still decides who to interview and hire.' },
   { q: 'Can I message a professional before requesting?', a: 'Start with a referral request and add your context in the note. If the professional wants to know more, they can message you about it.' },
   { q: 'Who can see my contact details and resume?', a: 'Your email and phone number stay hidden until a professional accepts your request. Your resume is stored privately and goes to the professionals you send a request to.' },
-  { q: 'As a professional, how do I control request volume?', a: 'Set a monthly capacity in your profile, or switch off "open for referrals" whenever you need a break. Your monthly count starts again on the 1st of each month.' },
+  { q: 'As a professional, how do I control request volume?', a: 'Set a monthly capacity in your profile, or switch off "open to referrals" whenever you need a break. Your monthly count starts again on the 1st of each month.' },
   { q: 'How do I delete my account?', a: 'Open Settings and choose to delete your account. Your profile is removed, and the files you uploaded, including any ID card, are deleted from our storage.' },
 ]
