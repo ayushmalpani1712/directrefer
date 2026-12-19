@@ -525,7 +525,7 @@ function RecruiterJobsManager() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1 sm:max-w-sm">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search jobs…" className="h-11 pl-9 md:h-10" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search jobs…" aria-label="Search jobs" className="h-11 pl-9 md:h-10" />
             </div>
             {selectedJobIds.size > 0 && (
               <div className="flex items-center gap-2">

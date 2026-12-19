@@ -35,7 +35,7 @@ export default function About() {
             <div className="rounded-xl border border-border p-4 space-y-2">
               <Shield className="h-5 w-5 text-primary" />
               <h3 className="font-medium text-foreground">Trust & Verification</h3>
-              <p className="text-sm text-muted-foreground">Professionals can verify their employer by work email or ID review. The verified badge appears only after they do.</p>
+              <p className="text-sm text-muted-foreground">Professionals can verify their employer with a code sent to their work email. The verified badge appears only after they do.</p>
             </div>
             <div className="rounded-xl border border-border p-4 space-y-2">
               <Users className="h-5 w-5 text-primary" />

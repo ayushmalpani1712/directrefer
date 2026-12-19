@@ -102,7 +102,7 @@ export const howToBeAGoodProfessional: Guide = {
           'What you want to see in a request, such as "job ID, resume and one project".',
           'What you cannot help with, such as internships or roles in other countries.',
         ] },
-        'Verify your employer with your work email or a company ID card, so candidates can see that you really work there. On DirectRefer, the verified badge appears only after that check.',
+        'Verify your employer with your work email, so candidates can see that you really work there. On DirectRefer, the verified badge appears only after that check.',
       ],
     },
     {

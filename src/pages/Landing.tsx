@@ -279,7 +279,7 @@ export default function Landing() {
               Free for job seekers. No spam. Request limits protect every professional.
             </p>
             <div className="hero-anim-4 mt-5">
-              <Link to="/referral-jobs" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline hover:underline-offset-4 transition-all">
+              <Link to="/referral-jobs" className="-my-1.5 inline-flex items-center gap-1.5 py-1.5 text-xs font-medium text-primary hover:underline hover:underline-offset-4 transition-all">
                 <Briefcase className="h-3.5 w-3.5" /> Browse referral jobs and companies
                 <ArrowRight className="h-3 w-3" />
               </Link>
@@ -353,7 +353,7 @@ export default function Landing() {
             </FadeIn>
             <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
               {[
-                { icon: ShieldCheck, title: 'Verified professionals', desc: 'Professionals verify their employment through work email or ID review before earning a verified badge.' },
+                { icon: ShieldCheck, title: 'Verified professionals', desc: 'Professionals verify their employer with a code sent to their work email before earning a verified badge.' },
                 { icon: Users, title: 'Request limits', desc: 'Candidates can hold up to 5 active requests \u2014 no spam, no unlimited messages.' },
                 { icon: Send, title: 'Private contacts', desc: 'Contact details are hidden until a request is accepted. No cold outreach to inboxes.' },
                 { icon: FileText, title: 'Honest outcomes', desc: 'A referral is an opportunity, not a guarantee. No fabricated jobs, users, or success stories.' },
@@ -380,7 +380,7 @@ export default function Landing() {
             <div className="mt-12 grid gap-5 sm:grid-cols-3 items-stretch">
               {[
                 { icon: Search, title: "You don\u2019t know who refers", problem: 'Finding someone who can actually refer you at a specific company means scrolling through endless profiles.', solution: "DirectRefer shows you exactly who\u2019s verified, available, and accepting referral requests \u2014 filtered by company and role." },
-                { icon: ShieldOff, title: 'No verification layer', problem: 'Anyone can claim to work anywhere on LinkedIn. You can\u2019t tell real insiders from people who just updated their headline.', solution: 'Professionals can verify their employer by work email or ID review. The verified badge appears only after they do.' },
+                { icon: ShieldOff, title: 'No verification layer', problem: 'Anyone can claim to work anywhere on LinkedIn. You can\u2019t tell real insiders from people who just updated their headline.', solution: 'Professionals can verify their employer with a code sent to their work email. The verified badge appears only after they do.' },
                 { icon: Send, title: 'Cold DMs get ignored', problem: 'Cold messages are easy to miss, and most referral asks never get a reply.', solution: "DirectRefer requests are structured, professional, and include your resume + note. Professionals have capacity limits \u2014 so they actually read them." },
               ].map((item, i) => (
                 <FadeIn key={item.title} delay={i * 0.1}>
@@ -503,29 +503,29 @@ export default function Landing() {
             </div>
             <div className="flex flex-col items-center gap-2.5 sm:items-start">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">Product</p>
-              <Link to="/job-seeker/professionals" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Browse Professionals</Link>
-              <Link to="/referral-jobs" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Referral Jobs</Link>
-              <Link to="/guides" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Guides</Link>
+              <Link to="/job-seeker/professionals" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Browse Professionals</Link>
+              <Link to="/referral-jobs" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Referral Jobs</Link>
+              <Link to="/guides" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Guides</Link>
             </div>
             <div className="flex flex-col items-center gap-2.5 sm:items-start">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">Company</p>
-              <Link to="/about" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">About Us</Link>
-              <Link to="/contact" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Contact</Link>
+              <Link to="/about" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">About Us</Link>
+              <Link to="/contact" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
             </div>
             <div className="flex flex-col items-center gap-2.5 sm:items-start">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">Support</p>
-              <Link to="/help" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Help Center</Link>
-              <Link to="/contact" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Contact Us</Link>
+              <Link to="/help" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Help Center</Link>
+              <Link to="/contact" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Contact Us</Link>
               {user ? (
-                <Link to="/dashboard" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Dashboard</Link>
+                <Link to="/dashboard" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Dashboard</Link>
               ) : (
-                <Link to="/login" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Sign in</Link>
+                <Link to="/login" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Sign in</Link>
               )}
               <div className="mt-1 flex flex-col items-center gap-1.5 sm:items-start">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">Legal</p>
-                <Link to="/privacy" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Privacy Policy</Link>
-                <Link to="/terms" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Terms of Service</Link>
-                <Link to="/cookies" className="text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5">Cookie Policy</Link>
+                <Link to="/privacy" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
+                <Link to="/terms" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Terms of Service</Link>
+                <Link to="/cookies" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Cookie Policy</Link>
               </div>
             </div>
           </div>

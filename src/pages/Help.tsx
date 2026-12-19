@@ -61,7 +61,7 @@ export default function Help() {
         <h3 className="mb-3 flex items-center gap-2 text-base font-semibold"><BookOpen className="h-4.5 w-4.5 text-primary" /> Frequently asked questions</h3>
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={searchQ} onChange={(e) => setSearchQ(e.target.value)} placeholder="Search FAQs…" className="h-10 pl-9" />
+          <Input value={searchQ} onChange={(e) => setSearchQ(e.target.value)} placeholder="Search FAQs…" aria-label="Search FAQs" className="h-10 pl-9" />
         </div>
         <Card className="">
           <CardContent className="px-5 py-2">
@@ -100,10 +100,10 @@ export default function Help() {
               }}
             >
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5"><Label>Subject</Label><Input required placeholder="e.g. Referral stuck in pending" value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
-                <div className="space-y-1.5"><Label>Category</Label><Input required placeholder="e.g. Referrals" value={category} onChange={(e) => setCategory(e.target.value)} /></div>
+                <div className="space-y-1.5"><Label>Subject</Label><Input required aria-label="Subject" placeholder="e.g. Referral stuck in pending" value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
+                <div className="space-y-1.5"><Label>Category</Label><Input required aria-label="Category" placeholder="e.g. Referrals" value={category} onChange={(e) => setCategory(e.target.value)} /></div>
               </div>
-              <div className="space-y-1.5"><Label>Describe the issue</Label><Textarea required rows={4} placeholder="Tell us what happened and what you expected…" className="resize-none" value={message} onChange={(e) => setMessage(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label>Describe the issue</Label><Textarea required aria-label="Describe the issue" rows={4} placeholder="Tell us what happened and what you expected…" className="resize-none" value={message} onChange={(e) => setMessage(e.target.value)} /></div>
               <Button type="submit" className="w-fit bg-primary"><Send className="mr-1.5 h-4 w-4" aria-hidden /> Write email</Button>
             </form>
           )}

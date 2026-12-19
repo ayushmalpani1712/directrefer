@@ -12,7 +12,7 @@ export const LANDING_FAQS: Faq[] = [
 
 export const HELP_FAQS: Faq[] = [
   { q: 'How does a referral request work?', a: 'Pick a professional who is open to referrals, attach your resume and a short note, then send. The professional can accept, decline, or message you first. You are notified when the status changes.' },
-  { q: 'How are professionals verified?', a: 'A professional can verify their employer with a code sent to their work email, or by uploading a company ID card that our team reviews. The verified badge appears only after one of these checks.' },
+  { q: 'How are professionals verified?', a: 'A professional verifies their employer with a code sent to their work email, and repeats it every 6 months. The verified badge appears only after that check. Someone without a company mailbox can ask for a profile review, which shows a separate Profile reviewed badge and does not confirm their current employer.' },
   { q: 'Does DirectRefer cost anything?', a: 'No. Creating an account, browsing professionals and sending referral requests are free.' },
   { q: 'How many requests can I send?', a: 'You can have up to five active requests at a time. When a professional declines, or a request expires, that place is free again.' },
   { q: 'What if a professional does not reply?', a: 'We remind the professional before the request expires. A pending request closes after 14 days, and you can then ask someone else.' },
@@ -20,5 +20,5 @@ export const HELP_FAQS: Faq[] = [
   { q: 'Can I message a professional before requesting?', a: 'Start with a referral request and add your context in the note. If the professional wants to know more, they can message you about it.' },
   { q: 'Who can see my contact details and resume?', a: 'Your email and phone number stay hidden until a professional accepts your request. Your resume is stored privately and goes to the professionals you send a request to.' },
   { q: 'As a professional, how do I control request volume?', a: 'Set a monthly capacity in your profile, or switch off "open to referrals" whenever you need a break. Your monthly count starts again on the 1st of each month.' },
-  { q: 'How do I delete my account?', a: 'Open Settings and choose to delete your account. Your profile is removed, and the files you uploaded, including any ID card, are deleted from our storage.' },
+  { q: 'How do I delete my account?', a: 'Open Settings and choose to delete your account. Your profile is removed, and the files you uploaded are deleted from our storage.' },
 ]

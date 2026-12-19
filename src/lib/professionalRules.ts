@@ -4,6 +4,10 @@ export interface VerificationFlags {
   work_email_verified?: boolean | null
 }
 
+export function showMatchPill(match: { match_score: number; confidence?: string } | null | undefined): boolean {
+  return !!match && match.match_score > 0 && match.confidence !== 'low'
+}
+
 export function isProfessionalVerified(flags: VerificationFlags | null | undefined): boolean {
   return flags?.work_email_verified === true
 }

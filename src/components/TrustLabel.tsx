@@ -79,8 +79,10 @@ interface CheckDates {
   profileReviewedAt: string | null
 }
 
-async function fetchCheckDates(id: string): Promise<CheckDates | null> {
+export async function fetchCheckDates(id: string): Promise<CheckDates | null> {
   try {
+    const { data: auth } = await supabase.auth.getSession()
+    if (!auth.session) return null
     const { data, error } = await supabase
       .from('users')
       .select('work_email_verified, work_verified_at, profile_reviewed_at')

@@ -236,7 +236,7 @@ export default function RecruiterScreening() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1 sm:max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by candidate, job, or criteria..." className="pl-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by candidate, job, or criteria..." aria-label="Search screening submissions" className="pl-9" />
         </div>
         {selectedIds.size > 0 && (
           <div className="flex items-center gap-2">

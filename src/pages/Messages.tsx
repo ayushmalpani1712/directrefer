@@ -318,6 +318,7 @@ export default function Messages() {
   if (conversations.length === 0 && !loading) {
     return (
       <div className="flex h-full min-h-[400px] items-center justify-center rounded-2xl border border-border bg-card">
+        <h1 className="sr-only">Messages</h1>
         <EmptyState
           illustration={<MessageIllustration />}
           title="Start a conversation"
@@ -409,7 +410,7 @@ export default function Messages() {
             <div className="sticky top-0 z-20 -mx-4 border-b border-border bg-background px-4 py-3">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations..." className="w-full h-11 rounded-full bg-muted pl-9 pr-4 text-sm outline-none" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations..." aria-label="Search conversations" className="w-full h-11 rounded-full bg-muted pl-9 pr-4 text-sm outline-none" />
               </div>
             </div>
             <div className="pb-2">
@@ -546,7 +547,7 @@ export default function Messages() {
           <h2 className="flex items-center justify-between text-[15px] font-semibold tracking-[-0.01em]">Messages<span className="font-mono text-[11px] font-medium text-muted-foreground">{conversations.length}</span></h2>
           <div className="relative mt-3">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations…" className="h-9 rounded-lg bg-muted/50 pl-9 text-sm" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations…" aria-label="Search conversations" className="h-9 rounded-lg bg-muted/50 pl-9 text-sm" />
           </div>
         </div>
         <ScrollArea className="flex-1">

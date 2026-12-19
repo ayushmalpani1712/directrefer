@@ -36,7 +36,7 @@ export default function PrivacyPolicy() {
               <li><strong>Account Information:</strong> Name, email address, password, mobile number, and professional role (job seeker or professional).</li>
               <li><strong>Profile Data:</strong> Work history, skills, education, resume, bio, company name, job title, location, and professional links (LinkedIn, GitHub, portfolio).</li>
               <li><strong>Referral Data:</strong> Referral requests, messages, job postings, and application materials shared through the platform.</li>
-              <li><strong>Verification Data:</strong> Work email for code verification, or a company ID card if you choose ID review.</li>
+              <li><strong>Verification Data:</strong> The domain of your work email and a one-way hash of the address, kept after you enter the code we send. We do not keep the address itself. If you ask for a profile review, the LinkedIn link on your profile and any note you add.</li>
               <li><strong>Communications:</strong> Messages sent through the platform, support inquiries, and feedback.</li>
             </ul>
 
@@ -63,7 +63,7 @@ export default function PrivacyPolicy() {
               We process personal data under India's Digital Personal Data Protection Act, 2023 (DPDP Act). We rely on the consent you give when you create an account, fill in your profile or upload a file, and on the legitimate uses that the Act allows, such as meeting a legal duty. You can withdraw your consent at any time by removing the information or deleting your account. Withdrawal does not affect what was done before it.
             </p>
             <p>
-              <strong>ID cards.</strong> Uploading a company ID card is optional, and work email verification is the alternative. By uploading one, you consent to our team viewing it for a single purpose: checking where you work. Please cover any number or detail that is not needed for this check.
+              <strong>Work verification.</strong> Verifying is optional. We do not ask for ID cards, payslips or other documents. A work email verification lasts 6 months, after which the badge is removed until you verify again.
             </p>
           </section>
 
@@ -84,7 +84,7 @@ export default function PrivacyPolicy() {
               We retain your information for as long as your account is active or as needed to provide the Service. You may delete your account at any time from Settings. Upon deletion, we will remove your personal data within 30 days, except where retention is required by law.
             </p>
             <p>
-              ID cards are kept in private storage. Only you and our administrators can open them, through links that expire. We keep an ID card until you delete your account, which also deletes the file from our storage. You can ask us to delete it sooner by writing to {SUPPORT_EMAIL}.
+              Verification records are kept until you delete your account. You can ask us to delete them sooner by writing to {SUPPORT_EMAIL}.
             </p>
           </section>
 

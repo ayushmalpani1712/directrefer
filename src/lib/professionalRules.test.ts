@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isProfessionalVerified, replyHours, slotsLeft, canTakeRequest } from './professionalRules'
+import { isProfessionalVerified, replyHours, slotsLeft, canTakeRequest, showMatchPill } from './professionalRules'
 import { calculateReputationScore, type Professional } from '@/data/constants'
 
 describe('isProfessionalVerified', () => {
@@ -61,5 +61,18 @@ describe('referral slots', () => {
     expect(canTakeRequest({ openForReferrals: true, maxPerMonth: 5, usedThisMonth: 2 })).toBe(true)
     expect(canTakeRequest({ openForReferrals: true, maxPerMonth: 5, usedThisMonth: 5 })).toBe(false)
     expect(canTakeRequest({ openForReferrals: false, maxPerMonth: 5, usedThisMonth: 0 })).toBe(false)
+  })
+})
+
+describe('showMatchPill', () => {
+  it('shows a match only when it is strong enough to mean something', () => {
+    expect(showMatchPill({ match_score: 72, confidence: 'high' })).toBe(true)
+    expect(showMatchPill({ match_score: 50, confidence: 'medium' })).toBe(true)
+  })
+  it('hides a low match, a zero score and missing data', () => {
+    expect(showMatchPill({ match_score: 32, confidence: 'low' })).toBe(false)
+    expect(showMatchPill({ match_score: 0, confidence: 'medium' })).toBe(false)
+    expect(showMatchPill(null)).toBe(false)
+    expect(showMatchPill(undefined)).toBe(false)
   })
 })

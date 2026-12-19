@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Button, EmptyState, FilterBar, Modal, NativeSelect, PageHeader, Skeleton, SkillChips, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { MatchScore } from '@/components/MatchScore'
+import { showMatchPill } from '@/lib/professionalRules'
 import { FacetPicker, facetOptions } from '@/components/search/FacetPicker'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { useApp } from '@/context/AppContext'
@@ -63,9 +64,9 @@ export const ProfessionalCard = memo(function ProfessionalCard({ p, matchResult 
 
       <div className="flex-1" />
 
-      {(p.trustScore != null || p.referralsCompleted > 0 || (matchResult && matchResult.match_score > 0)) && (
+      {(p.trustScore != null || p.referralsCompleted > 0 || showMatchPill(matchResult)) && (
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[hsl(var(--surface-border))] pt-3 text-xs text-muted-foreground">
-          {matchResult && matchResult.match_score > 0 && <MatchScore score={matchResult.match_score} confidence={matchResult.confidence} />}
+          {matchResult && showMatchPill(matchResult) && <MatchScore score={matchResult.match_score} confidence={matchResult.confidence} />}
           {p.trustScore != null && (
             <span className="inline-flex items-center gap-1.5"><span className={cn('size-1.5 rounded-full', trustTone(p.trustScore))} aria-hidden />Trust <span className="font-mono tabular-nums text-foreground">{p.trustScore}</span></span>
           )}

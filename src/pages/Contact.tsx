@@ -77,7 +77,7 @@ export default function Contact() {
           <div className="space-y-3">
             <div className="rounded-xl border border-border p-4 space-y-1">
               <p className="font-medium text-foreground text-sm">I want to verify my account — how?</p>
-              <p className="text-sm text-muted-foreground">Go to Settings &gt; Verification and choose between work email OTP or ID card verification.</p>
+              <p className="text-sm text-muted-foreground">Go to Settings &gt; Workspace and verify your work email with a 6-digit code.</p>
             </div>
             <div className="rounded-xl border border-border p-4 space-y-1">
               <p className="font-medium text-foreground text-sm">I found a bug or security issue</p>
