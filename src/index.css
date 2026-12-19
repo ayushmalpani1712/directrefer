@@ -10,39 +10,39 @@
 @layer base {
   :root {
     /* ── Core palette — dark default ──────────────────────────────── */
-    --background: 240 6% 4%;
-    --foreground: 240 5% 96%;
-    --card: 240 5% 7%;
-    --card-foreground: 240 5% 96%;
-    --popover: 240 5% 7%;
-    --popover-foreground: 240 5% 96%;
-    --primary: 227 79% 61%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 12%;
-    --secondary-foreground: 240 5% 90%;
-    --muted: 240 5% 12%;
-    --muted-foreground: 240 5% 64%;
-    --accent: 240 5% 12%;
-    --accent-foreground: 240 5% 96%;
+    --background: 213 29% 6%;
+    --foreground: 210 38% 95%;
+    --card: 216 29% 10%;
+    --card-foreground: 210 38% 95%;
+    --popover: 216 29% 10%;
+    --popover-foreground: 210 38% 95%;
+    --primary: 158 64% 52%;
+    --primary-foreground: 159 68% 7%;
+    --secondary: 216 24% 14%;
+    --secondary-foreground: 210 38% 95%;
+    --muted: 216 24% 14%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 216 24% 14%;
+    --accent-foreground: 210 38% 95%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 4% 16%;
-    --input: 240 4% 16%;
-    --ring: 227 79% 61%;
+    --border: 217 14% 16%;
+    --input: 217 14% 16%;
+    --ring: 158 64% 52%;
     --radius: 0.625rem;
     --radius-card: 1rem;
     --radius-field: 0.75rem;
     --radius-surface: var(--radius);
-    --primary-strong: 227 70% 54%;
-    --primary-fill: 227 70% 54%;
-    --primary-ink: 227 79% 68%;
+    --primary-strong: 156 62% 47%;
+    --primary-fill: 158 64% 52%;
+    --primary-ink: 158 64% 52%;
     --info: 213 94% 68%;
-    --success: 152 60% 48%;
+    --success: 158 64% 52%;
     --warning: 38 92% 56%;
     --error: 0 84% 66%;
-    --surface: 0 0% 100% / 0.035;
-    --surface-hover: 0 0% 100% / 0.06;
-    --surface-border: 0 0% 100% / 0.08;
+    --surface: 216 29% 10%;
+    --surface-hover: 216 26% 13%;
+    --surface-border: 217 14% 16%;
 
     --text-xs: 0.75rem;
     --text-sm: 0.875rem;
@@ -58,21 +58,21 @@
     --duration-slow: 250ms;
 
     /* ── Sidebar — dark ───────────────────────────────────────────── */
-    --sidebar-background: 240 6% 4%;
-    --sidebar-foreground: 240 5% 64%;
-    --sidebar-primary: 227 79% 61%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 5% 12%;
-    --sidebar-accent-foreground: 240 5% 90%;
-    --sidebar-border: 240 4% 16%;
-    --sidebar-ring: 227 79% 61%;
+    --sidebar-background: 213 29% 6%;
+    --sidebar-foreground: 215 20% 65%;
+    --sidebar-primary: 158 64% 52%;
+    --sidebar-primary-foreground: 159 68% 7%;
+    --sidebar-accent: 216 24% 14%;
+    --sidebar-accent-foreground: 210 38% 95%;
+    --sidebar-border: 217 14% 16%;
+    --sidebar-ring: 158 64% 52%;
 
     /* ── Semantic tokens ──────────────────────────────────────────── */
-    --card-glow: 227 77% 56%;
-    --card-glow-hover: 227 77% 56%;
+    --card-glow: 158 64% 52%;
+    --card-glow-hover: 158 64% 52%;
 
     /* ── Trust tiers ──────────────────────────────────────────────── */
-    --trust-verified: 152 69% 41%;
+    --trust-verified: 173 66% 50%;
     --trust-provisional: 38 92% 50%;
     --trust-unverified: 240 4% 55%;
 
@@ -84,8 +84,8 @@
     --avatar-sky: 199 89% 48%;
 
     /* ── Logo ─────────────────────────────────────────────────────── */
-    --logo: #3B5FE5;
-    --logo-fallback: #8B8FD4;
+    --logo: #34D399;
+    --logo-fallback: #2DD4BF;
 
     /* ── Shadows — dark ───────────────────────────────────────────── */
     --shadow-xs: 0 1px 2px rgba(0,0,0,0.2);
@@ -102,15 +102,15 @@
     --card-padding: 1.5rem;
 
     /* ── Gradient tokens ──────────────────────────────────────────── */
-    --gradient-primary: linear-gradient(135deg, hsl(227 77% 56%) 0%, hsl(237 46% 69%) 100%);
-    --gradient-subtle: linear-gradient(135deg, hsl(227 77% 56% / 0.06) 0%, hsl(237 46% 69% / 0.03) 100%);
-    --gradient-welcome: linear-gradient(135deg, hsl(227 77% 56% / 0.1) 0%, hsl(240 6% 4%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(158 64% 52%) 0%, hsl(173 66% 50%) 100%);
+    --gradient-subtle: linear-gradient(135deg, hsl(158 64% 52% / 0.06) 0%, hsl(158 64% 52% / 0.02) 100%);
+    --gradient-welcome: linear-gradient(135deg, hsl(158 64% 52% / 0.08) 0%, hsl(213 29% 6%) 100%);
 
     /* ── Button tokens ────────────────────────────────────────────── */
-    --btn-primary-bg: hsl(227 79% 61%);
-    --btn-primary-hover: hsl(227 79% 67%);
-    --btn-secondary-border: hsl(240 4% 16%);
-    --btn-ghost-hover: hsl(240 5% 12%);
+    --btn-primary-bg: hsl(158 64% 52%);
+    --btn-primary-hover: hsl(156 62% 47%);
+    --btn-secondary-border: hsl(217 14% 16%);
+    --btn-ghost-hover: hsl(216 24% 14%);
 
     /* ── Border radius scale ──────────────────────────────────────── */
     --radius-sm: 0.375rem;
@@ -121,7 +121,7 @@
     --radius-full: 9999px;
 
     /* ── Status colors ────────────────────────────────────────────── */
-    --status-submitted: 227 77% 56%;
+    --status-submitted: 158 64% 52%;
     --status-screening: 262 83% 58%;
     --status-shortlisted: 152 69% 41%;
     --status-interview: 38 92% 50%;
@@ -140,57 +140,59 @@
   }
 
   .light {
+    --logo: #0F3D2E;
+    --logo-fallback: #1F6F54;
     /* ── Core palette — light ─────────────────────────────────────── */
     --radius: 0.5rem;
     --radius-card: 0.75rem;
     --radius-field: 0.5rem;
     --radius-surface: 0.75rem;
-    --background: 0 0% 98%;
-    --foreground: 240 10% 4%;
+    --background: 60 11% 96%;
+    --foreground: 160 8% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 4%;
+    --card-foreground: 160 8% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 4%;
-    --primary: 243 75% 59%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 240 5% 26%;
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 5% 34%;
-    --accent: 240 5% 96%;
-    --accent-foreground: 240 5% 26%;
+    --popover-foreground: 160 8% 8%;
+    --primary: 160 61% 15%;
+    --primary-foreground: 60 11% 96%;
+    --secondary: 90 6% 93%;
+    --secondary-foreground: 160 8% 8%;
+    --muted: 90 6% 93%;
+    --muted-foreground: 160 5% 34%;
+    --accent: 90 6% 93%;
+    --accent-foreground: 160 8% 8%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 6% 90%;
-    --input: 240 6% 90%;
-    --ring: 243 75% 59%;
-    --primary-strong: 245 58% 51%;
+    --border: 150 5% 89%;
+    --input: 150 5% 89%;
+    --ring: 160 61% 15%;
+    --primary-strong: 159 61% 11%;
     --primary-fill: var(--primary);
     --primary-ink: var(--primary);
     --error: 0 72% 45%;
-    --surface: 240 10% 4% / 0.02;
-    --surface-hover: 240 10% 4% / 0.04;
-    --surface-border: 240 6% 88%;
+    --surface: 0 0% 100%;
+    --surface-hover: 90 6% 95%;
+    --surface-border: 150 5% 89%;
     --info: 221 83% 48%;
-    --success: 161 94% 30%;
+    --success: 160 56% 28%;
     --warning: 32 95% 38%;
 
     /* ── Sidebar — light ──────────────────────────────────────────── */
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 240 5% 34%;
-    --sidebar-primary: 243 75% 59%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 5% 96%;
-    --sidebar-accent-foreground: 240 10% 4%;
-    --sidebar-border: 240 6% 90%;
-    --sidebar-ring: 243 75% 59%;
+    --sidebar-background: 60 11% 96%;
+    --sidebar-foreground: 160 5% 34%;
+    --sidebar-primary: 160 61% 15%;
+    --sidebar-primary-foreground: 60 11% 96%;
+    --sidebar-accent: 90 6% 93%;
+    --sidebar-accent-foreground: 160 8% 8%;
+    --sidebar-border: 150 5% 89%;
+    --sidebar-ring: 160 61% 15%;
 
     /* ── Semantic — light ─────────────────────────────────────────── */
-    --card-glow: 243 75% 59%;
-    --card-glow-hover: 243 75% 59%;
+    --card-glow: 160 61% 15%;
+    --card-glow-hover: 160 61% 15%;
 
     /* ── Trust tiers — light ──────────────────────────────────────── */
-    --trust-verified: 161 94% 30%;
+    --trust-verified: 160 56% 28%;
     --trust-provisional: 38 92% 50%;
     --trust-unverified: 240 4% 64%;
 
@@ -209,23 +211,23 @@
     --card-padding: 1.5rem;
 
     /* ── Gradient tokens — light ──────────────────────────────────── */
-    --gradient-primary: linear-gradient(135deg, hsl(243 75% 59%) 0%, hsl(245 58% 51%) 100%);
-    --gradient-subtle: linear-gradient(135deg, hsl(243 75% 59% / 0.05) 0%, hsl(0 0% 100% / 0) 100%);
-    --gradient-welcome: linear-gradient(135deg, hsl(243 75% 59% / 0.06) 0%, hsl(0 0% 100%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(160 61% 15%) 0%, hsl(160 56% 28%) 100%);
+    --gradient-subtle: linear-gradient(135deg, hsl(160 61% 15% / 0.05) 0%, hsl(0 0% 100% / 0) 100%);
+    --gradient-welcome: linear-gradient(135deg, hsl(160 61% 15% / 0.06) 0%, hsl(0 0% 100%) 100%);
 
     /* ── Button tokens — light ────────────────────────────────────── */
-    --btn-primary-bg: hsl(243 75% 59%);
-    --btn-primary-hover: hsl(245 58% 51%);
-    --btn-secondary-border: hsl(240 6% 90%);
-    --btn-ghost-hover: hsl(240 5% 96%);
+    --btn-primary-bg: hsl(160 61% 15%);
+    --btn-primary-hover: hsl(159 61% 11%);
+    --btn-secondary-border: hsl(150 5% 89%);
+    --btn-ghost-hover: hsl(90 6% 93%);
 
     /* ── Status colors — light ────────────────────────────────────── */
-    --status-submitted: 243 75% 59%;
+    --status-submitted: 160 61% 15%;
     --status-screening: 262 83% 58%;
-    --status-shortlisted: 161 94% 30%;
+    --status-shortlisted: 160 56% 28%;
     --status-interview: 38 92% 50%;
-    --status-offered: 161 94% 30%;
-    --status-accepted: 161 94% 30%;
+    --status-offered: 160 56% 28%;
+    --status-accepted: 160 56% 28%;
     --status-rejected: 0 84% 60%;
     --status-withdrawn: 240 4% 64%;
 
@@ -259,10 +261,10 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-    font-size: var(--text-base);
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 0.9375rem;
     line-height: 1.6;
-    letter-spacing: -0.011em;
+    letter-spacing: 0;
     overflow-x: hidden;
     min-height: 100dvh;
   }
@@ -326,8 +328,8 @@
   }
 
   .font-body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-    letter-spacing: -0.011em;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    letter-spacing: 0;
   }
 
   .font-mono {
