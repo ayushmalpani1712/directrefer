@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { Bookmark, BookmarkCheck, MapPin, MessageSquare, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, EmptyState, FilterBar, NativeSelect, PageHeader, Skeleton, SkillChips, Surface } from '@/components/ds'
@@ -24,7 +24,9 @@ export default function TalentSearch() {
   const { filters: f, setFilters, resetFilters, activeCount } = useUrlFilters(DEFAULTS)
   const [matches, setMatches] = useState<MatchResult[]>([])
   const [busy, setBusy] = useState<string | null>(null)
-  const isPro = role === 'professional'
+  const { pathname } = useLocation()
+  const isPro = role === 'professional' || pathname.startsWith('/professional/')
+  const viewerRole = isPro ? 'professional' : role
 
   useEffect(() => { refreshCandidates() }, [refreshCandidates])
 
@@ -49,7 +51,7 @@ export default function TalentSearch() {
     matchConfidence: matchById.get(c.id)?.confidence,
     matchReasons: matchById.get(c.id)?.match_reasons ?? [],
   })), [candidates, matchById])
-  const results = useMemo(() => searchTalent(scored, f, role), [scored, f, role])
+  const results = useMemo(() => searchTalent(scored, f, viewerRole), [scored, f, viewerRole])
   const { visible, more, showMore, remaining } = useProgressive(results, 24, JSON.stringify(f))
   const sources = isPro ? ['Referral', 'Open to work'] : ['Referral', 'Open to work', 'Open to referrals']
 
