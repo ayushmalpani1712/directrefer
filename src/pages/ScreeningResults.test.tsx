@@ -27,10 +27,29 @@ const open = () => render(
   </MemoryRouter>,
 )
 const at = (msAgo: number) => new Date(Date.now() - msAgo).toISOString()
-const r = (id: string, created_at: string, extra: Record<string, unknown> = {}) => ({ id, score: null, max_score: null, passed: null, evidence: {}, reviewed_at: null, reviewed_by: null, created_at, ...extra })
+const r = (id: string, created_at: string, extra: Record<string, unknown> = {}) => ({ id, score: null, max_score: null, passed: false, evidence: {}, reviewed_at: null, reviewed_by: null, created_at, ...extra })
 
 describe('ScreeningResults', () => {
   beforeEach(() => { state.attempts = [] })
+
+  it('does not congratulate when only one answer of several was passed', async () => {
+    state.attempts = [
+      r('a', at(1000), { score: 100, passed: true, reviewed_at: at(500) }),
+      r('b', at(2000), { score: 0, passed: false, reviewed_at: at(500) }),
+      r('c', at(3000), { score: 0, passed: false, reviewed_at: at(500) }),
+    ]
+    open()
+    expect(await screen.findByText('You did not pass this time. You can retake after the cooldown period.')).toBeTruthy()
+    expect(screen.queryByText(/Congratulations/)).toBeNull()
+    expect(screen.getByText('Failed')).toBeTruthy()
+  })
+
+  it('keeps saying awaiting review while a reviewer has marked only some answers', async () => {
+    state.attempts = [r('a', at(1000), { score: 0, passed: false, reviewed_at: at(500) }), r('b', at(2000))]
+    open()
+    expect(await screen.findByText('Your answers are with a reviewer. Your result will show here.')).toBeTruthy()
+    expect(screen.queryByText('Failed')).toBeNull()
+  })
 
   it('shows an unreviewed submission as one attempt awaiting review, not as a failure', async () => {
     state.attempts = [r('c', at(1000)), r('b', at(2000)), r('a', at(3000))]
@@ -45,7 +64,7 @@ describe('ScreeningResults', () => {
   })
 
   it('shows the reviewed score and result for a reviewed submission', async () => {
-    state.attempts = [r('b', at(1000), { score: 72, passed: true, reviewed_at: at(500) }), r('a', at(2000))]
+    state.attempts = [r('b', at(1000), { score: 72, passed: true, reviewed_at: at(500) }), r('a', at(2000), { score: 72, passed: true, reviewed_at: at(500) })]
     open()
     expect(await screen.findByText('Congratulations! You passed the screening.')).toBeTruthy()
     expect(screen.getAllByText('72%').length).toBeGreaterThan(0)

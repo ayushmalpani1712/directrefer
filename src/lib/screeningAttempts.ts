@@ -39,11 +39,11 @@ export function groupScreeningAttempts<T extends ScreeningAttemptRow>(rows: T[])
   }
   return groups.map((g, idx) => {
     const scores = g.map(r => toScore(r.score)).filter((s): s is number => s !== null)
-    const passed = g.some(r => r.passed === true)
-    const reviewed = passed || scores.length > 0 || g.some(r => !!r.reviewed_at)
+    const reviewed = g.every(r => r.passed === true || toScore(r.score) !== null || !!r.reviewed_at)
+    const passed = reviewed && g.every(r => r.passed === true)
     return {
       id: g[0].id,
-      score: scores.length > 0 ? Math.max(...scores) : null,
+      score: reviewed && scores.length > 0 ? Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length) : null,
       passed,
       reviewed,
       created_at: g[0].created_at,
