@@ -4,8 +4,7 @@ import { useLocation } from 'react-router'
 import { LazyArea, LazyAreaChart, LazyBar, LazyBarChart, LazyCartesianGrid, LazyCell, LazyFunnel, LazyFunnelChart, LazyLabelList, LazyLegend, LazyLine, LazyLineChart, LazyPie, LazyPieChart, LazyResponsiveContainer, LazyTooltip, LazyXAxis, LazyYAxis } from '@/components/Charts'
 import { BarChart3, Calendar, CheckCheck, Download, Send, Target, TrendingUp, Trophy, Users, CheckCircle, XCircle, Clock } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { PageHeader, StatGrid, StatTile } from '@/components/ds'
+import { Button, PageHeader, StatGrid, StatTile } from '@/components/ds'
 import { studentReferralStats } from '@/lib/studentStats'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/AppContext'
@@ -390,7 +389,7 @@ export default function Analytics() {
         title="Analytics"
         description={role === 'student' ? 'Your job-search performance at a glance' : role === 'professional' || role === 'admin' ? 'Your referral impact, measured' : 'Hiring performance across every stage'}
         actions={<>
-          <Button variant="outline" size="sm" onClick={handleExport}>
+          <Button variant="secondary" size="sm" onClick={handleExport}>
             <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Export
           </Button>
           <DateRangeSelector value={range} onChange={setRange} />

@@ -16,7 +16,7 @@ export function ScrollToTop() {
   return (
     <IconButton
       label="Back to top"
-      variant="default"
+      variant="primary"
       size="icon"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       className="fixed bottom-24 right-4 z-30 h-10 w-10 rounded-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 md:bottom-8"

@@ -1,4 +1,4 @@
-import { BackButton, IconButton } from '@/components/ds'
+import { Button, BackButton, IconButton } from '@/components/ds'
 import { useEffect, useState } from 'react'
 import { safeHref } from '@/lib/safeHref'
 import { useParams, Link } from 'react-router'
@@ -10,7 +10,6 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { CompanyChip, EmptyState } from '@/components/ui-kit'
@@ -234,7 +233,7 @@ export default function JobDetailPage() {
   const primaryActions = role === 'student' ? (
     <>
       {applied ? (
-        <Button className="w-full" disabled variant="outline">
+        <Button className="w-full" disabled variant="secondary">
           Application submitted
         </Button>
       ) : job.expires_at && new Date(job.expires_at) < new Date() ? (
@@ -250,7 +249,7 @@ export default function JobDetailPage() {
           {applying ? 'Submitting…' : 'Apply via DirectRefer'}
         </Button>
       )}
-      <Button variant="outline" className="w-full" asChild>
+      <Button variant="secondary" className="w-full" asChild>
         <Link to={`/job-seeker/request-referral?role=${encodeURIComponent(job.title)}`}>Request referral</Link>
       </Button>
     </>
@@ -298,7 +297,7 @@ export default function JobDetailPage() {
                   <Badge variant="outline" className="text-xs capitalize text-muted-foreground">{job.status.replace(/_/g, ' ')}</Badge>
                 )}
                 <IconButton label={bookmarked ? 'Remove from saved jobs' : 'Save job'}
-                  variant="outline"
+                  variant="secondary"
                   size="icon"
                  
                   onClick={toggleBookmark}
@@ -306,7 +305,7 @@ export default function JobDetailPage() {
                 >
                   {bookmarked ? <BookmarkCheck className="h-4 w-4 text-primary fill-primary" /> : <Bookmark className="h-4 w-4" />}
                 </IconButton>
-                <IconButton label="Share job" variant="outline" size="icon" onClick={shareNative}>
+                <IconButton label="Share job" variant="secondary" size="icon" onClick={shareNative}>
                   {copied ? <Copy className="h-4 w-4 text-primary" /> : <Share2 className="h-4 w-4" />}
                 </IconButton>
               </div>
@@ -448,12 +447,12 @@ export default function JobDetailPage() {
                 <Separator />
                 {primaryActions && <div className="hidden space-y-3 lg:block">{primaryActions}</div>}
                 {role === 'student' && (
-                  <Button variant="outline" className="w-full" asChild>
+                  <Button variant="secondary" className="w-full" asChild>
                     <Link to="/job-seeker/professionals">Find a professional</Link>
                   </Button>
                 )}
                 {safeHref(job.application_url) && (
-                  <Button variant="outline" className="w-full gap-2" asChild>
+                  <Button variant="secondary" className="w-full gap-2" asChild>
                     <a href={safeHref(job.application_url)} target="_blank" rel="noopener noreferrer">Apply directly <ExternalLink className="h-3.5 w-3.5" /></a>
                   </Button>
                 )}

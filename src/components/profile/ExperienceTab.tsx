@@ -1,6 +1,5 @@
-import { IconButton } from '@/components/ds'
+import { Button, IconButton } from '@/components/ds'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { WritingAssist } from '@/components/WritingAssist'
 import { Card, CardContent } from '@/components/ui/card'
 import { Pencil, Trash2, Building2, Plus } from 'lucide-react'
@@ -77,7 +76,7 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
             <textarea className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary resize-none" rows={2} placeholder="Description" value={desc} onChange={(e) => setDesc(e.target.value)} />
 <div className="flex justify-end"><WritingAssist value={desc} onApply={setDesc} /></div>
             <div className="flex justify-end gap-2">
-              <Button size="sm" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+              <Button size="sm" variant="secondary" onClick={() => setShowForm(false)}>Cancel</Button>
               <Button size="sm" onClick={handleAdd}>Add</Button>
             </div>
           </div>
@@ -115,7 +114,7 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
                       <textarea className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary resize-none" rows={2} placeholder="Description" value={desc} onChange={(e) => setDesc(e.target.value)} />
 <div className="flex justify-end"><WritingAssist value={desc} onApply={setDesc} /></div>
                       <div className="flex justify-end gap-2">
-                        <Button size="sm" variant="outline" onClick={() => { setEditIndex(null); setTitle(''); setOrg(''); setPeriod(''); setDesc('') }}>Cancel</Button>
+                        <Button size="sm" variant="secondary" onClick={() => { setEditIndex(null); setTitle(''); setOrg(''); setPeriod(''); setDesc('') }}>Cancel</Button>
                         <Button size="sm" onClick={handleSaveEdit}>Save</Button>
                       </div>
                     </div>

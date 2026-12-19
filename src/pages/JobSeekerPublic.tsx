@@ -8,11 +8,10 @@ import {
   Briefcase, Clock, ExternalLink, GraduationCap,
   Globe, Github, MapPin, MessageSquare, Send, Sparkles, Star, Trophy,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 
 import { SkeletonCard } from '@/components/ui/skeleton'
 import { GAvatar } from '@/components/ui-kit'
-import { ExpandableText, SkillChips, BackButton } from '@/components/ds'
+import { Button, ExpandableText, SkillChips, BackButton } from '@/components/ds'
 import { ProfileBadge, ProfileColumns, ProfileHero, ProfilePage, ProfileSection, tidyDescription, yearsLabel } from '@/components/profile/ProfileShell'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -175,7 +174,7 @@ export default function JobSeekerPublic() {
                 <Send className="mr-1.5 h-4 w-4" /> Offer a referral
               </Button>
             )}
-            <Button variant="outline" loading={messaging.busyKey === 'message'} disabled={messaging.busy} onClick={() => openConversation()}>
+            <Button variant="secondary" loading={messaging.busyKey === 'message'} disabled={messaging.busy} onClick={() => openConversation()}>
               <MessageSquare className="mr-1.5 h-4 w-4" /> Message
             </Button>
           </> : undefined}

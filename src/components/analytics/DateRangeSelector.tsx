@@ -1,6 +1,6 @@
+import { Button } from '@/components/ds'
 import { useState } from 'react'
 import { Calendar, ChevronDown } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -82,7 +82,7 @@ export function DateRangeSelector({ value, onChange, className }: { value: DateR
     <div className={cn('relative flex items-center', className)}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className="h-8 gap-1.5 overflow-hidden rounded-lg whitespace-nowrap">
+          <Button variant="secondary" size="sm" className="h-8 gap-1.5 overflow-hidden rounded-lg whitespace-nowrap">
             <Calendar className="h-3.5 w-3.5 shrink-0" />
             {label}
             <ChevronDown className="h-3 w-3 shrink-0 opacity-50" />

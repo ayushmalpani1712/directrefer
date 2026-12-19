@@ -1,6 +1,5 @@
-import { IconButton } from '@/components/ds'
+import { Button, IconButton } from '@/components/ds'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Pencil, Trash2, GraduationCap, Plus } from 'lucide-react'
 
@@ -75,7 +74,7 @@ export function EducationTab({ education, onAdd, onEdit, onDelete }: EducationTa
             <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Period (e.g. 2020 - 2024)" value={period} onChange={(e) => setPeriod(e.target.value)} />
             <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Detail (e.g. GPA, honors)" value={detail} onChange={(e) => setDetail(e.target.value)} />
             <div className="flex justify-end gap-2">
-              <Button size="sm" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+              <Button size="sm" variant="secondary" onClick={() => setShowForm(false)}>Cancel</Button>
               <Button size="sm" onClick={handleAdd}>Add</Button>
             </div>
           </div>
@@ -112,7 +111,7 @@ export function EducationTab({ education, onAdd, onEdit, onDelete }: EducationTa
                       <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Period (e.g. 2020 - 2024)" value={period} onChange={(e) => setPeriod(e.target.value)} />
                       <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Detail (e.g. GPA, honors)" value={detail} onChange={(e) => setDetail(e.target.value)} />
                       <div className="flex justify-end gap-2">
-                        <Button size="sm" variant="outline" onClick={() => { setEditIndex(null); setSchool(''); setDegree(''); setPeriod(''); setDetail('') }}>Cancel</Button>
+                        <Button size="sm" variant="secondary" onClick={() => { setEditIndex(null); setSchool(''); setDegree(''); setPeriod(''); setDetail('') }}>Cancel</Button>
                         <Button size="sm" onClick={handleSaveEdit}>Save</Button>
                       </div>
                     </div>

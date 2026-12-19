@@ -1,11 +1,10 @@
-import { BackButton } from '@/components/ds'
+import { Button, BackButton } from '@/components/ds'
 import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, CheckCircle2, FileText, AlertCircle, Send, RotateCcw, Clock, Trophy } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { ListSkeleton } from '@/components/ui/skeleton'
@@ -264,7 +263,7 @@ export default function ScreeningSubmit() {
           </Card>
         </motion.div>
 
-        <Button variant="outline" className="w-full" asChild>
+        <Button variant="secondary" className="w-full" asChild>
           <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
@@ -463,7 +462,7 @@ export default function ScreeningSubmit() {
                   are enough for review — continue to submit.
                 </p>
                 <div className="mt-4 flex justify-center gap-2">
-                  <Button variant="outline" onClick={() => setCurrentStep(1)}>
+                  <Button variant="secondary" onClick={() => setCurrentStep(1)}>
                     <ArrowLeft className="mr-1.5 h-4 w-4" /> Back
                   </Button>
                   <Button onClick={() => setCurrentStep(3)}>
@@ -506,7 +505,7 @@ export default function ScreeningSubmit() {
 
           <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
             <CardContent className="p-5 flex items-center justify-between">
-              <Button variant="outline" onClick={() => setCurrentStep(isFeatureEnabled('videoScreening') ? 2 : 1)} className="gap-1.5">
+              <Button variant="secondary" onClick={() => setCurrentStep(isFeatureEnabled('videoScreening') ? 2 : 1)} className="gap-1.5">
                 <ArrowLeft className="h-4 w-4" /> Back
               </Button>
               <Button

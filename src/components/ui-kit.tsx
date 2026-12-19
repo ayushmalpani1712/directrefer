@@ -1,3 +1,4 @@
+import { Button } from '@/components/ds'
 import { type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Star, type LucideIcon } from 'lucide-react'
@@ -172,7 +173,6 @@ export function Chip({ children, tone = 'default' }: { children: ReactNode; tone
 
 import { useState } from 'react'
 import { Flag } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from '@/components/ui/dialog'
@@ -262,7 +262,7 @@ export function ReportDialog({ targetUserId, targetUserName }: { targetUserId: s
           />
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
           <Button className="bg-rose-500 hover:bg-rose-600" onClick={handleSubmit} disabled={loading || !reason}>
             {loading ? 'Submitting…' : 'Submit report'}
           </Button>

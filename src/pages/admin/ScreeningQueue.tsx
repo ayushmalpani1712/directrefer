@@ -1,6 +1,6 @@
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { FilterBar } from '@/components/ds'
+import { Button, FilterBar } from '@/components/ds'
 import { onScreeningPassed } from '@/lib/v2/behaviorScore'
 import { motion } from 'framer-motion'
 import {
@@ -9,7 +9,6 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -319,10 +318,10 @@ export default function ScreeningQueue() {
       {selectedIds.size > 0 && (
         <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2">
           <span className="text-xs text-muted-foreground">{selectedIds.size} selected</span>
-          <Button variant="outline" size="sm" className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400" onClick={() => { setBulkAction('pass'); setBulkDialogOpen(true) }}>
+          <Button variant="secondary" size="sm" className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400" onClick={() => { setBulkAction('pass'); setBulkDialogOpen(true) }}>
             <CheckCircle2 className="h-3.5 w-3.5" /> Pass
           </Button>
-          <Button variant="outline" size="sm" className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400" onClick={() => { setBulkAction('fail'); setBulkDialogOpen(true) }}>
+          <Button variant="secondary" size="sm" className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400" onClick={() => { setBulkAction('fail'); setBulkDialogOpen(true) }}>
             <XCircle className="h-3.5 w-3.5" /> Fail
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())}>Clear</Button>
@@ -395,10 +394,10 @@ export default function ScreeningQueue() {
                           )}
                           {!attempt.reviewed_at && (
                             <>
-                              <Button variant="outline" size="sm" className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400" disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, true)}>
+                              <Button variant="secondary" size="sm" className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400" disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, true)}>
                                 {processingId === attempt.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />} Pass
                               </Button>
-                              <Button variant="outline" size="sm" className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400" disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, false)}>
+                              <Button variant="secondary" size="sm" className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400" disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, false)}>
                                 {processingId === attempt.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />} Fail
                               </Button>
                             </>

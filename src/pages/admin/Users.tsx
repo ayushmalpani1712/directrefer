@@ -1,12 +1,11 @@
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { FilterBar, SegmentedTabs, IconButton } from '@/components/ds'
+import { Button, FilterBar, SegmentedTabs, IconButton } from '@/components/ds'
 import { motion } from 'framer-motion'
 import {
   Ban, CheckCircle2, Trash2, Download, RefreshCw, Pencil, LogOut,
   Users, Eye, Loader2, BadgeCheck, UserSquare,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
@@ -322,7 +321,7 @@ export default function AdminUsers() {
           <RefreshCw className="mr-1 h-3.5 w-3.5" />Refresh
         </Button>
         {allUsers.length > 0 && (
-          <Button variant="outline" size="sm" onClick={() => {
+          <Button variant="secondary" size="sm" onClick={() => {
             exportUsersCSV(allUsers.map((u) => ({ name: u.name, email: u.email, role: u.role, lastActive: u.lastActive || 'Never', daysInactive: u.daysInactive })))
             toast.success('Users exported')
           }}>
@@ -332,10 +331,10 @@ export default function AdminUsers() {
         {selectedIds.size > 0 && (
           <div className="flex flex-wrap items-center gap-2 ml-auto">
             <span className="text-sm text-muted-foreground">{selectedIds.size} selected</span>
-            <Button variant="destructive" size="sm" onClick={() => setBulkSuspendOpen(true)}>
+            <Button variant="danger" size="sm" onClick={() => setBulkSuspendOpen(true)}>
               <Ban className="mr-1 h-3.5 w-3.5" />Bulk Suspend ({selectedIds.size})
             </Button>
-            <Button variant="destructive" size="sm" onClick={() => setBulkDeleteOpen(true)}>
+            <Button variant="danger" size="sm" onClick={() => setBulkDeleteOpen(true)}>
               <Trash2 className="mr-1 h-3.5 w-3.5" />Bulk Delete ({selectedIds.size})
             </Button>
           </div>

@@ -9,10 +9,9 @@ import { toast } from 'sonner'
 import { ProgressiveChips } from '@/components/ProgressiveChips'
 import ResumePreview from '@/components/ResumePreview'
 import { openStoredFile } from '@/lib/fileUrl'
-import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { GAvatar, Chip } from '@/components/ui-kit'
-import { ExpandableText, StatGrid, StatTile, StatusBadge } from '@/components/ds'
+import { Button, ExpandableText, StatGrid, StatTile, StatusBadge } from '@/components/ds'
 import { EditField, OwnerColumns, ProfileSection, editInputClass } from '@/components/profile/ProfileShell'
 import { resumeDownloadAction } from '@/lib/resumeDownload'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -464,7 +463,7 @@ export default function StudentProfile() {
                 </div>
                 <p className="text-xs text-muted-foreground">Separate values with commas.</p>
                 <div className="flex justify-end gap-2">
-                  <Button size="sm" variant="outline" onClick={handleCancelCareerEdit}>Cancel</Button>
+                  <Button size="sm" variant="secondary" onClick={handleCancelCareerEdit}>Cancel</Button>
                   <Button size="sm" loading={saving.busyKey === 'career'} onClick={() => saving.run(handleSaveCareer, 'career')}>Save</Button>
                 </div>
               </div>
@@ -518,7 +517,7 @@ export default function StudentProfile() {
                   <textarea className={cn(editInputClass, 'h-auto resize-none py-2')} rows={3} placeholder="e.g. 3 years building React apps at a fintech..." value={editWhyFit} onChange={(e) => setEditWhyFit(e.target.value)} />
                 </EditField>
                 <div className="flex justify-end gap-2">
-                  <Button size="sm" variant="outline" onClick={handleCancelJobPrefEdit}>Cancel</Button>
+                  <Button size="sm" variant="secondary" onClick={handleCancelJobPrefEdit}>Cancel</Button>
                   <Button size="sm" loading={saving.busyKey === 'prefs'} onClick={() => saving.run(handleSaveJobPrefs, 'prefs')}>Save</Button>
                 </div>
               </div>
@@ -594,8 +593,8 @@ export default function StudentProfile() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {s.resumeFile.url && <Button variant="outline" size="sm" onClick={() => setShowResumePreview(true)}>Preview</Button>}
-                    <Button variant="outline" size="sm" onClick={handleDownloadResume}><Download className="mr-1.5 h-3.5 w-3.5" /> Download</Button>
+                    {s.resumeFile.url && <Button variant="secondary" size="sm" onClick={() => setShowResumePreview(true)}>Preview</Button>}
+                    <Button variant="secondary" size="sm" onClick={handleDownloadResume}><Download className="mr-1.5 h-3.5 w-3.5" /> Download</Button>
                     <Button variant="ghost" size="sm" disabled={resumeUploading} onClick={() => resumeInputRef.current?.click()}>{resumeUploading ? 'Uploading…' : 'Replace'}</Button>
                   </div>
                 </div>

@@ -1,4 +1,4 @@
-import { SegmentedTabs, IconButton } from '@/components/ds'
+import { Button, SegmentedTabs, IconButton } from '@/components/ds'
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback } from 'react'
 import {
@@ -6,7 +6,6 @@ import {
   Briefcase, MessageSquare, Wrench, Plus, Send, Trash2, Award,
   ShieldCheck, Filter,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
@@ -416,7 +415,7 @@ export default function AdminSettings() {
                     <option value="recruiter" disabled={!targetSupported}>Recruiters only</option>
                   </select>
                   {!targetSupported && <span className="text-xs text-muted-foreground">Role targeting needs database migration 62.</span>}
-                  <Button variant="outline" size="sm" className="ml-auto" onClick={() => setShowNewAnnouncement(false)}>Cancel</Button>
+                  <Button variant="secondary" size="sm" className="ml-auto" onClick={() => setShowNewAnnouncement(false)}>Cancel</Button>
                   <Button size="sm" loading={working.busyKey === 'publish'} onClick={() => working.run(handleCreateAnnouncement, 'publish')}><Send className="mr-1 h-3.5 w-3.5" />Publish</Button>
                 </div>
               </CardContent>
@@ -527,7 +526,7 @@ export default function AdminSettings() {
                   </div>
                 </div>
                 <div className="flex items-center justify-end gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setOverrideUserId(null)}>Cancel</Button>
+                  <Button variant="secondary" size="sm" onClick={() => setOverrideUserId(null)}>Cancel</Button>
                   <Button size="sm" loading={working.busyKey === 'override'} onClick={() => working.run(() => handleOverrideTrustScore(overrideUserId), 'override')}>Save override</Button>
                 </div>
               </CardContent>
@@ -588,7 +587,7 @@ export default function AdminSettings() {
                   </select>
                 </div>
                 <div className="flex items-center justify-end gap-2">
-                  <Button variant="outline" size="sm" onClick={() => { setApplyingTemplate(null); setTemplateJobId('') }}>Cancel</Button>
+                  <Button variant="secondary" size="sm" onClick={() => { setApplyingTemplate(null); setTemplateJobId('') }}>Cancel</Button>
                   <Button size="sm" loading={working.busyKey === 'template'} onClick={() => working.run(() => handleApplyTemplate(applyingTemplate), 'template')}>Apply template</Button>
                 </div>
               </CardContent>

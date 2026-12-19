@@ -1,8 +1,7 @@
-import { IconButton } from '@/components/ds'
+import { Button, IconButton } from '@/components/ds'
 import type { ReactNode } from 'react'
 import { MapPin, Share2, Download, CheckCircle2, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { GAvatar } from '@/components/ui-kit'
 import { TrustBadge } from '@/components/TrustBadge'
@@ -127,7 +126,7 @@ export function ProfileHeader({
               <EditField label="GitHub"><input className={editInputClass} placeholder="e.g. github.com/yourname" value={editGithub} onChange={(e) => setEditGithub(e.target.value)} /></EditField>
             </div>
             <div className="mt-4 flex justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={handleCancelEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
+              <Button variant="secondary" size="sm" onClick={handleCancelEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
               <Button size="sm" loading={saving} onClick={handleSaveProfile}><CheckCircle2 className="mr-1.5 h-3.5 w-3.5" /> Save</Button>
             </div>
           </div>

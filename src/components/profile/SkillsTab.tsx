@@ -1,5 +1,5 @@
+import { Button } from '@/components/ds'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { X, Zap, CheckCircle2 } from 'lucide-react'

@@ -1,6 +1,6 @@
+import { Button } from '@/components/ds'
 import { useRef, useState } from 'react'
 import { Sparkles } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { assist, type AssistAction } from '@/lib/writingAssist'
 
@@ -65,7 +65,7 @@ export function WritingAssist({ value, onApply, maxLength }: WritingAssistProps)
             <p className="text-xs font-medium text-muted-foreground">Suggested text</p>
             <p className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-md bg-muted/50 p-2 text-sm">{suggestion || value}</p>
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => handleOpenChange(false)}>Cancel</Button>
+              <Button type="button" variant="secondary" size="sm" onClick={() => handleOpenChange(false)}>Cancel</Button>
               <Button ref={useButtonRef} type="button" size="sm" onClick={use}>Use</Button>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import { BackButton } from '@/components/ds'
+import { Button, BackButton } from '@/components/ds'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router'
 import { motion } from 'framer-motion'
@@ -8,7 +8,6 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { ListSkeleton } from '@/components/ui/skeleton'
@@ -309,7 +308,7 @@ export default function ScreeningResults() {
                 </Button>
               </div>
             )}
-            <Button variant="outline" className="flex-1 w-full" asChild>
+            <Button variant="secondary" className="flex-1 w-full" asChild>
               <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
             </Button>
           </>

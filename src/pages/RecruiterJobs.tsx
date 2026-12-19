@@ -10,7 +10,6 @@ import { usePlatformFlags } from '@/hooks/usePlatformFlags'
 import { actionBlocked, PAUSED_COPY } from '@/lib/platformFlags'
 import { PausedNotice } from '@/components/system/PausedNotice'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
@@ -26,7 +25,7 @@ import { supabase } from '@/lib/supabase'
 import { jobTemplates, type JobTemplate } from '@/data/jobTemplates'
 import BrowseJobs from '@/pages/BrowseJobs'
 import { JobEditModal } from '@/components/jobs/JobEditModal'
-import { PageHeader, StatusBadge, SegmentedTabs, IconButton } from '@/components/ds'
+import { Button, PageHeader, StatusBadge, SegmentedTabs, IconButton } from '@/components/ds'
 
 const STAGE_COLORS: Record<string, string> = {
   Applied: 'border-t-slate-400',
@@ -184,13 +183,13 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/25 bg-primary/5 p-2.5">
               <span className="text-xs font-medium text-primary">{selectedAppIds.size} selected</span>
               <div className="ml-auto flex flex-wrap gap-1.5">
-                <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7" onClick={() => setBulkConfirmAction('shortlist')}>
+                <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7" onClick={() => setBulkConfirmAction('shortlist')}>
                   <CheckSquare className="mr-1 h-3 w-3" /> Shortlist all
                 </Button>
-                <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7 text-rose-600 border-rose-500/30" onClick={() => setBulkConfirmAction('reject')}>
+                <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7 text-rose-600 border-rose-500/30" onClick={() => setBulkConfirmAction('reject')}>
                   <Trash2 className="mr-1 h-3 w-3" /> Reject all
                 </Button>
-                <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7" onClick={() => setBulkConfirmAction('export')}>
+                <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7" onClick={() => setBulkConfirmAction('export')}>
                   <FileText className="mr-1 h-3 w-3" /> Export
                 </Button>
               </div>
@@ -227,22 +226,22 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
                   </div>
                   <div className="flex w-full shrink-0 flex-wrap justify-end gap-1.5 sm:w-auto">
                     {app.status === 'submitted' && (
-                      <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'shortlisted')}>
+                      <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'shortlisted')}>
                         Shortlist
                       </Button>
                     )}
                     {app.status === 'shortlisted' && (
-                      <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'interview')}>
+                      <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'interview')}>
                         Interview
                       </Button>
                     )}
                     {app.status === 'interview' && (
-                      <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'offered')}>
+                      <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'offered')}>
                         Offer
                       </Button>
                     )}
                     {!['rejected', 'withdrawn', 'offered'].includes(app.status) && (
-                      <Button size="sm" variant="outline" className="h-10 text-[11px] sm:h-7 text-rose-600 border-rose-500/30 hover:bg-rose-500/10" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'rejected')}>
+                      <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7 text-rose-600 border-rose-500/30 hover:bg-rose-500/10" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'rejected')}>
                         Reject
                       </Button>
                     )}
@@ -489,7 +488,7 @@ function RecruiterJobsManager() {
         <PageHeader className="mb-0 md:mb-0" title="Jobs & pipeline" description="Manage postings and move candidates through the funnel" />
         <div className="relative flex gap-2" ref={templateMenuRef}>
           <div className="relative flex-1 sm:flex-none">
-            <Button variant="outline" className="w-full sm:w-auto" onClick={() => setShowTemplateMenu(!showTemplateMenu)}>
+            <Button variant="secondary" className="w-full sm:w-auto" onClick={() => setShowTemplateMenu(!showTemplateMenu)}>
               <FileText className="mr-1.5 h-4 w-4" /> Use template
             </Button>
             {showTemplateMenu && (
@@ -531,10 +530,10 @@ function RecruiterJobsManager() {
             {selectedJobIds.size > 0 && (
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground">{selectedJobIds.size} selected</span>
-                <Button size="sm" variant="outline" className="h-10 md:h-9" onClick={() => setBulkAction('pause')}>
+                <Button size="sm" variant="secondary" className="h-10 md:h-9" onClick={() => setBulkAction('pause')}>
                   <Pause className="mr-1 h-3.5 w-3.5" /> Pause
                 </Button>
-                <Button size="sm" variant="outline" className="h-10 md:h-9" onClick={() => setBulkAction('close')}>
+                <Button size="sm" variant="secondary" className="h-10 md:h-9" onClick={() => setBulkAction('close')}>
                   <CheckSquare className="mr-1 h-3.5 w-3.5" /> Close
                 </Button>
               </div>

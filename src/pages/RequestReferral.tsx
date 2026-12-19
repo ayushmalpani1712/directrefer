@@ -1,3 +1,4 @@
+import { Button } from '@/components/ds'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { profileLink } from '@/lib/safeHref'
 import { replyPromise } from '@/lib/proStats'
@@ -13,7 +14,6 @@ import { actionBlocked, PAUSED_COPY } from '@/lib/platformFlags'
 import { PausedNotice } from '@/components/system/PausedNotice'
 import { checkRateLimit, checkServerRateLimit } from '@/lib/rateLimit'
 import { logAndCheckActivity } from '@/lib/suspiciousActivity'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -452,7 +452,7 @@ export default function RequestReferral() {
                       </div>
                       <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
                     </div>
-                    <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>Replace file</Button>
+                    <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>Replace file</Button>
                   </div>
                 )}
               </CardContent>
@@ -637,10 +637,10 @@ export default function RequestReferral() {
                      <Button className="bg-primary" asChild>
                        <Link to="/job-seeker/referrals">Track my referrals <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
                      </Button>
-                     <Button variant="outline" asChild>
+                     <Button variant="secondary" asChild>
                        <Link to="/job-seeker/professionals">Request another</Link>
                      </Button>
-                     <LinkedInShareButton role={draft.role || pro.openPositions[0] || 'this role'} company={pro.company} professionalName={pro.name} variant="outline" />
+                     <LinkedInShareButton role={draft.role || pro.openPositions[0] || 'this role'} company={pro.company} professionalName={pro.name} variant="secondary" />
                    </div>
                  </motion.div>
                </CardContent>
@@ -658,7 +658,7 @@ export default function RequestReferral() {
                      <h3 className="text-sm font-semibold">Are you a professional at {pro?.company || 'a top company'}?</h3>
                      <p className="mt-1 text-xs text-muted-foreground">Help others get referred — build your professional reputation and help your community. Verified employees get priority visibility.</p>
                    </div>
-                   <Button variant="outline" className="shrink-0" asChild>
+                   <Button variant="secondary" className="shrink-0" asChild>
                      <Link to="/login?role=professional">Become a professional</Link>
                    </Button>
                  </CardContent>

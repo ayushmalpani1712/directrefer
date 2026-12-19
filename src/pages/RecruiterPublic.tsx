@@ -5,8 +5,7 @@ import { motion } from 'framer-motion'
 import {
   BadgeCheck, Briefcase, Building2, Globe, Send, Users,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { ExpandableText, BackButton } from '@/components/ds'
+import { Button, ExpandableText, BackButton } from '@/components/ds'
 import { MetaItem, ProfileHero, ProfilePage, ProfileSection } from '@/components/profile/ProfileShell'
 import { Card, CardContent } from '@/components/ui/card'
 
@@ -123,7 +122,7 @@ export default function RecruiterPublic() {
           title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{c.company_name}</span>{c.user.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-sky-500" aria-label="Verified" />}</span>}
           subtitle={c.hiring_department ? <span className="inline-flex items-center gap-1"><Building2 className="h-3.5 w-3.5" aria-hidden="true" /> {c.hiring_department}</span> : undefined}
           actions={<>
-            <Button variant="outline" loading={messaging.busy} onClick={() => messaging.run(async () => {
+            <Button variant="secondary" loading={messaging.busy} onClick={() => messaging.run(async () => {
               const convId = await startConversation(recruiter?.user.id ?? '')
               if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
             })}>
@@ -158,7 +157,7 @@ export default function RecruiterPublic() {
                     <div className="break-words text-sm font-semibold">{j.title}</div>
                     <div className="mt-0.5 text-xs text-muted-foreground">{[j.location, j.type, j.salary].filter(Boolean).join(' · ')}</div>
                   </div>
-                  <Button size="sm" variant="outline" className="text-xs" asChild>
+                  <Button size="sm" variant="secondary" className="text-xs" asChild>
                     <Link to={`/job-seeker/request-referral/${recruiter?.user.id}`}><Send className="mr-1 h-3 w-3" /> Get referral</Link>
                   </Button>
                 </div>

@@ -1,7 +1,7 @@
+import { Button } from '@/components/ds'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router'
 import { Cookie } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { COOKIE_SUMMARY_PARTS } from '@/data/storage'
 import { hasCookieDecision, setCookieConsent } from '@/lib/cookie-consent'
 import { captureUTMFromURL, storeUTMParams } from '@/lib/analytics'

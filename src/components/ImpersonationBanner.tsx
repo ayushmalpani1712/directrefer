@@ -1,6 +1,6 @@
+import { Button } from '@/components/ds'
 import { useEffect, useState } from 'react'
 import { AlertTriangle, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { getImpersonationState, stopImpersonation, type ImpersonationState } from '@/lib/impersonation'
 
 interface ImpersonationBannerProps {
@@ -31,7 +31,7 @@ export function ImpersonationBanner({ onStop }: ImpersonationBannerProps) {
         Viewing as <strong>{state.targetUserName}</strong> ({state.targetUserEmail})
       </span>
       <Button
-        variant="outline"
+        variant="secondary"
         size="sm"
         className="ml-2 h-6 border-amber-700/30 bg-white/20 px-2 py-0 text-xs text-amber-950 hover:bg-white/30 dark:border-amber-300/30 dark:text-amber-50"
         onClick={handleStop}

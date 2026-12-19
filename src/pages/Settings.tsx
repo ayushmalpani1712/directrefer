@@ -10,7 +10,6 @@ import { storedFileLink } from '@/lib/fileUrl'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { MigrationReadiness } from '@/components/MigrationReadiness'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -28,7 +27,7 @@ import { checkPasswordReuse, recordPasswordHistory } from '@/lib/passwordHistory
 import { cn } from '@/lib/utils'
 import { hideCompanySupported } from '@/lib/db'
 import { PushToggle } from '@/components/settings/PushToggle'
-import { PageHeader } from '@/components/ds'
+import { Button, PageHeader } from '@/components/ds'
 import { toDbRole } from '@/data/constants'
 
 interface Session {
@@ -298,7 +297,7 @@ function VerificationModal({
                 <Label htmlFor="work-email">Official work email</Label>
                 <div className="flex gap-2">
                   <Input id="work-email" type="email" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={otpSent || loading} className="flex-1" />
-                  <Button variant="outline" onClick={handleSendOtp} disabled={otpSent || loading || !email} className="shrink-0">
+                  <Button variant="secondary" onClick={handleSendOtp} disabled={otpSent || loading || !email} className="shrink-0">
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Send OTP'}
                   </Button>
                 </div>
@@ -678,7 +677,7 @@ export default function Settings() {
             {!hasPasswordLogin ? (
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground">You sign in with Google, so there is no password on this account yet. We can email you a link to set one.</p>
-              <Button variant="outline" onClick={sendSetPasswordLink} disabled={setLinkSending}><KeyRound className="mr-1.5 h-4 w-4" /> {setLinkSending ? 'Sending…' : 'Email me a link'}</Button>
+              <Button variant="secondary" onClick={sendSetPasswordLink} disabled={setLinkSending}><KeyRound className="mr-1.5 h-4 w-4" /> {setLinkSending ? 'Sending…' : 'Email me a link'}</Button>
             </CardContent>
             ) : (
             <CardContent className="grid gap-4 sm:grid-cols-3">
@@ -698,14 +697,14 @@ export default function Settings() {
                   {s.isCurrent && <Badge className="bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/10">This device</Badge>}
                 </div>
               ))}
-              <Button variant="outline" size="sm" className="mt-3" disabled={signingOutOthers} onClick={signOutOtherDevices}>{signingOutOthers ? 'Signing out...' : 'Sign out other devices'}</Button>
+              <Button variant="secondary" size="sm" className="mt-3" disabled={signingOutOthers} onClick={signOutOtherDevices}>{signingOutOthers ? 'Signing out...' : 'Sign out other devices'}</Button>
             </CardContent>
           </Card>
           <Card className="border-rose-500/30">
             <CardHeader><CardTitle className="flex items-center gap-2 text-base text-rose-500"><Trash2 className="h-4 w-4" /> Danger zone</CardTitle></CardHeader>
             <CardContent className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
               <p className="min-w-0 text-sm text-muted-foreground">Permanently delete your account and all referral history. This cannot be undone.</p>
-              <Button variant="outline" className="border-rose-500/40 text-rose-500 hover:bg-rose-500/10" disabled={deleting} onClick={() => {
+              <Button variant="secondary" className="border-rose-500/40 text-rose-500 hover:bg-rose-500/10" disabled={deleting} onClick={() => {
                 if (role === 'admin') { toast.error('Admin accounts cannot be self-deleted. Contact another admin.'); return }
                 setDeleteDialogOpen(true)
               }}>{deleting ? 'Deleting…' : 'Delete account'}</Button>
@@ -773,7 +772,7 @@ function DataExportCard({ userId }: { userId?: string }) {
       <CardHeader><CardTitle className="text-base">Your data</CardTitle></CardHeader>
       <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">Download your profile, referrals, applications, messages and settings as a JSON file.</p>
-        <Button variant="outline" onClick={run} disabled={!userId || busy} className="shrink-0 gap-2">
+        <Button variant="secondary" onClick={run} disabled={!userId || busy} className="shrink-0 gap-2">
           <Download className="h-4 w-4" /> {busy ? 'Preparing…' : 'Download my data'}
         </Button>
       </CardContent>

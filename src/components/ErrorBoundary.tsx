@@ -1,6 +1,6 @@
+import { Button } from '@/components/ds'
 import { Component, type ReactNode, useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, Copy, Home, RefreshCw } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { logClientError } from '@/lib/log'
 
 // ── Sentry safe integration ─────────────────────────────────
@@ -177,7 +177,7 @@ export function ErrorFallback({
             </Button>
           )}
           <Button
-            variant={onRetry ? 'outline' : 'default'}
+            variant={onRetry ? 'secondary' : 'primary'}
             className={onRetry ? 'rounded-full' : 'rounded-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200'}
             onClick={handleReload}
             aria-label="Reload page"
@@ -186,7 +186,7 @@ export function ErrorFallback({
             Reload page
           </Button>
           <Button
-            variant="outline"
+            variant="secondary"
             onClick={handleGoHome}
             aria-label="Go to homepage"
           >
@@ -237,7 +237,7 @@ export function LazyErrorFallback({ error, resetErrorBoundary }: { error: Error;
         </p>
         <div className="mt-4 flex items-center justify-center gap-3">
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={handleCopy}
             aria-label="Copy error details"

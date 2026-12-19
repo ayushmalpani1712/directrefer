@@ -10,8 +10,7 @@ import {
   Globe, Linkedin, MapPin, MessageSquare, Phone, Send, TrendingUp, Star,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { ExpandableText, SkillChips, BackButton, IconButton } from '@/components/ds'
+import { Button, ExpandableText, SkillChips, BackButton, IconButton } from '@/components/ds'
 import { normalizeExperience, type ExperienceEntry } from '@/lib/proExperience'
 import { MetaItem, ProfileHero, ProfilePage, ProfileSection, yearsLabel } from '@/components/profile/ProfileShell'
 import { Card, CardContent } from '@/components/ui/card'
@@ -245,11 +244,11 @@ export default function ProfessionalPublic() {
                 ? <Link to={`/job-seeker/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" /> Request referral</Link>
                 : <span>At capacity</span>}
             </Button>
-            <Button variant="outline" loading={messaging.busy} onClick={() => messaging.run(async () => {
+            <Button variant="secondary" loading={messaging.busy} onClick={() => messaging.run(async () => {
               const convId = await app.startConversation(pro.id)
               if (convId) navigate(`${getMessagesPath(app.role)}?conversation=${convId}`)
             })}><MessageSquare className="mr-1.5 h-4 w-4" /> Message</Button>
-            <IconButton label={saved ? 'Remove from bookmarks' : 'Save to bookmarks'} variant="outline" size="icon" className="rounded-full" onClick={() => { toggleBookmark?.(pro.id); toast(saved ? 'Removed from bookmarks' : 'Saved to bookmarks') }}>
+            <IconButton label={saved ? 'Remove from bookmarks' : 'Save to bookmarks'} variant="secondary" size="icon" className="rounded-full" onClick={() => { toggleBookmark?.(pro.id); toast(saved ? 'Removed from bookmarks' : 'Saved to bookmarks') }}>
               {saved ? <BookmarkCheck className="h-4.5 w-4.5 text-primary" /> : <Bookmark className="h-4.5 w-4.5" />}
             </IconButton>
             <ReportDialog targetUserId={pro.id} targetUserName={pro.name} />

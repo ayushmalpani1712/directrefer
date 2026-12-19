@@ -5,12 +5,11 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { PageHeader, BackButton } from '@/components/ds'
+import { Button, PageHeader, BackButton } from '@/components/ds'
 import { HELP_FAQS } from '@/data/faqs'
 import { SUPPORT_EMAIL } from '@/config/legal'
 
@@ -45,7 +44,7 @@ export default function Help() {
               </div>
             </div>
             <Button
-              variant="outline"
+              variant="secondary"
               className="border-white/30 bg-transparent text-white hover:bg-white/10 shrink-0"
               onClick={() => window.location.href = `mailto:${SUPPORT_EMAIL}?subject=Support%20Request`}
             >
@@ -85,7 +84,7 @@ export default function Help() {
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500"><Zap className="h-6 w-6" /></div>
               <div className="mt-4 font-semibold">Your email is ready to send</div>
               <p className="mt-1 max-w-sm text-sm text-muted-foreground">Send it from your email app. We reply by email on business days. If nothing opened, write to {SUPPORT_EMAIL}.</p>
-              <Button variant="outline" size="sm" className="mt-4" onClick={() => setSent(false)}>Write another</Button>
+              <Button variant="secondary" size="sm" className="mt-4" onClick={() => setSent(false)}>Write another</Button>
             </motion.div>
           ) : (
             <form

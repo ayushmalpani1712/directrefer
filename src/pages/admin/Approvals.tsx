@@ -1,9 +1,9 @@
+import { Button } from '@/components/ds'
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback } from 'react'
 import { safeHref } from '@/lib/safeHref'
 import { isStoredFileLink, openStoredFile } from '@/lib/fileUrl'
 import { CheckCircle2, XCircle, Clock, Loader2, BadgeCheck, Shield, ExternalLink } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { GAvatar } from '@/components/ui-kit'
@@ -201,7 +201,7 @@ export default function AdminApprovals() {
                   {r.status === 'pending' ? (
                     <>
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         size="sm"
                         className="border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10"
                         disabled={processingId === r.id}
@@ -215,7 +215,7 @@ export default function AdminApprovals() {
                         Approve
                       </Button>
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         size="sm"
                         className="border-rose-500/30 text-rose-600 hover:bg-rose-500/10"
                         disabled={processingId === r.id}
@@ -390,7 +390,7 @@ function RoleChangeRequestsSection() {
                   {r.status === 'pending' ? (
                     <>
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         size="sm"
                         className="border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10"
                         disabled={processingId === r.id}
@@ -404,7 +404,7 @@ function RoleChangeRequestsSection() {
                         Approve
                       </Button>
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         size="sm"
                         className="border-rose-500/30 text-rose-600 hover:bg-rose-500/10"
                         disabled={processingId === r.id}

@@ -1,8 +1,7 @@
-import { IconButton } from '@/components/ds'
+import { Button, IconButton } from '@/components/ds'
 import { useState, useEffect, useCallback } from 'react'
 import { Crown, Shield, UserPlus, Trash2, Loader2, Users } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import {
@@ -284,7 +283,7 @@ export function CompanyTeam({ companyId, currentUserId }: CompanyTeamProps) {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setInviteOpen(false)}>Cancel</Button>
+            <Button variant="secondary" onClick={() => setInviteOpen(false)}>Cancel</Button>
             <Button onClick={handleInvite} disabled={inviting}>
               {inviting && <Loader2 className="h-4 w-4 animate-spin" />}
               Send invitation

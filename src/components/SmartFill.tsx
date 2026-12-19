@@ -1,8 +1,8 @@
+import { Button } from '@/components/ds'
 import { profileSavedToast } from '@/lib/profileToast'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, Check, FileText, History, Linkedin, Loader2, PenLine, ScanText, Sparkles, Upload } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { WritingAssist } from '@/components/WritingAssist'
@@ -491,10 +491,10 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
           Save LinkedIn URL & Continue
         </Button>
         <div className="grid gap-2 sm:grid-cols-2">
-          <Button type="button" variant="outline" disabled={busy} onClick={() => fileRef.current?.click()}>
+          <Button type="button" variant="secondary" disabled={busy} onClick={() => fileRef.current?.click()}>
             <Upload className="mr-2 h-4 w-4" /> Upload LinkedIn PDF
           </Button>
-          <Button type="button" variant="outline" onClick={pasteSections}>
+          <Button type="button" variant="secondary" onClick={pasteSections}>
             <FileText className="mr-2 h-4 w-4" /> Paste copied profile sections
           </Button>
         </div>
@@ -571,7 +571,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                   <Button type="button" className="flex-1" onClick={continueDraft}>
                     Continue where you left off
                   </Button>
-                  <Button type="button" variant="outline" className="sm:w-28" onClick={discardDraft}>
+                  <Button type="button" variant="secondary" className="sm:w-28" onClick={discardDraft}>
                     Discard
                   </Button>
                 </div>
@@ -583,7 +583,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                 <Button
                   key={m}
                   type="button"
-                  variant={mode === m ? 'default' : 'outline'}
+                  variant={mode === m ? 'primary' : 'secondary'}
                   size="sm"
                   className="h-9"
                   aria-pressed={mode === m}
@@ -654,7 +654,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                 </div>
                 {scannedFile && mode === 'pdf' && (
                   <div className="mt-3 space-y-1">
-                    <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={readScanned}>
+                    <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={readScanned}>
                       <ScanText className="mr-1.5 h-4 w-4" aria-hidden />
                       Read scanned PDF on this device
                     </Button>
@@ -721,7 +721,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                         <Button
                           type="button"
                           size="sm"
-                          variant={f.choice === 'keep' ? 'default' : 'outline'}
+                          variant={f.choice === 'keep' ? 'primary' : 'secondary'}
                           className="flex-1"
                           aria-pressed={f.choice === 'keep'}
                           onClick={() => updateFields(f.key, { choice: 'keep' })}
@@ -731,7 +731,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                         <Button
                           type="button"
                           size="sm"
-                          variant={f.choice === 'replace' ? 'default' : 'outline'}
+                          variant={f.choice === 'replace' ? 'primary' : 'secondary'}
                           className="flex-1"
                           aria-pressed={f.choice === 'replace'}
                           onClick={() => updateFields(f.key, { choice: 'replace' })}
@@ -805,7 +805,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
             <div className="flex gap-2 pt-1">
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 className="flex-1"
                 disabled={busy}
                 onClick={() => {

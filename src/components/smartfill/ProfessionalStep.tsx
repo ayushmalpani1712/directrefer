@@ -1,6 +1,6 @@
+import { Button } from '@/components/ds'
 import { useState } from 'react'
 import { Check, Loader2, Plus, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { Professional } from '@/data/constants'
 
@@ -77,7 +77,7 @@ export function ProfessionalStep({ existingPositions, existingPolicy, importedTi
             placeholder="Add a role, e.g. Backend engineer"
             className="h-11 min-w-0 flex-1 text-sm"
           />
-          <Button type="button" variant="outline" className="shrink-0" disabled={!draft.trim()} onClick={add}>
+          <Button type="button" variant="secondary" className="shrink-0" disabled={!draft.trim()} onClick={add}>
             <Plus className="mr-1 h-4 w-4" /> Add
           </Button>
         </div>
@@ -96,7 +96,7 @@ export function ProfessionalStep({ existingPositions, existingPolicy, importedTi
       </div>
 
       <div className="flex gap-2 pt-1">
-        <Button type="button" variant="outline" className="flex-1" disabled={busy} onClick={onSkip}>
+        <Button type="button" variant="secondary" className="flex-1" disabled={busy} onClick={onSkip}>
           Skip for now
         </Button>
         <Button type="button" className="flex-1" disabled={busy} onClick={save}>

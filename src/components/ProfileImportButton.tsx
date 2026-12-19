@@ -1,6 +1,6 @@
+import { Button } from '@/components/ds'
 import { useState } from 'react'
 import { Sparkles } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { SmartFill } from '@/components/SmartFill'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
 import type { RecruiterExisting } from '@/components/smartfill/review'
@@ -25,7 +25,7 @@ export function ProfileImportButton({ role, loaded, recruiterExisting, onSaved, 
       <Button
         type="button"
         size="sm"
-        variant="outline"
+        variant="secondary"
         className={className}
         disabled={!ready}
         onClick={() => {

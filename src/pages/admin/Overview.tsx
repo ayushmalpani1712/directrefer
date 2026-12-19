@@ -22,9 +22,8 @@ import {
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { DataCard } from '@/components/ui/card-primitives'
-import { EmptyState } from '@/components/ds'
+import { Button, EmptyState } from '@/components/ds'
 import { RECRUITER_VISIBLE } from '@/data/constants'
 import { isHiddenPath } from '@/config/features'
 import {
@@ -169,7 +168,7 @@ export default function AdminOverview() {
     <div className="space-y-6">
       {/* Page action (title lives in shell header) */}
       <div className="flex justify-end">
-        <Button variant="outline" size="sm" className="gap-2" loading={refreshing.busy} onClick={() => refreshing.run(loadData)}>
+        <Button variant="secondary" size="sm" className="gap-2" loading={refreshing.busy} onClick={() => refreshing.run(loadData)}>
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
         </Button>

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ds'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -5,7 +6,6 @@ import {
   SkipBack, SkipForward, Bookmark, MessageSquare,
   ChevronRight,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 

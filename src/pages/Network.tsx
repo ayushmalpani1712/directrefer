@@ -6,13 +6,12 @@ import {
   Activity as ActivityIcon, Bell, Bookmark as BookmarkIcon, BookmarkCheck, CheckCheck,
   Filter, Mail, MessageSquare, Search, Send, Settings2, Sparkles, User,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Pagination } from '@/components/ui/pagination'
 import { EmptyState } from '@/components/ui-kit'
-import { PageHeader } from '@/components/ds'
+import { Button, PageHeader } from '@/components/ds'
 import { useApp } from '@/context/AppContext'
 import { ROLE_ROUTE, getRoleFromPath, type AppNotification } from '@/data/constants'
 import { cn } from '@/lib/utils'
@@ -112,7 +111,7 @@ export function NotificationsPage() {
         title="Notifications"
         description={`${unreadCount} unread`}
         actions={<>
-          <Button variant="outline" size="sm" loading={marking.busy} disabled={unreadCount === 0} onClick={() => marking.run(() => markAllNotificationsRead())}><CheckCheck className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Mark all read</Button>
+          <Button variant="secondary" size="sm" loading={marking.busy} disabled={unreadCount === 0} onClick={() => marking.run(() => markAllNotificationsRead())}><CheckCheck className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Mark all read</Button>
           <Button variant="ghost" size="icon" asChild><Link to={`${prefix}/settings`} aria-label="Notification settings" title="Notification settings"><Settings2 className="h-4.5 w-4.5" aria-hidden="true" /></Link></Button>
         </>}
       />

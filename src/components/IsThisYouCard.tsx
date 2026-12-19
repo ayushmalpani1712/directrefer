@@ -1,6 +1,6 @@
+import { Button } from '@/components/ds'
 import { useState } from 'react'
 import { BadgeCheck, PenLine, Sparkles } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/AuthContext'
 import { useApp } from '@/context/AppContext'
 import { useConfirmCard } from '@/hooks/useConfirmCard'
@@ -80,7 +80,7 @@ export function IsThisYouCard() {
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             className="flex-1"
             onClick={() => setSmartOpen(true)}
           >

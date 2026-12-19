@@ -1,7 +1,7 @@
+import { Button } from '@/components/ds'
 import { useCallback, useState } from 'react'
 import { Share2, Copy, Check, MessageCircle } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 interface SocialShareButtonsProps {
@@ -9,7 +9,7 @@ interface SocialShareButtonsProps {
   url?: string
   via?: string
   className?: string
-  size?: 'sm' | 'default' | 'lg'
+  size?: 'sm' | 'md' | 'lg'
 }
 
 function encodeShareUrl(url: string): string {

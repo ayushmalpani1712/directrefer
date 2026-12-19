@@ -1,7 +1,7 @@
+import { Button } from '@/components/ds'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { DataTable } from '@/components/ui/data-table'
 
@@ -230,7 +230,7 @@ export default function IncentiveAdmin() {
             <div className="flex items-center justify-end gap-2">
               <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 className="gap-1 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
                 onClick={() => handleApprove(r.id)}
                 disabled={updatingId === r.id}
@@ -240,7 +240,7 @@ export default function IncentiveAdmin() {
               </Button>
               <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 className="gap-1 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
                 onClick={() => handleReject(r.id)}
                 disabled={updatingId === r.id}
@@ -301,7 +301,7 @@ export default function IncentiveAdmin() {
             <SelectItem value="rejected">Rejected</SelectItem>
           </SelectContent>
         </Select>
-        <Button variant="outline" onClick={fetchIncentives} disabled={loading}>
+        <Button variant="secondary" onClick={fetchIncentives} disabled={loading}>
           Refresh
         </Button>
       </div>

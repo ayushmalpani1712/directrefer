@@ -1,7 +1,7 @@
+import { Button } from '@/components/ds'
 import { useCallback, useState } from 'react'
 import { Share2, Copy, Check } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 interface LinkedInShareButtonProps {
@@ -14,9 +14,9 @@ interface LinkedInShareButtonProps {
   /** Custom share text override */
   customText?: string
   /** Button variant */
-  variant?: 'ghost' | 'outline' | 'default'
+  variant?: 'ghost' | 'secondary' | 'primary'
   /** Button size */
-  size?: 'sm' | 'default' | 'lg'
+  size?: 'sm' | 'md' | 'lg'
   /** Show copy-to-clipboard alongside share */
   showCopy?: boolean
   className?: string

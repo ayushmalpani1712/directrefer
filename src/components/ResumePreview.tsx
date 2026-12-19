@@ -1,7 +1,6 @@
-import { IconButton } from '@/components/ds'
+import { Button, IconButton } from '@/components/ds'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { Download, ExternalLink, FileText, Loader2, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { getViewableFileUrl } from '@/lib/fileUrl'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
@@ -234,7 +233,7 @@ export default function ResumePreview({ url, fileName, open, onOpenChange }: Res
                     ? 'Preview is not available on this device. Tap below to open or download the file.'
                     : 'Could not load the document for preview.'}
                 </p>
-                <Button variant="outline" size="sm" className="mt-4" onClick={async () => {
+                <Button variant="secondary" size="sm" className="mt-4" onClick={async () => {
                   const u = await getSignedUrl()
                   window.open(u, '_blank', 'noopener,noreferrer')
                 }}>

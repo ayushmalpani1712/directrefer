@@ -2,12 +2,11 @@ import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { Briefcase, Calendar, Building2, FileText, XCircle, Search, Clock, Star, ClipboardList } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { EmptyState } from '@/components/ui-kit'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { PageHeader, StatGrid, StatTile, StatusBadge, statusLabel } from '@/components/ds'
+import { Button, PageHeader, StatGrid, StatTile, StatusBadge, statusLabel } from '@/components/ds'
 import { useAuth } from '@/context/AuthContext'
 import { toast } from 'sonner'
 import { Link, useNavigate } from 'react-router'
@@ -228,7 +227,7 @@ export default function Applications() {
                           )}
                           {(app.status === 'submitted' || app.status === 'screening') && (
                             <Button
-                              variant="outline"
+                              variant="secondary"
                               size="sm"
                               loading={withdrawing.busyKey === app.id}
                               disabled={withdrawing.busy}

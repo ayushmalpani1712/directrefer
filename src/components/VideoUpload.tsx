@@ -1,3 +1,4 @@
+import { Button } from '@/components/ds'
 import { useState, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import {
@@ -5,7 +6,6 @@ import {
   CheckCircle2, AlertCircle,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
@@ -247,7 +247,7 @@ export function VideoUpload({
           </CardContent>
         </Card>
         <div className="flex gap-3">
-          <Button variant="outline" onClick={onCancel} className="gap-1.5">
+          <Button variant="secondary" onClick={onCancel} className="gap-1.5">
             <X className="h-4 w-4" /> Close
           </Button>
         </div>
@@ -284,7 +284,7 @@ export function VideoUpload({
             />
             <div className="flex gap-2">
               <Button
-                variant="destructive"
+                variant="danger"
                 onClick={stopRecording}
                 className="gap-1.5"
               >
@@ -313,7 +313,7 @@ export function VideoUpload({
               <Button onClick={uploadRecording} className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-1.5">
                 <Upload className="h-4 w-4" /> Upload Recording
               </Button>
-              <Button variant="outline" onClick={discardRecording} className="gap-1.5">
+              <Button variant="secondary" onClick={discardRecording} className="gap-1.5">
                 <X className="h-4 w-4" /> Discard
               </Button>
             </div>
@@ -371,7 +371,7 @@ export function VideoUpload({
           </div>
 
           <Button
-            variant="outline"
+            variant="secondary"
             onClick={startRecording}
             className="w-full gap-2 h-11"
           >

@@ -1,7 +1,6 @@
-import { IconButton } from '@/components/ds'
+import { Button, IconButton } from '@/components/ds'
 import { useState, type ReactNode } from 'react'
 import { Pencil, Plus, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { ProfileSection, editInputClass } from '@/components/profile/ProfileShell'
 import { cn } from '@/lib/utils'
 
@@ -79,11 +78,11 @@ export function TextListCard({
               </IconButton>
             </div>
           ))}
-          <Button type="button" variant="outline" size="sm" onClick={() => setRows((prev) => [...prev, ''])}>
+          <Button type="button" variant="secondary" size="sm" onClick={() => setRows((prev) => [...prev, ''])}>
             <Plus className="mr-1 h-3.5 w-3.5" /> Add {noun}
           </Button>
           <div className="flex justify-end gap-2 pt-1">
-            <Button size="sm" variant="outline" onClick={() => setEditing(false)} disabled={saving}>
+            <Button size="sm" variant="secondary" onClick={() => setEditing(false)} disabled={saving}>
               Cancel
             </Button>
             <Button size="sm" onClick={save} disabled={saving}>

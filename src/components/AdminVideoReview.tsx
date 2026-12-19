@@ -1,6 +1,6 @@
+import { Button } from '@/components/ds'
 import { useState, useRef, useCallback } from 'react'
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, CheckCircle2, XCircle, ExternalLink, Clock, FileText } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
@@ -120,7 +120,7 @@ export function AdminVideoReview({
           </div>
           <div className="flex items-center gap-2">
             <Link to={`/job-seekers/${candidateId}`}>
-              <Button variant="outline" size="sm" className="gap-1">
+              <Button variant="secondary" size="sm" className="gap-1">
                 <ExternalLink className="h-3.5 w-3.5" /> Profile
               </Button>
             </Link>
@@ -163,7 +163,7 @@ export function AdminVideoReview({
               <div className="flex gap-2">
                 <Badge variant="outline" className="gap-1"><Clock className="h-3 w-3" />{formatTime(currentTime)}</Badge>
                 <Input value={newNote} onChange={e => setNewNote(e.target.value)} placeholder="Add note at current timestamp..." className="flex-1" onKeyDown={e => { if (e.key === 'Enter') addTimestampNote() }} />
-                <Button variant="outline" size="sm" onClick={addTimestampNote}>Add</Button>
+                <Button variant="secondary" size="sm" onClick={addTimestampNote}>Add</Button>
               </div>
               <div className="max-h-[150px] overflow-y-auto space-y-1">
                 {timestampNotes.map((n, i) => (
@@ -197,11 +197,11 @@ export function AdminVideoReview({
           </div>
 
           <div className="flex justify-end gap-2 pt-2 border-t border-border">
-            <Button variant="outline" className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400" disabled={saving} onClick={() => saveReview(true)}>
+            <Button variant="secondary" className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400" disabled={saving} onClick={() => saveReview(true)}>
               {processingAction === 'pass' ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
               Approve
             </Button>
-            <Button variant="outline" className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400" disabled={saving} onClick={() => saveReview(false)}>
+            <Button variant="secondary" className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400" disabled={saving} onClick={() => saveReview(false)}>
               {processingAction === 'fail' ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <XCircle className="h-3.5 w-3.5" />}
               Reject
             </Button>

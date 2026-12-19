@@ -1,7 +1,6 @@
-import { SegmentedTabs } from '@/components/ds'
+import { Button, SegmentedTabs } from '@/components/ds'
 import { useState, useEffect, useCallback } from 'react'
 import { Flag, Ban, CheckCircle2, AlertTriangle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { GAvatar } from '@/components/ui-kit'
@@ -190,7 +189,7 @@ export default function AdminModeration() {
                 {(report.status === 'open' || report.status === 'under_review') && (
                   <div className="flex shrink-0 items-center gap-2">
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       onClick={() => setConfirmAction({ type: 'resolve', report })}
                     >
@@ -198,14 +197,14 @@ export default function AdminModeration() {
                       Resolve
                     </Button>
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       onClick={() => setConfirmAction({ type: 'dismiss', report })}
                     >
                       Dismiss
                     </Button>
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       className="border-rose-500/30 text-rose-600 hover:bg-rose-500/10"
                       onClick={() => setConfirmAction({ type: 'ban', report })}

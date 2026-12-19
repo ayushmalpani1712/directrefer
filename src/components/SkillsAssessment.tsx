@@ -1,3 +1,4 @@
+import { Button } from '@/components/ds'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -6,7 +7,6 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { Progress } from '@/components/ui/progress'
@@ -257,7 +257,7 @@ export function SkillsAssessment({
 
         <div className="flex gap-3">
           {!passed && (
-            <Button variant="outline" onClick={onCancel} className="flex-1 gap-2">
+            <Button variant="secondary" onClick={onCancel} className="flex-1 gap-2">
               <RotateCcw className="h-4 w-4" /> Retake
             </Button>
           )}

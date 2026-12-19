@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ds'
 import { Card, CardContent } from '@/components/ui/card'
 import { Chip } from '@/components/ui-kit'
 import { Pencil, User } from 'lucide-react'

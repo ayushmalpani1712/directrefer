@@ -1,6 +1,5 @@
-import { IconButton } from '@/components/ds'
+import { Button, IconButton } from '@/components/ds'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Chip } from '@/components/ui-kit'
 import { Pencil, Trash2, Sparkles, Plus } from 'lucide-react'
@@ -73,7 +72,7 @@ export function ProjectsTab({ projects, onAdd, onEdit, onDelete }: ProjectsTabPr
             <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Description" value={desc} onChange={(e) => setDesc(e.target.value)} />
             <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Tags (comma-separated)" value={tags} onChange={(e) => setTags(e.target.value)} />
             <div className="flex justify-end gap-2">
-              <Button size="sm" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+              <Button size="sm" variant="secondary" onClick={() => setShowForm(false)}>Cancel</Button>
               <Button size="sm" onClick={handleAdd}>Add</Button>
             </div>
           </div>
@@ -100,7 +99,7 @@ export function ProjectsTab({ projects, onAdd, onEdit, onDelete }: ProjectsTabPr
                   <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Description" value={desc} onChange={(e) => setDesc(e.target.value)} />
                   <input className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary" placeholder="Tags (comma-separated)" value={tags} onChange={(e) => setTags(e.target.value)} />
                   <div className="flex justify-end gap-2">
-                    <Button size="sm" variant="outline" onClick={() => { setEditName(null); setName(''); setDesc(''); setTags('') }}>Cancel</Button>
+                    <Button size="sm" variant="secondary" onClick={() => { setEditName(null); setName(''); setDesc(''); setTags('') }}>Cancel</Button>
                     <Button size="sm" onClick={handleSaveEdit}>Save</Button>
                   </div>
                 </div>

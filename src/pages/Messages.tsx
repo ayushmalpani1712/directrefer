@@ -692,7 +692,7 @@ export default function Messages() {
               aria-label="Message"
               className="h-10 rounded-lg bg-muted/50"
             />
-            <IconButton label="Send message" variant="default" size="icon" className="h-10 w-10 shrink-0 rounded-lg" onClick={() => send()} disabled={!draft.trim() || uploading}>
+            <IconButton label="Send message" variant="primary" size="icon" className="h-10 w-10 shrink-0 rounded-lg" onClick={() => send()} disabled={!draft.trim() || uploading}>
               <Send className="h-4 w-4" aria-hidden="true" />
             </IconButton>
           </div></fieldset>

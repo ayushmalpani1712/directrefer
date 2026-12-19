@@ -5,7 +5,6 @@ import { motion } from 'framer-motion'
 import { Eye, CheckCircle2, XCircle, FileText, Search, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -16,7 +15,7 @@ import { ListSkeleton } from '@/components/ui/skeleton'
 import { supabase } from '@/lib/supabase'
 import { notifyScreeningUpdate } from '@/lib/notifications'
 import { onScreeningPassed } from '@/lib/v2/behaviorScore'
-import { PageHeader } from '@/components/ds'
+import { Button, PageHeader } from '@/components/ds'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel,
   AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
@@ -243,7 +242,7 @@ export default function RecruiterScreening() {
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">{selectedIds.size} selected</span>
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400"
               onClick={() => { setBulkAction('pass'); setBulkDialogOpen(true) }}
@@ -251,7 +250,7 @@ export default function RecruiterScreening() {
               <CheckCircle2 className="h-3.5 w-3.5" /> Pass
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400"
               onClick={() => { setBulkAction('fail'); setBulkDialogOpen(true) }}
@@ -343,7 +342,7 @@ export default function RecruiterScreening() {
                         {!attempt.reviewed_at && (
                           <>
                             <Button
-                              variant="outline"
+                              variant="secondary"
                               size="sm"
                               className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400"
                               loading={reviewing.busyKey === `${attempt.id}:pass`}
@@ -353,7 +352,7 @@ export default function RecruiterScreening() {
                               <CheckCircle2 className="h-3.5 w-3.5" /> Pass
                             </Button>
                             <Button
-                              variant="outline"
+                              variant="secondary"
                               size="sm"
                               className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400"
                               loading={reviewing.busyKey === `${attempt.id}:fail`}

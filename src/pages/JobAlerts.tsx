@@ -2,12 +2,11 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Bell, BellOff, Briefcase, MapPin, Plus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { EmptyState } from '@/components/ui-kit'
-import { PageHeader, IconButton } from '@/components/ds'
+import { Button, PageHeader, IconButton } from '@/components/ds'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 
@@ -192,7 +191,7 @@ export default function JobAlerts() {
                 </div>
               </div>
               <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => { setShowForm(false); setTitle(''); setLocation(''); setType('') }}>
+                <Button variant="secondary" onClick={() => { setShowForm(false); setTitle(''); setLocation(''); setType('') }}>
                   Cancel
                 </Button>
                 <Button onClick={handleSave} disabled={loading} className="flex-1 md:flex-none">

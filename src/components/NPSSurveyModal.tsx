@@ -1,6 +1,6 @@
+import { Button } from '@/components/ds'
 import { useCallback, useState } from 'react'
 import { Star, MessageSquare, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'

@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ds/Button'
 import { cn } from '@/lib/utils'
 
 interface PaginationProps {
@@ -29,7 +29,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
   return (
     <nav className={cn('flex items-center justify-center gap-1', className)} aria-label="Pagination">
       <Button
-        variant="outline"
+        variant="secondary"
         size="icon"
         className="h-8 w-8"
         onClick={() => onPageChange(currentPage - 1)}
@@ -46,7 +46,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
         ) : (
           <Button
             key={page}
-            variant={page === currentPage ? 'default' : 'outline'}
+            variant={page === currentPage ? 'primary' : 'secondary'}
             size="icon"
             className={cn('h-8 w-8 text-xs', page === currentPage && 'bg-primary text-white')}
             onClick={() => onPageChange(page)}
@@ -58,7 +58,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
         )
       )}
       <Button
-        variant="outline"
+        variant="secondary"
         size="icon"
         className="h-8 w-8"
         onClick={() => onPageChange(currentPage + 1)}

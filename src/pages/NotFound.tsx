@@ -1,8 +1,8 @@
+import { Button } from '@/components/ds'
 import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'framer-motion'
 import { Compass, Home, Search } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { applyHead } from '@/lib/applyHead'
 import { useApp } from '@/context/AppContext'
 import { ROLE_ROUTE, RECRUITER_VISIBLE } from '@/data/constants'
@@ -30,7 +30,7 @@ export default function NotFound({ standalone = false }: { standalone?: boolean 
           <Button className="bg-primary" asChild>
             <Link to="/dashboard"><Home className="mr-1.5 h-4 w-4" /> Back to dashboard</Link>
           </Button>
-          <Button variant="outline" asChild>
+          <Button variant="secondary" asChild>
             <Link to={role === 'recruiter' && RECRUITER_VISIBLE ? `${base}/talent` : `${base}/professionals`}><Search className="mr-1.5 h-4 w-4" /> {role === 'recruiter' && RECRUITER_VISIBLE ? 'Find talent' : 'Find professionals'}</Link>
           </Button>
         </div>
