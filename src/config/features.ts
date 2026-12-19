@@ -28,6 +28,8 @@ export interface HiddenModules {
   npsSurvey: boolean
   incentives: boolean
   trustHistory: boolean
+  activityFeed: boolean
+  jobAlerts: boolean
 }
 
 export const HIDDEN: Readonly<HiddenModules> = Object.freeze({
@@ -38,9 +40,13 @@ export const HIDDEN: Readonly<HiddenModules> = Object.freeze({
   npsSurvey: true,
   incentives: true,
   trustHistory: true,
+  activityFeed: true,
+  jobAlerts: true,
 })
 
-const HIDDEN_PATHS: { module: keyof HiddenModules; paths: string[] }[] = [
+const HIDDEN_PATHS: { module: keyof HiddenModules; paths: string[]; everyRole?: boolean }[] = [
+  { module: 'activityFeed', everyRole: true, paths: ['/activity', '/job-seeker/activity', '/professional/activity', '/recruiter/activity'] },
+  { module: 'jobAlerts', paths: ['/job-seeker/job-alerts'] },
   { module: 'jobBoard', paths: ['/job-seeker/browse-jobs', '/job-seeker/applications', '/job-seeker/screening', '/job-seeker/screening-results', '/job-seeker/job-alerts', '/job-seeker/bookmarks', '/bookmarks', '/professional/browse-jobs', '/jobs'] },
   { module: 'talentSearch', paths: ['/professional/talent'] },
   { module: 'analyticsPages', paths: ['/analytics', '/job-seeker/analytics', '/professional/analytics'] },
@@ -48,6 +54,5 @@ const HIDDEN_PATHS: { module: keyof HiddenModules; paths: string[] }[] = [
 ]
 
 export function isHiddenPath(pathname: string, role: string | null | undefined): boolean {
-  if (role === 'recruiter') return false
-  return HIDDEN_PATHS.some(({ module, paths }) => HIDDEN[module] && paths.some((p) => pathname === p || pathname.startsWith(p + '/')))
+  return HIDDEN_PATHS.some(({ module, paths, everyRole }) => HIDDEN[module] && (everyRole || role !== 'recruiter') && paths.some((p) => pathname === p || pathname.startsWith(p + '/')))
 }

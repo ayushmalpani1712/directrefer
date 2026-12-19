@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { isHiddenPath } from './features'
 
 describe('isHiddenPath', () => {
-  it('shows the job board, applications, alerts, bookmarks and screening to job seekers', () => {
-    for (const p of ['/job-seeker/browse-jobs', '/job-seeker/applications', '/job-seeker/screening/abc', '/job-seeker/screening-results/abc', '/job-seeker/job-alerts', '/job-seeker/bookmarks', '/jobs/123']) {
+  it('shows the job board, applications, bookmarks and screening to job seekers', () => {
+    for (const p of ['/job-seeker/browse-jobs', '/job-seeker/applications', '/job-seeker/screening/abc', '/job-seeker/screening-results/abc', '/job-seeker/bookmarks', '/jobs/123']) {
       expect(isHiddenPath(p, 'student'), p).toBe(false)
     }
   })
@@ -26,7 +26,7 @@ describe('isHiddenPath', () => {
   })
 
   it('keeps the core referral flow visible', () => {
-    for (const [p, r] of [['/job-seeker/dashboard', 'student'], ['/job-seeker/professionals', 'student'], ['/job-seeker/referrals', 'student'], ['/job-seeker/request-referral', 'student'], ['/job-seeker/companies', 'student'], ['/professional/referrals', 'professional'], ['/professional/profile', 'professional'], ['/admin/users', 'admin'], ['/admin/approvals', 'admin'], ['/admin/referrals', 'admin'], ['/job-seeker/activity', 'student'], ['/referral-jobs', 'student']] as const) {
+    for (const [p, r] of [['/job-seeker/dashboard', 'student'], ['/job-seeker/professionals', 'student'], ['/job-seeker/referrals', 'student'], ['/job-seeker/request-referral', 'student'], ['/job-seeker/companies', 'student'], ['/professional/referrals', 'professional'], ['/professional/profile', 'professional'], ['/admin/users', 'admin'], ['/admin/approvals', 'admin'], ['/admin/referrals', 'admin'], ['/referral-jobs', 'student']] as const) {
       expect(isHiddenPath(p, r), p).toBe(false)
     }
   })

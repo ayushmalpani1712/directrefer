@@ -185,7 +185,7 @@ export default function StudentDashboard() {
           <Surface as="section" aria-labelledby="activity-title">
             <SectionHeading
               title={<span id="activity-title">Recent activity</span>}
-              action={activity.length > 0 ? <Link to="/job-seeker/activity" className="focus-ring rounded text-sm text-primary hover:underline">All</Link> : undefined}
+              action={activity.length > 0 && !HIDDEN.activityFeed ? <Link to="/job-seeker/activity" className="focus-ring rounded text-sm text-primary hover:underline">All</Link> : undefined}
             />
             {activity.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">Updates on your requests show up here.</p>
