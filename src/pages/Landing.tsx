@@ -42,8 +42,8 @@ const ROLES = [
   {
     icon: Briefcase,
     title: 'For Professionals',
-    desc: 'Give back — without the noise. Manage inbound referrals with capacity controls, analytics, and a reputation that compounds.',
-    points: ['Smart request inbox', 'Referral analytics', 'Capacity controls'],
+    desc: 'Refer people you would vouch for. If your company pays a referral bonus, it is yours. DirectRefer takes nothing, and you decide how many requests you get.',
+    points: ['Your referral bonus stays yours', 'You set a monthly request limit', 'See the resume before you answer'],
   },
   ...(RECRUITER_VISIBLE ? [{
     icon: Users,

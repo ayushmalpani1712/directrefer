@@ -17,6 +17,8 @@ import { supabase } from '@/lib/supabase'
 import { getMessagesPath, RECRUITER_VISIBLE } from '@/data/constants'
 import { getBannerStyle } from '@/lib/utils'
 import NotFound from '@/pages/NotFound'
+import { SignInToView } from '@/components/SignInToView'
+import { useAuth } from '@/context/AuthContext'
 
 interface RecruiterData {
   user: { id: string; slug?: string; full_name: string; avatar_url?: string; linkedin?: string; verified?: boolean }
@@ -44,6 +46,7 @@ export default function RecruiterPublic() {
   const loading = usePageLoading(400)
   const { jobs, startConversation, role } = useApp()
   const messaging = useBusy()
+  const { user, loading: authLoading } = useAuth()
   const [recruiter, setRecruiter] = useState<RecruiterData | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
   const [bannerTheme, setBannerTheme] = useState<string | null>(null)
@@ -106,7 +109,7 @@ export default function RecruiterPublic() {
     )
   }
 
-  if (!recruiter) return <NotFound />
+  if (!recruiter) return !user && !authLoading ? <SignInToView /> : <NotFound />
 
   const c = recruiter
   const activeJobs = jobs.filter((j) => j.stage === 'Active' && j.recruiterId === recruiter?.user.id)

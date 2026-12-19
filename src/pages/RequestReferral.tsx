@@ -27,7 +27,7 @@ import { usePageLoading } from '@/hooks/usePageLoading'
 import { type Professional, type RelationshipType, REFERRAL_RELATIONSHIPS, POLICY_ACKNOWLEDGMENT } from '@/data/constants'
 import { uploadResume } from '@/lib/db'
 import { cn } from '@/lib/utils'
-import { JOB_LINK_MAX_LENGTH, parseJobLink } from '@/lib/jobLink'
+import { JOB_LINK_MAX_LENGTH, companyMatchesJobLink, jobLinkHost, looksLikeJobLink, parseJobLink } from '@/lib/jobLink'
 import { JobLink } from '@/components/JobLink'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { TrustLabel } from '@/components/TrustLabel'
@@ -82,7 +82,7 @@ export default function RequestReferral() {
     portfolioUrl: student.links.website || '',
     linkedinUrl: student.links.linkedin || '',
     githubUrl: student.links.github || '',
-    message: '', role: searchParams.get('role')?.trim() ?? '', jobLink: '',
+    message: '', role: searchParams.get('role')?.trim() ?? '', jobLink: parseJobLink(searchParams.get('jobLink') ?? '').url ?? '',
   })
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
@@ -100,10 +100,23 @@ export default function RequestReferral() {
     return () => clearTimeout(t)
   }, [draft])
 
-  const filtered = useMemo(
-    () => professionals.filter((p) => canTakeRequest(p) && [p.name, p.company, p.designation].join(' ').toLowerCase().includes(q.toLowerCase())),
-    [q, professionals],
+  const pastedLink = useMemo(() => (looksLikeJobLink(q) ? parseJobLink(q).url : null), [q])
+
+  const linkMatches = useMemo(
+    () => (pastedLink ? professionals.filter((p) => canTakeRequest(p) && companyMatchesJobLink(p.company, pastedLink)) : []),
+    [pastedLink, professionals],
   )
+
+  const filtered = useMemo(
+    () => pastedLink
+      ? (linkMatches.length > 0 ? linkMatches : professionals.filter((p) => canTakeRequest(p)))
+      : professionals.filter((p) => canTakeRequest(p) && [p.name, p.company, p.designation].join(' ').toLowerCase().includes(q.toLowerCase())),
+    [q, professionals, pastedLink, linkMatches],
+  )
+
+  useEffect(() => {
+    if (pastedLink) setDraft((d) => (d.jobLink === pastedLink ? d : { ...d, jobLink: pastedLink }))
+  }, [pastedLink])
 
   useEffect(() => {
     const { linkedin, github, website } = student.links
@@ -325,8 +338,15 @@ export default function RequestReferral() {
                 )}
                 <div className="relative mt-4">
                   <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search professionals…" className="h-12 rounded-xl pl-10" />
+                  <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or company, or paste a job link" aria-label="Search by name or company, or paste a job link" aria-describedby={pastedLink ? 'job-link-search-note' : undefined} className="h-12 rounded-xl pl-10" />
                 </div>
+                {pastedLink && (
+                  <p id="job-link-search-note" role="status" className="mt-3 text-xs text-muted-foreground">
+                    {linkMatches.length > 0
+                      ? `Showing people who match ${jobLinkHost(pastedLink)}. Your link is added to the request.`
+                      : `Nobody matching ${jobLinkHost(pastedLink)} is here yet, so everyone open to referrals is shown. Your link is added to the request.`}
+                  </p>
+                )}
                 {pro && !canTakeRequest(pro) && (
                   <p className="mt-3 text-xs text-muted-foreground">{pro.name} has no referral slots left this month. Pick someone else.</p>
                 )}

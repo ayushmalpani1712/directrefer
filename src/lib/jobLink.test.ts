@@ -51,3 +51,51 @@ describe('jobLinkHost', () => {
     expect(jobLinkHost(undefined)).toBe('')
   })
 })
+
+import { companyTokensFromJobLink, companyMatchesJobLink, looksLikeJobLink } from '@/lib/jobLink'
+
+describe('finding the company in a job link', () => {
+  it('reads the company from a careers site', () => {
+    expect(companyTokensFromJobLink('https://careers.google.com/jobs/results/123')).toEqual(['google'])
+    expect(companyTokensFromJobLink('https://www.amazon.jobs/en/jobs/2')).toEqual(['amazon'])
+    expect(companyTokensFromJobLink('https://www.flipkartcareers.com/#!/job-view/x')).toEqual(['flipkartcareers'])
+  })
+
+  it('reads the company from hiring tools that put it in the address', () => {
+    expect(companyTokensFromJobLink('https://boards.greenhouse.io/razorpay/jobs/1')).toEqual(['razorpay'])
+    expect(companyTokensFromJobLink('https://jobs.lever.co/Zomato/abc')).toEqual(['zomato'])
+    expect(companyTokensFromJobLink('https://nvidia.wd5.myworkdayjobs.com/en-US/site/job/1')).toEqual(['nvidia'])
+  })
+
+  it('finds no company in a job board link', () => {
+    expect(companyTokensFromJobLink('https://www.linkedin.com/jobs/view/123')).toEqual([])
+    expect(companyTokensFromJobLink('https://www.naukri.com/job-listings-x')).toEqual([])
+    expect(companyTokensFromJobLink('not a link')).toEqual([])
+  })
+
+  it('matches a professional\'s company to the link', () => {
+    expect(companyMatchesJobLink('Google', 'https://careers.google.com/jobs/1')).toBe(true)
+    expect(companyMatchesJobLink('Google India', 'https://careers.google.com/jobs/1')).toBe(true)
+    expect(companyMatchesJobLink('Flipkart', 'https://www.flipkartcareers.com/x')).toBe(true)
+    expect(companyMatchesJobLink('Razorpay', 'https://boards.greenhouse.io/razorpay/jobs/1')).toBe(true)
+  })
+
+  it('does not match a different or very short company name', () => {
+    expect(companyMatchesJobLink('Microsoft', 'https://careers.google.com/jobs/1')).toBe(false)
+    expect(companyMatchesJobLink('Go', 'https://careers.google.com/jobs/1')).toBe(false)
+    expect(companyMatchesJobLink('', 'https://careers.google.com/jobs/1')).toBe(false)
+    expect(companyMatchesJobLink('Google', 'https://www.linkedin.com/jobs/view/1')).toBe(false)
+  })
+})
+
+describe('looksLikeJobLink', () => {
+  it('tells a pasted link from a search for a name', () => {
+    expect(looksLikeJobLink('https://careers.google.com/jobs/1')).toBe(true)
+    expect(looksLikeJobLink('careers.google.com/jobs/1')).toBe(true)
+    expect(looksLikeJobLink('www.amazon.jobs')).toBe(true)
+    expect(looksLikeJobLink('google')).toBe(false)
+    expect(looksLikeJobLink('Asha Rao')).toBe(false)
+    expect(looksLikeJobLink('node.js developer')).toBe(false)
+    expect(looksLikeJobLink('')).toBe(false)
+  })
+})

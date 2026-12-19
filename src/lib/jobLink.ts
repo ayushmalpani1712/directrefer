@@ -31,3 +31,41 @@ export function jobLinkHost(url: string | null | undefined): string {
     return ''
   }
 }
+
+const GENERIC_LABELS = new Set([
+  'www', 'careers', 'career', 'jobs', 'job', 'apply', 'boards', 'board', 'hire', 'hiring', 'recruiting', 'work', 'team',
+  'com', 'co', 'in', 'io', 'org', 'net', 'ai', 'app', 'dev', 'us', 'uk', 'eu', 'global', 'en',
+  'myworkdayjobs', 'myworkdaysite', 'workday', 'taleo', 'icims', 'successfactors', 'oraclecloud', 'darwinbox', 'keka', 'zohorecruit',
+])
+const PATH_COMPANY_HOSTS = ['greenhouse.io', 'lever.co', 'ashbyhq.com', 'workable.com', 'smartrecruiters.com']
+const JOB_BOARD_HOSTS = ['linkedin.com', 'naukri.com', 'indeed.com', 'glassdoor.com', 'glassdoor.co.in', 'instahyre.com', 'wellfound.com', 'foundit.in', 'shine.com', 'internshala.com', 'cutshort.io', 'hirist.tech']
+
+const normalise = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '')
+const hostIs = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`)
+
+export function looksLikeJobLink(input: string): boolean {
+  const raw = input.trim()
+  if (!raw || /\s/.test(raw)) return false
+  if (/^https?:\/\//i.test(raw)) return parseJobLink(raw).url !== null
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+\//i.test(raw) || /^www\.[a-z0-9-]+\.[a-z]{2,}/i.test(raw)
+}
+
+export function companyTokensFromJobLink(input: string): string[] {
+  const { url } = parseJobLink(input)
+  if (!url) return []
+  const parsed = new URL(url)
+  const host = parsed.hostname.toLowerCase()
+  if (JOB_BOARD_HOSTS.some((domain) => hostIs(host, domain))) return []
+  if (PATH_COMPANY_HOSTS.some((domain) => hostIs(host, domain))) {
+    const first = normalise(parsed.pathname.split('/').filter(Boolean)[0] ?? '')
+    return first ? [first] : []
+  }
+  const tokens = host.split('.').filter((label) => !GENERIC_LABELS.has(label) && !/^wd\d+$/.test(label)).map(normalise).filter((label) => label.length >= 3)
+  return [...new Set(tokens)]
+}
+
+export function companyMatchesJobLink(company: string, input: string): boolean {
+  const name = normalise(company)
+  if (name.length < 3) return false
+  return companyTokensFromJobLink(input).some((token) => token === name || name.startsWith(token) || token.startsWith(name))
+}

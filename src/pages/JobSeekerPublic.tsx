@@ -20,6 +20,7 @@ import { supabase } from '@/lib/supabase'
 import { GRADIENTS, getMessagesPath } from '@/data/constants'
 import { getBannerStyle, getProfileTheme } from '@/lib/utils'
 import NotFound from '@/pages/NotFound'
+import { SignInToView } from '@/components/SignInToView'
 
 interface PublicJobSeeker {
   id: string; slug?: string; name: string; headline: string; location: string
@@ -45,7 +46,7 @@ async function resolveUserId(paramId: string): Promise<string | null> {
 export default function JobSeekerPublic() {
   const { id: paramId } = useParams()
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, loading: authLoading } = useAuth()
   const { startConversation, role } = useApp()
   const messaging = useBusy()
   const loading = usePageLoading(400)
@@ -130,7 +131,7 @@ export default function JobSeekerPublic() {
     )
   }
 
-  if (!seeker) return <NotFound />
+  if (!seeker) return !user && !authLoading ? <SignInToView /> : <NotFound />
 
   const isOwnProfile = user?.id === seeker.id
 
