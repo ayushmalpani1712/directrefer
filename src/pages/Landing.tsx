@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { Link } from 'react-router'
 import {
   ArrowRight,
@@ -21,15 +21,13 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { GAvatar } from '@/components/ui-kit'
 import { Logo } from '@/components/Logo'
 import { FadeIn } from '@/components/FadeIn'
 import { DeferUntilVisible } from '@/components/DeferUntilVisible'
 
 const SceneCarousel = lazy(() => import('@/components/landing/SceneCarousel'))
-import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
-import { profileUrl, RECRUITER_VISIBLE } from '@/data/constants'
+import { RECRUITER_VISIBLE } from '@/data/constants'
 import { LANDING_FAQS } from '@/data/faqs'
 import { operatorLine, SUPPORT_EMAIL } from '@/config/legal'
 import { captureUTMFromURL, storeUTMParams, trackPageVisit, persistUTMEvent } from '@/lib/analytics'
@@ -191,8 +189,6 @@ function InteractiveMock() {
 // ═══════════════════════════════════════════════════════════════
 
 export default function Landing() {
-  const { visibleProfessionals: professionals } = useApp()
-  const featured = useMemo(() => professionals.filter((p) => p.openForReferrals).sort((x, y) => Number(y.verified) - Number(x.verified)).slice(0, 4), [professionals])
   const { user } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -407,44 +403,6 @@ export default function Landing() {
             </div>
           </div>
         </section>
-
-        {/* ── 7. Featured Professionals ── */}
-        {featured.length > 0 && <section className="landing-deferred border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <FadeIn className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Your next referral is one click away</h2>
-                <p className="mt-3 max-w-xl text-muted-foreground">Professionals open to referrals right now.</p>
-              </div>
-              <Button variant="outline" className="rounded-lg border-border/60 hover:border-primary/30 hover:bg-muted/30" asChild>
-                <Link to={user ? '/dashboard' : '/login'}>Browse all professionals <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
-              </Button>
-            </FadeIn>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
-              {featured.map((p, i) => (
-                <FadeIn key={p.id} delay={i * 0.08}>
-                  <Link to={profileUrl('professional', p.id, p.slug)}>
-                    <Card className="h-full rounded-xl border border-border/60 bg-card cursor-pointer transition-[border-color,box-shadow] duration-300 hover:border-border/80 hover:shadow-sm group">
-                      <CardContent className="p-5">
-                        <div className="flex items-center gap-3">
-                          <GAvatar name={p.name} color={p.gradient} className="h-12 w-12 text-sm ring-2 ring-background group-hover:ring-primary/30 transition-all" />
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1 truncate text-xs sm:text-[14px] font-semibold text-foreground">{p.name} {p.verified && <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-500" aria-label="Verified" />}</div>
-                            <div className="truncate text-xs sm:text-[13px] text-muted-foreground">{p.designation}</div>
-                          </div>
-                        </div>
-                        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-[13px] text-muted-foreground">
-                          {p.company && <span className="truncate">{p.company}</span>}
-                          {p.referralsCompleted > 0 && <span>{p.referralsCompleted} referral{p.referralsCompleted === 1 ? '' : 's'} made</span>}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                </FadeIn>
-              ))}
-            </div>
-          </div>
-        </section>}
 
         {/* ── 8. Candidate / Referrer Paths ── */}
         <section id="roles" className="landing-deferred border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
