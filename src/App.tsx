@@ -7,7 +7,7 @@ import { AppProvider, useApp } from '@/context/AppContext'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { HIDDEN, isHiddenPath } from '@/config/features'
 import { HeadManager } from '@/components/HeadManager'
-import { lazyWithRetry } from '@/lib/lazyWithRetry'
+import { lazyOptional, lazyWithRetry } from '@/lib/lazyWithRetry'
 import { useVersionCheck } from '@/lib/useVersionCheck'
 import { ROLE_ROUTE, ROLE_MESSAGES_ROUTE, getRoleFromPath, type Role } from '@/data/constants'
 import { SessionTimeout } from '@/components/SessionTimeout'
@@ -20,9 +20,9 @@ import { MaintenanceScreen } from '@/components/system/MaintenanceScreen'
 import { TermsGate } from '@/components/system/TermsGate'
 import { UpdatePrompt } from '@/components/system/UpdatePrompt'
 const AppShell = lazyWithRetry(() => import('@/components/layout'))
-const NPSSurveyModal = lazyWithRetry(() => import('@/components/NPSSurveyModal').then(m => ({ default: m.NPSSurveyModal })))
-const CookieConsentBanner = lazyWithRetry(() => import('@/components/CookieConsentBanner').then(m => ({ default: m.CookieConsentBanner })))
-const InstallPrompt = lazyWithRetry(() => import('@/components/InstallPrompt').then(m => ({ default: m.InstallPrompt })))
+const NPSSurveyModal = lazyOptional(() => import('@/components/NPSSurveyModal').then(m => ({ default: m.NPSSurveyModal })))
+const CookieConsentBanner = lazyOptional(() => import('@/components/CookieConsentBanner').then(m => ({ default: m.CookieConsentBanner })))
+const InstallPrompt = lazyOptional(() => import('@/components/InstallPrompt').then(m => ({ default: m.InstallPrompt })))
 
 const Landing = lazyWithRetry(() => import('@/pages/Landing'))
 const Login = lazyWithRetry(() => import('@/pages/Login'))
