@@ -16,13 +16,16 @@ import { isFeatureEnabled } from '@/config/features'
 import { ScreeningProgress } from '@/components/ScreeningProgress'
 import { VideoUpload } from '@/components/VideoUpload'
 import { SkillsAssessment } from '@/components/SkillsAssessment'
+import { pickScreeningQuestions, screeningCategoryLabel } from '@/lib/screeningQuestions'
 
 interface Criteria {
   id: string
   name: string
-  description: string
-  category: string
+  description: string | null
+  category: string | null
   weight: number
+  job_id: string | null
+  created_at: string
 }
 
 interface ScreeningAnswer {
@@ -48,6 +51,7 @@ export default function ScreeningSubmit() {
   const [criteria, setCriteria] = useState<Criteria[]>([])
   const [answers, setAnswers] = useState<ScreeningAnswer[]>([])
   const [jobTitle, setJobTitle] = useState('')
+  const [jobMissing, setJobMissing] = useState(false)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [existingAttempt, setExistingAttempt] = useState<string | null>(null)
@@ -68,7 +72,12 @@ export default function ScreeningSubmit() {
       setLoading(true)
       try {
         const { data: job } = await supabase.from('jobs').select('title').eq('id', jobId).maybeSingle()
-        if (job) setJobTitle(job.title)
+        if (!job) {
+          setJobMissing(true)
+          return
+        }
+        setJobMissing(false)
+        setJobTitle(job.title)
 
         const { data: allAttempts } = await supabase
           .from('screening_attempts')
@@ -114,12 +123,15 @@ export default function ScreeningSubmit() {
 
         const { data: crits } = await supabase
           .from('screening_criteria')
-          .select('id, name, description, category, weight')
+          .select('id, name, description, category, weight, job_id, created_at')
           .eq('is_active', true)
+          .or(`job_id.eq.${jobId},job_id.is.null`)
+          .order('created_at', { ascending: true })
 
         if (crits) {
-          setCriteria(crits)
-          setAnswers(crits.map((c: Criteria) => ({ criteria_id: c.id, answer: '' })))
+          const questions = pickScreeningQuestions(crits as Criteria[], jobId)
+          setCriteria(questions)
+          setAnswers(questions.map((c) => ({ criteria_id: c.id, answer: '' })))
         }
       } catch (err) {
         console.error('Failed to load screening:', err)
@@ -184,6 +196,21 @@ export default function ScreeningSubmit() {
   }
 
   if (loading) return <div className="space-y-6 py-6"><ListSkeleton count={4} /></div>
+
+  if (jobMissing) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 py-20">
+        <AlertCircle className="h-12 w-12 text-muted-foreground/30" />
+        <h2 className="text-lg font-semibold">Job not found</h2>
+        <p className="text-sm text-muted-foreground text-center max-w-sm">
+          This job may have been removed, or the link is wrong.
+        </p>
+        <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
+          <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
+        </Button>
+      </div>
+    )
+  }
 
   if (existingAttempt) {
     return (
@@ -387,7 +414,9 @@ export default function ScreeningSubmit() {
                           <p className="text-xs text-muted-foreground mt-0.5">{crit.description}</p>
                         )}
                       </div>
-                      <Badge variant="secondary" className="shrink-0 text-xs capitalize">{crit.category}</Badge>
+                      {screeningCategoryLabel(crit.category) && (
+                        <Badge variant="secondary" className="shrink-0 text-xs">{screeningCategoryLabel(crit.category)}</Badge>
+                      )}
                     </div>
                     <Textarea
                       value={answer?.answer ?? ''}
