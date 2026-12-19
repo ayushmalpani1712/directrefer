@@ -207,6 +207,7 @@ export function VideoPlayer({
                   className="absolute top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-amber-400 border-2 border-black hover:scale-150 transition-transform"
                   style={{ left: `${duration > 0 ? (note.timestamp / duration) * 100 : 0}%` }}
                   title={note.text}
+                  aria-label={`Go to note at ${formatTime(note.timestamp)}`}
                 />
               ))}
               <div className="absolute inset-y-0 left-0 rounded-full bg-primary/0 group-hover/progress:bg-primary/10 transition-colors" />
@@ -218,6 +219,8 @@ export function VideoPlayer({
                   variant="ghost"
                   size="icon-sm"
                   onClick={togglePlay}
+                  aria-label={playing ? 'Pause' : 'Play'}
+                  title={playing ? 'Pause' : 'Play'}
                   className="text-white hover:bg-white/20"
                 >
                   {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
@@ -227,6 +230,8 @@ export function VideoPlayer({
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => seek(-10)}
+                  aria-label="Back 10 seconds"
+                  title="Back 10 seconds"
                   className="text-white hover:bg-white/20"
                 >
                   <SkipBack className="h-4 w-4" />
@@ -236,6 +241,8 @@ export function VideoPlayer({
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => seek(10)}
+                  aria-label="Forward 10 seconds"
+                  title="Forward 10 seconds"
                   className="text-white hover:bg-white/20"
                 >
                   <SkipForward className="h-4 w-4" />
@@ -245,6 +252,8 @@ export function VideoPlayer({
                   variant="ghost"
                   size="icon-sm"
                   onClick={toggleMute}
+                  aria-label={muted ? 'Unmute' : 'Mute'}
+                  title={muted ? 'Unmute' : 'Mute'}
                   className="text-white hover:bg-white/20"
                 >
                   {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
@@ -261,6 +270,9 @@ export function VideoPlayer({
                     variant="ghost"
                     size="icon-sm"
                     onClick={() => setShowNotes(!showNotes)}
+                    aria-label="Notes"
+                    title="Notes"
+                    aria-pressed={showNotes}
                     className={cn('text-white hover:bg-white/20', showNotes && 'bg-white/20')}
                   >
                     <MessageSquare className="h-4 w-4" />
@@ -271,6 +283,8 @@ export function VideoPlayer({
                   variant="ghost"
                   size="sm"
                   onClick={changeSpeed}
+                  aria-label={`Playback speed ${playbackSpeed}x`}
+                  title={`Playback speed ${playbackSpeed}x`}
                   className="text-white hover:bg-white/20 text-xs font-mono h-7 px-2"
                 >
                   {playbackSpeed}x
@@ -280,6 +294,8 @@ export function VideoPlayer({
                   variant="ghost"
                   size="icon-sm"
                   onClick={toggleFullscreen}
+                  aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}
+                  title={fullscreen ? 'Exit full screen' : 'Full screen'}
                   className="text-white hover:bg-white/20"
                 >
                   {fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
@@ -302,7 +318,7 @@ export function VideoPlayer({
           >
             <div className="flex items-center justify-between p-3 border-b border-border/60">
               <span className="text-xs font-semibold">Timestamp Notes</span>
-              <Button variant="ghost" size="icon-sm" onClick={() => setShowNotes(false)}>
+              <Button variant="ghost" size="icon-sm" aria-label="Close notes" title="Close notes" onClick={() => setShowNotes(false)}>
                 <ChevronRight className="h-3.5 w-3.5" />
               </Button>
             </div>
@@ -348,6 +364,7 @@ export function VideoPlayer({
                   value={noteText}
                   onChange={(e) => setNoteText(e.target.value)}
                   placeholder="Type a note..."
+                  aria-label="Note"
                   className="min-h-[60px] text-xs resize-none"
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addNote() } }}
                 />
