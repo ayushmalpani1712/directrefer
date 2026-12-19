@@ -54,7 +54,6 @@ export function PushToggle({ userId }: { userId?: string }) {
         checked={on}
         disabled={busy || !userId || (support !== 'ready' && !on)}
         onCheckedChange={(v) => void toggle(v)}
-        className="h-6 w-11 shrink-0 data-[state=checked]:bg-primary"
       />
     </div>
   )

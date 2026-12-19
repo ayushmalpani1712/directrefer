@@ -647,14 +647,14 @@ export default function Settings() {
                 { key: 'reminder_emails' as const, t: 'Reminder emails', d: 'An email when a request to you has waited more than 3 days', icon: Mail },
               ]).map((n) => (
                 <Row key={n.key} title={n.t} desc={n.d}>
-                  <Switch checked={notifPrefs[n.key]} onCheckedChange={(v) => handleNotifPrefChange(n.key, v)} className="h-6 w-11 data-[state=checked]:bg-primary" />
+                  <Switch checked={notifPrefs[n.key]} onCheckedChange={(v) => handleNotifPrefChange(n.key, v)} aria-label={n.t} />
                 </Row>
               ))}
-              <Row title="Email notifications off" desc="Disable all email notifications (in-app notifications still work)">
-                <Switch checked={notifPrefs.email_opt_out} onCheckedChange={(v) => handleNotifPrefChange('email_opt_out', v)} className="h-6 w-11 data-[state=checked]:bg-primary" />
+              <Row title="Email notifications" desc="Turn off to stop all emails. In-app notifications still work.">
+                <Switch checked={!notifPrefs.email_opt_out} onCheckedChange={(v) => handleNotifPrefChange('email_opt_out', !v)} aria-label="Email notifications" />
               </Row>
               <Row title="Notification sound" desc="Play a subtle sound when new in-app notifications arrive">
-                <Switch checked={notifPrefs.notification_sound} onCheckedChange={(v) => handleNotifPrefChange('notification_sound', v)} className="h-6 w-11 data-[state=checked]:bg-primary" />
+                <Switch checked={notifPrefs.notification_sound} onCheckedChange={(v) => handleNotifPrefChange('notification_sound', v)} aria-label="Notification sound" />
               </Row>
             </CardContent>
           </Card>
@@ -665,7 +665,7 @@ export default function Settings() {
           <Card className="">
             <CardHeader><CardTitle className="text-base">Privacy</CardTitle></CardHeader>
             <CardContent className="divide-y divide-border">
-                <Row title="Hide my company name" desc="Search and public views show only your industry and role; job seekers whose request you accepted still see it"><Switch checked={hideCompany} onCheckedChange={(v) => void handleHideCompanyChange(v)} className="h-6 w-11 data-[state=checked]:bg-primary" /></Row>
+                <Row title="Hide my company name" desc="Search and public views show only your industry and role; job seekers whose request you accepted still see it"><Switch checked={hideCompany} onCheckedChange={(v) => void handleHideCompanyChange(v)} aria-label="Hide my company name" /></Row>
             </CardContent>
           </Card>
           )}
