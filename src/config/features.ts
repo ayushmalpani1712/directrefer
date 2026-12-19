@@ -31,8 +31,8 @@ export interface HiddenModules {
 }
 
 export const HIDDEN: Readonly<HiddenModules> = Object.freeze({
-  jobBoard: true,
-  talentSearch: true,
+  jobBoard: false,
+  talentSearch: false,
   analyticsPages: true,
   adminExtras: true,
   npsSurvey: true,

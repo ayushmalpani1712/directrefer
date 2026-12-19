@@ -2,16 +2,21 @@ import { describe, it, expect } from 'vitest'
 import { isHiddenPath } from './features'
 
 describe('isHiddenPath', () => {
-  it('hides the job board, applications, alerts, bookmarks, screening and analytics from job seekers', () => {
-    for (const p of ['/job-seeker/browse-jobs', '/job-seeker/applications', '/job-seeker/screening/abc', '/job-seeker/screening-results/abc', '/job-seeker/job-alerts', '/job-seeker/bookmarks', '/bookmarks', '/job-seeker/analytics', '/analytics', '/jobs/123']) {
-      expect(isHiddenPath(p, 'student'), p).toBe(true)
+  it('shows the job board, applications, alerts, bookmarks and screening to job seekers', () => {
+    for (const p of ['/job-seeker/browse-jobs', '/job-seeker/applications', '/job-seeker/screening/abc', '/job-seeker/screening-results/abc', '/job-seeker/job-alerts', '/job-seeker/bookmarks', '/jobs/123']) {
+      expect(isHiddenPath(p, 'student'), p).toBe(false)
     }
   })
 
-  it('hides talent search, jobs and analytics from professionals', () => {
-    for (const p of ['/professional/talent', '/professional/browse-jobs', '/professional/analytics']) {
-      expect(isHiddenPath(p, 'professional'), p).toBe(true)
+  it('shows talent search and jobs to professionals', () => {
+    for (const p of ['/professional/talent', '/professional/browse-jobs']) {
+      expect(isHiddenPath(p, 'professional'), p).toBe(false)
     }
+  })
+
+  it('still hides the analytics pages from job seekers and professionals', () => {
+    expect(isHiddenPath('/job-seeker/analytics', 'student')).toBe(true)
+    expect(isHiddenPath('/professional/analytics', 'professional')).toBe(true)
   })
 
   it('hides incentives, screening, scoring, acquisition and analytics from admins', () => {
