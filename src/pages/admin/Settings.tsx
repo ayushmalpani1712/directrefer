@@ -26,12 +26,12 @@ import { missingTemplateCriteria } from '@/lib/screeningQuestions'
 type SettingsTab = 'feature-flags' | 'rate-limits' | 'announcements' | 'trust-scores' | 'gdpr' | 'screening-criteria'
 
 const SETTINGS_TABS: { key: SettingsTab; label: string; icon: typeof Shield }[] = [
-  { key: 'feature-flags', label: 'Feature Flags', icon: ToggleLeft },
-  { key: 'rate-limits', label: 'Rate Limits', icon: Shield },
+  { key: 'feature-flags', label: 'Feature switches', icon: ToggleLeft },
+  { key: 'rate-limits', label: 'Rate limits', icon: Shield },
   { key: 'announcements', label: 'Announcements', icon: Megaphone },
-  { key: 'trust-scores', label: 'Trust Scores', icon: Award },
-  { key: 'screening-criteria', label: 'Screening Criteria', icon: Filter },
-  { key: 'gdpr', label: 'GDPR', icon: ShieldCheck },
+  { key: 'trust-scores', label: 'Trust scores', icon: Award },
+  { key: 'screening-criteria', label: 'Screening criteria', icon: Filter },
+  { key: 'gdpr', label: 'Data requests', icon: ShieldCheck },
 ]
 
 export default function AdminSettings() {
@@ -139,7 +139,7 @@ export default function AdminSettings() {
         )
       )
     } catch {
-      toast.error('Failed to load GDPR data')
+      toast.error('Failed to load consent data')
     }
     setGdprLoading(false)
   }, [])
@@ -334,11 +334,11 @@ export default function AdminSettings() {
 
   const getFlagColor = (type: string) => {
     switch (type) {
-      case 'info': return 'bg-blue-500/10 text-blue-600 border-blue-500/25'
-      case 'warning': return 'bg-amber-500/10 text-amber-600 border-amber-500/25'
-      case 'maintenance': return 'bg-rose-500/10 text-rose-600 border-rose-500/25'
-      case 'update': return 'bg-emerald-500/10 text-emerald-600 border-emerald-500/25'
-      default: return 'bg-muted text-muted-foreground'
+      case 'info': return 'border border-primary/30 bg-transparent text-primary'
+      case 'warning': return 'border border-warning/40 bg-transparent text-warning'
+      case 'maintenance': return 'border border-destructive/30 bg-transparent text-destructive'
+      case 'update': return 'border border-success/30 bg-transparent text-success'
+      default: return 'border border-border bg-transparent text-muted-foreground'
     }
   }
 
@@ -354,16 +354,16 @@ export default function AdminSettings() {
 
       {settingsTab === 'feature-flags' && (
         <div className="space-y-4">
-          <h3 className="text-sm font-semibold">Kill Switches — Toggle platform features on/off</h3>
+          <h3 className="text-sm font-semibold">Turn parts of the platform on or off</h3>
           {[
-            { key: 'maintenance_mode', label: 'Maintenance Mode', desc: 'Signed-in users who aren’t admins see a maintenance screen. Public pages stay up.', icon: Wrench, destructive: true },
-            { key: 'referral_requests_enabled', label: 'Referral Requests', desc: 'When off, the request form shows a notice and can’t be sent.', icon: FileText },
-            { key: 'job_postings_enabled', label: 'Job Postings', desc: 'When off, recruiters see a notice and can’t post new jobs.', icon: Briefcase },
+            { key: 'maintenance_mode', label: 'Maintenance mode', desc: 'Signed-in users who aren’t admins see a maintenance screen. Public pages stay up.', icon: Wrench, destructive: true },
+            { key: 'referral_requests_enabled', label: 'Referral requests', desc: 'When off, the request form shows a notice and can’t be sent.', icon: FileText },
+            { key: 'job_postings_enabled', label: 'Job postings', desc: 'When off, recruiters see a notice and can’t post new jobs.', icon: Briefcase },
             { key: 'messaging_enabled', label: 'Messaging', desc: 'When off, conversations are read-only.', icon: MessageSquare },
           ].map((f) => (
-            <Card key={f.key} className={`${f.destructive && settings[f.key] === true ? 'border-rose-500/40 bg-rose-500/5' : ''}`}>
+            <Card key={f.key} className={`${f.destructive && settings[f.key] === true ? 'border-destructive/40' : ''}`}>
               <CardContent className="flex items-center gap-4 p-4">
-                <f.icon className={`h-5 w-5 shrink-0 ${f.destructive && settings[f.key] === true ? 'text-rose-500' : 'text-primary'}`} />
+                <f.icon className={`h-5 w-5 shrink-0 ${f.destructive && settings[f.key] === true ? 'text-destructive' : 'text-primary'}`} />
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-semibold">{f.label}</div>
                   <div className="text-xs text-muted-foreground">{f.desc}</div>
@@ -374,8 +374,8 @@ export default function AdminSettings() {
                         value={maintenanceMessage}
                         onChange={(e) => setMaintenanceMessage(e.target.value)}
                         onBlur={() => handleSaveSetting('maintenance_message', maintenanceMessage)}
-                        placeholder="Maintenance message shown to users..."
-                        className="w-full max-w-md rounded-lg border border-rose-500/30 bg-background px-3 py-1.5 text-xs"
+                        placeholder="Message shown to users during maintenance"
+                        className="w-full max-w-md rounded-full border border-destructive/30 bg-background px-4 py-1.5 text-xs"
                       />
                     </div>
                   )}
@@ -393,7 +393,7 @@ export default function AdminSettings() {
 
       {settingsTab === 'rate-limits' && (
         <Card className="">
-          <CardHeader><CardTitle className="text-base">Referral Rate Limits</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">Referral rate limits</CardTitle></CardHeader>
           <CardContent className="pt-2">
             <p className="text-sm text-muted-foreground">Referral requests: 10 per hour, 30 per day per person (set in the database).</p>
           </CardContent>
@@ -411,18 +411,18 @@ export default function AdminSettings() {
 
           {showNewAnnouncement && (
             <Card className="border-primary/20">
-              <CardHeader><CardTitle className="text-base">Create Announcement</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base">New announcement</CardTitle></CardHeader>
               <CardContent className="space-y-3">
-                <input type="text" placeholder="Title" value={newAnnTitle} onChange={(e) => setNewAnnTitle(e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
-                <textarea placeholder="Body..." value={newAnnBody} onChange={(e) => setNewAnnBody(e.target.value)} rows={3} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none" />
+                <input type="text" placeholder="Title" value={newAnnTitle} onChange={(e) => setNewAnnTitle(e.target.value)} className="w-full rounded-full border border-border bg-background px-4 py-2 text-sm" />
+                <textarea placeholder="Message" value={newAnnBody} onChange={(e) => setNewAnnBody(e.target.value)} rows={3} className="w-full rounded-2xl border border-border bg-background px-4 py-2 text-sm resize-none" />
                 <div className="flex flex-wrap items-center gap-3">
-                  <select value={newAnnType} onChange={(e) => setNewAnnType(e.target.value)} className="rounded-lg border border-border bg-background px-3 py-2 text-sm">
+                  <select value={newAnnType} onChange={(e) => setNewAnnType(e.target.value)} className="rounded-full border border-border bg-background px-4 py-2 text-sm">
                     <option value="info">Info</option>
                     <option value="warning">Warning</option>
                     <option value="maintenance">Maintenance</option>
                     <option value="update">Update</option>
                   </select>
-                  <select value={newAnnTarget} onChange={(e) => setNewAnnTarget(e.target.value)} className="rounded-lg border border-border bg-background px-3 py-2 text-sm">
+                  <select value={newAnnTarget} onChange={(e) => setNewAnnTarget(e.target.value)} className="rounded-full border border-border bg-background px-4 py-2 text-sm">
                     <option value="all">All users</option>
                     <option value="student" disabled={!targetSupported}>Job seekers only</option>
                     <option value="professional" disabled={!targetSupported}>Professionals only</option>
@@ -464,7 +464,7 @@ export default function AdminSettings() {
       {settingsTab === 'trust-scores' && (
         <div className="space-y-4">
           <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Award className="h-4 w-4 text-primary" /> Trust Score Management</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Award className="h-4 w-4 text-primary" /> Trust scores</CardTitle></CardHeader>
             <CardContent>
               <p className="mb-4 text-sm text-muted-foreground">View and manually override professional trust scores.</p>
               {professionals.length === 0 ? (
@@ -500,7 +500,7 @@ export default function AdminSettings() {
 
           {overrideUserId && (
             <Card className="border-primary/20">
-              <CardHeader><CardTitle className="text-base">Override Trust Score</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base">Override trust score</CardTitle></CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">
                   Editing: {professionals.find((p) => p.user_id === overrideUserId)?.full_name}
@@ -520,7 +520,7 @@ export default function AdminSettings() {
                         else if (v >= 50) setOverrideTier('provisional')
                         else setOverrideTier('unverified')
                       }}
-                      className="w-24 rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                      className="w-24 rounded-full border border-border bg-background px-4 py-2 text-sm"
                     />
                   </div>
                   <div>
@@ -528,7 +528,7 @@ export default function AdminSettings() {
                     <select
                       value={overrideTier}
                       onChange={(e) => setOverrideTier(e.target.value as TrustTier)}
-                      className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                      className="rounded-full border border-border bg-background px-4 py-2 text-sm"
                     >
                       <option value="verified">Verified</option>
                       <option value="provisional">Provisional</option>
@@ -552,7 +552,7 @@ export default function AdminSettings() {
       {settingsTab === 'screening-criteria' && (
         <div className="space-y-4">
           <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Filter className="h-4 w-4 text-primary" /> Screening Criteria Templates</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Filter className="h-4 w-4 text-primary" /> Screening criteria templates</CardTitle></CardHeader>
             <CardContent>
               <p className="mb-4 text-sm text-muted-foreground">Apply predefined screening criteria sets to jobs. Choose a template and optionally assign it to a specific job.</p>
               <div className="space-y-3">
@@ -582,7 +582,7 @@ export default function AdminSettings() {
 
           {applyingTemplate && (
             <Card className="border-primary/20">
-              <CardHeader><CardTitle className="text-base">Apply Template</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base">Apply template</CardTitle></CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">
                   Applying: {screeningTemplates.find(t => t.id === applyingTemplate)?.name}
@@ -592,7 +592,7 @@ export default function AdminSettings() {
                   <select
                     value={templateJobId}
                     onChange={(e) => setTemplateJobId(e.target.value)}
-                    className="w-full max-w-md rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    className="w-full max-w-md rounded-full border border-border bg-background px-4 py-2 text-sm"
                   >
                     <option value="">All jobs (global criteria)</option>
                     {screeningJobs.map((j) => (
@@ -621,7 +621,7 @@ export default function AdminSettings() {
                           Category: {c.category} · Global
                         </div>
                       </div>
-                      <Badge variant="outline" className={c.is_active ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-500' : 'text-muted-foreground'}>
+                      <Badge variant="outline" className={c.is_active ? 'border-success/30 bg-success/10 text-success' : 'text-muted-foreground'}>
                         {c.is_active ? 'Active' : 'Inactive'}
                       </Badge>
                     </div>
@@ -636,7 +636,7 @@ export default function AdminSettings() {
       {settingsTab === 'gdpr' && (
         <div className="space-y-4">
           <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2 text-base"><ShieldCheck className="h-4 w-4 text-primary" /> GDPR Compliance</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="flex items-center gap-2 text-base"><ShieldCheck className="h-4 w-4 text-primary" /> Consent and data retention</CardTitle></CardHeader>
             <CardContent>
               <p className="mb-4 text-sm text-muted-foreground">Monitor user consent status and data retention compliance.</p>
               {gdprLoading ? (
@@ -653,7 +653,7 @@ export default function AdminSettings() {
                           <div key={u.id} className="flex items-center justify-between rounded-xl border border-border p-3">
                             <div className="min-w-0 flex-1">
                               <div className="text-sm font-medium">{u.full_name}</div>
-                              <div className="text-xs text-muted-foreground">{u.email} — Joined {new Date(u.created_at).toLocaleDateString()}</div>
+                              <div className="text-xs text-muted-foreground">{u.email} · Joined {new Date(u.created_at).toLocaleDateString()}</div>
                             </div>
                             <div className="flex items-center gap-2">
                               <Button variant="ghost" size="sm" loading={working.busyKey === `export:${u.id}`} disabled={working.busy} onClick={() => working.run(() => handleExportUserData(u.id, u.email), `export:${u.id}`)}>
@@ -681,7 +681,7 @@ export default function AdminSettings() {
                             <div className="min-w-0 flex-1">
                               <div className="text-sm font-medium">{u.full_name}</div>
                               <div className="text-xs text-muted-foreground">
-                                {u.email} — Retention expires {new Date(u.data_retention_until).toLocaleDateString()}
+                                {u.email} · Retention expires {new Date(u.data_retention_until).toLocaleDateString()}
                               </div>
                             </div>
                             <div className="flex items-center gap-2">

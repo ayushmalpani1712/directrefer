@@ -22,10 +22,10 @@ const TYPE_ICONS: Record<string, typeof Bell> = {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  report: 'text-orange-500',
-  system_alert: 'text-red-500',
-  user_registration: 'text-blue-500',
-  new_user: 'text-blue-500',
+  report: 'text-primary',
+  system_alert: 'text-destructive',
+  user_registration: 'text-muted-foreground',
+  new_user: 'text-muted-foreground',
 }
 
 export default function AdminNotifications() {
@@ -74,23 +74,24 @@ export default function AdminNotifications() {
   if (loading || notifications.length === 0) return null
 
   return (
-    <div className="rounded-lg border border-border bg-background">
+    <div className="overflow-hidden rounded-[20px] border border-[hsl(var(--surface-border))] bg-card">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex w-full items-center justify-between p-3 text-sm font-medium"
+        aria-expanded={expanded}
+        className="flex w-full items-center justify-between px-5 py-3 text-sm font-medium"
       >
         <span className="flex items-center gap-2">
           <Bell className="h-4 w-4" />
-          Admin Alerts
+          Admin alerts
         </span>
         {unreadCount > 0 && (
-          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-medium text-white">
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-[11px] tabular-nums text-primary-foreground">
             {unreadCount}
           </span>
         )}
       </button>
       {expanded && (
-        <div className="max-h-64 overflow-y-auto border-t border-border">
+        <div className="max-h-64 overflow-y-auto border-t border-[hsl(var(--surface-border))]">
           {notifications.map((notif) => {
             const Icon = TYPE_ICONS[notif.type] || Bell
             const colorClass = TYPE_COLORS[notif.type] || 'text-muted-foreground'
@@ -98,7 +99,7 @@ export default function AdminNotifications() {
               <div
                 key={notif.id}
                 className={cn(
-                  'flex gap-3 border-b border-border p-3 last:border-0',
+                  'flex gap-3 border-b border-[hsl(var(--surface-border))] px-5 py-3 last:border-0',
                   !notif.read && 'bg-muted/50'
                 )}
               >

@@ -47,7 +47,7 @@ const ALL_ADMIN_GROUPS: AdminNavGroup[] = [
     items: [
       { to: '/admin/screening', label: 'Screening', icon: ClipboardList, summary: 'Screening attempts waiting for review.' },
       { to: '/admin/scoring', label: 'Scoring', icon: Star, summary: 'Score candidate answers against each rubric.' },
-      { to: '/admin/approvals', label: 'Approvals', icon: BadgeCheck, summary: 'Work-identity verifications waiting for a decision.' },
+      { to: '/admin/approvals', label: 'Approvals', icon: BadgeCheck, summary: 'Work verifications and role change requests waiting for a decision.' },
       { to: '/admin/moderation', label: 'Moderation', icon: Flag, summary: 'Reports from users and what was done about them.' },
     ],
   },
@@ -67,8 +67,8 @@ const ALL_ADMIN_GROUPS: AdminNavGroup[] = [
     description: 'Settings and audit log',
     icon: Settings,
     items: [
-      { to: '/admin/settings', label: 'Settings', icon: Settings, summary: 'Kill switches, limits and announcements.' },
-      { to: '/admin/audit-log', label: 'Audit Log', icon: History, summary: 'Every admin action, newest first.' },
+      { to: '/admin/settings', label: 'Settings', icon: Settings, summary: 'Feature switches, limits, announcements, trust scores and data requests.' },
+      { to: '/admin/audit-log', label: 'Audit log', icon: History, summary: 'Every admin action, newest first.' },
     ],
   },
 ]

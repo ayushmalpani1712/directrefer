@@ -1,16 +1,14 @@
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Button, FilterBar, SegmentedTabs, IconButton } from '@/components/ds'
-import { motion } from 'framer-motion'
+import { Link, useSearchParams } from 'react-router'
 import {
   Ban, CheckCircle2, Trash2, Download, RefreshCw, Pencil, LogOut,
   Users, Eye, Loader2, BadgeCheck, UserSquare,
 } from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import { GAvatar } from '@/components/ui-kit'
-import { GRADIENTS, RECRUITER_VISIBLE } from '@/data/constants'
+import { RECRUITER_VISIBLE } from '@/data/constants'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import {
@@ -21,11 +19,13 @@ import {
 import { exportUsersCSV } from '@/lib/export'
 import { invalidateUserSession } from '@/lib/sessionInvalidation'
 
+const ROLE_NAME: Record<string, string> = { student: 'Job seeker', professional: 'Professional', recruiter: 'Recruiter', admin: 'Admin' }
+
 type RoleTab = 'all' | 'job-seekers' | 'professionals' | 'recruiters'
 
 const ROLE_TABS: { key: RoleTab; label: string; icon: typeof Users; role: string | null }[] = [
-  { key: 'all', label: 'All Users', icon: Users, role: null },
-  { key: 'job-seekers', label: 'Job Seekers', icon: Users, role: 'student' },
+  { key: 'all', label: 'All users', icon: Users, role: null },
+  { key: 'job-seekers', label: 'Job seekers', icon: Users, role: 'student' },
   { key: 'professionals', label: 'Professionals', icon: Eye, role: 'professional' },
   ...(RECRUITER_VISIBLE ? [{ key: 'recruiters' as RoleTab, label: 'Recruiters', icon: UserSquare, role: 'recruiter' }] : []),
 ]
@@ -35,7 +35,8 @@ export default function AdminUsers() {
   const [allUsers, setAllUsers] = useState<AdminUserFull[]>([])
   const [usersLoading, setUsersLoading] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
-  const [userSearch, setUserSearch] = useState('')
+  const [params] = useSearchParams()
+  const [userSearch, setUserSearch] = useState(() => params.get('q') ?? '')
   const [userRoleFilter, setUserRoleFilter] = useState<RoleTab>('all')
   const [userStatusFilter, setUserStatusFilter] = useState('all')
   const [editingUserId, setEditingUserId] = useState<string | null>(null)
@@ -332,162 +333,103 @@ export default function AdminUsers() {
           <div className="flex flex-wrap items-center gap-2 ml-auto">
             <span className="text-sm text-muted-foreground">{selectedIds.size} selected</span>
             <Button variant="danger" size="sm" onClick={() => setBulkSuspendOpen(true)}>
-              <Ban className="mr-1 h-3.5 w-3.5" />Bulk Suspend ({selectedIds.size})
+              <Ban className="mr-1 h-3.5 w-3.5" />Suspend {selectedIds.size}
             </Button>
             <Button variant="danger" size="sm" onClick={() => setBulkDeleteOpen(true)}>
-              <Trash2 className="mr-1 h-3.5 w-3.5" />Bulk Delete ({selectedIds.size})
+              <Trash2 className="mr-1 h-3.5 w-3.5" />Delete {selectedIds.size}
             </Button>
           </div>
         )}
       </div>
 
-      <div className="text-sm text-muted-foreground">
-        {usersLoading ? 'Loading…' : `Showing ${filteredUsers.length} ${roleLabel}`}
-      </div>
-
       {filteredUsers.length === 0 ? (
-        <Card className="">
-          <CardContent className="flex items-center justify-center p-8">
-            <p className="text-sm text-muted-foreground">{usersLoading ? 'Loading users...' : 'No users found'}</p>
-          </CardContent>
-        </Card>
+        <div className="rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-8 text-center text-sm text-muted-foreground" role="status">
+          {usersLoading ? 'Loading users' : 'No users match these filters.'}
+        </div>
       ) : (
-        <div className="space-y-2">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-4 rounded-lg border border-border bg-muted/50 px-4 py-2">
+        <div className="overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+          <label className="flex items-center gap-3 border-b border-[hsl(var(--surface-border))] px-4 py-3 text-xs font-medium text-muted-foreground sm:px-5">
             <input
               type="checkbox"
               checked={selectedIds.size === filteredUsers.length && filteredUsers.length > 0}
               onChange={toggleSelectAll}
-              className="h-4 w-4 rounded border-border"
+              className="h-4 w-4 rounded border-border accent-[hsl(var(--primary))]"
             />
-            <span className="text-xs font-medium text-muted-foreground w-10">Select</span>
-            <span className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">User</span>
-            <span className="hidden sm:block w-32 text-xs font-medium text-muted-foreground">Role</span>
-            <span className="hidden sm:block w-24 text-xs font-medium text-muted-foreground">Status</span>
-            {userRoleFilter === 'all' && <span className="hidden lg:block w-20 text-xs font-medium text-muted-foreground">Referrals</span>}
-            {userRoleFilter === 'all' && <span className="hidden lg:block w-20 text-xs font-medium text-muted-foreground">Open to work</span>}
-            {userRoleFilter === 'professionals' || userRoleFilter === 'all' ? <span className="hidden sm:block w-28 text-xs font-medium text-muted-foreground">Find Pro listing</span> : null}
-            {userRoleFilter === 'job-seekers' || userRoleFilter === 'all' ? <span className="hidden sm:block w-28 text-xs font-medium text-muted-foreground">Seeker visibility</span> : null}
-            <span className="hidden md:block w-28 text-xs font-medium text-muted-foreground">Joined</span>
-            <span className="w-20 sm:w-24 text-xs font-medium text-muted-foreground text-right">Actions</span>
-          </motion.div>
+            Select all {filteredUsers.length} {roleLabel}
+          </label>
+          <ul className="divide-y divide-[hsl(var(--surface-border))]">
+            {filteredUsers.map((u) => {
+              const profileHref = u.role === 'professional' ? `/professionals/${u.id}` : u.role === 'student' ? `/job-seekers/${u.id}` : u.role === 'recruiter' ? `/company/${u.id}` : null
+              return (
+                <li key={u.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-5">
+                  <div className="flex min-w-0 flex-1 basis-64 items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.has(u.id)}
+                      onChange={() => toggleSelectUser(u.id)}
+                      aria-label={`Select ${u.name}`}
+                      className="h-4 w-4 shrink-0 rounded border-border accent-[hsl(var(--primary))]"
+                    />
+                    <GAvatar name={u.name} userId={u.id} className="h-10 w-10 shrink-0 text-xs" />
+                    <div className="min-w-0">
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="truncate text-sm font-semibold">{u.name}</span>
+                        <span className="rounded-full border border-[hsl(var(--surface-border))] px-2 py-px text-[11px] font-medium text-muted-foreground">{ROLE_NAME[u.role] ?? u.role}</span>
+                        {u.status === 'suspended' && <span className="rounded-full border border-destructive/30 px-2 py-px text-[11px] font-medium text-destructive">Suspended</span>}
+                      </div>
+                      <div className="truncate text-xs text-muted-foreground">
+                        {u.email}
+                        {u.company_name && <> · {u.company_name}</>}
+                        {u.job_title && <> · {u.job_title}</>}
+                      </div>
+                    </div>
+                  </div>
 
-          {filteredUsers.map((u) => (
-            <motion.div key={u.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} layout>
-              <Card className="">
-                <CardContent className="flex items-center gap-4 p-4">
-                  <input
-                    type="checkbox"
-                    checked={selectedIds.has(u.id)}
-                    onChange={() => toggleSelectUser(u.id)}
-                    className="h-4 w-4 shrink-0 rounded border-border"
-                  />
-                  <GAvatar name={u.name} color={u.gradient} className="h-10 w-10 shrink-0 text-xs" />
-                  <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+                    {u.role === 'professional' && (
+                      <>
+                        <label className="inline-flex items-center gap-2">
+                          <Switch checked={u.open_for_referrals ?? true} onCheckedChange={() => handleToggleOpenForReferrals(u.id, u.open_for_referrals ?? true)} aria-label="Open to referrals" />
+                          Takes referrals
+                        </label>
+                        <label className="inline-flex items-center gap-2">
+                          <Switch checked={u.show_on_find ?? true} onCheckedChange={() => handleToggleShowOnFind(u.id, u.show_on_find ?? true)} aria-label="Show on Find Professionals" />
+                          Listed in search
+                        </label>
+                      </>
+                    )}
+                    {u.role === 'student' && (
+                      <label className="inline-flex items-center gap-2">
+                        <Switch checked={u.job_seeker_open_to_work ?? false} onCheckedChange={() => handleToggleJobSeekerOpenToWork(u.id, u.job_seeker_open_to_work ?? false)} aria-label="Open to work" />
+                        Open to work
+                      </label>
+                    )}
+                    <span className="tabular-nums">Joined {u.created_at ? new Date(u.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'unknown'}</span>
+                  </div>
+
+                  <div className="ml-auto flex shrink-0 items-center gap-0.5">
                     {editingUserId === u.id ? (
-                      <div className="flex items-center gap-2">
-                        <div className="truncate text-sm font-semibold">{u.name}</div>
-                        <select value={editUserRole} onChange={(e) => setEditUserRole(e.target.value)} className="rounded-lg border border-border bg-background px-2 py-0.5 text-xs">
-                          <option value="student">Student</option>
+                      <>
+                        <select value={editUserRole} onChange={(e) => setEditUserRole(e.target.value)} aria-label="Role" className="h-8 rounded-full border border-border bg-background px-2 text-xs">
+                          <option value="student">Job seeker</option>
                           <option value="professional">Professional</option>
                           {RECRUITER_VISIBLE && <option value="recruiter">Recruiter</option>}
                           <option value="admin">Admin</option>
                         </select>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="truncate text-sm font-semibold">{u.name}</div>
-                        <div className="truncate text-xs text-muted-foreground">
-                          {u.email}
-                          {u.company_name && <> · {u.company_name}</>}
-                          {u.job_title && <> · {u.job_title}</>}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                  <div className="hidden sm:block w-32 shrink-0">
-                    <Badge variant="outline" className="text-xs capitalize">{u.role}</Badge>
-                  </div>
-                   <div className="hidden sm:block w-24 shrink-0">
-                    {u.status === 'suspended' ? (
-                      <Badge className="bg-rose-500/10 text-rose-600 border-rose-500/25"><Ban className="mr-1 h-3 w-3" />Suspended</Badge>
-                    ) : (
-                      <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/25"><CheckCircle2 className="mr-1 h-3 w-3" />Active</Badge>
-                    )}
-                  </div>
-                  {userRoleFilter === 'all' && (
-                    <>
-                      <div className="hidden lg:block w-20 shrink-0">
-                        {u.role === 'professional' && (
-                          <Switch
-                            checked={u.open_for_referrals ?? true}
-                            onCheckedChange={() => handleToggleOpenForReferrals(u.id, u.open_for_referrals ?? true)}
-                            aria-label="Open to referrals"
-                          />
-                        )}
-                      </div>
-                      <div className="hidden lg:block w-20 shrink-0">
-                        {u.role === 'student' ? (
-                          <Switch
-                            checked={u.job_seeker_open_to_work ?? false}
-                            onCheckedChange={() => handleToggleJobSeekerOpenToWork(u.id, u.job_seeker_open_to_work ?? false)}
-                            aria-label="Open to work (job seeker)"
-                          />
-                        ) : null}
-                      </div>
-                      <div className="hidden sm:block w-28 shrink-0">
-                        {u.role === 'professional' && (
-                          <Switch
-                            checked={u.show_on_find ?? true}
-                            onCheckedChange={() => handleToggleShowOnFind(u.id, u.show_on_find ?? true)}
-                            aria-label="Show on Find Professionals"
-                          />
-                        )}
-                      </div>
-                      <div className="hidden sm:block w-28 shrink-0">
-                        {u.role === 'student' && (
-                          <Switch
-                            checked={u.job_seeker_open_to_work ?? false}
-                            onCheckedChange={() => handleToggleJobSeekerOpenToWork(u.id, u.job_seeker_open_to_work ?? false)}
-                            aria-label="Open to work (seeker visibility)"
-                          />
-                        )}
-                      </div>
-                    </>
-                  )}
-                  {userRoleFilter === 'professionals' && (
-                    <div className="hidden sm:block w-28 shrink-0">
-                      <Switch
-                        checked={u.show_on_find ?? true}
-                        onCheckedChange={() => handleToggleShowOnFind(u.id, u.show_on_find ?? true)}
-                        aria-label="Show on Find Professionals"
-                      />
-                    </div>
-                  )}
-                  {userRoleFilter === 'job-seekers' && (
-                    <div className="hidden sm:block w-28 shrink-0">
-                      <Switch
-                        checked={u.job_seeker_open_to_work ?? false}
-                        onCheckedChange={() => handleToggleJobSeekerOpenToWork(u.id, u.job_seeker_open_to_work ?? false)}
-                        aria-label="Open to work"
-                      />
-                    </div>
-                  )}
-                  <div className="hidden md:block w-28 shrink-0 text-xs text-muted-foreground">
-                    {u.created_at ? new Date(u.created_at).toLocaleDateString() : '?'}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1 w-32 sm:w-40 justify-end">
-                    {editingUserId === u.id ? (
-                      <>
-                        <Button variant="ghost" size="sm" loading={working.busyKey === 'inline'} onClick={() => working.run(saveEditUser, 'inline')} className="text-emerald-600">Save</Button>
+                        <Button variant="ghost" size="sm" loading={working.busyKey === 'inline'} onClick={() => working.run(saveEditUser, 'inline')}>Save</Button>
                         <Button variant="ghost" size="sm" onClick={() => setEditingUserId(null)}>Cancel</Button>
                       </>
                     ) : (
                       <>
+                        {profileHref && (
+                          <Link to={profileHref} aria-label={`Open ${u.name}'s profile`} title="Open profile" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                            <Eye className="h-3.5 w-3.5" />
+                          </Link>
+                        )}
                         <IconButton label={`Edit ${u.name}`} variant="ghost" size="icon" onClick={() => openMasterEditor(u.id)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </IconButton>
-                        <IconButton label={u.status === 'suspended' ? `Reactivate ${u.name}` : `Suspend ${u.name}`} variant="ghost" size="icon" className={u.status === 'suspended' ? 'text-emerald-600' : 'text-rose-600'} disabled={working.busy} onClick={() => (u.status === 'suspended' ? working.run(() => handleSuspendAccount(u.id), u.id) : setSuspendUserId(u.id))}>
+                        <IconButton label={u.status === 'suspended' ? `Reactivate ${u.name}` : `Suspend ${u.name}`} variant="ghost" size="icon" className={u.status === 'suspended' ? 'text-success' : 'text-destructive'} disabled={working.busy} onClick={() => (u.status === 'suspended' ? working.run(() => handleSuspendAccount(u.id), u.id) : setSuspendUserId(u.id))}>
                           {u.status === 'suspended' ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Ban className="h-3.5 w-3.5" />}
                         </IconButton>
                         <IconButton label={`Sign out ${u.name} everywhere`} variant="ghost" size="icon" disabled={working.busy} onClick={() => working.run(() => handleSignOutSessions(u.id), u.id)}>
@@ -499,10 +441,10 @@ export default function AdminUsers() {
                       </>
                     )}
                   </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
+                </li>
+              )
+            })}
+          </ul>
         </div>
       )}
 
@@ -527,7 +469,7 @@ export default function AdminUsers() {
       <ConfirmDialog
         open={bulkDeleteOpen}
         onOpenChange={setBulkDeleteOpen}
-        title="Bulk delete users"
+        title="Delete selected users"
         description={`This will permanently delete ${selectedIds.size} selected user(s). This action cannot be undone.`}
         confirmLabel={`Delete ${selectedIds.size} user(s)`}
         onConfirm={handleBatchDelete}
@@ -536,7 +478,7 @@ export default function AdminUsers() {
       <ConfirmDialog
         open={bulkSuspendOpen}
         onOpenChange={setBulkSuspendOpen}
-        title="Bulk suspend users"
+        title="Suspend selected users"
         description={`This will suspend ${selectedIds.size} selected user(s). They will be locked out of the platform.`}
         confirmLabel={`Suspend ${selectedIds.size} user(s)`}
         onConfirm={handleBatchSuspend}
@@ -545,7 +487,7 @@ export default function AdminUsers() {
       <ConfirmDialog
         open={masterEditorUser !== null}
         onOpenChange={(o) => { if (!o) setMasterEditorUser(null) }}
-        title="Master User Editor"
+        title="Edit user"
         description={masterEditorLoading ? 'Loading user data...' : `Editing ${masterEditorUser?.full_name}`}
         confirmLabel={masterSaving ? 'Saving…' : 'Save changes'}
         pending={masterSaving}
@@ -557,7 +499,7 @@ export default function AdminUsers() {
         ) : masterEditorUser ? (
           <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
             <div className="flex items-center gap-4">
-              <GAvatar name={masterEditName} color={GRADIENTS[0]} className="h-14 w-14 text-lg" />
+              <GAvatar name={masterEditName} userId={masterEditorUser.id} className="h-14 w-14 text-lg" />
               <div>
                 <div className="text-sm font-semibold">{masterEditorUser.email}</div>
                 <div className="text-xs text-muted-foreground">ID: {masterEditorUser.id.slice(0, 8)}...</div>
@@ -566,13 +508,13 @@ export default function AdminUsers() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Full Name</label>
-                <input value={masterEditName} onChange={(e) => setMasterEditName(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+                <label className="text-xs font-medium text-muted-foreground">Full name</label>
+                <input value={masterEditName} onChange={(e) => setMasterEditName(e.target.value)} className="mt-1 w-full rounded-full border border-border bg-background px-4 py-2 text-sm" />
               </div>
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Role</label>
-                <select value={masterEditRole} onChange={(e) => setMasterEditRole(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
-                  <option value="student">Student</option>
+                <label className="text-xs font-medium text-muted-foreground">Role</label>
+                <select value={masterEditRole} onChange={(e) => setMasterEditRole(e.target.value)} className="mt-1 w-full rounded-full border border-border bg-background px-4 py-2 text-sm">
+                  <option value="student">Job seeker</option>
                   <option value="professional">Professional</option>
                   {RECRUITER_VISIBLE && <option value="recruiter">Recruiter</option>}
                   <option value="admin">Admin</option>
@@ -581,30 +523,30 @@ export default function AdminUsers() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Bio / Headline</label>
-              <textarea value={masterEditBio} readOnly rows={3} className="mt-1 w-full rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm resize-none text-muted-foreground" />
+              <label className="text-xs font-medium text-muted-foreground">Bio or headline</label>
+              <textarea value={masterEditBio} readOnly rows={3} className="mt-1 w-full rounded-2xl border border-border bg-muted/40 px-4 py-2 text-sm resize-none text-muted-foreground" />
               <p className="mt-1 text-xs text-muted-foreground">Only the user can change their bio.</p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">City</label>
-                <input value={masterEditCity} onChange={(e) => setMasterEditCity(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+                <label className="text-xs font-medium text-muted-foreground">City</label>
+                <input value={masterEditCity} onChange={(e) => setMasterEditCity(e.target.value)} className="mt-1 w-full rounded-full border border-border bg-background px-4 py-2 text-sm" />
               </div>
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">LinkedIn</label>
-                <input value={masterEditLinkedin} onChange={(e) => setMasterEditLinkedin(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+                <label className="text-xs font-medium text-muted-foreground">LinkedIn</label>
+                <input value={masterEditLinkedin} onChange={(e) => setMasterEditLinkedin(e.target.value)} className="mt-1 w-full rounded-full border border-border bg-background px-4 py-2 text-sm" />
               </div>
             </div>
 
             <div className="flex items-center gap-6">
               <label className="flex items-center gap-2">
                 <Switch checked={masterEditVerified} onCheckedChange={setMasterEditVerified} />
-                <span className="text-sm font-medium"><BadgeCheck className="mr-1 inline h-3.5 w-3.5 text-sky-500" />Verified</span>
+                <span className="text-sm font-medium"><BadgeCheck className="mr-1 inline h-3.5 w-3.5 text-primary" />Verified</span>
               </label>
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Status</label>
-                <select value={masterEditStatus} onChange={(e) => setMasterEditStatus(e.target.value)} className="mt-1 rounded-lg border border-border bg-background px-3 py-2 text-sm">
+                <label className="text-xs font-medium text-muted-foreground">Status</label>
+                <select value={masterEditStatus} onChange={(e) => setMasterEditStatus(e.target.value)} className="mt-1 rounded-full border border-border bg-background px-4 py-2 text-sm">
                   <option value="active">Active</option>
                   <option value="suspended">Suspended</option>
                   <option value="deactivated">Deactivated</option>
@@ -612,7 +554,7 @@ export default function AdminUsers() {
               </div>
             </div>
 
-            <div className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
+            <div className="rounded-2xl border border-[hsl(var(--surface-border))] p-3 text-xs text-muted-foreground">
               <div className="grid grid-cols-2 gap-2">
                 <div>Created: {new Date(masterEditorUser.created_at).toLocaleDateString()}</div>
                 <div>Last login: {masterEditorUser.last_login_at ? new Date(masterEditorUser.last_login_at).toLocaleDateString() : 'Never'}</div>

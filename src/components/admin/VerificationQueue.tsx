@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { BadgeCheck, Clock, ExternalLink, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { Button, Field, Modal, TextArea } from '@/components/ds'
 import { logAdminAction } from '@/lib/log'
@@ -13,12 +12,12 @@ import {
 } from '@/lib/verification'
 
 const STATUS: Record<VerificationStatus, { label: string; className: string }> = {
-  pending_review: { label: 'Waiting', className: 'border-amber-500/25 bg-amber-500/10 text-amber-600' },
-  needs_info: { label: 'Asked for more', className: 'border-sky-500/25 bg-sky-500/10 text-sky-600' },
-  active: { label: 'Active', className: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-600' },
-  rejected: { label: 'Rejected', className: 'border-rose-500/25 bg-rose-500/10 text-rose-600' },
-  expired: { label: 'Expired', className: 'border-border bg-muted/50 text-muted-foreground' },
-  revoked: { label: 'Removed', className: 'border-rose-500/25 bg-rose-500/10 text-rose-600' },
+  pending_review: { label: 'Waiting', className: 'border-warning/40 text-warning' },
+  needs_info: { label: 'Asked for more', className: 'border-primary/30 text-primary' },
+  active: { label: 'Active', className: 'border-success/30 text-success' },
+  rejected: { label: 'Rejected', className: 'border-destructive/30 text-destructive' },
+  expired: { label: 'Expired', className: 'text-muted-foreground' },
+  revoked: { label: 'Removed', className: 'border-destructive/30 text-destructive' },
 }
 
 const NOTE_ACTIONS: Record<Exclude<AdminVerificationAction, 'approve'>, { title: string; confirm: string; done: string }> = {
@@ -81,12 +80,10 @@ export function VerificationQueue() {
 
   if (failed) {
     return (
-      <Card>
-        <CardContent className="p-6">
-          <p className="text-sm">We could not load the verification queue.</p>
-          <Button variant="secondary" size="sm" className="mt-3" onClick={() => void load()}>Try again</Button>
-        </CardContent>
-      </Card>
+      <div className="rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-6">
+        <p className="text-sm">We could not load the verification queue.</p>
+        <Button variant="secondary" size="sm" className="mt-3" onClick={() => void load()}>Try again</Button>
+      </div>
     )
   }
   if (items === null) return <ListSkeleton count={4} />
@@ -95,37 +92,33 @@ export function VerificationQueue() {
   const decided = items.filter((i) => i.status !== 'pending_review' && i.status !== 'needs_info')
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h3 className="text-lg font-semibold tracking-tight">Work verification</h3>
-          <p className="mt-0.5 text-[13px] text-muted-foreground tabular">{waiting.length} waiting, {decided.length} decided</p>
+    <section className="overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+      <div className="p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-[15px] font-semibold tracking-tight">Work verification</h2>
+            <p className="mt-1 text-[13px] tabular-nums text-muted-foreground">{waiting.length} waiting, {decided.length} decided</p>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => void load()}>Refresh</Button>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => void load()}>Refresh</Button>
+        <p className="mt-3 max-w-[65ch] text-xs text-muted-foreground">
+          Work emails with a matching company are approved automatically. Only mismatches, repeated addresses and profile reviews come here.
+        </p>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Work emails with a matching company are approved automatically. Only mismatches, repeated addresses and profile reviews come here.
-      </p>
 
       {waiting.length === 0 && (
-        <Card>
-          <CardContent className="flex items-center justify-center p-8">
-            <div className="text-center">
-              <BadgeCheck className="mx-auto h-10 w-10 text-muted-foreground" />
-              <p className="mt-3 text-sm text-muted-foreground">Nothing is waiting for review.</p>
-            </div>
-          </CardContent>
-        </Card>
+        <p className="flex items-center gap-2 border-t border-[hsl(var(--surface-border))] p-5 text-sm text-muted-foreground sm:p-6">
+          <BadgeCheck className="h-4 w-4 shrink-0" aria-hidden />Nothing is waiting for review.
+        </p>
       )}
 
-      <div className="space-y-3">
+      <ul className="divide-y divide-[hsl(var(--surface-border))] border-t border-[hsl(var(--surface-border))] empty:hidden">
         {[...waiting, ...decided].map((item) => {
           const href = safeHref(item.profile_url)
           const busy = busyId === item.id
           const open = item.status === 'pending_review' || item.status === 'needs_info'
           return (
-            <Card key={item.id} className={open ? 'border-amber-500/20' : ''}>
-              <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:gap-4">
+            <li key={item.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start sm:gap-4 sm:px-6">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="truncate text-sm font-semibold">{item.full_name}</span>
@@ -145,15 +138,15 @@ export function VerificationQueue() {
                   {item.flags.length > 0 && (
                     <ul className="mt-2 space-y-1">
                       {item.flags.map((flag) => (
-                        <li key={flag} className="text-xs font-medium text-amber-600 dark:text-amber-400">{flagLabel(flag)}</li>
+                        <li key={flag} className="text-xs font-medium text-warning">{flagLabel(flag)}</li>
                       ))}
                     </ul>
                   )}
                   {item.user_note && (
-                    <p className="mt-2 break-words rounded-lg bg-muted/40 p-2 text-xs"><span className="text-muted-foreground">Their note: </span>{item.user_note}</p>
+                    <p className="mt-2 break-words rounded-2xl border border-[hsl(var(--surface-border))] px-3 py-2 text-xs"><span className="text-muted-foreground">Their note: </span>{item.user_note}</p>
                   )}
                   {item.admin_note && (
-                    <p className="mt-2 break-words rounded-lg bg-muted/40 p-2 text-xs"><span className="text-muted-foreground">Reviewer note: </span>{item.admin_note}</p>
+                    <p className="mt-2 break-words rounded-2xl border border-[hsl(var(--surface-border))] px-3 py-2 text-xs"><span className="text-muted-foreground">Reviewer note: </span>{item.admin_note}</p>
                   )}
                   <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                     {item.level === 'profile_review' && href && (
@@ -167,7 +160,7 @@ export function VerificationQueue() {
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                   {busy && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label="Saving" />}
                   {open && (
-                    <Button variant="secondary" size="sm" className="border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10" disabled={busy} onClick={() => void decide(item, 'approve')}>
+                    <Button size="sm" disabled={busy} onClick={() => void decide(item, 'approve')}>
                       Approve
                     </Button>
                   )}
@@ -175,7 +168,7 @@ export function VerificationQueue() {
                     <Button variant="secondary" size="sm" disabled={busy} onClick={() => openNote(item, 'needs_info')}>Ask for more</Button>
                   )}
                   {open && (
-                    <Button variant="secondary" size="sm" className="border-rose-500/30 text-rose-600 hover:bg-rose-500/10" disabled={busy} onClick={() => openNote(item, 'reject')}>
+                    <Button variant="secondary" size="sm" className="text-destructive" disabled={busy} onClick={() => openNote(item, 'reject')}>
                       Reject
                     </Button>
                   )}
@@ -183,11 +176,10 @@ export function VerificationQueue() {
                     <Button variant="secondary" size="sm" disabled={busy} onClick={() => openNote(item, 'revoke')}>Remove</Button>
                   )}
                 </div>
-              </CardContent>
-            </Card>
+            </li>
           )
         })}
-      </div>
+      </ul>
 
       <Modal
         open={pending !== null}
@@ -204,6 +196,6 @@ export function VerificationQueue() {
           {(control) => <TextArea {...control} rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />}
         </Field>
       </Modal>
-    </div>
+    </section>
   )
 }

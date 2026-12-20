@@ -1,9 +1,7 @@
 import { Button } from '@/components/ds'
 import { VerificationQueue } from '@/components/admin/VerificationQueue'
 import { useState, useEffect, useCallback } from 'react'
-import { CheckCircle2, XCircle, Clock, Loader2, Shield } from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
+import { CheckCircle2, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 import { ListSkeleton } from '@/components/ui/skeleton'
@@ -89,118 +87,64 @@ function RoleChangeRequestsSection() {
           ? { ...r, status: approve ? 'approved' as const : 'rejected' as const, reviewed_at: new Date().toISOString() }
           : r,
       ))
-      toast.success(approve ? 'Role change approved — role switched, old profile archived' : 'Role change rejected')
+      toast.success(approve ? 'Role change approved. The role was switched and the old profile archived.' : 'Role change rejected')
       logAdminAction(approve ? 'approved_role_change' : 'rejected_role_change', requestId)
     } finally {
       setProcessingId(null)
     }
   }
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        <h3 className="text-lg font-semibold tracking-tight">Role Change Requests</h3>
-        <ListSkeleton count={3} />
-      </div>
-    )
-  }
-
   const pending = rows.filter(r => r.status === 'pending')
   const reviewed = rows.filter(r => r.status !== 'pending')
+  const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h3 className="text-lg font-semibold tracking-tight">Role Change Requests</h3>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">{pending.length} pending, {reviewed.length} reviewed</p>
+    <section className="overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+      <div className="p-5 sm:p-6">
+        <h2 className="text-[15px] font-semibold tracking-tight">Role change requests</h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">{loading ? 'Loading' : `${pending.length} waiting, ${reviewed.length} reviewed`}</p>
       </div>
-
-      {rows.length === 0 ? (
-        <Card className="">
-          <CardContent className="flex items-center justify-center p-8">
-            <div className="text-center">
-              <Shield className="mx-auto h-10 w-10 text-muted-foreground" />
-              <p className="mt-3 text-sm text-muted-foreground">No role change requests yet.</p>
-            </div>
-          </CardContent>
-        </Card>
+      {loading ? (
+        <div className="border-t border-[hsl(var(--surface-border))] p-5 sm:p-6"><ListSkeleton count={3} /></div>
+      ) : rows.length === 0 ? (
+        <p className="border-t border-[hsl(var(--surface-border))] p-5 text-sm text-muted-foreground sm:p-6">No role change requests yet.</p>
       ) : (
-        <div className="space-y-3">
+        <ul className="divide-y divide-[hsl(var(--surface-border))] border-t border-[hsl(var(--surface-border))]">
           {[...pending, ...reviewed].map(r => (
-            <Card key={r.id} className={r.status === 'pending' ? 'border-amber-500/20' : ''}>
-              <CardContent className="flex items-center gap-4 p-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-sm font-semibold">{r.full_name ?? 'Unknown'}</span>
-                    <span className="truncate text-xs text-muted-foreground">{r.email}</span>
-                  </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    <Badge variant="outline">{ROLE_LABELS[r.from_role] ?? r.from_role}</Badge>
-                    <span aria-hidden="true">→</span>
-                    <Badge variant="outline" className="border-primary/30 text-primary">{ROLE_LABELS[r.to_role] ?? r.to_role}</Badge>
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      {new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                    </span>
-                    {r.reviewed_at && (
-                      <span>reviewed {new Date(r.reviewed_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                    )}
-                  </div>
+            <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 sm:px-6">
+              <div className="min-w-0 flex-1 basis-64">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="truncate text-sm font-semibold">{r.full_name ?? 'Unknown'}</span>
+                  <span className="truncate text-xs text-muted-foreground">{r.email}</span>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  {r.status === 'pending' ? (
-                    <>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        className="border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10"
-                        disabled={processingId === r.id}
-                        onClick={() => handleReview(r.id, true)}
-                      >
-                        {processingId === r.id ? (
-                          <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <CheckCircle2 className="mr-1 h-3.5 w-3.5" />
-                        )}
-                        Approve
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        className="border-rose-500/30 text-rose-600 hover:bg-rose-500/10"
-                        disabled={processingId === r.id}
-                        onClick={() => handleReview(r.id, false)}
-                      >
-                        {processingId === r.id ? (
-                          <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <XCircle className="mr-1 h-3.5 w-3.5" />
-                        )}
-                        Reject
-                      </Button>
-                    </>
-                  ) : (
-                    <Badge
-                      variant="outline"
-                      className={
-                        r.status === 'approved'
-                          ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/25'
-                          : 'bg-rose-500/10 text-rose-600 border-rose-500/25'
-                      }
-                    >
-                      {r.status === 'approved' ? (
-                        <><CheckCircle2 className="mr-1 h-3 w-3" />Approved</>
-                      ) : (
-                        <><XCircle className="mr-1 h-3 w-3" />Rejected</>
-                      )}
-                    </Badge>
-                  )}
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <span className="rounded-full border border-[hsl(var(--surface-border))] px-2 py-px">{ROLE_LABELS[r.from_role] ?? r.from_role}</span>
+                  <span aria-hidden="true">→</span>
+                  <span className="rounded-full border border-primary/30 px-2 py-px text-primary">{ROLE_LABELS[r.to_role] ?? r.to_role}</span>
+                  <span className="tabular-nums">Asked {day(r.created_at)}</span>
+                  {r.reviewed_at && <span className="tabular-nums">Reviewed {day(r.reviewed_at)}</span>}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {r.status === 'pending' ? (
+                  <>
+                    <Button size="sm" loading={processingId === r.id} onClick={() => handleReview(r.id, true)}>
+                      <CheckCircle2 className="mr-1 h-3.5 w-3.5" />Approve
+                    </Button>
+                    <Button variant="secondary" size="sm" disabled={processingId === r.id} onClick={() => handleReview(r.id, false)}>
+                      <XCircle className="mr-1 h-3.5 w-3.5" />Reject
+                    </Button>
+                  </>
+                ) : (
+                  <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${r.status === 'approved' ? 'border-success/30 text-success' : 'border-destructive/30 text-destructive'}`}>
+                    {r.status === 'approved' ? <><CheckCircle2 className="h-3 w-3" />Approved</> : <><XCircle className="h-3 w-3" />Rejected</>}
+                  </span>
+                )}
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </section>
   )
 }

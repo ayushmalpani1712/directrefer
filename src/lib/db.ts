@@ -1795,7 +1795,6 @@ export async function fetchReportsWithUsers(): Promise<ReportWithUsers[]> {
     const { data: reports, error } = await supabase
       .from('reports')
       .select('id, reporter_id, target_id, reason, description, status, created_at, resolved_at')
-      .in('status', ['open', 'under_review'])
       .order('created_at', { ascending: false })
     if (error || !reports) return []
 
