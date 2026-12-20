@@ -11,14 +11,14 @@ import {
 } from '@/lib/verification'
 
 const TONE: Record<VerificationCopy['tone'], string> = {
-  good: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-  warn: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
+  good: 'border-success/30 text-success',
+  warn: 'border-warning/40 text-warning',
   neutral: 'border-border bg-muted/50 text-muted-foreground',
 }
 
 function Tile({ title, copy, busy, onAction }: { title: string; copy: VerificationCopy; busy?: boolean; onAction?: () => void }) {
   return (
-    <div className={cn('min-w-0 rounded-xl border p-4', copy.tone === 'good' ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-muted')}>
+    <div className={cn('min-w-0 rounded-2xl border p-4', copy.tone === 'good' ? 'border-success/30' : 'border-muted')}>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-medium">{title}</span>
         <Badge variant="outline" className={TONE[copy.tone]}>{copy.chip}</Badge>
@@ -169,7 +169,7 @@ function ProfileReviewDialog({ open, onOpenChange, question, onDone }: { open: b
     >
       <div className="space-y-4">
         {question && (
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed">
+          <div className="rounded-2xl border border-warning/40 p-3 text-xs leading-relaxed">
             <div className="font-medium text-foreground">The reviewer asked</div>
             <p className="mt-1 break-words text-muted-foreground">{question}</p>
           </div>

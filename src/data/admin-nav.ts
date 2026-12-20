@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Users, Send, Coins, ClipboardList, Star, BadgeCheck,
-  Flag, LineChart, TrendingUp, Settings, History,
+  Flag, LineChart, TrendingUp, Settings, History, Activity,
   type LucideIcon,
 } from 'lucide-react'
 import { isHiddenPath } from '@/config/features'
@@ -26,7 +26,10 @@ const ALL_ADMIN_GROUPS: AdminNavGroup[] = [
     label: 'Overview',
     description: 'Platform health and urgent actions',
     icon: LayoutDashboard,
-    items: [{ to: '/admin/overview', label: 'Dashboard', icon: LayoutDashboard, summary: 'Platform health and what needs you now.' }],
+    items: [
+      { to: '/admin/overview', label: 'Dashboard', icon: LayoutDashboard, summary: 'Platform health and what needs you now.' },
+      { to: '/admin/visitors', label: 'Visitors', icon: Activity, summary: 'How many people visit, how long they stay and where they get stuck.' },
+    ],
   },
   {
     id: 'people',

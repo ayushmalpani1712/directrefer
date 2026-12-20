@@ -23,7 +23,7 @@ import { checkPasswordReuse, recordPasswordHistory } from '@/lib/passwordHistory
 import { hideCompanySupported } from '@/lib/db'
 import { PushToggle } from '@/components/settings/PushToggle'
 import { VerificationCard } from '@/components/settings/VerificationCard'
-import { Button, PageHeader } from '@/components/ds'
+import { Button } from '@/components/ds'
 import { toDbRole } from '@/data/constants'
 
 interface Session {
@@ -269,36 +269,39 @@ export default function Settings() {
 
   return (
     <>
-    <div className="mx-auto max-w-4xl min-w-0 overflow-x-hidden space-y-6 pb-20 sm:pb-0">
+    <div className="mx-auto w-full max-w-[1040px] min-w-0 space-y-6 pb-20 [--card-radius:24px] sm:pb-0">
 
-      <PageHeader className="mb-0 md:mb-0" title="Settings" description="Manage your account, preferences and security" />
+      <header>
+        <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">Settings</h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">Manage your account, preferences and security</p>
+      </header>
 
       {role === 'admin' && <MigrationReadiness />}
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="h-auto w-full max-w-full justify-start overflow-x-auto scrollbar-none [contain:inline-size] sm:w-auto sm:flex-wrap sm:[contain:none]">
-          <TabsTrigger value="workspace"><Building2 className="mr-1.5 h-4 w-4" /> Workspace</TabsTrigger>
-          <TabsTrigger value="role"><Repeat2 className="mr-1.5 h-4 w-4" /> Switch role</TabsTrigger>
-          <TabsTrigger value="notifications"><Bell className="mr-1.5 h-4 w-4" /> Notifications</TabsTrigger>
-          <TabsTrigger value="privacy"><Lock className="mr-1.5 h-4 w-4" /> Privacy</TabsTrigger>
-          <TabsTrigger value="security"><ShieldCheck className="mr-1.5 h-4 w-4" /> Security</TabsTrigger>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="grid min-w-0 items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
+        <TabsList aria-label="Settings sections" className="-mx-4 flex h-auto w-auto max-w-none justify-start gap-1.5 overflow-x-auto rounded-none bg-transparent px-4 py-0 scrollbar-none sm:mx-0 sm:px-0 lg:sticky lg:top-24 lg:w-full lg:flex-col lg:items-stretch lg:gap-0.5 lg:overflow-visible">
+          <TabsTrigger value="workspace" className={TAB_TRIGGER}><Building2 className="h-4 w-4" /> Workspace</TabsTrigger>
+          <TabsTrigger value="role" className={TAB_TRIGGER}><Repeat2 className="h-4 w-4" /> Switch role</TabsTrigger>
+          <TabsTrigger value="notifications" className={TAB_TRIGGER}><Bell className="h-4 w-4" /> Notifications</TabsTrigger>
+          <TabsTrigger value="privacy" className={TAB_TRIGGER}><Lock className="h-4 w-4" /> Privacy</TabsTrigger>
+          <TabsTrigger value="security" className={TAB_TRIGGER}><ShieldCheck className="h-4 w-4" /> Security</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="workspace" className="mt-5 space-y-5">
+        <TabsContent value="workspace" className="mt-0 min-w-0 space-y-5">
           <WorkspaceVerificationCard />
         </TabsContent>
 
-        <TabsContent value="role" className="mt-5">
+        <TabsContent value="role" className="mt-0 min-w-0">
           <RoleSwitchCard />
         </TabsContent>
 
-        <TabsContent value="notifications" className="mt-5">
+        <TabsContent value="notifications" className="mt-0 min-w-0">
           <Card className="">
             <CardHeader><CardTitle className="text-base">Notification preferences</CardTitle></CardHeader>
             <CardContent className="divide-y divide-border">
               <PushToggle userId={user?.id} />
               {([
-                { key: 'referral_updates' as const, t: 'Referral status updates', d: 'Accepted, declined, review started — instantly', icon: Zap },
+                { key: 'referral_updates' as const, t: 'Referral status updates', d: 'Accepted, declined or review started, as it happens', icon: Zap },
                 { key: 'new_messages' as const, t: 'New messages', d: 'When someone messages you', icon: Mail },
                 { key: 'referral_emails' as const, t: 'Referral status emails', d: 'An email when a professional accepts, declines or submits your request', icon: Mail },
                 { key: 'reminder_emails' as const, t: 'Reminder emails', d: 'An email when a request to you has waited more than 3 days', icon: Mail },
@@ -317,7 +320,7 @@ export default function Settings() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="privacy" className="mt-5 space-y-5">
+        <TabsContent value="privacy" className="mt-0 min-w-0 space-y-5">
           {role === 'professional' && hideCompanyReady && (
           <Card className="">
             <CardHeader><CardTitle className="text-base">Privacy</CardTitle></CardHeader>
@@ -329,7 +332,7 @@ export default function Settings() {
           <DataExportCard userId={user?.id} />
         </TabsContent>
 
-        <TabsContent value="security" className="mt-5 space-y-5">
+        <TabsContent value="security" className="mt-0 min-w-0 space-y-5">
           <Card className="">
             <CardHeader><CardTitle className="text-base">Password</CardTitle></CardHeader>
             {!hasPasswordLogin ? (
@@ -352,17 +355,17 @@ export default function Settings() {
               {sessions.map((s) => (
                 <div key={s.id} className="flex min-w-0 items-center justify-between rounded-lg border border-border px-3.5 py-2.5 text-sm">
                   <span className="flex min-w-0 items-center gap-2 truncate"><Laptop className="h-4 w-4 shrink-0 text-muted-foreground" /> <span className="truncate">{s.device}</span></span>
-                  {s.isCurrent && <Badge className="bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/10">This device</Badge>}
+                  {s.isCurrent && <Badge variant="outline" className="border-success/30 text-success">This device</Badge>}
                 </div>
               ))}
               <Button variant="secondary" size="sm" className="mt-3" disabled={signingOutOthers} onClick={signOutOtherDevices}>{signingOutOthers ? 'Signing out...' : 'Sign out other devices'}</Button>
             </CardContent>
           </Card>
-          <Card className="border-rose-500/30">
-            <CardHeader><CardTitle className="flex items-center gap-2 text-base text-rose-500"><Trash2 className="h-4 w-4" /> Danger zone</CardTitle></CardHeader>
+          <Card className="border-destructive/30">
+            <CardHeader><CardTitle className="flex items-center gap-2 text-base text-destructive"><Trash2 className="h-4 w-4" /> Delete account</CardTitle></CardHeader>
             <CardContent className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
               <p className="min-w-0 text-sm text-muted-foreground">Permanently delete your account and all referral history. This cannot be undone.</p>
-              <Button variant="secondary" className="border-rose-500/40 text-rose-500 hover:bg-rose-500/10" disabled={deleting} onClick={() => {
+              <Button variant="danger" disabled={deleting} onClick={() => {
                 if (role === 'admin') { toast.error('Admin accounts cannot be self-deleted. Contact another admin.'); return }
                 setDeleteDialogOpen(true)
               }}>{deleting ? 'Deleting…' : 'Delete account'}</Button>
@@ -456,6 +459,8 @@ interface RoleChangeRow {
   reviewed_at: string | null
 }
 
+const TAB_TRIGGER = "h-9 flex-none justify-start gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-primary/40 data-[state=active]:bg-primary/10 data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary/40 dark:data-[state=active]:bg-primary/10 lg:h-10 lg:w-full lg:border-transparent lg:px-3 lg:text-sm lg:data-[state=active]:border-transparent dark:lg:data-[state=active]:border-transparent"
+
 const ROLE_LABELS: Record<string, string> = {
   job_seeker: 'Job Seeker',
   professional: 'Professional',
@@ -497,7 +502,7 @@ function RoleSwitchCard() {
       toast.error(error.message)
       return
     }
-    toast.success('Role change request submitted — an admin will review it')
+    toast.success('Role change request sent. An admin will review it.')
     setTarget('')
     load()
   }
@@ -508,7 +513,7 @@ function RoleSwitchCard() {
         <CardTitle className="flex items-center gap-2 text-base">
           <Repeat2 className="h-4 w-4 text-primary" /> Switch role
         </CardTitle>
-        <CardDescription>One account, one active role — switching is requested here and approved by an admin</CardDescription>
+        <CardDescription>One account has one active role. Ask to switch here and an admin approves it.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center justify-between rounded-xl border p-4">
@@ -523,18 +528,18 @@ function RoleSwitchCard() {
 
         {current === 'admin' ? (
           <p className="text-xs text-muted-foreground">
-            Admins manage roles from the admin panel — no self-service request needed.
+            Admins manage roles from the admin panel, so there is nothing to request here.
           </p>
         ) : pending ? (
-          <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-4">
+          <div className="rounded-2xl border border-warning/40 p-4">
             <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
-              <Badge variant="outline" className="border-amber-500/40 text-amber-600 dark:text-amber-400">Pending</Badge>
+              <Badge variant="outline" className="border-warning/40 text-warning">Pending</Badge>
               <span>{ROLE_LABELS[pending.from_role] ?? pending.from_role}</span>
               <span aria-hidden="true">→</span>
               <span>{ROLE_LABELS[pending.to_role] ?? pending.to_role}</span>
             </div>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Requested {new Date(pending.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} — waiting for admin review. Your current role stays active until it is approved.
+              Requested {new Date(pending.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}. Waiting for admin review. Your current role stays active until it is approved.
             </p>
           </div>
         ) : (

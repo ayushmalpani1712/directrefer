@@ -13,6 +13,7 @@ import { useVersionCheck } from '@/lib/useVersionCheck'
 import { ROLE_ROUTE, ROLE_MESSAGES_ROUTE, getRoleFromPath, type Role } from '@/data/constants'
 import { SessionTimeout } from '@/components/SessionTimeout'
 import { ScrollToTop } from '@/components/ScrollToTop'
+import { SiteTracker } from '@/components/SiteTracker'
 import { ImpersonationBanner } from '@/components/ImpersonationBanner'
 import { isImpersonating } from '@/lib/impersonation'
 
@@ -57,6 +58,7 @@ const AdminModeration = lazyWithRetry(() => import('@/pages/admin/Moderation'))
 const AdminSettingsPage = lazyWithRetry(() => import('@/pages/admin/Settings'))
 const AdminAnalyticsPage = lazyWithRetry(() => import('@/pages/admin/Analytics'))
 const AdminAuditLog = lazyWithRetry(() => import('@/pages/admin/AuditLog'))
+const AdminVisitors = lazyWithRetry(() => import('@/pages/admin/Visitors'))
 const AdminReferrals = lazyWithRetry(() => import('@/pages/admin/Referrals'))
 const AdminIncentives = lazyWithRetry(() => import('@/pages/admin/IncentiveAdmin'))
 const NotificationsPage = lazyWithRetry(() => import('@/pages/Network').then((m) => ({ default: m.NotificationsPage })))
@@ -438,6 +440,7 @@ export default function App() {
                     <Route path="acquisition" element={<AcquisitionDashboard />} />
                     <Route path="settings" element={<AdminSettingsPage />} />
                     <Route path="audit-log" element={<AdminAuditLog />} />
+                    <Route path="visitors" element={<AdminVisitors />} />
                     <Route path="referrals" element={<AdminReferrals />} />
                     <Route path="incentives" element={<AdminIncentives />} />
                     <Route path="screening" element={<AdminScreeningQueue />} />
@@ -486,6 +489,7 @@ export default function App() {
             <NPSModal />
             <SessionTimeout />
             <ScrollToTop />
+            <SiteTracker />
             <Suspense fallback={null}><CookieConsentBanner /></Suspense>
           </AppProvider>
         </AuthProvider>

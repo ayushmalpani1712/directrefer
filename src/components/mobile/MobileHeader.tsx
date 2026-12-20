@@ -61,6 +61,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/admin/acquisition': 'Acquisition',
   '/admin/settings': 'Settings',
   '/admin/audit-log': 'Audit log',
+  '/admin/visitors': 'Visitors',
   '/admin/profile': 'Profile',
   '/admin/notifications': 'Notifications',
   '/messages': 'Messages',

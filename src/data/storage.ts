@@ -26,6 +26,7 @@ export const STORAGE_ITEMS: StorageItem[] = [
   { name: 'dr_import_draft_*, dr_confirm_*, dr_job_alerts', type: 'Local storage', purpose: 'Unfinished profile imports, items waiting for your confirmation, and job alert choices.', duration: 'Until cleared' },
   { name: 'dr_visits, dr_install_snooze_until, pwa_installed, directrefer_nps_submitted', type: 'Local storage', purpose: 'Decide when to offer the app install or a feedback form, so that we do not ask twice.', duration: 'Until cleared' },
   { name: 'dr_web_vitals', type: 'Local storage', purpose: 'Page speed measurements. They stay in your browser.', duration: 'Until cleared' },
+  { name: 'dr_visit_id', type: 'Session storage', purpose: 'A random number for one visit, so that we can count visits and see which pages cause trouble. It is not linked to your name or account. Stored only if you accept.', duration: 'Until you close the tab' },
   { name: 'utm_params, page_visits, session_id', type: 'Session storage', purpose: 'The campaign link or site that brought you to our homepage, so that we know which links work.', duration: 'Until you close the tab' },
   { name: 'google_oauth_nonce, dr_impersonation, dr_version_ignore and other dr_* items', type: 'Session storage', purpose: 'Short-lived technical values, such as a security code for Google sign-in.', duration: 'Until you close the tab' },
 ]
