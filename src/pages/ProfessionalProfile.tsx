@@ -35,7 +35,7 @@ import { usePageLoading } from '@/hooks/usePageLoading'
 import { useProfileDraft, draftDiffers } from '@/hooks/useProfileDraft'
 import { type Professional, profileUrl } from '@/data/constants'
 import { supabase } from '@/lib/supabase'
-import { cn, getProfileTheme } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { HIDDEN } from '@/config/features'
@@ -122,7 +122,6 @@ export default function ProfessionalProfile() {
   useEffect(() => {
     if (editingHeader) editorRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   }, [editingHeader])
-  const [bannerTheme, setBannerTheme] = useState<string | null>(null)
 
   const draftFields = useMemo(() => ({
     name: editName, designation: editDesignation, company: editCompany,
@@ -180,8 +179,6 @@ export default function ProfessionalProfile() {
   // Load banner theme and visibility from DB on mount
   useEffect(() => {
     if (!user?.id) return
-    supabase.from('users').select('banner_theme').eq('id', user.id).single()
-      .then(({ data }) => setBannerTheme(data?.banner_theme ?? null))
     supabase.from('profiles_professional').select('show_on_find').eq('user_id', user.id).maybeSingle()
       .then(({ data }) => setShowOnFind(data?.show_on_find ?? true))
   }, [user?.id])
@@ -279,7 +276,7 @@ export default function ProfessionalProfile() {
 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         <ProfileHero
-          avatar={<GAvatar name={p.name} userId={user?.id} color={bannerTheme ? getProfileTheme(bannerTheme).color : undefined} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
+          avatar={<GAvatar name={p.name} userId={user?.id} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
           title={<span className="inline-flex max-w-full flex-wrap items-center gap-2"><span className="break-words">{p.name}</span>{p.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-primary" aria-label="Work email verified" />}</span>}
           subtitle={(p.designation || p.company) ? <>
             {p.designation && <span className="break-words">{p.designation}</span>}

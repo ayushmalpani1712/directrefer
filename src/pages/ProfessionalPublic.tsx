@@ -25,7 +25,7 @@ import { supabase } from '@/lib/supabase'
 import { fetchContactDetails } from '@/lib/privateFields'
 import { getMessagesPath, calculateReputationScore, BADGE_DEFINITIONS, type Professional } from '@/data/constants'
 import { useAuth } from '@/context/AuthContext'
-import { cn, getProfileTheme } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import NotFound from '@/pages/NotFound'
 import { replySpeed, statValue } from '@/lib/proStats'
 import { canTakeRequest, slotsLeft } from '@/lib/professionalRules'
@@ -85,7 +85,6 @@ export default function ProfessionalPublic() {
   const loading = usePageLoading(400)
   const [pro, setPro] = useState<PublicProfessional | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
-  const [bannerTheme, setBannerTheme] = useState<string | null>(null)
   const [viewerLinkedin, setViewerLinkedin] = useState<string | null>(null)
   const [workEmailVerified, setWorkEmailVerified] = useState(false)
   const [loadingData, setLoadingData] = useState(true)
@@ -131,7 +130,6 @@ export default function ProfessionalPublic() {
           } | null
         }
         const locationParts = [userData?.city, userData?.state].filter(Boolean).join(', ')
-        setBannerTheme(userData?.banner_theme ?? null)
         setViewerLinkedin(userData?.linkedin ?? (userData?.has_linkedin ? 'linked' : null))
         setWorkEmailVerified(!!userData?.work_email_verified)
         let companyVisible = data.hide_company !== true
@@ -204,7 +202,6 @@ export default function ProfessionalPublic() {
 
   const years = yearsLabel(pro.yearsExp)
   const open = canTakeRequest(pro)
-  const themed = bannerTheme ? getProfileTheme(bannerTheme).color : undefined
   const rep = calculateReputationScore(toProfessional(pro))
   const repBadges = rep.badges.map((id) => BADGE_DEFINITIONS.find((b) => b.id === id)).filter((b): b is NonNullable<typeof b> => !!b)
   const companyRequests = requests
@@ -226,7 +223,7 @@ export default function ProfessionalPublic() {
 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         <ProfileHero
-          avatar={<GAvatar name={pro.name} userId={pro.id} color={themed} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
+          avatar={<GAvatar name={pro.name} userId={pro.id} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
           title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{pro.name}</span>{pro.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-primary" aria-label="Work email verified" />}</span>}
           subtitle={<>
             {pro.designation && <span className="break-words">{pro.designation}</span>}

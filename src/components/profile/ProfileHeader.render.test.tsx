@@ -2,12 +2,6 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import type { StudentProfile } from '@/context/AppContext'
 import { ProfileHeader } from '@/components/profile/ProfileHeader'
-import { getProfileTheme } from '@/lib/utils'
-
-function hexToRgb(hex: string): string {
-  const n = parseInt(hex.slice(1), 16)
-  return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`
-}
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
@@ -18,7 +12,7 @@ const student = {
   links: { linkedin: '', github: '', website: '' },
 } as StudentProfile
 
-function renderHeader(bannerTheme: string | null) {
+function renderHeader() {
   const noop = vi.fn()
   return render(
     <ProfileHeader
@@ -27,14 +21,14 @@ function renderHeader(bannerTheme: string | null) {
       setEditName={noop} setEditHeadline={noop} setEditLocation={noop} setEditLinkedin={noop} setEditGithub={noop}
       handleSaveProfile={noop} handleCancelEdit={noop}
       openToWork onToggleOpenToWork={noop}
-      bannerTheme={bannerTheme} onResumeDownload={noop}
+      onResumeDownload={noop}
     />,
   )
 }
 
 describe('ProfileHeader', () => {
   it('has no Edit profile or Edit banner button but keeps Share and Download', () => {
-    renderHeader(null)
+    renderHeader()
     expect(screen.queryByRole('button', { name: /edit profile/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /edit banner/i })).toBeNull()
     expect(screen.getByRole('button', { name: 'Share profile' })).toBeInTheDocument()
@@ -42,13 +36,15 @@ describe('ProfileHeader', () => {
   })
 
   it('shows no colour banner and gives the avatar a quiet tint when no colour was picked', () => {
-    const { container } = renderHeader(null)
+    const { container } = renderHeader()
     expect(container.querySelector('[style*="background-color: rgb(67, 56, 202)"]')).toBeNull()
     expect(screen.getByText('AL').style.backgroundColor).not.toBe('rgb(67, 56, 202)')
   })
 
-  it('paints the avatar in the picked profile colour', () => {
-    renderHeader('teal')
-    expect(screen.getByText('AL').style.backgroundColor).toBe(hexToRgb(getProfileTheme('teal').color))
+  it('shows the avatar in the same soft style as the lists, never a solid colour', () => {
+    renderHeader()
+    const avatar = screen.getByText('AL')
+    expect(avatar.style.borderColor).not.toBe('transparent')
+    expect(avatar.style.backgroundColor).not.toMatch(/^rgb\(/)
   })
 })

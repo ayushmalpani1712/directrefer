@@ -20,7 +20,6 @@ import { useAuth } from '@/context/AuthContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { supabase } from '@/lib/supabase'
 import { GRADIENTS, getMessagesPath } from '@/data/constants'
-import { getProfileTheme } from '@/lib/utils'
 import NotFound from '@/pages/NotFound'
 import { SignInToView } from '@/components/SignInToView'
 
@@ -80,7 +79,6 @@ export default function JobSeekerPublic() {
   const messaging = useBusy()
   const loading = usePageLoading(400)
   const [seeker, setSeeker] = useState<PublicJobSeeker | null>(null)
-  const [bannerTheme, setBannerTheme] = useState<string | null>(null)
   const [loadingData, setLoadingData] = useState(true)
   const [viaLink, setViaLink] = useState(false)
 
@@ -127,7 +125,6 @@ export default function JobSeekerPublic() {
         const state = userData?.state ?? ''
         const locationParts = [city, state].filter(Boolean)
         const gradientIndex = userId ? userId.charCodeAt(0) % GRADIENTS.length : 0
-        setBannerTheme(userData?.banner_theme ?? null)
 
         setSeeker({
           id: userId,
@@ -175,7 +172,6 @@ export default function JobSeekerPublic() {
   const hasLinks = !!(linkedin || github || website)
   const years = yearsLabel(seeker.experienceYears)
   const intro = profileIntro(seeker.headline, seeker.whyFit, validExp)
-  const themed = bannerTheme ? getProfileTheme(bannerTheme).color : undefined
   const linkClass = 'focus-ring inline-flex h-9 items-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary'
 
   const facts = [
@@ -198,7 +194,7 @@ export default function JobSeekerPublic() {
 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         <ProfileHero
-          avatar={<GAvatar name={seeker.name} userId={seeker.id} color={themed} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
+          avatar={<GAvatar name={seeker.name} userId={seeker.id} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
           title={seeker.name}
           subtitle={intro.position ? <span className="min-w-0 break-words">{intro.position}</span> : undefined}
           meta={seeker.location ? <MetaItem icon={<MapPin aria-hidden />}>{seeker.location}</MetaItem> : undefined}

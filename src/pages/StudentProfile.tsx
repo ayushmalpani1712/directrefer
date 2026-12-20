@@ -65,15 +65,10 @@ export default function StudentProfile() {
   const s = student
 
   const [openToWork, setOpenToWork] = useState(s.openToWork)
-  const [bannerTheme, setBannerTheme] = useState<string | null>(s.bannerTheme ?? null)
 
   useEffect(() => {
     setOpenToWork((prev) => (prev === s.openToWork ? prev : s.openToWork))
   }, [s.openToWork])
-
-  useEffect(() => {
-    setBannerTheme(s.bannerTheme ?? null)
-  }, [s.bannerTheme])
 
   const [editing, setEditing] = useState(false)
   const [editName, setEditName] = useState(s.name)
@@ -394,7 +389,6 @@ export default function StudentProfile() {
             const ok = await toggleStudentOpenToWork(v)
             if (ok) toast.success(v ? 'You are now visible in search' : 'Profile hidden from search')
           }}
-          bannerTheme={bannerTheme}
           onResumeDownload={handleDownloadResume}
           importAction={<ProfileImportButton role="student" loaded={ownProfileReady} />}
         />

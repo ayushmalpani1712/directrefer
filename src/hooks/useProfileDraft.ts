@@ -2,6 +2,13 @@ import { useEffect, useRef, useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
 
 const AUTOSAVE_DELAY = 2000
+export const DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000
+
+export function draftIsStale(updatedAt: string | null | undefined, now = Date.now()): boolean {
+  if (!updatedAt) return false
+  const saved = Date.parse(updatedAt)
+  return Number.isFinite(saved) && now - saved > DRAFT_MAX_AGE_MS
+}
 
 let tableExists: boolean | null = null
 
@@ -71,18 +78,22 @@ export function useProfileDraft(userId: string | undefined, formData: Record<str
     try {
       const { data, error } = await supabase
         .from('profile_drafts')
-        .select('form_data')
+        .select('form_data, updated_at')
         .eq('user_id', userId)
         .maybeSingle()
       if (error) {
         if (error.code !== '42P01') console.error('Failed to load draft:', error.message)
         return null
       }
+      if (data && draftIsStale(data.updated_at as string | null)) {
+        void clearDraft()
+        return null
+      }
       return data?.form_data ?? null
     } catch {
       return null
     }
-  }, [userId])
+  }, [userId, clearDraft])
 
   const markSaved = useCallback(() => {
     savedRef.current = true

@@ -7,7 +7,6 @@ import { GAvatar } from '@/components/ui-kit'
 import { TrustBadge } from '@/components/TrustBadge'
 import { WritingAssist } from '@/components/WritingAssist'
 import { EditField, ProfileEditor, ProfileHero, editInputClass } from '@/components/profile/ProfileShell'
-import { getProfileTheme } from '@/lib/utils'
 import type { StudentProfile } from '@/context/AppContext'
 
 interface ProfileHeaderProps {
@@ -29,7 +28,6 @@ interface ProfileHeaderProps {
   handleCancelEdit: () => void
   openToWork: boolean
   onToggleOpenToWork: (v: boolean) => void
-  bannerTheme: string | null
   resumeFile?: StudentProfile['resumeFile']
   onResumeDownload: () => void
   importAction?: ReactNode
@@ -47,11 +45,9 @@ export function ProfileHeader({
   setEditName, setEditHeadline, setEditLocation, setEditLinkedin, setEditGithub,
   handleSaveProfile, handleCancelEdit, saving = false,
   openToWork, onToggleOpenToWork,
-  bannerTheme,
   onResumeDownload,
   importAction,
 }: ProfileHeaderProps) {
-  const themed = bannerTheme ? getProfileTheme(bannerTheme).color : undefined
 
   const [sharing, setSharing] = useState(false)
 
@@ -62,7 +58,7 @@ export function ProfileHeader({
       )}
       <ProfileHero
         id="profile-header"
-        avatar={<GAvatar name={s.name} userId={userId} color={themed} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
+        avatar={<GAvatar name={s.name} userId={userId} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
         title={<span className="inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1"><span className="break-words">{s.name}</span>{s.verified && <TrustBadge tier="verified" />}</span>}
         subtitle={s.headline ? <span className="break-words">{s.headline}</span> : undefined}
         meta={s.location ? (

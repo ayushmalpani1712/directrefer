@@ -39,3 +39,14 @@ describe('draftDiffers', () => {
     expect(draftDiffers({ name: 'Asha K' }, { name: 'Asha' })).toBe(true)
   })
 })
+
+describe('draftIsStale', () => {
+  it('treats a draft older than a day as stale and a recent one as fresh', async () => {
+    const { draftIsStale, DRAFT_MAX_AGE_MS } = await import('./useProfileDraft')
+    const now = Date.parse('2026-12-21T12:00:00Z')
+    expect(draftIsStale('2026-12-04T10:00:00Z', now)).toBe(true)
+    expect(draftIsStale(new Date(now - DRAFT_MAX_AGE_MS + 1000).toISOString(), now)).toBe(false)
+    expect(draftIsStale(null, now)).toBe(false)
+    expect(draftIsStale('not a date', now)).toBe(false)
+  })
+})
