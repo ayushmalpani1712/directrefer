@@ -45,7 +45,7 @@ const ACCURACY = "I've checked these details and they're accurate"
 const NO_RESULT = "We couldn't spot profile details like skills, work history or education in that. Paste your resume text instead, or fill it in yourself."
 const SCANNED = 'This PDF has no text we can select. It looks like a scanned image or a design export (for example from Canva). Paste your resume text instead, or upload the original Word file.'
 const LINKEDIN_HELP =
-  'On LinkedIn, open your profile → More → Save to PDF, then upload it here. Or copy your About and Experience sections and paste them below.'
+  'Open your LinkedIn profile, select the whole page, copy it, and paste it below. We pick out your name, jobs, education and skills.'
 
 function makeStudent(over: Partial<StudentProfile> = {}): StudentProfile {
   return {
@@ -203,7 +203,7 @@ describe('SmartFill', () => {
     expect(alert).toHaveTextContent('Your file stays on this device. Nothing is saved until you press Save.')
     await ui.click(within(alert).getByRole('button', { name: 'Paste resume text' }))
     expect(screen.getByRole('button', { name: 'Read this text' })).toBeInTheDocument()
-    await waitFor(() => expect(screen.getByPlaceholderText(/Paste your bio, resume text/)).toHaveFocus())
+    await waitFor(() => expect(screen.getByPlaceholderText(/Paste your LinkedIn profile page/)).toHaveFocus())
   })
 
   it('offers to read a scanned PDF on this device and fills the review from it', async () => {
@@ -550,7 +550,7 @@ describe('SmartFill', () => {
       expect(note).toHaveTextContent(SAVED)
       expect(within(note).getByRole('button', { name: 'Save LinkedIn URL & Continue' })).toBeEnabled()
       expect(within(note).getByRole('button', { name: 'Upload LinkedIn PDF' })).toBeEnabled()
-      expect(within(note).getByRole('button', { name: 'Paste copied profile sections' })).toBeEnabled()
+      expect(within(note).getByRole('button', { name: 'Paste my copied profile' })).toBeEnabled()
       expect(screen.queryByRole('button', { name: 'Read this text' })).toBeNull()
       expect(mocks.detectAndParse).not.toHaveBeenCalled()
     })
@@ -560,7 +560,7 @@ describe('SmartFill', () => {
       expect(mocks.app.updateStudent).not.toHaveBeenCalled()
       await ui.click(screen.getByRole('button', { name: 'Save LinkedIn URL & Continue' }))
       expect(mocks.app.updateStudent).toHaveBeenCalledWith({ links: { linkedin: SAVED, github: '', website: '' } })
-      expect(await screen.findByText('LinkedIn link saved. Now upload your LinkedIn PDF or paste your profile sections.')).toBeInTheDocument()
+      expect(await screen.findByText('LinkedIn link saved. Now copy your whole LinkedIn profile page and paste it here.')).toBeInTheDocument()
       expect(screen.getByRole('textbox', { name: 'Resume or profile text' })).toHaveValue('')
     })
 
@@ -587,9 +587,9 @@ describe('SmartFill', () => {
       expect(screen.getByRole('textbox', { name: 'Resume or profile text' })).toHaveValue(LINK)
     })
 
-    it('Paste copied profile sections clears the link and focuses the text box', async () => {
+    it('Paste my copied profile clears the link and focuses the text box', async () => {
       const ui = await pasteLink('text')
-      await ui.click(screen.getByRole('button', { name: 'Paste copied profile sections' }))
+      await ui.click(screen.getByRole('button', { name: 'Paste my copied profile' }))
       const box = screen.getByRole('textbox', { name: 'Resume or profile text' })
       expect(box).toHaveValue('')
       expect(box).toHaveFocus()

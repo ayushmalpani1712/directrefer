@@ -9,9 +9,10 @@ import { initials, avatarColor } from '@/data/constants'
 import { readableInk } from '@/lib/contrast'
 
 // ── Avatar (initials-based, solid color from official palette) ─────────
-export function GAvatar({ name, userId, color, className, ring }: { name: string; userId?: string; color?: string; className?: string; ring?: boolean }) {
-  const usable = color && /^(#|rgb|hsl|oklch|var\()/i.test(color.trim()) ? color : undefined
-  const bg = usable ?? (userId ? avatarColor(userId) : avatarColor(name))
+export function GAvatar({ name, userId, color, tint, className, ring }: { name: string; userId?: string; color?: string; tint?: string; className?: string; ring?: boolean }) {
+  const valid = (c?: string) => (c && /^(#|rgb|hsl|oklch|var\()/i.test(c.trim()) ? c : undefined)
+  const usable = valid(color)
+  const bg = usable ?? valid(tint) ?? (userId ? avatarColor(userId) : avatarColor(name))
   return (
     <div
       className={cn(

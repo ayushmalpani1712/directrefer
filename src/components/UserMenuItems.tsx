@@ -118,7 +118,7 @@ export function UserMenuHeader() {
   const { student, urlRole, isViewingOther, viewingAs } = useUserMenu()
   return (
     <div className="flex items-center gap-3 px-1 py-2">
-      <GAvatar name={student?.name ?? 'U'} color={student?.gradient} className="h-10 w-10 text-sm" />
+      <GAvatar name={student?.name ?? 'U'} tint={student?.gradient} className="h-10 w-10 text-sm" />
       <div className="min-w-0">
         <div className="truncate text-sm font-semibold text-foreground">{student?.name ?? 'User'}</div>
         <div className="truncate text-xs text-muted-foreground">

@@ -146,7 +146,7 @@ describe('own profile loading', () => {
     expect(mocks.ownCalls).toBe(1)
     expect(screen.getByTestId('own')).toHaveTextContent('true')
     expect(screen.getByTestId('missing')).toHaveTextContent('none')
-    fireEvent.change(screen.getByPlaceholderText(/Paste your bio/), { target: { value: 'Company: Globex' } })
+    fireEvent.change(screen.getByPlaceholderText(/Paste your LinkedIn profile page/), { target: { value: 'Company: Globex' } })
     fireEvent.click(screen.getByRole('button', { name: 'Read this text' }))
     expect(await screen.findByText('Current: Acme')).toBeInTheDocument()
     expect(screen.getByText('Current: I build compilers and help engineers find the right team at Acme.')).toBeInTheDocument()

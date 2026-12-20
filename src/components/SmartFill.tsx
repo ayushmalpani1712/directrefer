@@ -50,7 +50,8 @@ const ROLE_LABELS: Record<Role, string> = {
 }
 
 const LINKEDIN_HELP =
-  'On LinkedIn, open your profile → More → Save to PDF, then upload it here. Or copy your About and Experience sections and paste them below.'
+  'Open your LinkedIn profile, select the whole page, copy it, and paste it below. We pick out your name, jobs, education and skills.'
+const LINKEDIN_KEYS = 'On a computer: Ctrl+A then Ctrl+C on your profile page. On a phone: open LinkedIn in your browser, press and hold any text, tap Select all, then Copy.'
 const ACCURACY_LABEL = "I've checked these details and they're accurate"
 const RESUME_LABEL = 'Also use this file as my resume'
 const DRAFT_DELAY_MS = 500
@@ -490,7 +491,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
     <div role="status" className="space-y-3 rounded-xl border border-border bg-muted/40 p-3 text-sm">
       <p className="leading-relaxed">
         LinkedIn doesn't let other sites open your profile, so we can't read it from the link. We can save{' '}
-        <span className="break-all font-medium">{pastedLink}</span> to your profile, and you can fill the rest from your LinkedIn PDF (Profile → More → Save to PDF) or by pasting the sections.
+        <span className="break-all font-medium">{pastedLink}</span> to your profile. To fill the rest, open that profile, select the whole page, copy it, and paste it here.
       </p>
       {linkState === 'failed' && <p className="text-xs text-destructive">Couldn't save your LinkedIn link. Try again.</p>}
       <div className="flex flex-col gap-2">
@@ -503,7 +504,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
             <Upload className="mr-2 h-4 w-4" /> Upload LinkedIn PDF
           </Button>
           <Button type="button" variant="secondary" onClick={pasteSections}>
-            <FileText className="mr-2 h-4 w-4" /> Paste copied profile sections
+            <FileText className="mr-2 h-4 w-4" /> Paste my copied profile
           </Button>
         </div>
       </div>
@@ -520,13 +521,13 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
           setPasteText(e.target.value)
           if (linkState !== 'saving') setLinkState('idle')
         }}
-        placeholder="Paste your bio, resume text, or LinkedIn About section…"
+        placeholder="Paste your LinkedIn profile page, resume text or bio here"
         className="min-h-[140px] text-sm"
       />
       {linkState === 'saved' && !pastedLink && (
         <p role="status" className="flex items-start gap-1.5 text-xs text-muted-foreground">
           <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-          LinkedIn link saved. Now upload your LinkedIn PDF or paste your profile sections.
+          LinkedIn link saved. Now copy your whole LinkedIn profile page and paste it here.
         </p>
       )}
       {linkNotice || (
@@ -619,9 +620,11 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
 
             {mode === 'linkedin' && (
               <div className="space-y-3">
-                <p className="text-xs leading-relaxed text-muted-foreground">{LINKEDIN_HELP}</p>
-                {fileButton}
+                <p className="text-sm leading-relaxed">{LINKEDIN_HELP}</p>
+                <p className="text-xs leading-relaxed text-muted-foreground">{LINKEDIN_KEYS}</p>
                 {pasteBox}
+                <p className="text-xs text-muted-foreground">Have your LinkedIn PDF instead? Upload it here.</p>
+                {fileButton}
               </div>
             )}
 

@@ -704,7 +704,7 @@ function RecruiterJobsManager() {
                         {pool.length === 0 && <p className="py-3 text-center text-[11px] text-muted-foreground">No available candidates</p>}
                         {pool.slice(0, 8).map((p) => (
                           <button key={p.id} className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-muted/50 transition-colors" onClick={() => addCandidateToStage(p, stage)}>
-                            <GAvatar name={p.name} color={p.gradient} className="h-7 w-7 text-[9px]" />
+                            <GAvatar name={p.name} tint={p.gradient} className="h-7 w-7 text-[9px]" />
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-xs font-semibold">{p.name}</div>
                               <div className="truncate text-xs text-muted-foreground">{p.designation} · {p.company}</div>
@@ -723,7 +723,7 @@ function RecruiterJobsManager() {
                         const next = nextStage(stage)
                         return (
                           <div key={c.id} className="flex items-center gap-2.5 rounded-lg border border-border bg-background p-2.5">
-                               <GAvatar name={c.name} color={c.gradient} className="h-8 w-8 text-xs" />
+                               <GAvatar name={c.name} tint={c.gradient} className="h-8 w-8 text-xs" />
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-xs font-semibold">{c.name}</div>
                               <div className="truncate text-xs text-muted-foreground">{c.role} · {c.company}</div>
@@ -775,7 +775,7 @@ function RecruiterJobsManager() {
                         {pool.length === 0 && <p className="py-3 text-center text-[11px] text-muted-foreground">No available candidates</p>}
                         {pool.slice(0, 8).map((p) => (
                           <button key={p.id} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-muted/50 transition-colors" onClick={() => addCandidateToStage(p, stage)}>
-                            <GAvatar name={p.name} color={p.gradient} className="h-7 w-7 text-[9px]" />
+                            <GAvatar name={p.name} tint={p.gradient} className="h-7 w-7 text-[9px]" />
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-xs font-semibold">{p.name}</div>
                               <div className="truncate text-xs text-muted-foreground">{p.designation} · {p.company}</div>
@@ -792,7 +792,7 @@ function RecruiterJobsManager() {
                         <Card className="card-hover cursor-grab active:cursor-grabbing">
                           <CardContent className="p-3.5">
                             <div className="flex items-center gap-2.5">
-                            <GAvatar name={c.name} color={c.gradient} className="h-8 w-8 text-xs" />
+                            <GAvatar name={c.name} tint={c.gradient} className="h-8 w-8 text-xs" />
                               <div className="min-w-0 flex-1">
                                 <div className="truncate text-sm font-semibold">{c.name}</div>
                                 <div className="truncate text-[11px] text-muted-foreground">{c.role} · {c.exp}y</div>

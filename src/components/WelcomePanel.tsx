@@ -24,7 +24,7 @@ const SUBTITLES: Record<'student' | 'professional', string> = {
 const OPTIONS: { mode: ImportMode; label: string; icon: typeof Upload }[] = [
   { mode: 'pdf', label: 'Upload resume (PDF or Word)', icon: Upload },
   { mode: 'text', label: 'Paste resume text', icon: FileText },
-  { mode: 'linkedin', label: 'Use my LinkedIn PDF or text', icon: Linkedin },
+  { mode: 'linkedin', label: 'Copy from my LinkedIn profile', icon: Linkedin },
 ]
 
 const shownThisLoad = new Set<string>()

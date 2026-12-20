@@ -419,7 +419,7 @@ export default function Messages() {
               ) : sorted.map((c) => (
                 <button key={c.id} type="button" onClick={() => setActiveId(c.id)} className="flex w-full items-center gap-3 border-b border-border/60 py-3.5 text-left active:bg-muted/50">
                   <div className="relative shrink-0">
-                    <GAvatar name={c.name} color={c.gradient} className="h-11 w-11 text-xs" />
+                    <GAvatar name={c.name} tint={c.gradient} className="h-11 w-11 text-xs" />
                     {c.online && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-success" />}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -447,7 +447,7 @@ export default function Messages() {
               </button>
               {profilePath ? (
                 <Link to={profilePath} className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <GAvatar name={active!.name} color={active!.gradient} className="h-8 w-8 text-[10px] shrink-0" />
+                  <GAvatar name={active!.name} tint={active!.gradient} className="h-8 w-8 text-[10px] shrink-0" />
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold">{active!.name}</div>
                     <div className="text-[11px] text-muted-foreground">{active!.online ? 'Online' : 'Away'}</div>
@@ -455,7 +455,7 @@ export default function Messages() {
                 </Link>
               ) : (
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <GAvatar name={active!.name} color={active!.gradient} className="h-8 w-8 text-[10px] shrink-0" />
+                  <GAvatar name={active!.name} tint={active!.gradient} className="h-8 w-8 text-[10px] shrink-0" />
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold">{active!.name}</div>
                     <div className="text-[11px] text-muted-foreground">{active!.online ? 'Online' : 'Away'}</div>
@@ -472,7 +472,7 @@ export default function Messages() {
                   return (
                     <div key={m.id} className={cn('flex', m.from === 'me' ? 'justify-end' : 'justify-start')}>
                       <div className={cn('flex max-w-[80%] items-end gap-2', m.from === 'me' && 'flex-row-reverse')}>
-                        {m.from === 'them' && <GAvatar name={active!.name} color={active!.gradient} className="h-6 w-6 text-[8px] shrink-0" />}
+                        {m.from === 'them' && <GAvatar name={active!.name} tint={active!.gradient} className="h-6 w-6 text-[8px] shrink-0" />}
                         <div>
                           {fileInfo ? (
                             <FileAttachment fileInfo={fileInfo} isMe={m.from === 'me'} />
@@ -557,7 +557,7 @@ export default function Messages() {
               className={cn('flex w-full items-center gap-3 border-b border-[hsl(var(--surface-border))] px-5 py-3.5 text-left transition-colors hover:bg-[hsl(var(--surface-hover))] focus-visible:outline-none focus-visible:bg-[hsl(var(--surface-hover))]', activeId === c.id && 'bg-[hsl(var(--surface-hover))]')}
             >
               <div className="relative shrink-0">
-                <GAvatar name={c.name} color={c.gradient} className="h-10 w-10 text-xs" />
+                <GAvatar name={c.name} tint={c.gradient} className="h-10 w-10 text-xs" />
                 {c.online && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-card bg-success" />}
               </div>
               <div className="min-w-0 flex-1">
@@ -593,10 +593,10 @@ export default function Messages() {
           </button>
           {profilePath ? (
             <Link to={profilePath}>
-              <GAvatar name={active.name} color={active.gradient} className="h-9 w-9 text-xs cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all" />
+              <GAvatar name={active.name} tint={active.gradient} className="h-9 w-9 text-xs cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all" />
             </Link>
           ) : (
-            <GAvatar name={active.name} color={active.gradient} className="h-9 w-9 text-xs" />
+            <GAvatar name={active.name} tint={active.gradient} className="h-9 w-9 text-xs" />
           )}
           <div className="min-w-0 flex-1">
             {profilePath ? (
@@ -629,7 +629,7 @@ export default function Messages() {
                     className={cn('flex', m.from === 'me' ? 'justify-end' : 'justify-start')}
                   >
                     <div className={cn('flex max-w-[75%] items-end gap-2', m.from === 'me' && 'flex-row-reverse')}>
-                      {m.from === 'them' && <GAvatar name={active.name} color={active.gradient} className="h-7 w-7 text-[9px]" />}
+                      {m.from === 'them' && <GAvatar name={active.name} tint={active.gradient} className="h-7 w-7 text-[9px]" />}
                       <div>
                         {fileInfo ? (
                           <FileAttachment fileInfo={fileInfo} isMe={m.from === 'me'} />

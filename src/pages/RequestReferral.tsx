@@ -360,7 +360,7 @@ export default function RequestReferral() {
                         draft.professionalId === p.id && 'border-primary bg-primary/5',
                       )}
                     >
-                      <GAvatar name={p.name} color={p.gradient} className="h-11 w-11 shrink-0 text-xs" />
+                      <GAvatar name={p.name} tint={p.gradient} className="h-11 w-11 shrink-0 text-xs" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 text-sm font-semibold">{p.name} {p.verified && <ShieldCheck className="h-3.5 w-3.5 text-sky-500" aria-label="Work email verified" />}</div>
                         <TrustLabel professionalId={p.id} linkedin={p.linkedinUrl} className="mb-1" />
@@ -588,7 +588,7 @@ export default function RequestReferral() {
                 <p className="mt-1 text-sm text-muted-foreground">Make sure everything looks right — this lands directly in {pro.name.split(' ')[0]}'s inbox.</p>
                 <div className="mt-5 space-y-4">
                   <div className="flex items-center gap-3.5 rounded-xl border border-border p-4">
-                    <GAvatar name={pro.name} color={pro.gradient} className="h-12 w-12 shrink-0 text-sm" />
+                    <GAvatar name={pro.name} tint={pro.gradient} className="h-12 w-12 shrink-0 text-sm" />
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-semibold">{pro.name}</div>
                       <div className="text-xs text-muted-foreground">{pro.designation} · {pro.company}</div>

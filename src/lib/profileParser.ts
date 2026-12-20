@@ -3,6 +3,7 @@ import { normalizeResumeText } from '@/lib/resumeNormalize'
 import type { Language } from '@/lib/resumeLists'
 import { extractResumeLinks, type ResumeLinks } from '@/lib/resumeLinks'
 import type { ExperienceGuess, ProjectGuess } from '@/lib/resumeSections'
+import { isLinkedInPage, parseLinkedInPage } from '@/lib/linkedinPage'
 
 export type Confidence = 'high' | 'low'
 
@@ -18,7 +19,7 @@ export interface EducationEntry {
   endYear?: number
 }
 
-export type ParseSource = 'linkedin-pdf' | 'text' | 'sentence'
+export type ParseSource = 'linkedin-pdf' | 'linkedin-page' | 'text' | 'sentence'
 
 export interface ParsedProfile {
   source: ParseSource
@@ -537,6 +538,10 @@ function parseWithoutLinks(text: string): ParsedProfile {
   const raw = text.slice(0, MAX_PARSE_CHARS)
   const trimmed = normalizeResumeText(raw)
   if (!trimmed) return { source: 'text' }
+  if (isLinkedInPage(raw)) {
+    const page = parseLinkedInPage(raw)
+    if (page.fullName || page.experiences || page.education) return page
+  }
   const footers = (raw.match(/^\s*page \d+ of \d+\s*$/gim) ?? []).join('\n')
   if (isLikelyLinkedInPdf(footers ? `${trimmed}\n${footers}` : trimmed)) {
     const linkedin = parseLinkedInPdfText(trimmed)

@@ -234,7 +234,7 @@ describe('WelcomePanel', () => {
     freshUser()
     render(ui())
     advance(1500)
-    fireEvent.click(screen.getByRole('button', { name: /Use my LinkedIn PDF or text/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Copy from my LinkedIn profile/ }))
     advance(500)
     expect(screen.queryByText(TITLE)).not.toBeInTheDocument()
     expect(screen.getByTestId('smartfill')).toHaveAttribute('data-mode', 'linkedin')

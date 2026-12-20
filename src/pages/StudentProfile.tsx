@@ -444,7 +444,7 @@ export default function StudentProfile() {
                   if (!p) return null
                   return (
                     <li key={r.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                      <GAvatar name={p.name} color={p.gradient} className="h-9 w-9 shrink-0 text-xs" />
+                      <GAvatar name={p.name} tint={p.gradient} className="h-9 w-9 shrink-0 text-xs" />
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-medium">{r.role}</div>
                         <div className="truncate text-xs text-muted-foreground">via {p.name}, {p.company} &middot; {r.date}</div>

@@ -361,7 +361,7 @@ export default function ScreeningQueue() {
                           {!attempt.reviewed_at && (
                             <Checkbox checked={selectedIds.has(attempt.id)} onCheckedChange={() => toggleSelect(attempt.id)} className="mt-0.5" />
                           )}
-                          <GAvatar name={attempt.candidate_name ?? 'U'} color={GRADIENTS[Math.abs((attempt.candidate_id ?? '').charCodeAt(0)) % GRADIENTS.length]} className="h-10 w-10 shrink-0 text-xs" />
+                          <GAvatar name={attempt.candidate_name ?? 'U'} tint={GRADIENTS[Math.abs((attempt.candidate_id ?? '').charCodeAt(0)) % GRADIENTS.length]} className="h-10 w-10 shrink-0 text-xs" />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
                               <h3 className="text-sm font-semibold truncate">{attempt.candidate_name}</h3>
