@@ -750,6 +750,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (patch.location !== undefined) {
         const parts = patch.location.split(',').map((s: string) => s.trim())
         if (parts.length >= 2) { userPatch.city = parts[0]; userPatch.state = parts[1] }
+        else if (parts[0]) userPatch.city = parts[0]
       }
       if (patch.linkedinUrl !== undefined) userPatch.linkedin = patch.linkedinUrl
 

@@ -2,7 +2,8 @@ import { hasCookieConsent } from '@/lib/cookie-consent'
 import { getReferrerSource, getStoredUTMParams } from '@/lib/analytics'
 import { supabase } from '@/lib/supabase'
 
-export type SiteEventKind = 'view' | 'leave' | 'rage_click' | 'error' | 'not_found'
+export type SmartFillStage = 'open' | 'read' | 'saved' | 'failed'
+export type SiteEventKind = 'view' | 'leave' | 'rage_click' | 'error' | 'not_found' | `smartfill_${SmartFillStage}`
 export type Device = 'phone' | 'tablet' | 'desktop'
 
 export interface Click {
@@ -175,6 +176,11 @@ export function trackView(path: string): void {
   activeMs = 0
   lastMark = Date.now()
   void send('view', path)
+}
+
+export function trackSmartFill(stage: SmartFillStage, detail?: string): void {
+  if (typeof window === 'undefined') return
+  void send(`smartfill_${stage}`, window.location.pathname, { detail })
 }
 
 export function trackNotFound(path: string): void {

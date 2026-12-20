@@ -114,14 +114,14 @@ describe('smartfill review', () => {
     expect(buildStudentPatch(unticked, p, student).education).toBeUndefined()
   })
 
-  it('does not show an education row to professionals', () => {
+  it('offers professionals the college, but not an education list', () => {
     const r = buildReview({ source: 'text', education: { value: [{ school: 'IIT' }], confidence: 'high' } }, {
       role: 'professional',
       existing: existingValuesFor('professional', undefined, undefined),
       student: undefined,
       suggestion: null,
     })
-    expect(r.fields).toEqual([])
+    expect(r.fields.map((f) => [f.key, f.value])).toEqual([['college', 'IIT']])
     expect(r.lists).toEqual([])
   })
 
@@ -277,5 +277,48 @@ describe('smartfill review: links', () => {
   it('recruiter: leaves links out', () => {
     const r = buildReview(withLinks, { role: 'recruiter', existing: existingValuesFor('recruiter', undefined, undefined), student: undefined, suggestion: null })
     expect(r.fields).toEqual([])
+  })
+})
+
+describe('smartfill review for professionals: work history, college and total years', () => {
+  const resume: ParsedProfile = {
+    source: 'text',
+    jobTitle: { value: 'Engineering manager', confidence: 'high' },
+    yearsExperience: { value: 9, confidence: 'high' },
+    startDate: { value: '2022-03', confidence: 'high' },
+    education: { value: [{ school: 'NIT Trichy', degree: 'BTech' }], confidence: 'high' },
+    experiences: {
+      value: [
+        { title: 'Engineering manager', org: 'Acme', period: '2022 - Present', desc: '' },
+        { title: 'Senior engineer', org: 'Globex', period: '2018 - 2022', desc: '' },
+      ],
+      confidence: 'high',
+    },
+  }
+  const blank = { yearsExp: 0, experience: [] } as never
+  const build = (pro: never) =>
+    buildReview(resume, { role: 'professional', existing: existingValuesFor('professional', pro, undefined), student: undefined, suggestion: null, professional: pro })
+
+  it('fills work history, college and total years on an empty profile', () => {
+    const r = build(blank)
+    const patch = buildProfessionalPatch(r, resume, blank)
+    expect(patch.experience).toHaveLength(2)
+    expect(patch.college).toBe('NIT Trichy')
+    expect(patch.yearsExp).toBe(9)
+    expect(r.fields.find((f) => f.key === 'startDate')).toBeUndefined()
+  })
+
+  it('does not add a role that is already on the profile', () => {
+    const pro = { yearsExp: 0, experience: [{ title: 'Senior engineer', org: 'Globex', period: '2018 - 2022', desc: 'Mine' }] } as never
+    const patch = buildProfessionalPatch(build(pro), resume, pro)
+    expect(patch.experience).toHaveLength(2)
+    expect(patch.experience?.[0].desc).toBe('Mine')
+  })
+
+  it('keeps the college and years the person already entered unless they choose to replace', () => {
+    const pro = { yearsExp: 4, college: 'IIT Bombay', experience: [] } as never
+    const patch = buildProfessionalPatch(build(pro), resume, pro)
+    expect(patch.college).toBeUndefined()
+    expect(patch.yearsExp).toBeUndefined()
   })
 })

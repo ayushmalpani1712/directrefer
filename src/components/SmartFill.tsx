@@ -28,6 +28,7 @@ import {
   type Role,
 } from '@/components/smartfill/review'
 import { toast } from 'sonner'
+import { trackSmartFill } from '@/lib/tracker'
 import { detectAndParse, matchCompany, parseOneSentence, type ParsedProfile } from '@/lib/profileParser'
 import { RESUME_ACCEPT, extractResumeText, validateResumeFile } from '@/lib/resumeFile'
 import { UNREADABLE_MESSAGE } from '@/lib/pdfText'
@@ -127,6 +128,10 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
   )
 
   useEffect(() => {
+    if (open) trackSmartFill('open')
+  }, [open])
+
+  useEffect(() => {
     if (!open) return
     setMode(initialMode ?? 'pdf')
     setPendingDraft(userId ? loadDraft(userId, Date.now()) : null)
@@ -187,9 +192,11 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
 
   const openReview = (next: ReviewState) => {
     if (isEmptyReview(next)) {
+      trackSmartFill('failed', 'nothing found')
       showError(NO_RESULT_MESSAGE, true)
       return false
     }
+    trackSmartFill('read', `fields ${next.fields.length}, lists ${next.lists.length}`)
     setError(null)
     setPasteFallback(false)
     setAccurate(false)
@@ -209,7 +216,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
     }
     parsedRef.current = parsed
     const languages = appRole === 'student' ? undefined : otherLanguages.available ? otherLanguages.items : null
-    const ok = openReview(buildReview(parsed, { role: appRole, existing: existingValues, student, suggestion, languages }))
+    const ok = openReview(buildReview(parsed, { role: appRole, existing: existingValues, student, suggestion, languages, professional }))
     if (ok && file && appRole === 'student') {
       setResumeFile(file)
       setUseAsResume(!student?.resumeFile)
@@ -223,7 +230,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
     setCompanySuggestion(null)
     setPendingDraft(null)
     try {
-      const base = buildReview(pendingDraft.parsed, { role: appRole, existing: existingValues, student, suggestion: null })
+      const base = buildReview(pendingDraft.parsed, { role: appRole, existing: existingValues, student, suggestion: null, professional })
       openReview(applyDraftFields(base, pendingDraft.fields))
     } catch {
       if (userId) clearDraft(userId)
@@ -317,6 +324,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
     cancelDraftTimer()
     if (userId) clearDraft(userId)
     savedRef.current = true
+    trackSmartFill('saved')
   }
 
   const saveResume = async (file: File): Promise<boolean> => {
@@ -347,7 +355,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
     setError(null)
     try {
       if (appRole === 'professional') {
-        const patch = buildProfessionalPatch(review)
+        const patch = buildProfessionalPatch(review, parsedRef.current, professional)
         if (Object.keys(patch).length) {
           const ok = await updateProfessional(userId, patch)
           if (!ok) throw new Error('save failed')

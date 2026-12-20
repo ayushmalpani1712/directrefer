@@ -59,6 +59,7 @@ const AdminSettingsPage = lazyWithRetry(() => import('@/pages/admin/Settings'))
 const AdminAnalyticsPage = lazyWithRetry(() => import('@/pages/admin/Analytics'))
 const AdminAuditLog = lazyWithRetry(() => import('@/pages/admin/AuditLog'))
 const AdminVisitors = lazyWithRetry(() => import('@/pages/admin/Visitors'))
+const AdminGrowth = lazyWithRetry(() => import('@/pages/admin/Growth'))
 const AdminReferrals = lazyWithRetry(() => import('@/pages/admin/Referrals'))
 const AdminIncentives = lazyWithRetry(() => import('@/pages/admin/IncentiveAdmin'))
 const NotificationsPage = lazyWithRetry(() => import('@/pages/Network').then((m) => ({ default: m.NotificationsPage })))
@@ -441,6 +442,7 @@ export default function App() {
                     <Route path="settings" element={<AdminSettingsPage />} />
                     <Route path="audit-log" element={<AdminAuditLog />} />
                     <Route path="visitors" element={<AdminVisitors />} />
+                    <Route path="growth" element={<AdminGrowth />} />
                     <Route path="referrals" element={<AdminReferrals />} />
                     <Route path="incentives" element={<AdminIncentives />} />
                     <Route path="screening" element={<AdminScreeningQueue />} />

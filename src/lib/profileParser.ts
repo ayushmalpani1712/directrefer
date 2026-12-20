@@ -197,7 +197,8 @@ const PHONE_RE = /(?:\+?\d{1,3}[-.\s]?)?(?:\d[-.\s]?){9,12}\d/
 export function isLikelyLinkedInPdf(text: string): boolean {
   const head = text.slice(0, 4000).toLowerCase()
   return (
-    head.includes('linkedin') ||
+    /\(linkedin\)/.test(head) ||
+    /^\s*linkedin\s*$/m.test(head) ||
     (head.includes('top skills') && head.includes('experience')) ||
     (/\nexperience\n/.test(head) &&
       /\neducation\n/.test(head) &&
@@ -552,5 +553,35 @@ function parseWithoutLinks(text: string): ParsedProfile {
     const sentence = parseOneSentence(trimmed)
     if (sentence.company || sentence.jobTitle) return sentence
   }
-  return { ...parseBioText(trimmed), ...parseResumeSections(trimmed) }
+  return tidyPlain({ ...parseBioText(trimmed), ...parseResumeSections(trimmed) }, trimmed)
+}
+
+const PLACE_RE = /^[A-Z][A-Za-z.'-]*(?: [A-Z][A-Za-z.'-]*){0,2}(?:,\s*[A-Z][A-Za-z.'-]*(?: [A-Z][A-Za-z.'-]*){0,2}){1,2}$/
+const ROLE_WORD_RE = /\b(?:engineer|developer|manager|designer|analyst|lead|consultant|student|intern|scientist|architect|officer|specialist|executive|director|founder|recruiter|associate|head|president)\b/i
+const HEADING_LINE_RE = /^(?:summary|about|profile|objective|experience|work experience|employment|education|skills|projects|certifications|languages)\b/i
+
+export function headerLocation(text: string): string | null {
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
+  for (const line of lines.slice(1, 8)) {
+    if (HEADING_LINE_RE.test(line)) break
+    for (const part of line.split(/\s*[|•·]\s*/)) {
+      const piece = part.replace(/^(?:location|address|based in)\s*:?\s*/i, '').trim()
+      if (piece.length <= 60 && PLACE_RE.test(piece) && !ROLE_WORD_RE.test(piece)) return piece
+    }
+  }
+  return null
+}
+
+function tidyPlain(profile: ParsedProfile, text: string): ParsedProfile {
+  const out = { ...profile }
+  const company = out.company?.value.trim()
+  if (out.jobTitle && company) {
+    const m = out.jobTitle.value.match(/^(.+?)\s+at\s+(.+)$/i)
+    if (m && m[2].trim().toLowerCase() === company.toLowerCase()) out.jobTitle = { ...out.jobTitle, value: m[1].trim() }
+  }
+  if (!out.location) {
+    const place = headerLocation(text)
+    if (place) out.location = { value: place, confidence: 'low' }
+  }
+  return out
 }

@@ -19,7 +19,7 @@ function stamp(iso: string): string {
   return new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 }
 
-function Hint({ children }: { children: React.ReactNode }) {
+export function Hint({ children }: { children: React.ReactNode }) {
   return <p className="-mt-1 mb-3 max-w-[62ch] text-[13px] leading-relaxed text-muted-foreground">{children}</p>
 }
 
@@ -37,7 +37,7 @@ function words(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
-function Bars({ rows }: { rows: { label: string; value: number; note?: string }[] }) {
+export function Bars({ rows }: { rows: { label: string; value: number; note?: string }[] }) {
   const max = Math.max(...rows.map((r) => r.value), 1)
   return (
     <ul className="space-y-2.5">
@@ -57,7 +57,7 @@ function Bars({ rows }: { rows: { label: string; value: number; note?: string }[
   )
 }
 
-function Empty({ children }: { children: React.ReactNode }) {
+export function Empty({ children }: { children: React.ReactNode }) {
   return <p className="text-[13px] text-muted-foreground">{children}</p>
 }
 

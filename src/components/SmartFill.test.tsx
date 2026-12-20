@@ -444,7 +444,7 @@ describe('SmartFill', () => {
     })
     expect(screen.queryByText('Phone')).toBeNull()
     expect(screen.queryByDisplayValue('+91 98765 43210')).toBeNull()
-    expect(screen.queryByRole('checkbox', { name: /Intern · Beta/ })).toBeNull()
+    expect(screen.getByRole('checkbox', { name: /Intern · Beta/ })).toBeChecked()
     await ui.click(screen.getByRole('checkbox', { name: ACCURACY }))
     await ui.click(screen.getByRole('button', { name: 'Save' }))
 
@@ -453,6 +453,7 @@ describe('SmartFill', () => {
     expect(updateProfessional.mock.calls[0]).toEqual(['u1', {
       designation: 'Staff engineer',
       bio: 'I build payments systems',
+      experience: [{ title: 'Intern', org: 'Beta', period: '2019', desc: '' }],
     }])
     expect(onSaved).not.toHaveBeenCalled()
 

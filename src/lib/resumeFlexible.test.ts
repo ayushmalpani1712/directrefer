@@ -147,3 +147,56 @@ describe('plain resume with title, company and dates on separate lines', () => {
     ])
   })
 })
+
+describe('a plain resume that lists a LinkedIn address', () => {
+  const RESUME = `Priya Raman
+Engineering Manager at Acme Payments
+Bengaluru, Karnataka
+priya.sample@example.com | +91 98765 43210 | linkedin.com/in/priya-sample | github.com/priya-sample
+
+SUMMARY
+Engineering manager with 9 years of experience building payment systems.
+
+EXPERIENCE
+Engineering Manager, Acme Payments
+Mar 2022 - Present
+Lead the settlements team. Cut reconciliation time by half.
+
+Senior Software Engineer, Globex Technologies
+Jun 2018 - Feb 2022
+Built the ledger service in Go.
+
+EDUCATION
+National Institute of Technology, Trichy
+B.Tech, Computer Science, 2011 - 2015
+
+SKILLS
+Go, Java, Kubernetes, PostgreSQL
+`
+  const parsed = detectAndParse(RESUME)
+
+  it('is not treated as a LinkedIn export', () => {
+    expect(isLikelyLinkedInPdf(RESUME)).toBe(false)
+    expect(parsed.source).toBe('text')
+  })
+
+  it('never takes a sentence from a job description as the location', () => {
+    expect(parsed.location?.value ?? '').not.toMatch(/settlements/)
+  })
+
+  it('reads the location and a clean job title from the top of the page', () => {
+    expect(parsed.location?.value).toBe('Bengaluru, Karnataka')
+    expect(parsed.location?.confidence).toBe('low')
+    expect(parsed.jobTitle?.value).toBe('Engineering Manager')
+    expect(parsed.company?.value).toBe('Acme Payments')
+  })
+
+  it('does not mistake a two-part headline for a place', () => {
+    expect(detectAndParse('Asha Rao\nBackend Engineer, Fintech Lead\n\nSKILLS\nGo, Java').location).toBeUndefined()
+  })
+
+  it('splits the job title from the company', () => {
+    expect(parsed.experiences?.value[0]).toMatchObject({ title: 'Engineering Manager', org: 'Acme Payments', period: 'Mar 2022 - Present' })
+    expect(parsed.experiences?.value[1]).toMatchObject({ title: 'Senior Software Engineer', org: 'Globex Technologies' })
+  })
+})

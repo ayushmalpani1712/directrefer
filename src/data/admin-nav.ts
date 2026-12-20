@@ -29,6 +29,7 @@ const ALL_ADMIN_GROUPS: AdminNavGroup[] = [
     items: [
       { to: '/admin/overview', label: 'Dashboard', icon: LayoutDashboard, summary: 'Platform health and what needs you now.' },
       { to: '/admin/visitors', label: 'Visitors', icon: Activity, summary: 'How many people visit, how long they stay and where they get stuck.' },
+      { to: '/admin/growth', label: 'Growth', icon: TrendingUp, summary: 'Sign-ups, complete profiles and Smart fill use, with professionals first.' },
     ],
   },
   {

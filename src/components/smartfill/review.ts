@@ -51,6 +51,8 @@ export interface ExistingValues {
   linkedin: string
   github: string
   website: string
+  college: string
+  yearsTotal: string
 }
 
 export interface RecruiterExisting {
@@ -63,7 +65,7 @@ export const NO_RESULT_MESSAGE =
 
 const EMPTY_EXISTING: ExistingValues = {
   name: '', company: '', jobTitle: '', summary: '', skills: '', location: '', startDate: '',
-  linkedin: '', github: '', website: '',
+  linkedin: '', github: '', website: '', college: '', yearsTotal: '',
 }
 
 export function tenureMonths(start: string, end = ''): string {
@@ -101,6 +103,8 @@ export function existingValuesFor(
       startDate: yearsLabel(professional?.yearsExp ?? 0),
       linkedin: professional?.linkedinUrl ?? '',
       github: professional?.githubUrl ?? '',
+      college: professional?.college ?? '',
+      yearsTotal: yearsLabel(professional?.yearsExp ?? 0),
     }
   }
   if (role === 'recruiter') {
@@ -162,12 +166,11 @@ export function mergeProjects(existing: ProjectGuess[], incoming: ProjectGuess[]
   return out
 }
 
-function listRows(parsed: ParsedProfile, student: StudentProfile | undefined): ListRow[] {
-  const rows: ListRow[] = []
+function experienceRow(parsed: ParsedProfile, current: { title?: string; org?: string }[]): ListRow | null {
   const exp = parsed.experiences?.value ?? []
-  if (exp.length) {
-    const have = new Set((student?.experience ?? []).map(expKey))
-    rows.push({
+  if (!exp.length) return null
+  const have = new Set(current.map(expKey))
+  return {
       key: 'experiences',
       label: 'Experience',
       confidence: parsed.experiences!.confidence,
@@ -181,8 +184,13 @@ function listRows(parsed: ParsedProfile, student: StudentProfile | undefined): L
           checked: !present,
         }
       }),
-    })
   }
+}
+
+function listRows(parsed: ParsedProfile, student: StudentProfile | undefined): ListRow[] {
+  const rows: ListRow[] = []
+  const expRow = experienceRow(parsed, student?.experience ?? [])
+  if (expRow) rows.push(expRow)
   const edu = parsed.education?.value ?? []
   if (edu.length) {
     const have = new Set((student?.education ?? []).map(eduKey))
@@ -263,10 +271,11 @@ export interface BuildContext {
   student: StudentProfile | undefined
   suggestion: CompanySuggestion | null
   languages?: string[] | null
+  professional?: Professional
 }
 
 export function buildReview(parsed: ParsedProfile, ctx: BuildContext): ReviewState {
-  const { role, existing, student, suggestion } = ctx
+  const { role, existing, student, suggestion, professional } = ctx
   const fields: ReviewField[] = []
   const push = (key: keyof ExistingValues, label: string, value: string | undefined, confidence: Confidence | undefined) => {
     if (!value || !value.trim()) return
@@ -288,7 +297,16 @@ export function buildReview(parsed: ParsedProfile, ctx: BuildContext): ReviewSta
   push('location', 'Location', parsed.location?.value, parsed.location?.confidence)
   push('skills', 'Skills', parsed.skills?.value.join(', '), parsed.skills?.confidence)
 
-  if (parsed.startDate?.value && (role !== 'student' || studentTenureUsed)) {
+  const totalYears = role === 'professional' ? Math.round(parsed.yearsExperience?.value ?? 0) : 0
+  if (totalYears > 0) {
+    push('yearsTotal', 'Total experience', yearsLabel(totalYears), parsed.yearsExperience!.confidence)
+  }
+  if (role === 'professional') {
+    const school = parsed.education?.value?.find((e) => e.school?.trim())
+    push('college', 'College', school?.school, parsed.education?.confidence)
+  }
+
+  if (parsed.startDate?.value && !totalYears && (role !== 'student' || studentTenureUsed)) {
     fields.push({
       key: 'startDate',
       label: 'Started',
@@ -310,6 +328,10 @@ export function buildReview(parsed: ParsedProfile, ctx: BuildContext): ReviewSta
   }
 
   const lists = role === 'student' ? listRows(parsed, student) : []
+  if (role === 'professional') {
+    const row = experienceRow(parsed, professional?.experience ?? [])
+    if (row) lists.push(row)
+  }
   const currentLanguages = role === 'student' ? ctx.languages ?? student?.languages ?? [] : ctx.languages
   if (currentLanguages) {
     const row = languageRow(parsed, currentLanguages)
@@ -436,7 +458,7 @@ export function buildStudentPatch(r: ReviewState, parsed: ParsedProfile | null, 
   return patch
 }
 
-export function buildProfessionalPatch(r: ReviewState): Partial<Professional> {
+export function buildProfessionalPatch(r: ReviewState, parsed: ParsedProfile | null = null, professional?: Professional): Partial<Professional> {
   const byKey = picked(r)
   const patch: Partial<Professional> = {}
   if (byKey.get('name')) patch.name = byKey.get('name')
@@ -454,6 +476,13 @@ export function buildProfessionalPatch(r: ReviewState): Partial<Professional> {
     const years = parseFloat(tenureMonths(byKey.get('startDate')!)) || 0
     if (years) patch.yearsExp = Math.round(years)
   }
+  if (byKey.get('yearsTotal')) {
+    const years = parseInt(byKey.get('yearsTotal')!, 10)
+    if (years > 0) patch.yearsExp = years
+  }
+  if (byKey.get('college')) patch.college = byKey.get('college')
+  const experience = checkedValues<ExperienceGuess>(r, 'experiences', parsed?.experiences?.value)
+  if (experience.length) patch.experience = mergeExperience(professional?.experience ?? [], experience)
   return patch
 }
 
