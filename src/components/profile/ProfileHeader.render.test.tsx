@@ -37,7 +37,7 @@ describe('ProfileHeader', () => {
     renderHeader(null)
     expect(screen.queryByRole('button', { name: /edit profile/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /edit banner/i })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Copy public profile link' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Share profile' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Download resume' })).toBeInTheDocument()
   })
 

@@ -11,7 +11,7 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router'
 import {
   BadgeCheck, Briefcase, Building2, Check, Clock, Github, GraduationCap, History, Info, Linkedin, MapPin, Pencil, Plus,
-  ShieldCheck, Wrench, X, Eye, EyeOff,
+  Share2, ShieldCheck, Wrench, X, Eye, EyeOff,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
@@ -25,6 +25,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Chip, CompanyChip, GAvatar } from '@/components/ui-kit'
 import { mergeSkills } from '@/lib/skills'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { ShareSheet } from '@/components/ShareSheet'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { ProfileImportButton } from '@/components/ProfileImportButton'
@@ -87,6 +88,7 @@ export default function ProfessionalProfile() {
   const [open, setOpen] = useState(ME.openForReferrals)
   const [capacity, setCapacity] = useState(ME.maxPerMonth)
   const [editingHeader, setEditingHeader] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const [editingAbout, setEditingAbout] = useState(false)
   const [bio, setBio] = useState(ME.bio)
   const [referralPolicy, setReferralPolicy] = useState(ME.referralPolicy)
@@ -274,6 +276,9 @@ export default function ProfessionalProfile() {
 
   return (
     <ProfilePage>
+      {sharing && user?.id && (
+        <ShareSheet open onOpenChange={setSharing} kind="profile" path={profileUrl('professional', user.id, p.slug)} title="Share your profile" label="Your profile" text={`Ask ${p.name} for a referral on DirectRefer`} />
+      )}
       <ProgressiveChips />
 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
@@ -297,6 +302,9 @@ export default function ProfessionalProfile() {
               <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile
             </Button>
             <ProfileImportButton role="professional" loaded={ownProfileReady} />
+            <IconButton label="Share profile" variant="ghost" size="sm" className="h-9 w-9 rounded-full p-0 text-muted-foreground" onClick={() => setSharing(true)}>
+              <Share2 className="h-4 w-4" />
+            </IconButton>
           </> : undefined}
         />
       </motion.div>

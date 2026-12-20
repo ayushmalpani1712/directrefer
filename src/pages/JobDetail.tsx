@@ -5,10 +5,11 @@ import { useParams, Link } from 'react-router'
 import { motion } from 'framer-motion'
 import {
   Briefcase, MapPin, Clock, DollarSign, Building2, 
-  Bookmark, BookmarkCheck, Share2, Users, Star, ExternalLink, Copy,
+  Bookmark, BookmarkCheck, Share2, Users, Star, ExternalLink,
   CalendarClock, AlertTriangle,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { ShareSheet } from '@/components/ShareSheet'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
@@ -59,7 +60,7 @@ export default function JobDetailPage() {
   const [loading, setLoading] = useState(true)
   const [bookmarked, setBookmarked] = useState(false)
   const [bookmarkLoading, setBookmarkLoading] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const [applying, setApplying] = useState(false)
   const [applied, setApplied] = useState(false)
   const [skillGap, setSkillGap] = useState<{ matching: string[]; missing: string[]; gap_score: number } | null>(null)
@@ -183,21 +184,6 @@ export default function JobDetailPage() {
     }
   }
 
-  const copyLink = () => {
-    navigator.clipboard.writeText(window.location.href)
-    setCopied(true)
-    toast.success('Link copied to clipboard')
-    setTimeout(() => setCopied(false), 2000)
-  }
-
-  const shareNative = () => {
-    if (navigator.share && job) {
-      navigator.share({ title: job.title, url: window.location.href })
-    } else {
-      copyLink()
-    }
-  }
-
   const handleApply = async () => {
     if (!user?.id || !id || applying || applied) return
     setApplying(true)
@@ -261,6 +247,9 @@ export default function JobDetailPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-36 pt-6 sm:px-6 lg:px-8 lg:pb-10">
+      {sharing && id && job && (
+        <ShareSheet open onOpenChange={setSharing} kind="job" path={`/jobs/${id}`} title="Share this job" label={job.title} text={`${job.title} on DirectRefer`} />
+      )}
       <div className="flex items-center gap-2">
         <BackButton to={role === 'recruiter' ? '/recruiter/jobs' : '/job-seeker/browse-jobs'} label="Back to jobs" />
       </div>
@@ -305,8 +294,8 @@ export default function JobDetailPage() {
                 >
                   {bookmarked ? <BookmarkCheck className="h-4 w-4 text-primary fill-primary" /> : <Bookmark className="h-4 w-4" />}
                 </IconButton>
-                <IconButton label="Share job" variant="secondary" size="icon" onClick={shareNative}>
-                  {copied ? <Copy className="h-4 w-4 text-primary" /> : <Share2 className="h-4 w-4" />}
+                <IconButton label="Share job" variant="secondary" size="icon" onClick={() => setSharing(true)}>
+                  <Share2 className="h-4 w-4" />
                 </IconButton>
               </div>
             </div>

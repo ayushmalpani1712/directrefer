@@ -4,6 +4,7 @@ import { Bookmark, BookmarkCheck, Briefcase, CalendarClock, ChevronRight, Share2
 import { toast } from 'sonner'
 import { Button, EmptyState, FilterBar, NativeSelect, SkeletonRows } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
+import { ShareSheet } from '@/components/ShareSheet'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -29,6 +30,7 @@ export default function BrowseJobs() {
   const [companies, setCompanies] = useState<Record<string, string>>({})
   const [saved, setSaved] = useState<Set<string>>(new Set())
   const [savingId, setSavingId] = useState<string | null>(null)
+  const [sharing, setSharing] = useState<{ id: string; title: string } | null>(null)
 
   const recruiterKey = useMemo(
     () => [...new Set(jobs.filter((j) => j.stage === 'Active' && j.recruiterId).map((j) => j.recruiterId as string))].sort().join(','),
@@ -86,20 +88,6 @@ export default function BrowseJobs() {
       toast(was ? 'Removed from saved' : 'Job saved', { duration: 1500 })
     } finally {
       setSavingId(null)
-    }
-  }
-
-  const share = async (jobId: string, title: string) => {
-    const url = `${window.location.origin}/jobs/${jobId}`
-    if (navigator.share) {
-      navigator.share({ title, url }).catch(() => {})
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(url)
-      toast.success('Link copied')
-    } catch {
-      toast.error('Couldn’t copy the link.')
     }
   }
 
@@ -198,7 +186,7 @@ export default function BrowseJobs() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => share(j.id, j.title)}
+                        onClick={() => setSharing({ id: j.id, title: j.title })}
                         aria-label={`Share ${j.title}`}
                         className="focus-ring flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[hsl(var(--surface-hover))] hover:text-foreground disabled:opacity-50"
                       >
@@ -213,6 +201,17 @@ export default function BrowseJobs() {
           </ul>
         )}
       </section>
+      {sharing && (
+        <ShareSheet
+          open
+          onOpenChange={(o) => { if (!o) setSharing(null) }}
+          kind="job"
+          path={`/jobs/${sharing.id}`}
+          title="Share this job"
+          label={sharing.title}
+          text={`${sharing.title} on DirectRefer`}
+        />
+      )}
       {!loading && results.length > 0 && <LoadMore more={more} onMore={showMore} remaining={remaining} />}
     </div>
   )

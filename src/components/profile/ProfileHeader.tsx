@@ -1,7 +1,7 @@
 import { Button, IconButton } from '@/components/ds'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { ShareSheet } from '@/components/ShareSheet'
 import { MapPin, Share2, Download, CheckCircle2, X } from 'lucide-react'
-import { toast } from 'sonner'
 import { Switch } from '@/components/ui/switch'
 import { GAvatar } from '@/components/ui-kit'
 import { TrustBadge } from '@/components/TrustBadge'
@@ -53,18 +53,13 @@ export function ProfileHeader({
 }: ProfileHeaderProps) {
   const themed = bannerTheme ? getProfileTheme(bannerTheme).color : undefined
 
-  const share = async () => {
-    if (!userId) return
-    try {
-      await navigator.clipboard.writeText(publicProfileLink(window.location.origin, userId))
-      toast.success('Public profile link copied')
-    } catch {
-      toast.error('Could not copy the link')
-    }
-  }
+  const [sharing, setSharing] = useState(false)
 
   return (
     <div className="space-y-5">
+      {sharing && userId && (
+        <ShareSheet open onOpenChange={setSharing} kind="profile" path={`/job-seekers/${userId}`} title="Share your profile" label="Your profile" text={`${s.name} on DirectRefer`} />
+      )}
       <ProfileHero
         id="profile-header"
         avatar={<GAvatar name={s.name} userId={userId} color={themed} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
@@ -85,7 +80,7 @@ export function ProfileHeader({
             <Switch checked={openToWork} onCheckedChange={onToggleOpenToWork} aria-label="Open to work" />
             <span className={openToWork ? 'text-success' : 'text-muted-foreground'}>Open to work</span>
           </label>
-          <IconButton label="Copy public profile link" variant="ghost" size="sm" className="h-9 w-9 rounded-full p-0 text-muted-foreground" onClick={share}>
+          <IconButton label="Share profile" variant="ghost" size="sm" className="h-9 w-9 rounded-full p-0 text-muted-foreground" onClick={() => setSharing(true)}>
             <Share2 className="h-4 w-4" />
           </IconButton>
           <IconButton label="Download resume" variant="ghost" size="sm" className="h-9 w-9 rounded-full p-0 text-muted-foreground" onClick={onResumeDownload}>

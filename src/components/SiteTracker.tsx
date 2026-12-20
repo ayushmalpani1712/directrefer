@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router'
 import { useApp } from '@/context/AppContext'
+import { recordShareVisit } from '@/lib/shareLinks'
 import { initTracker, markAdminBrowser, trackView } from '@/lib/tracker'
 
 export function SiteTracker() {
@@ -9,6 +10,7 @@ export function SiteTracker() {
 
   useEffect(() => {
     initTracker()
+    recordShareVisit()
   }, [])
 
   useEffect(() => {
