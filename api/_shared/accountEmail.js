@@ -82,7 +82,7 @@ export function renderAccountEmail({ template, name, asked = 0, waiting = 0, cre
     const subject = 'Welcome to DirectRefer';
     const paragraphs = [
       'Thanks for joining DirectRefer as a professional.',
-      'Job seekers can find you once your profile shows your company and job title. Until then it stays out of Find professionals.',
+      'Job seekers decide who to ask from your company and job title. Add both so they know who they are asking.',
       'The quickest way is Import from resume on your profile page. Upload your resume or LinkedIn PDF, check what it found, and save.',
       'You decide who to refer. Each request can be accepted or declined, and you set how many you take in a month.',
     ];
@@ -92,7 +92,7 @@ export function renderAccountEmail({ template, name, asked = 0, waiting = 0, cre
   const joined = joinedLabel(createdAt);
   const subject = asked > 0
     ? `${asked === 1 ? '1 job seeker' : `${asked} job seekers`} asked you for a referral on DirectRefer`
-    : 'Your DirectRefer profile is not listed yet';
+    : 'Your DirectRefer profile is missing your company and job title';
   const paragraphs = [];
   if (asked > 0) {
     const tail = waiting > 0 ? ` ${waiting === 1 ? '1 request is' : `${waiting} requests are`} still waiting for your reply.` : '';
@@ -100,10 +100,10 @@ export function renderAccountEmail({ template, name, asked = 0, waiting = 0, cre
   } else if (joined) {
     paragraphs.push(`You joined DirectRefer in ${joined}.`);
   }
-  paragraphs.push('Your profile does not show your company and job title yet, so it is no longer listed in Find professionals. Job seekers cannot tell who they would be asking.');
+  paragraphs.push('Your profile does not show your company and job title yet, so job seekers cannot tell who they would be asking.');
   paragraphs.push('You can fill it from your resume or LinkedIn PDF. Open your profile, choose Import from resume, check what it found, and save.');
   paragraphs.push('If you no longer want to refer people, switch off Open for referrals on your profile. This is a one-time email.');
-  const heading = asked > 0 ? 'People asked you for a referral' : 'Your profile is not listed yet';
+  const heading = asked > 0 ? 'People asked you for a referral' : 'Your profile is missing two details';
   return { subject, html: layout(heading, [greeting, ...paragraphs], cta, siteUrl), text: plain(greeting, paragraphs, cta, siteUrl) };
 }
 

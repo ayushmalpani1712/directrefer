@@ -328,7 +328,7 @@ export default function FindProfessionals() {
               <EmptyState
                 icon={Search}
                 title={open.length === 0 ? 'No professionals open to referrals yet' : 'No one matches these filters'}
-                description={open.length === 0 ? 'Professionals show here once their profile has a company and job title. Check back soon.' : 'Try fewer filters or a broader search.'}
+                description={open.length === 0 ? 'No professional is open to referrals right now. Check back soon.' : 'Try fewer filters or a broader search.'}
                 action={activeCount > 0 ? <Button variant="secondary" size="sm" onClick={resetFilters}><X className="size-3.5" aria-hidden /> Clear filters</Button> : undefined}
               />
             </Surface>

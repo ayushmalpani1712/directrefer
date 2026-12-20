@@ -45,7 +45,7 @@ describe('renderAccountEmail', () => {
   });
   it('says nothing about requests when there were none', () => {
     const mail = renderAccountEmail({ template: 'professional_winback', name: '', asked: 0, waiting: 0, createdAt: '2026-09-03T10:00:00Z', siteUrl: SITE });
-    expect(mail.subject).toBe('Your DirectRefer profile is not listed yet');
+    expect(mail.subject).toBe('Your DirectRefer profile is missing your company and job title');
     expect(mail.text).toContain('Hi there,');
     expect(mail.text).not.toContain('asked you');
   });

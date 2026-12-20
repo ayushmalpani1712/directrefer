@@ -7,9 +7,9 @@ const show = (props: Partial<Parameters<typeof ListingNotice>[0]>) =>
   render(<MemoryRouter><ListingNotice company="" designation="" ready {...props} /></MemoryRouter>)
 
 describe('ListingNotice', () => {
-  it('tells a professional with no company or job title that they are not listed', () => {
+  it('tells a professional with no company or job title to add them', () => {
     show({ company: 'Acme', designation: '' })
-    expect(screen.getByRole('status')).toHaveTextContent('Job seekers cannot find you yet.')
+    expect(screen.getByRole('status')).toHaveTextContent('Job seekers cannot tell where you work.')
   })
   it('stays away once both are filled, and while the profile is still loading', () => {
     const { unmount } = show({ company: 'Acme', designation: 'Engineer' })
