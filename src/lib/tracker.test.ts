@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clickLabel, deviceFor, isRageClick, normalizePath, shouldTrack } from '@/lib/tracker'
+import { activeSeconds, clickLabel, deviceFor, isRageClick, normalizePath, shouldTrack, visitSource } from '@/lib/tracker'
 
 describe('normalizePath', () => {
   it('replaces ids so one page counts as one page', () => {
@@ -61,5 +61,29 @@ describe('shouldTrack', () => {
     expect(shouldTrack({ webdriver: false, dev: true, path: '/' })).toBe(false)
     expect(shouldTrack({ webdriver: false, dev: false, path: '/admin/users' })).toBe(false)
     expect(shouldTrack({ webdriver: false, dev: false, path: '/jobs' })).toBe(true)
+  })
+})
+
+describe('visitSource', () => {
+  it('ignores a referrer that is this site', () => {
+    expect(visitSource({ utm: undefined, referrer: 'www.directrefer.in', ownHost: 'www.directrefer.in' })).toBeNull()
+  })
+  it('uses the campaign source first', () => {
+    expect(visitSource({ utm: 'newsletter', referrer: 'google', ownHost: 'www.directrefer.in' })).toBe('newsletter')
+  })
+  it('says direct when there is no referrer', () => {
+    expect(visitSource({ utm: undefined, referrer: null, ownHost: 'www.directrefer.in' })).toBe('direct')
+  })
+})
+
+describe('activeSeconds', () => {
+  it('counts time between actions that are close together', () => {
+    expect(activeSeconds([0, 10_000, 25_000])).toBe(25)
+  })
+  it('does not count a long idle gap', () => {
+    expect(activeSeconds([0, 10_000, 600_000, 605_000])).toBe(15)
+  })
+  it('is zero for a single action', () => {
+    expect(activeSeconds([5_000])).toBe(0)
   })
 })

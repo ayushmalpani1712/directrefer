@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDuration, pageName, share } from '@/lib/admin/siteStats'
+import { change, coversWholePeriod, formatDuration, pageName, share, summary } from '@/lib/admin/siteStats'
 
 describe('formatDuration', () => {
   it('shows seconds under a minute', () => {
@@ -28,5 +28,30 @@ describe('pageName', () => {
   })
   it('keeps other paths as they are', () => {
     expect(pageName('/professionals/:id')).toBe('/professionals/:id')
+  })
+})
+
+describe('coversWholePeriod', () => {
+  it('is false when tracking started inside the period', () => {
+    expect(coversWholePeriod('2026-12-20T10:00:00Z', '2026-12-13T10:00:00Z')).toBe(false)
+  })
+  it('is true when tracking started before the period', () => {
+    expect(coversWholePeriod('2026-12-01T10:00:00Z', '2026-12-13T10:00:00Z')).toBe(true)
+  })
+})
+
+describe('change', () => {
+  it('describes a rise', () => {
+    expect(change(30, 20)).toBe('up 50% on the period before')
+  })
+  it('describes a fall', () => {
+    expect(change(10, 20)).toBe('down 50% on the period before')
+  })
+})
+
+describe('summary', () => {
+  it('writes the period in one plain sentence', () => {
+    expect(summary({ visits: 3, signed_in: 0, saw_login: 2, page_views: 6, one_page: 1, median_seconds: 0 }, 'the last 7 days'))
+      .toBe('In the last 7 days the site had 3 visits, and none of them signed in. People opened 2.0 pages per visit on average.')
   })
 })

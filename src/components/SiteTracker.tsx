@@ -1,13 +1,19 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router'
-import { initTracker, trackView } from '@/lib/tracker'
+import { useApp } from '@/context/AppContext'
+import { initTracker, markAdminBrowser, trackView } from '@/lib/tracker'
 
 export function SiteTracker() {
   const { pathname } = useLocation()
+  const { role } = useApp()
 
   useEffect(() => {
     initTracker()
   }, [])
+
+  useEffect(() => {
+    if (role === 'admin') markAdminBrowser()
+  }, [role])
 
   useEffect(() => {
     trackView(pathname)

@@ -15,6 +15,8 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi
 const VISIT_KEY = 'dr_visit_id'
 const MAX_SECONDS = 1800
 const MAX_ERRORS = 5
+const IDLE_MS = 60_000
+const NO_TRACK_KEY = 'dr_no_track'
 
 export function normalizePath(path: string): string {
   const clean = path.split('?')[0].split('#')[0].replace(UUID, ':id')
@@ -52,6 +54,38 @@ export function shouldTrack({ webdriver, dev, path }: { webdriver: boolean; dev:
   return !path.startsWith('/admin')
 }
 
+export function visitSource({ utm, referrer, ownHost }: { utm?: string; referrer: string | null; ownHost: string }): string | null {
+  if (utm) return utm.slice(0, 60)
+  if (!referrer) return 'direct'
+  if (referrer === ownHost) return null
+  return referrer.slice(0, 60)
+}
+
+export function activeSeconds(marks: number[]): number {
+  let total = 0
+  for (let i = 1; i < marks.length; i += 1) {
+    const gap = marks[i] - marks[i - 1]
+    if (gap > 0 && gap <= IDLE_MS) total += gap
+  }
+  return Math.round(total / 1000)
+}
+
+export function markAdminBrowser(): void {
+  try {
+    localStorage.setItem(NO_TRACK_KEY, '1')
+  } catch {
+    return
+  }
+}
+
+function optedOut(): boolean {
+  try {
+    return localStorage.getItem(NO_TRACK_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
@@ -60,7 +94,8 @@ let token: string | null = null
 let ready: Promise<void> | null = null
 let disabled = false
 let currentPath: string | null = null
-let pageStart: number | null = null
+let activeMs = 0
+let lastMark: number | null = null
 let sourceSent = false
 let errorCount = 0
 let lastRage = 0
@@ -84,14 +119,14 @@ function visitId(): string {
 }
 
 function allowed(path: string): boolean {
-  if (disabled || !url || !anonKey || typeof window === 'undefined') return false
+  if (disabled || !url || !anonKey || typeof window === 'undefined' || optedOut()) return false
   return shouldTrack({ webdriver: navigator.webdriver === true, dev: import.meta.env.DEV, path })
 }
 
 function source(): string | null {
   if (sourceSent) return null
   sourceSent = true
-  return (getStoredUTMParams().source || getReferrerSource() || 'direct').slice(0, 60)
+  return visitSource({ utm: getStoredUTMParams().source, referrer: getReferrerSource(), ownHost: window.location.hostname })
 }
 
 async function send(kind: SiteEventKind, path: string, extra: { seconds?: number; detail?: string } = {}): Promise<void> {
@@ -119,17 +154,26 @@ async function send(kind: SiteEventKind, path: string, extra: { seconds?: number
   }
 }
 
+function mark(): void {
+  const now = Date.now()
+  if (lastMark !== null && now - lastMark <= IDLE_MS) activeMs += now - lastMark
+  lastMark = now
+}
+
 function flushLeave(): void {
-  if (!currentPath || pageStart === null) return
-  const seconds = Math.min(Math.round((Date.now() - pageStart) / 1000), MAX_SECONDS)
-  pageStart = null
+  if (!currentPath || lastMark === null) return
+  mark()
+  const seconds = Math.min(Math.round(activeMs / 1000), MAX_SECONDS)
+  activeMs = 0
+  lastMark = null
   if (seconds >= 1) void send('leave', currentPath, { seconds })
 }
 
 export function trackView(path: string): void {
   flushLeave()
   currentPath = path
-  pageStart = Date.now()
+  activeMs = 0
+  lastMark = Date.now()
   void send('view', path)
 }
 
@@ -147,9 +191,12 @@ export function initTracker(): void {
   })
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flushLeave()
-    else if (currentPath) pageStart = Date.now()
+    else if (currentPath) lastMark = Date.now()
   })
   window.addEventListener('pagehide', flushLeave)
+  for (const name of ['pointerdown', 'keydown', 'scroll', 'pointermove', 'touchstart']) {
+    window.addEventListener(name, () => { if (currentPath && document.visibilityState === 'visible') mark() }, { capture: true, passive: true })
+  }
   document.addEventListener('click', (e) => {
     const now = Date.now()
     clicks = [...clicks.slice(-2), { t: now, x: e.clientX, y: e.clientY }]

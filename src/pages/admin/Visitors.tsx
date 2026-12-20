@@ -3,15 +3,25 @@ import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ds'
 import { ProfileSection, ProfileSheet, ProfileStats } from '@/components/profile/ProfileShell'
 import { barPercent } from '@/lib/admin/funnel'
-import { fetchSiteStats, formatDuration, pageName, share, type SiteStats, type SiteStatsResult } from '@/lib/admin/siteStats'
+import { change, coversWholePeriod, fetchSiteStats, formatDuration, pageName, share, summary, type SiteStats, type SiteStatsResult } from '@/lib/admin/siteStats'
 import { cn } from '@/lib/utils'
 
 const PERIODS = [
-  { days: 1, label: 'Last 24 hours' },
-  { days: 7, label: '7 days' },
-  { days: 30, label: '30 days' },
-  { days: 90, label: '90 days' },
+  { days: 1, label: 'Last 24 hours', text: 'the last 24 hours' },
+  { days: 7, label: '7 days', text: 'the last 7 days' },
+  { days: 30, label: '30 days', text: 'the last 30 days' },
+  { days: 90, label: '90 days', text: 'the last 90 days' },
 ]
+
+const ROLE_NAME: Record<string, string> = { job_seeker: 'Job seekers', student: 'Job seekers', professional: 'Professionals', recruiter: 'Recruiters' }
+
+function stamp(iso: string): string {
+  return new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+}
+
+function Hint({ children }: { children: React.ReactNode }) {
+  return <p className="-mt-1 mb-3 max-w-[62ch] text-[13px] leading-relaxed text-muted-foreground">{children}</p>
+}
 
 const TROUBLE_NAME: Record<SiteStats['trouble'][number]['kind'], string> = {
   rage_click: 'Clicked again and again',
@@ -77,6 +87,9 @@ export default function Visitors() {
 
   const stats = result?.status === 'ok' ? result.data : null
   const t = stats?.totals
+  const period = PERIODS.find((p) => p.days === days) ?? PERIODS[1]
+  const partial = stats ? !coversWholePeriod(stats.range?.first_event, stats.range?.from) : false
+  const prev = stats?.previous
 
   return (
     <div className="space-y-6">
@@ -124,13 +137,26 @@ export default function Visitors() {
 
       {stats && t && t.visits > 0 && (
         <>
+          <div className="space-y-2">
+            <p className="max-w-[75ch] text-[15px] leading-relaxed">{summary(t, period.text)}</p>
+            {partial && stats.range?.first_event && (
+              <p className="max-w-[75ch] rounded-2xl border border-warning/40 px-4 py-3 text-[13px] leading-relaxed text-muted-foreground">
+                <span className="font-medium text-foreground">Tracking started on {stamp(stats.range.first_event)}.</span>{' '}
+                That is later than the start of this period, so every period that reaches back past that moment shows the same numbers. They will start to differ as more days are recorded.
+              </p>
+            )}
+            {stats.range?.last_event && (
+              <p className="text-xs text-muted-foreground">Latest activity recorded {stamp(stats.range.last_event)}.</p>
+            )}
+          </div>
+
           <ProfileStats
             items={[
-              { label: 'Visits', value: t.visits, hint: 'One person on two days counts twice' },
-              { label: 'Signed in', value: t.signed_in, hint: `${share(t.signed_in, t.visits)} of visits` },
-              { label: 'Pages opened', value: t.page_views },
-              { label: 'Time on site', value: formatDuration(t.median_seconds), hint: 'Typical visit' },
-              { label: 'Left after one page', value: share(t.one_page, t.visits), hint: `${t.one_page} visits` },
+              { label: 'Visits', value: t.visits, hint: prev ? change(t.visits, prev.visits) : 'Each time someone opens the site' },
+              { label: 'Signed in', value: t.signed_in, hint: `${share(t.signed_in, t.visits)} of visits${prev ? `, ${change(t.signed_in, prev.signed_in)}` : ''}` },
+              { label: 'Pages opened', value: t.page_views, hint: `${(t.page_views / t.visits).toFixed(1)} per visit` },
+              { label: 'Time on site', value: formatDuration(t.median_seconds), hint: t.timed_visits !== undefined ? `Typical visit, from ${t.timed_visits} timed` : 'Typical visit' },
+              { label: 'Left after one page', value: share(t.one_page, t.visits), hint: `${t.one_page} of ${t.visits} visits` },
             ]}
           />
 
@@ -138,9 +164,11 @@ export default function Visitors() {
             <div className="space-y-6">
               <ProfileSheet>
                 <ProfileSection title="Visits by day">
+                  <Hint>How many visits started on each day, in India time. The second number is how many of them were signed in.</Hint>
                   <Bars rows={stats.days.map((d) => ({ label: dayLabel(d.day), value: d.visits, note: `${d.signed_in} signed in` }))} />
                 </ProfileSection>
                 <ProfileSection title="From visit to sign-in">
+                  <Hint>Of everyone who opened the site, how many reached the sign-in page and how many ended up signed in. A big drop between two steps shows where people give up.</Hint>
                   <Bars
                     rows={[
                       { label: 'Opened the site', value: t.visits },
@@ -148,13 +176,21 @@ export default function Visitors() {
                       { label: 'Signed in', value: t.signed_in, note: share(t.signed_in, t.visits) },
                     ]}
                   />
+                  {stats.roles && stats.roles.length > 0 && (
+                    <p className="mt-3 text-[13px] text-muted-foreground">
+                      Signed-in visits by role: {stats.roles.map((r) => `${ROLE_NAME[r.role] ?? words(r.role)} ${r.visits}`).join(', ')}.
+                    </p>
+                  )}
                 </ProfileSection>
               </ProfileSheet>
 
               <ProfileSheet>
                 <ProfileSection title="Where people get stuck">
+                  <Hint>
+                    Signs that something did not work for a visitor: clicking the same spot three or more times in under a second, an error on the page, or landing on a page that does not exist. Fix the rows with the most visits first.
+                  </Hint>
                   {stats.trouble.length === 0 ? (
-                    <Empty>No repeated clicks, page errors or missing pages in this period.</Empty>
+                    <Empty>None of these happened in this period.</Empty>
                   ) : (
                     <ul className="divide-y divide-[hsl(var(--surface-border))]">
                       {stats.trouble.map((row) => (
@@ -162,7 +198,7 @@ export default function Visitors() {
                           <div className="min-w-0">
                             <p className="text-sm font-medium">{TROUBLE_NAME[row.kind]}</p>
                             <p className="mt-0.5 break-words text-[13px] text-muted-foreground">
-                              {pageName(row.path)}
+                              On {pageName(row.path)}
                               {row.detail && ` · ${row.detail}`}
                             </p>
                           </div>
@@ -179,8 +215,10 @@ export default function Visitors() {
 
               <ProfileSheet>
                 <ProfileSection title="Most opened pages">
+                  <Hint>
+                    How many times each page was opened, and the average time people actively spent on it. Time stops counting after a minute without any click, scroll or key press. An address with :id stands for all pages of that kind, such as every professional profile.
+                  </Hint>
                   <Bars rows={stats.pages.map((p) => ({ label: pageName(p.path), value: p.views, note: formatDuration(p.avg_seconds) }))} />
-                  <p className="mt-3 text-xs text-muted-foreground">The time next to each page is the average time people kept it open and in view.</p>
                 </ProfileSection>
               </ProfileSheet>
             </div>
@@ -188,18 +226,24 @@ export default function Visitors() {
             <aside className="space-y-6">
               <ProfileSheet>
                 <ProfileSection title="Last page before leaving">
+                  <Hint>The page each visit ended on. A page that is high here but not meant to be an ending is worth a look.</Hint>
                   <Bars rows={stats.exits.map((e) => ({ label: pageName(e.path), value: e.visits }))} />
                 </ProfileSection>
                 <ProfileSection title="How people arrive">
+                  <Hint>Direct means they typed the address, used a bookmark, or came from an app that does not say where the link was.</Hint>
                   <Bars rows={stats.sources.map((s) => ({ label: words(s.source), value: s.visits }))} />
                 </ProfileSection>
                 <ProfileSection title="Devices">
+                  <Hint>Based on screen width.</Hint>
                   <Bars rows={stats.devices.map((d) => ({ label: words(d.device), value: d.visits }))} />
                 </ProfileSection>
               </ProfileSheet>
-              <p className="px-1 text-xs leading-relaxed text-muted-foreground">
-                Counted by DirectRefer itself. No outside company sees this data, and no names, emails or account ids are stored with it. Records are deleted after 90 days.
-              </p>
+              <div className="space-y-2 px-1 text-xs leading-relaxed text-muted-foreground">
+                <p className="font-medium text-foreground">How to read this page</p>
+                <p>A visit is one sitting on the site. The same person on two days, or on a phone and a laptop, counts as two visits.</p>
+                <p>Admin accounts are not counted, and a browser that has ever signed in as an admin is left out from then on, so your own checks do not inflate the numbers.</p>
+                <p>Counted by DirectRefer itself. No outside company sees this data, and no names, emails or account ids are stored with it. Records are deleted after 90 days.</p>
+              </div>
             </aside>
           </div>
         </>

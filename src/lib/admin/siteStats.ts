@@ -1,7 +1,10 @@
 import { supabase } from '@/lib/supabase'
 
 export interface SiteStats {
-  totals: { visits: number; signed_in: number; saw_login: number; page_views: number; one_page: number; median_seconds: number }
+  totals: { visits: number; signed_in: number; saw_login: number; page_views: number; one_page: number; median_seconds: number; timed_visits?: number }
+  range?: { first_event: string | null; last_event: string | null; from: string }
+  previous?: { visits: number; signed_in: number } | null
+  roles?: { role: string; visits: number }[]
   days: { day: string; visits: number; signed_in: number }[]
   pages: { path: string; views: number; visits: number; avg_seconds: number }[]
   exits: { path: string; visits: number }[]
@@ -26,6 +29,27 @@ export function formatDuration(seconds: number): string {
 export function share(part: number, total: number): string {
   if (!total) return '-'
   return `${Math.round((part / total) * 100)}%`
+}
+
+export function coversWholePeriod(firstEvent: string | null | undefined, from: string | undefined): boolean {
+  if (!firstEvent || !from) return true
+  return new Date(firstEvent).getTime() <= new Date(from).getTime()
+}
+
+export function change(now: number, before: number): string {
+  if (!before) return now ? 'none in the period before' : 'same as the period before'
+  const diff = Math.round(((now - before) / before) * 100)
+  if (diff === 0) return 'same as the period before'
+  return `${diff > 0 ? 'up' : 'down'} ${Math.abs(diff)}% on the period before`
+}
+
+export function summary(t: SiteStats['totals'], period: string): string {
+  if (t.visits === 0) return `No visits were recorded in ${period}.`
+  const visits = `${t.visits} visit${t.visits === 1 ? '' : 's'}`
+  const signed = t.signed_in === 0 ? 'none of them signed in' : `${t.signed_in} signed in`
+  const pages = (t.page_views / t.visits).toFixed(1)
+  const time = t.median_seconds > 0 ? ` A typical visit lasted ${formatDuration(t.median_seconds)}.` : ''
+  return `In ${period} the site had ${visits}, and ${signed}. People opened ${pages} pages per visit on average.${time}`
 }
 
 export function pageName(path: string): string {
