@@ -47,7 +47,7 @@ export default function Outreach() {
       </p>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <ProfileSheet>
             <ProfileSection title="1. Make a link for this batch">
               <Hint>Pick where you will send it and give the batch a short name. Each batch gets its own line in the results.</Hint>
@@ -114,7 +114,7 @@ export default function Outreach() {
           </ProfileSheet>
         </div>
 
-        <aside className="space-y-6">
+        <aside className="min-w-0 space-y-6">
           <ProfileSheet>
             <ProfileSection
               title="3. See what came back"

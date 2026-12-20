@@ -171,7 +171,7 @@ export default function Visitors() {
           />
 
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-            <div className="space-y-6">
+            <div className="min-w-0 space-y-6">
               <ProfileSheet>
                 <ProfileSection title="Visits by day">
                   <Hint>How many visits started on each day, in India time. The second number is how many of them were signed in.</Hint>
@@ -233,7 +233,7 @@ export default function Visitors() {
               </ProfileSheet>
             </div>
 
-            <aside className="space-y-6">
+            <aside className="min-w-0 space-y-6">
               <ProfileSheet>
                 <ProfileSection title="Last page before leaving">
                   <Hint>The page each visit ended on. A page that is high here but not meant to be an ending is worth a look.</Hint>

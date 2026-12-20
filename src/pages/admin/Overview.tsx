@@ -118,7 +118,7 @@ export default function AdminOverview() {
       />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <ProfileSheet>
             <div className="flex items-center justify-between gap-3 p-5 sm:p-6">
               <div>
@@ -144,7 +144,7 @@ export default function AdminOverview() {
           </ProfileSheet>
         </div>
 
-        <aside aria-label="System and recent activity" className="space-y-6">
+        <aside aria-label="System and recent activity" className="min-w-0 space-y-6">
           <ProfileSheet>
             <Section title="System">
               {!loaded ? <p className="text-[13px] text-muted-foreground" role="status">Loading</p> : (

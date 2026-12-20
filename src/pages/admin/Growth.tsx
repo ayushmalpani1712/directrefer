@@ -62,7 +62,7 @@ export default function Growth() {
           />
 
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-            <div className="space-y-6">
+            <div className="min-w-0 space-y-6">
               <ProfileSheet>
                 <ProfileSection title="Professionals, from sign-up to ready">
                   <Hint>
@@ -115,7 +115,7 @@ export default function Growth() {
               </ProfileSheet>
             </div>
 
-            <aside className="space-y-6">
+            <aside className="min-w-0 space-y-6">
               <GrowthEmails sent={g.emails} />
               <ProfileSheet>
                 <ProfileSection title="Smart fill, last 30 days">
