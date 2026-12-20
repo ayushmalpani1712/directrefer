@@ -11,13 +11,13 @@ import { profileLink } from '@/lib/safeHref'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router'
 import {
-  BadgeCheck, Briefcase, Building2, Check, Clock, Github, GraduationCap, History, Info, Linkedin, MapPin, Pencil, Plus,
-  Share2, ShieldCheck, Wrench, X, Eye, EyeOff,
+  BadgeCheck, Briefcase, Check, Clock, Github, History, Info, Linkedin, MapPin, Pencil, Plus,
+  Share2, ShieldCheck, Wrench, X, Eye,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
 import { Button, ExpandableText, IconButton } from '@/components/ds'
-import { EditField, MetaItem, OwnerColumns, ProfileBadge, ProfileEditor, ProfileHero, ProfilePage, ProfileSection, ProfileStats, SettingRow, editInputClass, yearsLabel } from '@/components/profile/ProfileShell'
+import { EditField, MetaItem, OwnerColumns, ProfileBadge, ProfileEditor, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileStats, SettingRow, editInputClass, yearsLabel } from '@/components/profile/ProfileShell'
 
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
@@ -113,11 +113,14 @@ export default function ProfessionalProfile() {
   const [newPosition, setNewPosition] = useState('')
   const [showPositionInput, setShowPositionInput] = useState(false)
   const [newSkill, setNewSkill] = useState('')
-  const [showSkillInput, setShowSkillInput] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState<{ open: boolean; type: 'skill' | 'position' | 'link'; value: string }>({ open: false, type: 'skill', value: '' })
   const [editingPosition, setEditingPosition] = useState<string | null>(null)
   const [editingPositionValue, setEditingPositionValue] = useState('')
   const capacityRef = useRef(ME.maxPerMonth)
+  const editorRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (editingHeader) editorRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [editingHeader])
   const [bannerTheme, setBannerTheme] = useState<string | null>(null)
 
   const draftFields = useMemo(() => ({
@@ -273,6 +276,24 @@ export default function ProfessionalProfile() {
   const slotsLeft = Math.max(0, p.maxPerMonth - p.usedThisMonth)
   const linkedinHref = profileLink(p.linkedinUrl, 'linkedin') ?? ''
   const githubHref = profileLink(p.githubUrl, 'github') ?? ''
+  const policyClean = referralPolicy === (p.referralPolicy ?? '')
+  const notSet = <span className="font-normal text-muted-foreground">Not added</span>
+  const glance = [
+    { label: 'Company', value: p.company || notSet },
+    { label: 'Job title', value: p.designation || notSet },
+    { label: 'Department', value: p.industry || notSet },
+    { label: 'Experience', value: p.yearsExp > 0 ? `${p.yearsExp} year${p.yearsExp === 1 ? '' : 's'}` : notSet },
+    { label: 'Location', value: p.location || notSet },
+    { label: 'College', value: p.college || notSet },
+  ]
+  const addSkills = () => {
+    if (!newSkill.trim()) return
+    const next = mergeSkills(p.skills, newSkill)
+    const added = next.length - p.skills.length
+    setNewSkill('')
+    if (added === 0) { toast.success('Already in your skills'); return }
+    void updateProfessional(ME.id, { skills: next }).then((ok) => { if (ok) toast.success(added > 1 ? `${added} skills added` : 'Skill added') })
+  }
 
   return (
     <ProfilePage>
@@ -290,13 +311,8 @@ export default function ProfessionalProfile() {
             {p.designation && p.company && <span>at</span>}
             {p.company && <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground"><CompanyChip name={p.company} className="h-5 w-5 shrink-0 text-[8px]" /><span className="truncate">{p.company}</span></span>}
           </> : undefined}
-          meta={(p.location || p.industry || p.college || years) ? <>
-            {p.location && <MetaItem icon={<MapPin />}>{p.location}</MetaItem>}
-            {p.industry && <MetaItem icon={<Building2 />}>{p.industry}</MetaItem>}
-            {p.college && <MetaItem icon={<GraduationCap />}>{p.college}</MetaItem>}
-            {years && <MetaItem icon={<Briefcase />}>{years}</MetaItem>}
-          </> : undefined}
-          badges={<ProfileBadge tone={open ? 'success' : 'muted'}><span className={cn('h-1.5 w-1.5 rounded-full', open ? 'bg-success' : 'bg-muted-foreground/60')} aria-hidden />{open ? 'Open to referrals' : 'Referrals paused'}</ProfileBadge>}
+          meta={p.location ? <MetaItem icon={<MapPin />}>{p.location}</MetaItem> : undefined}
+          badges={<><ProfileBadge tone={open ? 'success' : 'muted'}><span className={cn('h-1.5 w-1.5 rounded-full', open ? 'bg-success' : 'bg-muted-foreground/60')} aria-hidden />{open ? 'Open to referrals' : 'Referrals paused'}</ProfileBadge>{years && <ProfileBadge><Briefcase aria-hidden /> {years}</ProfileBadge>}</>}
           actions={!editingHeader ? <>
             <Button size="sm" variant="secondary" onClick={startHeaderEdit}>
               <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile
@@ -310,15 +326,16 @@ export default function ProfessionalProfile() {
       </motion.div>
 
       {editingHeader && (
+        <div ref={editorRef} className="scroll-mt-24">
         <ProfileEditor>
               <div className="grid gap-3 sm:grid-cols-2">
                 <EditField label="Full name"><input className={editInputClass} placeholder="Your full name" value={editName} onChange={(e) => setEditName(e.target.value)} /></EditField>
-                <EditField label="Title"><input className={editInputClass} placeholder="Professional title" value={editDesignation} onChange={(e) => setEditDesignation(e.target.value)} /></EditField>
+                <EditField label="Job title"><input className={editInputClass} placeholder="Professional title" value={editDesignation} onChange={(e) => setEditDesignation(e.target.value)} /></EditField>
                 <EditField label="Company"><input className={editInputClass} placeholder="Company" value={editCompany} onChange={(e) => setEditCompany(e.target.value)} /></EditField>
                 <EditField label="Location"><input className={editInputClass} placeholder="e.g. Pune, India" value={editLocation} onChange={(e) => setEditLocation(e.target.value)} /></EditField>
                 <EditField label="Department or function"><input className={editInputClass} placeholder="e.g. Engineering, Product, Design" value={editIndustry} onChange={(e) => setEditIndustry(e.target.value)} /></EditField>
                 <EditField label="Years of experience"><input className={editInputClass} inputMode="numeric" placeholder="e.g. 5" value={editYears} onChange={(e) => setEditYears(e.target.value)} /></EditField>
-                <EditField label="College (for affinity matching)"><input className={editInputClass} placeholder="College" value={editCollege} onChange={(e) => setEditCollege(e.target.value)} /></EditField>
+                <EditField label="College"><input className={editInputClass} placeholder="College" value={editCollege} onChange={(e) => setEditCollege(e.target.value)} /></EditField>
                 <EditField label="LinkedIn"><input className={editInputClass} placeholder="linkedin.com/in/yourname" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} /></EditField>
                 <EditField label="GitHub"><input className={editInputClass} placeholder="github.com/yourname" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} /></EditField>
               </div>
@@ -327,6 +344,7 @@ export default function ProfessionalProfile() {
                 <Button size="sm" loading={saving.busyKey === 'header'} onClick={() => saving.run(saveHeader, 'header')}><Check className="mr-1.5 h-4 w-4" /> Save</Button>
               </div>
         </ProfileEditor>
+        </div>
       )}
 
       <ProfileStats
@@ -337,18 +355,18 @@ export default function ProfessionalProfile() {
       />
 
       <OwnerColumns
-        railLabel="Profile status and links"
+        railLabel="Your details, languages and links"
         stickyRail={false}
         railAfter={user?.id && !HIDDEN.trustHistory ? <TrustScoreHistory userId={user.id} /> : undefined}
         main={<>
           <ProfileSection
             title="About"
             icon={<Info className="h-4 w-4 text-primary" />}
-            action={!editingAbout && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit about" onClick={() => { setBio(ME.bio); setEditingAbout(true) }}><Pencil className="h-3.5 w-3.5" /></Button>}
+            action={!editingAbout && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit about" onClick={() => { setBio(ME.bio); setEditingAbout(true) }}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}
           >
             {editingAbout ? (
               <div className="space-y-3">
-                <Textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={4} className="resize-none text-sm leading-relaxed" />
+                <Textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={4} aria-label="About you" placeholder="What you do, and who you can help." className="resize-none text-sm leading-relaxed" />
                 <div className="flex justify-end"><WritingAssist value={bio} onApply={setBio} /></div>
                 <div className="flex justify-end gap-2">
                   <Button variant="secondary" size="sm" onClick={() => { setBio(ME.bio); setEditingAbout(false) }}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
@@ -362,10 +380,6 @@ export default function ProfessionalProfile() {
                 Add a short bio so job seekers know who they're asking. <span className="text-primary">Write one</span>
               </button>
             )}
-            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-4 text-sm">
-              <div><dt className="text-xs text-muted-foreground">Years of experience</dt><dd className="mt-0.5 font-mono font-medium tabular-nums">{p.yearsExp > 0 ? `${p.yearsExp} yrs` : '—'}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">Department or function</dt><dd className="mt-0.5 font-medium">{p.industry || '—'}</dd></div>
-            </dl>
           </ProfileSection>
 
           {experienceReady && (
@@ -377,64 +391,58 @@ export default function ProfessionalProfile() {
             />
           )}
 
-          <ProfileSection
-            title="Skills & technologies"
-            icon={<Wrench className="h-4 w-4 text-primary" />}
-            action={!showSkillInput && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Add skills" onClick={() => setShowSkillInput(true)}><Plus className="h-3.5 w-3.5" /></Button>}
-          >
-            <div className="flex flex-wrap gap-2">
-              {p.skills.map((s) => (
-                <span key={s} className="group inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground transition-colors">
-                  <span className="break-words">{s}</span>
-                  <button type="button" aria-label={`Remove ${s}`} className="tap-target relative ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full text-current/60 opacity-0 transition-opacity hover:bg-current/20 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100" onClick={() => setDeleteConfirm({ open: true, type: 'skill', value: s })}>
-                    <X className="h-2.5 w-2.5" />
-                  </button>
-                </span>
-              ))}
-              {p.skills.length === 0 && !showSkillInput && <p className="text-sm text-muted-foreground">No skills yet. Skills power matching with job seekers.</p>}
-            </div>
-            {showSkillInput && (
-              <div className="mt-3 flex items-center gap-2">
-                <input
-                  value={newSkill}
-                  onChange={(e) => setNewSkill(e.target.value)}
-                  placeholder="Skill, or paste a list"
-                  aria-label="Add skills. Separate several with commas."
-                  className={cn(editInputClass, 'sm:max-w-xs')}
-                  autoFocus
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && newSkill.trim()) {
-                      const next = mergeSkills(p.skills, newSkill)
-                      const added = next.length - p.skills.length
-                      updateProfessional(ME.id, { skills: next })
-                      setNewSkill('')
-                      setShowSkillInput(false)
-                      toast.success(added > 1 ? `${added} skills added` : added === 1 ? 'Skill added' : 'Already in your skills')
-                    }
-                    if (e.key === 'Escape') {
-                      setNewSkill('')
-                      setShowSkillInput(false)
-                    }
-                  }}
-                />
-                <Button variant="ghost" size="sm" className="h-9 text-xs" onClick={() => { setNewSkill(''); setShowSkillInput(false) }}>Cancel</Button>
-              </div>
+          <ProfileSection title="Skills" icon={<Wrench className="h-4 w-4 text-primary" />}>
+            {p.skills.length > 0 ? (
+              <ul className="flex flex-wrap gap-2">
+                {p.skills.map((s) => (
+                  <li key={s} className="inline-flex max-w-full items-center gap-1 rounded-full border border-border bg-muted py-1 pl-3 pr-1.5 text-xs font-medium text-muted-foreground">
+                    <span className="break-words">{s}</span>
+                    <button type="button" aria-label={`Remove ${s}`} className="tap-target relative inline-flex h-5 w-5 items-center justify-center rounded-full hover:bg-foreground/10 hover:text-foreground" onClick={() => setDeleteConfirm({ open: true, type: 'skill', value: s })}>
+                      <X className="h-3 w-3" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">No skills yet. Job seekers are matched to you by skills.</p>
             )}
+            <form className="mt-4 flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); addSkills() }}>
+              <input
+                value={newSkill}
+                onChange={(e) => setNewSkill(e.target.value)}
+                placeholder="Type a skill, or several with commas"
+                aria-label="Add skills. Separate several with commas."
+                className={cn(editInputClass, 'sm:max-w-xs')}
+              />
+              <Button type="submit" size="sm" variant="secondary" className="h-10 shrink-0" disabled={!newSkill.trim()}><Plus className="mr-1 h-3.5 w-3.5" /> Add</Button>
+            </form>
           </ProfileSection>
 
           <ProfileSection title="Referral settings" icon={<ShieldCheck className="h-4 w-4 text-primary" />}>
             <div className="space-y-6">
+              <div className="divide-y divide-border">
+                <SettingRow id="pro-open-referrals" title="Open to referrals" description="Job seekers can send you referral requests.">
+                  <Switch id="pro-open-referrals" checked={open} onCheckedChange={toggleOpen} />
+                </SettingRow>
+                <SettingRow id="pro-show-find" title="Show in search results" description={showOnFind ? 'Job seekers can find and contact you.' : 'Hidden. New people cannot find you or send you requests.'}>
+                  <Switch id="pro-show-find" checked={showOnFind} onCheckedChange={toggleShowOnFind} />
+                </SettingRow>
+              </div>
               <div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium">Max referrals per month</span>
+                  <span className="font-medium">Most referrals you take in a month</span>
                   <span className="font-mono font-semibold tabular-nums text-primary">{capacity}</span>
                 </div>
-                <Slider value={[capacity]} min={1} max={20} step={1} onValueChange={([v]) => { setCapacity(v); capacityRef.current = v }} className="mt-3" onValueCommit={() => { const v = capacityRef.current; void updateProfessional(ME.id, { maxPerMonth: v }).then((ok) => { if (ok) toast.success(`Capacity set to ${v}/month`) }) }} />
+                <Slider value={[capacity]} min={1} max={20} step={1} aria-label="Most referrals in a month" onValueChange={([v]) => { setCapacity(v); capacityRef.current = v }} className="mt-3" onValueCommit={() => { const v = capacityRef.current; void updateProfessional(ME.id, { maxPerMonth: v }).then((ok) => { if (ok) toast.success(`Capacity set to ${v}/month`) }) }} />
+                <p className="mt-2 text-xs text-muted-foreground">{p.usedThisMonth} used this month, {slotsLeft} left.</p>
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="referral-policy" className="text-sm font-medium">Your referral policy</label>
-                <p className="text-xs text-muted-foreground">Shown to job seekers before they request. Saved when you click away.</p>
-                <Textarea id="referral-policy" aria-label="Referral policy" value={referralPolicy} onChange={(e) => setReferralPolicy(e.target.value)} rows={3} className="resize-none" onBlur={() => { if (referralPolicy === (p.referralPolicy ?? '')) return; void updateProfessional(ME.id, { referralPolicy }).then((ok) => { if (ok) toast.success('Policy saved') }) }} />
+                <p className="text-xs text-muted-foreground">Job seekers read this before they send you a request.</p>
+                <Textarea id="referral-policy" aria-label="Referral policy" value={referralPolicy} onChange={(e) => setReferralPolicy(e.target.value)} rows={3} placeholder="For example: send your resume and the job link." className="resize-none" />
+                <div className="flex justify-end">
+                  <Button size="sm" variant="secondary" disabled={policyClean} loading={saving.busyKey === 'policy'} onClick={() => saving.run(async () => { const ok = await updateProfessional(ME.id, { referralPolicy }); if (ok) toast.success('Policy saved') }, 'policy')}><Check className="mr-1 h-3.5 w-3.5" /> {policyClean ? 'Saved' : 'Save policy'}</Button>
+                </div>
               </div>
               <div className="space-y-2">
                 <div className="text-sm font-medium">Roles you can refer for</div>
@@ -489,10 +497,10 @@ export default function ProfessionalProfile() {
                           autoFocus
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' && newPosition.trim()) {
-                              const updated = [...p.openPositions, newPosition.trim()]
+                              const updated = p.openPositions.some((x) => x.toLowerCase() === newPosition.trim().toLowerCase()) ? p.openPositions : [...p.openPositions, newPosition.trim()]
                               setNewPosition('')
                               setShowPositionInput(false)
-                              void updateProfessional(ME.id, { openPositions: updated }).then((ok) => { if (ok) toast.success('Position added') })
+                              if (updated === p.openPositions) toast.success('Already in your roles'); else void updateProfessional(ME.id, { openPositions: updated }).then((ok) => { if (ok) toast.success('Role added') })
                             }
                             if (e.key === 'Escape') {
                               setNewPosition('')
@@ -500,7 +508,7 @@ export default function ProfessionalProfile() {
                             }
                           }}
                         />
-                        <Button size="sm" className="h-9 text-xs" disabled={!newPosition.trim()} onClick={() => { const updated = [...p.openPositions, newPosition.trim()]; setNewPosition(''); setShowPositionInput(false); void updateProfessional(ME.id, { openPositions: updated }).then((ok) => { if (ok) toast.success('Position added') }) }}>Add</Button>
+                        <Button size="sm" className="h-9 text-xs" disabled={!newPosition.trim()} onClick={() => { const updated = p.openPositions.some((x) => x.toLowerCase() === newPosition.trim().toLowerCase()) ? p.openPositions : [...p.openPositions, newPosition.trim()]; setNewPosition(''); setShowPositionInput(false); if (updated === p.openPositions) toast.success('Already in your roles'); else void updateProfessional(ME.id, { openPositions: updated }).then((ok) => { if (ok) toast.success('Role added') }) }}>Add</Button>
                         <Button variant="ghost" size="sm" className="h-9 text-xs" onClick={() => { setNewPosition(''); setShowPositionInput(false) }}>Cancel</Button>
                       </div>
                     ) : (
@@ -510,6 +518,34 @@ export default function ProfessionalProfile() {
                 </ul>
               </div>
             </div>
+          </ProfileSection>
+
+        </>}
+        rail={<>
+          <ProfileSection title="At a glance" action={!editingHeader && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit your details" onClick={startHeaderEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}>
+            <ProfileFacts items={glance} />
+          </ProfileSection>
+
+          <OtherRoleLanguagesCard role="professional" userId={user?.id} />
+
+          <ProfileSection title="Links" action={!editingHeader && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit links" onClick={startHeaderEdit}><Pencil className="h-3.5 w-3.5" /></Button>}>
+            <ul className="space-y-2 text-sm">
+              <li className="flex items-center justify-between gap-2">
+                {linkedinHref
+                  ? <><a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a><button type="button" aria-label="Remove LinkedIn link" className="tap-target rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" onClick={() => setDeleteConfirm({ open: true, type: 'link', value: 'LinkedIn' })}><X className="h-3.5 w-3.5" /></button></>
+                  : <button type="button" onClick={startHeaderEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
+              </li>
+              <li className="flex items-center justify-between gap-2">
+                {githubHref
+                  ? <><a href={githubHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Github className="h-4 w-4" /> GitHub</a><button type="button" aria-label="Remove GitHub link" className="tap-target rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" onClick={() => setDeleteConfirm({ open: true, type: 'link', value: 'GitHub' })}><X className="h-3.5 w-3.5" /></button></>
+                  : <button type="button" onClick={startHeaderEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Github className="h-4 w-4" /> Add GitHub</button>}
+              </li>
+              {user?.id && (
+                <li>
+                  <Link to={profileUrl('professional', user.id, p.slug)} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Eye className="h-4 w-4" /> See your public profile</Link>
+                </li>
+              )}
+            </ul>
           </ProfileSection>
 
           {profileHistory.length > 0 && (
@@ -534,54 +570,6 @@ export default function ProfessionalProfile() {
               </ol>
             </ProfileSection>
           )}
-        </>}
-        rail={<>
-          <ProfileSection title="Status" icon={showOnFind ? <Eye className="h-4 w-4 text-primary" /> : <EyeOff className="h-4 w-4 text-muted-foreground" />}>
-            <div className="divide-y divide-border">
-              <SettingRow id="pro-open-referrals" title="Open to referrals" description="Job seekers can send you referral requests.">
-                <Switch id="pro-open-referrals" checked={open} onCheckedChange={toggleOpen} />
-              </SettingRow>
-              <SettingRow id="pro-show-find" title="Show in search results" description={showOnFind ? 'Job seekers can find and contact you.' : 'Hidden. New people cannot find you or send you requests.'}>
-                <Switch id="pro-show-find" checked={showOnFind} onCheckedChange={toggleShowOnFind} />
-              </SettingRow>
-            </div>
-          </ProfileSection>
-
-          <ProfileSection title="Company" icon={<Building2 className="h-4 w-4 text-primary" />} action={!editingHeader && p.company && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit company and role" onClick={startHeaderEdit}><Pencil className="h-3.5 w-3.5" /></Button>}>
-            {p.company ? (
-              <div className="flex items-center gap-3">
-                <CompanyChip name={p.company} className="h-10 w-10 shrink-0 rounded-lg text-sm" />
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold">{p.company}</div>
-                  <div className="truncate text-xs text-muted-foreground">{p.industry || 'Employer'}</div>
-                </div>
-              </div>
-            ) : (
-              <button type="button" onClick={startHeaderEdit} className="text-left text-sm text-muted-foreground hover:text-foreground">Add where you work. <span className="text-primary">Edit profile</span></button>
-            )}
-          </ProfileSection>
-
-          <OtherRoleLanguagesCard role="professional" userId={user?.id} />
-
-          <ProfileSection title="Links" action={!editingHeader && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit links" onClick={startHeaderEdit}><Pencil className="h-3.5 w-3.5" /></Button>}>
-            <ul className="space-y-2 text-sm">
-              <li className="flex items-center justify-between gap-2">
-                {linkedinHref
-                  ? <><a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a><button type="button" aria-label="Remove LinkedIn link" className="tap-target rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" onClick={() => setDeleteConfirm({ open: true, type: 'link', value: 'LinkedIn' })}><X className="h-3.5 w-3.5" /></button></>
-                  : <button type="button" onClick={startHeaderEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
-              </li>
-              <li className="flex items-center justify-between gap-2">
-                {githubHref
-                  ? <><a href={githubHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Github className="h-4 w-4" /> GitHub</a><button type="button" aria-label="Remove GitHub link" className="tap-target rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" onClick={() => setDeleteConfirm({ open: true, type: 'link', value: 'GitHub' })}><X className="h-3.5 w-3.5" /></button></>
-                  : <button type="button" onClick={startHeaderEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Github className="h-4 w-4" /> Add GitHub</button>}
-              </li>
-              {user?.id && (
-                <li>
-                  <Link to={profileUrl('professional', user.id, p.slug)} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Eye className="h-4 w-4" /> See your public profile</Link>
-                </li>
-              )}
-            </ul>
-          </ProfileSection>
         </>}
       />
 
