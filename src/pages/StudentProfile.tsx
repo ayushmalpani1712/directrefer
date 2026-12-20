@@ -11,7 +11,7 @@ import { openStoredFile } from '@/lib/fileUrl'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { GAvatar, Chip } from '@/components/ui-kit'
 import { Button, ExpandableText, StatusBadge } from '@/components/ds'
-import { EditField, OwnerColumns, ProfilePage, ProfileSection, ProfileStats, editInputClass } from '@/components/profile/ProfileShell'
+import { EditField, OwnerColumns, ProfileFacts, ProfilePage, ProfileSection, ProfileStats, editInputClass } from '@/components/profile/ProfileShell'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { HIDDEN } from '@/config/features'
 import { resumeDownloadAction } from '@/lib/resumeDownload'
@@ -340,6 +340,8 @@ export default function StudentProfile() {
     { value: 'education', label: 'Education' },
     { value: 'projects', label: 'Projects' },
     { value: 'skills', label: 'Skills' },
+    { value: 'preferences', label: 'Preferences' },
+    { value: 'referrals', label: 'Referrals' },
   ]
   const countWhere = (match: (status: string) => boolean) => myRequests.filter((r) => match(r.status)).length
   const acceptedCount = countWhere((st) => st === 'accepted')
@@ -353,8 +355,15 @@ export default function StudentProfile() {
   }
   const fieldLabel = 'text-xs font-medium text-muted-foreground'
   const notSet = <span className="text-xs text-muted-foreground">Not set</span>
+  const missing = <span className="font-normal text-muted-foreground">Not added</span>
+  const glance = [
+    { label: 'Status', value: openToWork ? 'Open to work' : 'Not looking' },
+    { label: 'Location', value: s.location || missing },
+    { label: 'Notice period', value: s.noticePeriod || missing },
+    { label: 'Work preference', value: s.workPreference || missing },
+  ]
   const editLink = (label: string, onClick: () => void) => (
-    <Button variant="ghost" size="sm" className="h-8 text-primary" onClick={onClick} aria-label={label}><Pencil className="h-3.5 w-3.5" /></Button>
+    <Button variant="ghost" size="sm" className="h-8 text-primary" onClick={onClick} aria-label={label}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>
   )
 
   return (
@@ -413,6 +422,42 @@ export default function StudentProfile() {
             </TabsList>
             <TabsContent value="about" className="mt-0">
               <AboutTab student={s} onEdit={startEditing} />
+          <LanguagesCard
+            items={s.languages}
+            onSave={async (languages) => {
+              const ok = await updateStudent({ languages })
+              if (ok) toast.success('Languages updated')
+              return ok
+            }}
+          />
+
+          <>
+            <TextListCard
+              title="Certifications"
+              noun="certification"
+              icon={<BadgeCheck className="h-4 w-4 text-primary" />}
+              items={splitCertifications(s.certifications)}
+              placeholder="e.g. AWS Cloud Practitioner, Amazon"
+              renderItems={(items) => <CertificationList items={items} />}
+              onSave={async (certifications) => {
+                const ok = await updateStudent({ certifications })
+                if (ok) toast.success('Certifications updated')
+                return ok
+              }}
+            />
+            <TextListCard
+              title="Achievements"
+              noun="achievement"
+              icon={<Award className="h-4 w-4 text-primary" />}
+              items={s.achievements}
+              placeholder="e.g. Won the college hackathon, 2025"
+              onSave={async (achievements) => {
+                const ok = await updateStudent({ achievements })
+                if (ok) toast.success('Achievements updated')
+                return ok
+              }}
+            />
+          </>
             </TabsContent>
             <TabsContent value="experience" className="mt-0">
               <ExperienceTab experience={s.experience} onAdd={handleAddExperience} onEdit={handleEditExperience} onDelete={handleDeleteExperience} />
@@ -426,35 +471,7 @@ export default function StudentProfile() {
             <TabsContent value="skills" className="mt-0">
               <SkillsTab skills={s.skills} onAdd={handleAddSkill} onRemove={handleRemoveSkill} />
             </TabsContent>
-          </Tabs>
-
-          <ProfileSection
-            title="Referral history"
-            icon={<FileText className="h-4 w-4 text-primary" />}
-            action={<Button variant="ghost" size="sm" className="h-8 text-primary" asChild><Link to="/job-seeker/referrals">View all</Link></Button>}
-          >
-            {myRequests.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No referral requests yet. <Link to="/job-seeker/professionals" className="text-primary hover:underline">Find a professional</Link></p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {myRequests.slice(0, 5).map((r) => {
-                  const p = professionals.find((x) => x.id === r.professionalId)
-                  if (!p) return null
-                  return (
-                    <li key={r.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                      <GAvatar name={p.name} tint={p.gradient} className="h-9 w-9 shrink-0 text-xs" />
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-medium">{r.role}</div>
-                        <div className="truncate text-xs text-muted-foreground">via {p.name}, {p.company} &middot; {r.date}</div>
-                      </div>
-                      <StatusBadge status={r.status} />
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </ProfileSection>
-
+            <TabsContent value="preferences" className="mt-0">
           <ProfileSection title="Career preferences" icon={<Briefcase className="h-4 w-4 text-primary" />} action={!showCareerEdit && editLink('Edit career preferences', () => setShowCareerEdit(true))}>
             {showCareerEdit ? (
               <div className="space-y-3">
@@ -541,45 +558,42 @@ export default function StudentProfile() {
               </dl>
             )}
           </ProfileSection>
-
-          <LanguagesCard
-            items={s.languages}
-            onSave={async (languages) => {
-              const ok = await updateStudent({ languages })
-              if (ok) toast.success('Languages updated')
-              return ok
-            }}
-          />
-
-          <>
-            <TextListCard
-              title="Certifications"
-              noun="certification"
-              icon={<BadgeCheck className="h-4 w-4 text-primary" />}
-              items={splitCertifications(s.certifications)}
-              placeholder="e.g. AWS Cloud Practitioner, Amazon"
-              renderItems={(items) => <CertificationList items={items} />}
-              onSave={async (certifications) => {
-                const ok = await updateStudent({ certifications })
-                if (ok) toast.success('Certifications updated')
-                return ok
-              }}
-            />
-            <TextListCard
-              title="Achievements"
-              noun="achievement"
-              icon={<Award className="h-4 w-4 text-primary" />}
-              items={s.achievements}
-              placeholder="e.g. Won the college hackathon, 2025"
-              onSave={async (achievements) => {
-                const ok = await updateStudent({ achievements })
-                if (ok) toast.success('Achievements updated')
-                return ok
-              }}
-            />
-          </>
+            </TabsContent>
+            <TabsContent value="referrals" className="mt-0">
+          <ProfileSection
+            title="Referral history"
+            icon={<FileText className="h-4 w-4 text-primary" />}
+            action={<Button variant="ghost" size="sm" className="h-8 text-primary" asChild><Link to="/job-seeker/referrals">View all</Link></Button>}
+          >
+            {myRequests.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No referral requests yet. <Link to="/job-seeker/professionals" className="text-primary hover:underline">Find a professional</Link></p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {myRequests.slice(0, 5).map((r) => {
+                  const p = professionals.find((x) => x.id === r.professionalId)
+                  if (!p) return null
+                  return (
+                    <li key={r.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                      <GAvatar name={p.name} tint={p.gradient} className="h-9 w-9 shrink-0 text-xs" />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-medium">{r.role}</div>
+                        <div className="truncate text-xs text-muted-foreground">via {p.name}, {p.company} &middot; {r.date}</div>
+                      </div>
+                      <StatusBadge status={r.status} />
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </ProfileSection>
+            </TabsContent>
+          </Tabs>
         </>}
         rail={<>
+          <ProfileSection title="At a glance" action={!editing && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit your details" onClick={startEditing}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}>
+            <ProfileFacts items={glance} />
+          </ProfileSection>
+
           <div id="profile-resume" className="scroll-mt-24">
             <ProfileSection
               title="Resume"

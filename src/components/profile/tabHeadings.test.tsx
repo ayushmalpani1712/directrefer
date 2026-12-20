@@ -11,7 +11,7 @@ const noop = vi.fn()
 const student = { headline: 'Hello', skills: ['Go'] } as unknown as ComponentProps<typeof AboutTab>['student']
 
 const cases: [string, () => React.ReactElement, string[]][] = [
-  ['About', () => <AboutTab student={student} onEdit={noop} />, ['About', 'Skills']],
+  ['About', () => <AboutTab student={student} onEdit={noop} />, ['About']],
   ['Education', () => <EducationTab education={[]} onAdd={noop} onEdit={noop} onDelete={noop} />, ['Education']],
   ['Experience', () => <ExperienceTab experience={[]} onAdd={noop} onEdit={noop} onDelete={noop} />, ['Experience']],
   ['Projects', () => <ProjectsTab projects={[]} onAdd={noop} onEdit={noop} onDelete={noop} />, ['Projects']],

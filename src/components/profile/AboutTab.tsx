@@ -1,7 +1,6 @@
 import { Button } from '@/components/ds'
 import { ProfilePanel } from '@/components/profile/ProfileShell'
-import { Chip } from '@/components/ui-kit'
-import { Pencil, User, Info, Wrench } from 'lucide-react'
+import { Pencil, User, Info } from 'lucide-react'
 import type { StudentProfile } from '@/context/AppContext'
 
 interface AboutTabProps {
@@ -16,7 +15,7 @@ export function AboutTab({ student: s, onEdit }: AboutTabProps) {
           <div className="mb-3 flex items-center justify-between gap-2">
             <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground"><Info className="h-4 w-4 shrink-0 text-primary" aria-hidden />About</h3>
             {s.headline && onEdit && (
-              <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit headline" onClick={onEdit}><Pencil className="h-3.5 w-3.5" /></Button>
+              <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit headline" onClick={onEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>
             )}
           </div>
           {s.headline ? (
@@ -33,17 +32,6 @@ export function AboutTab({ student: s, onEdit }: AboutTabProps) {
             </div>
           )}
         </ProfilePanel>
-
-      {s.skills.length > 0 && (
-        <ProfilePanel>
-            <h3 className="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground"><Wrench className="h-4 w-4 shrink-0 text-primary" aria-hidden />Skills</h3>
-            <div className="flex flex-wrap gap-2">
-              {s.skills.map((sk) => (
-                <Chip key={sk} tone="primary">{sk}</Chip>
-              ))}
-            </div>
-          </ProfilePanel>
-      )}
     </div>
   )
 }
