@@ -39,4 +39,18 @@ describe('createReferral', () => {
     expect(insertMock.mock.calls.at(-1)?.[0]).toMatchObject({ job_url: null })
     expect(created?.jobUrl).toBeUndefined()
   })
+
+  it('saves the job ID with the request and returns it', async () => {
+    singleMock.mockResolvedValueOnce({ data: { ...saved, job_ref: 'REQ-12345' }, error: null })
+    const created = await createReferral({ ...params, job_ref: 'REQ-12345' })
+    expect(insertMock.mock.calls.at(-1)?.[0]).toMatchObject({ job_ref: 'REQ-12345' })
+    expect(created?.jobRef).toBe('REQ-12345')
+  })
+
+  it('saves no job ID when none was given', async () => {
+    singleMock.mockResolvedValueOnce({ data: { ...saved, job_ref: null }, error: null })
+    const created = await createReferral(params)
+    expect(insertMock.mock.calls.at(-1)?.[0]).toMatchObject({ job_ref: null })
+    expect(created?.jobRef).toBeUndefined()
+  })
 })

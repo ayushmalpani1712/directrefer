@@ -37,3 +37,21 @@ describe('referral emails and the job link', () => {
     expect(html).not.toContain('Job posting');
   });
 });
+
+describe('referral emails and the job ID', () => {
+  it('shows the job ID in the new request and reminder emails', () => {
+    for (const template of ['referral_request', 'referral_reminder']) {
+      const { html, text } = renderEmail({ ...base, template, jobRef: 'REQ-12345' });
+      expect(html).toContain('Job ID: REQ-12345');
+      expect(text).toContain('Job ID: REQ-12345');
+    }
+  });
+
+  it('leaves the email as it was when there is no job ID or the stored value is not a plain ID', () => {
+    for (const bad of [undefined, '', '<b>1</b>', 'x'.repeat(41)]) {
+      const { html, text } = renderEmail({ ...base, template: 'referral_request', jobRef: bad });
+      expect(html).not.toContain('Job ID');
+      expect(text).not.toContain('Job ID');
+    }
+  });
+});

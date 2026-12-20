@@ -162,6 +162,7 @@ export default function MyReferrals() {
                           </div>
                         )}
                         <JobLink url={r.jobUrl} />
+                        {r.jobRef && <p className="text-sm"><span className="text-muted-foreground">Job ID: </span><span className="break-all font-mono text-[13px]">{r.jobRef}</span></p>}
                         {r.note && (
                           <div>
                             <p className="text-xs text-muted-foreground">Your note</p>

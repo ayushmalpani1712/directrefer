@@ -29,6 +29,7 @@ import { uploadResume } from '@/lib/db'
 import { cn } from '@/lib/utils'
 import { JOB_LINK_MAX_LENGTH, companyMatchesJobLink, jobLinkHost, looksLikeJobLink, parseJobLink } from '@/lib/jobLink'
 import { JobLink } from '@/components/JobLink'
+import { JOB_REF_MAX_LENGTH, parseJobRef } from '@/lib/jobRef'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { TrustLabel } from '@/components/TrustLabel'
 import { canTakeRequest, slotsLeft } from '@/lib/professionalRules'
@@ -59,6 +60,7 @@ interface Draft {
   message: string
   role: string
   jobLink: string
+  jobRef: string
 }
 
 const DEFAULT_MSG = (p?: Professional, s?: { name: string }) =>
@@ -82,7 +84,7 @@ export default function RequestReferral() {
     portfolioUrl: student.links.website || '',
     linkedinUrl: student.links.linkedin || '',
     githubUrl: student.links.github || '',
-    message: '', role: searchParams.get('role')?.trim() ?? '', jobLink: parseJobLink(searchParams.get('jobLink') ?? '').url ?? '',
+    message: '', role: searchParams.get('role')?.trim() ?? '', jobLink: parseJobLink(searchParams.get('jobLink') ?? '').url ?? '', jobRef: '',
   })
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
@@ -178,13 +180,14 @@ export default function RequestReferral() {
   }
 
   const jobLink = parseJobLink(draft.jobLink)
+  const jobRef = parseJobRef(draft.jobRef)
 
   const canNext =
     step === 1 ? !!pro && canTakeRequest(pro)
     : step === 2 ? !!draft.relationshipType && draft.policyAcknowledged
     : step === 3 ? !!draft.resumeName
     : step === 4 ? true
-    : step === 5 ? draft.message.trim().length >= 40 && !jobLink.error
+    : step === 5 ? draft.message.trim().length >= 40 && !jobLink.error && !jobRef.error
     : true
 
   const next = () => {
@@ -237,6 +240,7 @@ export default function RequestReferral() {
         professionalId: draft.professionalId,
         role: draft.role || pro?.openPositions[0] || 'Open role',
         jobUrl: jobLink.url ?? undefined,
+        jobRef: jobRef.ref ?? undefined,
         status: 'requested',
         pipelineStage: 'requested',
         date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
@@ -564,6 +568,23 @@ export default function RequestReferral() {
                   </p>
                 </div>
                 <div className="mt-4 space-y-1.5">
+                  <Label htmlFor="job-ref">Job ID <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                  <Input
+                    id="job-ref"
+                    autoComplete="off"
+                    maxLength={JOB_REF_MAX_LENGTH}
+                    value={draft.jobRef}
+                    onChange={(e) => setDraft((d) => ({ ...d, jobRef: e.target.value }))}
+                    aria-invalid={!!jobRef.error}
+                    aria-describedby="job-ref-help"
+                    className="h-12 rounded-xl"
+                    placeholder="e.g. REQ-12345"
+                  />
+                  <p id="job-ref-help" role={jobRef.error ? 'alert' : undefined} className={cn('text-xs', jobRef.error ? 'text-destructive' : 'text-muted-foreground')}>
+                    {jobRef.error ?? 'The reference number on the job posting, if it has one. It helps them find the exact opening.'}
+                  </p>
+                </div>
+                <div className="mt-4 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="msg">Message</Label>
                     <span className={cn('text-xs', draft.message.length >= 40 ? 'text-success' : 'text-muted-foreground')}>{draft.message.length} / 40+ chars</span>
@@ -603,6 +624,7 @@ export default function RequestReferral() {
                       </div>
                       <div className="mt-1 text-sm font-medium">{draft.role || pro.openPositions[0] || 'Open role'}</div>
                       <JobLink url={jobLink.url} className="mt-1" />
+                      {jobRef.ref && <p className="mt-1 text-sm"><span className="text-muted-foreground">Job ID: </span><span className="break-all font-mono text-[13px]">{jobRef.ref}</span></p>}
                     </div>
                     <div className="rounded-xl border border-border p-4">
                       <div className="flex items-center justify-between">

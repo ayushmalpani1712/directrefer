@@ -66,6 +66,10 @@ function jobLinkParts(jobUrl) {
   }
 }
 
+function jobRefText(jobRef) {
+  return typeof jobRef === 'string' && /^[A-Za-z0-9][A-Za-z0-9 ._/#-]{0,39}$/.test(jobRef) ? jobRef : '';
+}
+
 function jobLinkHtml(link) {
   return 'Job posting: <a href="' + esc(link.href) + '" style="color:#3B5BFD;">' + esc(link.host) + '</a>';
 }
@@ -83,8 +87,9 @@ ${body}
 </div></body></html>`;
 }
 
-export function renderEmail({ template, state, recipientName, otherName, jobTitle, jobUrl, siteUrl }) {
+export function renderEmail({ template, state, recipientName, otherName, jobTitle, jobUrl, jobRef, siteUrl }) {
   const link = jobLinkParts(jobUrl);
+  const ref = jobRefText(jobRef);
   const role = jobTitle ? esc(jobTitle) : 'a role';
   if (template === 'referral_status') {
     const copy = STATUS_COPY[state];
@@ -104,9 +109,10 @@ export function renderEmail({ template, state, recipientName, otherName, jobTitl
       `Hi ${esc(recipientName) || 'there'},`,
       `${esc(who)} asked you for a referral for <strong>${role}</strong>.`,
       ...(link ? [jobLinkHtml(link)] : []),
+      ...(ref ? ['Job ID: ' + esc(ref)] : []),
       'Accept or decline in a tap. Requests close after 14 days without a reply.',
     ], { label: 'Review the request', href: `${siteUrl}/professional/referrals` }, siteUrl);
-    const text = `Hi ${recipientName || 'there'},\n\n${who} asked you for a referral for ${jobTitle || 'a role'}.${link ? `\nJob posting: ${link.href}` : ''}\nAccept or decline in a tap. Requests close after 14 days without a reply.\n\nReview the request: ${siteUrl}/professional/referrals`;
+    const text = `Hi ${recipientName || 'there'},\n\n${who} asked you for a referral for ${jobTitle || 'a role'}.${link ? `\nJob posting: ${link.href}` : ''}${ref ? `\nJob ID: ${ref}` : ''}\nAccept or decline in a tap. Requests close after 14 days without a reply.\n\nReview the request: ${siteUrl}/professional/referrals`;
     return { subject, html, text };
   }
   const subject = `${otherName || 'A job seeker'} is waiting on a referral reply`;
@@ -114,8 +120,9 @@ export function renderEmail({ template, state, recipientName, otherName, jobTitl
     `Hi ${esc(recipientName) || 'there'},`,
     `${esc(otherName) || 'A job seeker'} asked you for a referral for <strong>${role}</strong> a few days ago and hasn’t heard back.`,
       ...(link ? [jobLinkHtml(link)] : []),
+      ...(ref ? ['Job ID: ' + esc(ref)] : []),
     'Accept or decline in a tap. Either answer helps them move on.',
   ], { label: 'Review the request', href: `${siteUrl}/professional/referrals` }, siteUrl);
-  const text = `Hi ${recipientName || 'there'},\n\n${otherName || 'A job seeker'} asked you for a referral for ${jobTitle || 'a role'} and hasn't heard back.${link ? `\nJob posting: ${link.href}` : ''}\n\nReview the request: ${siteUrl}/professional/referrals`;
+  const text = `Hi ${recipientName || 'there'},\n\n${otherName || 'A job seeker'} asked you for a referral for ${jobTitle || 'a role'} and hasn't heard back.${link ? `\nJob posting: ${link.href}` : ''}${ref ? `\nJob ID: ${ref}` : ''}\n\nReview the request: ${siteUrl}/professional/referrals`;
   return { subject, html, text };
 }

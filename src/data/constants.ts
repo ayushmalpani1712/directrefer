@@ -301,6 +301,7 @@ export interface ReferralRequest {
   relationshipNote?: string
   policyAcknowledged?: boolean
   jobUrl?: string
+  jobRef?: string
   candidate?: {
     headline?: string
     location?: string

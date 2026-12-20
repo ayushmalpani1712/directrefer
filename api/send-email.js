@@ -84,6 +84,7 @@ export default async function handler(req, res) {
       otherName: other?.full_name ?? '',
       jobTitle: referral.job_title ?? '',
       jobUrl: referral.job_url ?? '',
+      jobRef: referral.job_ref ?? '',
       siteUrl,
     });
     const to = testInbox || recipient.email;
