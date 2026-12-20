@@ -1,7 +1,7 @@
 const BUILD = 'dr-build-__BUILD_ID__'
 const SHELL_CACHE = `dr-shell-${BUILD}`
 const ASSET_CACHE = `dr-assets-${BUILD}`
-const MEDIA_CACHE = 'dr-media-v3'
+const MEDIA_CACHE = 'dr-media-v4'
 const OFFLINE_URL = '/offline.html'
 const SHELL = [OFFLINE_URL, '/pwa-icon-192.png']
 

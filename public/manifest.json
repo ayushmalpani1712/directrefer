@@ -1,6 +1,6 @@
 {
   "id": "https://www.directrefer.in",
-  "name": "DirectRefer — Referrals from verified professionals",
+  "name": "DirectRefer",
   "short_name": "DirectRefer",
   "description": "Ask verified professionals for referrals, track every request, and message them in one place.",
   "start_url": "/",
@@ -10,8 +10,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#0A0A0F",
-  "theme_color": "#0A0A0F",
+  "background_color": "#09090D",
+  "theme_color": "#09090D",
   "lang": "en",
   "dir": "ltr",
   "categories": [

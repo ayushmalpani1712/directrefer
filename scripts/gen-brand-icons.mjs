@@ -4,12 +4,17 @@ import { chromium } from '@playwright/test'
 
 const root = join(import.meta.dirname, '..')
 const source = readFileSync(join(root, 'scripts/assets/directrefer-logo-original.jpeg')).toString('base64')
+const font = readFileSync(join(root, 'node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff2')).toString('base64')
+const INK = '#09090D'
 const SPLASH = [[1290, 2796], [1179, 2556], [1170, 2532], [1284, 2778], [1125, 2436], [1242, 2688], [828, 1792], [750, 1334], [1640, 2360], [2048, 2732]]
 
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {})
 try {
   const page = await browser.newPage()
-  const out = await page.evaluate(async ({ source, SPLASH }) => {
+  const out = await page.evaluate(async ({ source, SPLASH, font, INK }) => {
+    const face = new FontFace('Brand', `url(data:font/woff2;base64,${font})`, { weight: '600' })
+    await face.load()
+    document.fonts.add(face)
     const img = new Image()
     img.src = 'data:image/jpeg;base64,' + source
     await img.decode()
@@ -111,7 +116,6 @@ try {
       const w = Math.round(mw * scale), h = Math.round(mh * scale)
       ctx.drawImage(shrink(w, h), Math.round(boxX + (boxW - w) / 2), Math.round(boxY + (boxH - h) / 2))
     }
-    const tile = (ctx, x, y, size, radius) => { ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect(x, y, size, size, radius); ctx.fill() }
     const b64 = async (canvas, type = 'image/png', q) => {
       const blob = await canvas.convertToBlob({ type, quality: q })
       const bytes = new Uint8Array(await blob.arrayBuffer())
@@ -121,13 +125,13 @@ try {
     }
     const make = (w, h, paint) => { const c = new OffscreenCanvas(w, h); paint(c.getContext('2d')); return c }
     const files = {}
-    const anyIcon = (n) => make(n, n, (c) => { tile(c, 0, 0, n, n * 0.22); drawMark(c, n * 0.17, n * 0.17, n * 0.66, n * 0.66) })
-    const solid = (n, share) => make(n, n, (c) => { c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, n, n); const m = n * (1 - share) / 2; drawMark(c, m, m, n * share, n * share) })
+    const anyIcon = (n) => make(n, n, (c) => drawMark(c, n * 0.12, n * 0.12, n * 0.76, n * 0.76))
+    const solid = (n, share) => make(n, n, (c) => { c.fillStyle = INK; c.fillRect(0, 0, n, n); const m = n * (1 - share) / 2; drawMark(c, m, m, n * share, n * share) })
     const bare = (n) => make(n, n, (c) => drawMark(c, 0, 0, n, n))
     files['public/pwa-icon.png'] = await b64(anyIcon(512))
     files['public/pwa-icon-192.png'] = await b64(anyIcon(192))
-    files['public/pwa-maskable-512.png'] = await b64(solid(512, 0.54))
-    files['public/pwa-maskable-192.png'] = await b64(solid(192, 0.54))
+    files['public/pwa-maskable-512.png'] = await b64(solid(512, 0.5))
+    files['public/pwa-maskable-192.png'] = await b64(solid(192, 0.5))
     files['public/apple-touch-icon.png'] = await b64(solid(180, 0.66))
     files['public/favicon-32x32.png'] = await b64(bare(32))
     files['public/favicon-16x16.png'] = await b64(bare(16))
@@ -136,14 +140,17 @@ try {
     files['public/logo-emblem.webp'] = await b64(make(512, 385, (c) => drawMark(c, 6, 6, 500, 373)), 'image/webp', 0.95)
     for (const [w, h] of SPLASH) {
       files[`public/splash/splash-${w}x${h}.png`] = await b64(make(w, h, (c) => {
-        c.fillStyle = '#0A0A0F'; c.fillRect(0, 0, w, h)
-        const size = Math.round(w * 0.26), x = Math.round((w - size) / 2), y = Math.round((h - size) / 2)
-        tile(c, x, y, size, size * 0.22); drawMark(c, x + size * 0.15, y + size * 0.15, size * 0.7, size * 0.7)
+        c.fillStyle = INK; c.fillRect(0, 0, w, h)
+        const mark = Math.round(w * 0.24), markH = Math.round(mark * mh / mw)
+        drawMark(c, (w - mark) / 2, (h - markH) / 2, mark, markH)
+        const size = Math.round(w * 0.058)
+        c.fillStyle = '#F4F4F6'; c.font = `600 ${size}px Brand`; c.textAlign = 'center'; c.textBaseline = 'top'; c.letterSpacing = `${-size * 0.02}px`
+        c.fillText('DirectRefer', w / 2, (h + markH) / 2 + size * 0.75)
       }))
     }
     files['scripts/assets/logo-mark-master.png'] = await b64(make(mw, mh, (c) => c.drawImage(master, l, t, mw, mh, 0, 0, mw, mh)))
     return { files, info: { source: [W, H], crop: [cx, cy, cw, ch], master: [mw, mh], BLUE, PURPLE, bg } }
-  }, { source, SPLASH })
+  }, { source, SPLASH, font, INK })
 
   console.log(JSON.stringify(out.info))
   const buffers = {}
