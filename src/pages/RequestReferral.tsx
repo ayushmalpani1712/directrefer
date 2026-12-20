@@ -332,10 +332,10 @@ export default function RequestReferral() {
                   </div>
                 )}
                 {isProvisional && !isUnverified && (
-                  <div className="mt-4 flex items-start gap-3 rounded-xl border border-sky-500/30 bg-sky-500/5 p-4">
-                    <Info className="mt-0.5 h-5 w-5 shrink-0 text-sky-500" />
+                  <div className="mt-4 flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
+                    <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                     <div>
-                      <div className="text-sm font-semibold text-sky-700 dark:text-sky-400">Provisional professional</div>
+                      <div className="text-sm font-semibold text-primary">Provisional professional</div>
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">This professional is still building their trust score. Their response rate and referral quality may vary.</p>
                     </div>
                   </div>
@@ -366,7 +366,7 @@ export default function RequestReferral() {
                     >
                       <GAvatar name={p.name} tint={p.gradient} className="h-11 w-11 shrink-0 text-xs" />
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 text-sm font-semibold">{p.name} {p.verified && <ShieldCheck className="h-3.5 w-3.5 text-sky-500" aria-label="Work email verified" />}</div>
+                        <div className="flex items-center gap-1.5 text-sm font-semibold">{p.name} {p.verified && <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-label="Work email verified" />}</div>
                         <TrustLabel professionalId={p.id} linkedin={p.linkedinUrl} className="mb-1" />
                         <div className="truncate text-xs text-muted-foreground">{p.designation} · {p.company}</div>
                         <div className="mt-0.5 text-xs text-muted-foreground sm:hidden"><span className="font-semibold text-success">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</span> · {slotsLeft(p)} slots left</div>

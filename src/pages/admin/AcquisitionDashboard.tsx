@@ -195,8 +195,8 @@ export default function AcquisitionDashboard() {
           <Link to="/admin/users">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10">
-                  <Users className="h-5 w-5 text-blue-500" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <Users className="h-5 w-5 text-primary" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">{metrics.totalUsers}</div>
@@ -225,8 +225,8 @@ export default function AcquisitionDashboard() {
           <Link to="/admin/users">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-500/10">
-                  <Users className="h-5 w-5 text-violet-500" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-purple/10">
+                  <Users className="h-5 w-5 text-brand-purple" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">{metrics.verifiedReferrers}</div>
@@ -370,9 +370,9 @@ export default function AcquisitionDashboard() {
           <CardContent>
             <div className="space-y-2">
               {[
-                { label: 'Registered', value: metrics.totalUsers, color: 'bg-blue-500' },
+                { label: 'Registered', value: metrics.totalUsers, color: 'bg-primary' },
                 { label: 'Activated (sent request)', value: metrics.activatedCandidates, color: 'bg-primary' },
-                { label: 'Requests accepted', value: metrics.acceptedRequests, color: 'bg-violet-500' },
+                { label: 'Requests accepted', value: metrics.acceptedRequests, color: 'bg-brand-purple' },
                 { label: 'Completed', value: metrics.completedReferrals, color: 'bg-primary' },
               ].map((step, _i, arr) => {
                 const maxVal = arr[0].value || 1

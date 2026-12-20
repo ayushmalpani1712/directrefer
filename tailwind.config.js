@@ -24,6 +24,10 @@ module.exports = {
         success: "hsl(var(--success) / <alpha-value>)",
         warning: "hsl(var(--warning) / <alpha-value>)",
         info: "hsl(var(--info) / <alpha-value>)",
+        brand: {
+          blue: "hsl(var(--brand-blue) / <alpha-value>)",
+          purple: "hsl(var(--brand-purple) / <alpha-value>)",
+        },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",

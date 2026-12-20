@@ -96,13 +96,13 @@ function AffinityBadges({ job, referrer, student }: {
   if (referrer?.college && studentSchools.length > 0) {
     const refCollege = normalizeText(referrer.college)
     if (studentSchools.some((s) => s.includes(refCollege) || refCollege.includes(s))) {
-      badges.push({ label: `Same college as ${referrer.full_name.split(' ')[0] || 'professional'}`, tone: 'border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400', icon: GraduationCap })
+      badges.push({ label: `Same college as ${referrer.full_name.split(' ')[0] || 'professional'}`, tone: 'border-brand-purple/30 bg-brand-purple/10 text-foreground', icon: GraduationCap })
     }
   }
 
   const jobCompany = normalizeText(job.department)
   if (jobCompany && studentOrgs.some((o) => o.includes(jobCompany) || jobCompany.includes(o))) {
-    badges.push({ label: `Ex-colleague at ${job.department}`, tone: 'border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400', icon: Building2 })
+    badges.push({ label: `Ex-colleague at ${job.department}`, tone: 'border-primary/30 bg-primary/10 text-primary', icon: Building2 })
   }
 
   if (badges.length === 0) return null

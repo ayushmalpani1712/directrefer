@@ -22,12 +22,12 @@ export const BADGE_CONFIG: Record<BadgeLevel, { label: string; className: string
   },
   linked: {
     label: 'LinkedIn added',
-    className: 'border-sky-500/25 bg-sky-500/10 text-sky-600 dark:text-sky-400',
+    className: 'border-primary/25 bg-primary/10 text-primary',
     hint: 'They added a LinkedIn link. Nobody has checked it.',
   },
   endorsed: {
     label: 'Endorsed',
-    className: 'border-violet-500/25 bg-violet-500/10 text-violet-600 dark:text-violet-400',
+    className: 'border-brand-purple/25 bg-brand-purple/10 text-foreground',
     hint: 'Vouched by people they have worked with.',
   },
   proven: {
@@ -37,7 +37,7 @@ export const BADGE_CONFIG: Record<BadgeLevel, { label: string; className: string
   },
   'profile-reviewed': {
     label: 'Profile reviewed',
-    className: 'border-sky-600/30 bg-sky-600/15 text-sky-700 dark:text-sky-400',
+    className: 'border-primary/30 bg-primary/15 text-primary',
     hint: 'DirectRefer compared their LinkedIn profile with this one. This does not confirm their current employer.',
   },
   'verified-employer': {

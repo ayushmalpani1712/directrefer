@@ -25,10 +25,10 @@ const ICONS: Record<string, { icon: typeof Bell; cls: string }> = {
   accepted: { icon: CheckCheck, cls: 'bg-success/10 text-success' },
   rejected: { icon: Mail, cls: 'bg-rose-500/10 text-rose-500' },
   declined: { icon: Mail, cls: 'bg-rose-500/10 text-rose-500' },
-  message: { icon: MessageSquare, cls: 'bg-sky-500/10 text-sky-500' },
+  message: { icon: MessageSquare, cls: 'bg-primary/10 text-primary' },
   view: { icon: Search, cls: 'bg-primary/10 text-primary' },
   reminder: { icon: Bell, cls: 'bg-amber-500/10 text-amber-500' },
-  system: { icon: Sparkles, cls: 'bg-[#8B5CF6]/10 text-[#8B5CF6]' },
+  system: { icon: Sparkles, cls: 'bg-brand-purple/10 text-brand-purple' },
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -221,7 +221,7 @@ const ACT_ICON: Record<string, { icon: typeof Bell; cls: string }> = {
   referral: { icon: Send, cls: 'bg-primary/10 text-primary' },
   profile: { icon: User, cls: 'bg-success/10 text-success' },
   bookmark: { icon: BookmarkCheck, cls: 'bg-amber-500/10 text-amber-500' },
-  message: { icon: MessageSquare, cls: 'bg-sky-500/10 text-sky-500' },
+  message: { icon: MessageSquare, cls: 'bg-primary/10 text-primary' },
 }
 
 export function ActivityPage() {

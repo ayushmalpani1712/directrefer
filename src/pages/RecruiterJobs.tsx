@@ -219,7 +219,6 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
                   </button>
                   <GAvatar
                     name={app.profiles_job_seeker?.full_name ?? 'Candidate'}
-                    color="#3B5FE5"
                     className="h-10 w-10 shrink-0 text-xs"
                   />
                   <div className="min-w-0 flex-1">

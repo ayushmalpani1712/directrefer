@@ -10,9 +10,9 @@ import { fetchPlatformAnalytics, type PlatformAnalytics } from '@/lib/db'
 const fadeUp = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 } }
 
 const ROLE_COLORS: Record<string, string> = {
-  student: 'bg-blue-500',
+  student: 'bg-primary',
   professional: 'bg-primary',
-  recruiter: 'bg-purple-500',
+  recruiter: 'bg-brand-purple',
   admin: 'bg-amber-500',
   unknown: 'bg-gray-400',
 }
@@ -68,8 +68,8 @@ export default function AdminAnalytics() {
           <Link to="/admin/users">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10">
-                  <Users className="h-5 w-5 text-blue-500" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <Users className="h-5 w-5 text-primary" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">{analytics.totalUsers}</div>
@@ -98,8 +98,8 @@ export default function AdminAnalytics() {
           <Link to="/admin/messages">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10">
-                  <MessageSquare className="h-5 w-5 text-purple-500" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-purple/10">
+                  <MessageSquare className="h-5 w-5 text-brand-purple" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">{analytics.totalMessages}</div>
@@ -126,8 +126,8 @@ export default function AdminAnalytics() {
           <Link to="/admin/users">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-500/10">
-                  <Clock className="h-5 w-5 text-cyan-500" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <Clock className="h-5 w-5 text-primary" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">{analytics.activeUsersThisWeek}</div>

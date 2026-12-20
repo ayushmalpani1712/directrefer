@@ -19,7 +19,7 @@ function getPasswordStrength(pw: string): { score: number; label: string; color:
   if (/[^a-zA-Z0-9]/.test(pw)) score++
   if (score <= 1) return { score, label: 'Weak', color: 'bg-rose-500' }
   if (score <= 2) return { score, label: 'Fair', color: 'bg-amber-500' }
-  if (score <= 3) return { score, label: 'Good', color: 'bg-blue-500' }
+  if (score <= 3) return { score, label: 'Good', color: 'bg-primary' }
   return { score, label: 'Strong', color: 'bg-primary' }
 }
 
