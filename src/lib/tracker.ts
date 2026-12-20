@@ -1,5 +1,5 @@
 import { hasCookieConsent } from '@/lib/cookie-consent'
-import { getReferrerSource, getStoredUTMParams } from '@/lib/analytics'
+import { captureUTMFromURL, getReferrerSource, getStoredUTMParams } from '@/lib/analytics'
 import { supabase } from '@/lib/supabase'
 
 export type SmartFillStage = 'open' | 'read' | 'saved' | 'failed'
@@ -55,6 +55,14 @@ export function shouldTrack({ webdriver, dev, path }: { webdriver: boolean; dev:
   return !path.startsWith('/admin')
 }
 
+export function campaignSource(source?: string, campaign?: string): string | undefined {
+  const clean = (v?: string) => (v ?? '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28)
+  const s = clean(source)
+  if (!s) return undefined
+  const c = clean(campaign)
+  return c ? `${s}/${c}` : s
+}
+
 export function visitSource({ utm, referrer, ownHost }: { utm?: string; referrer: string | null; ownHost: string }): string | null {
   if (utm) return utm.slice(0, 60)
   if (!referrer) return 'direct'
@@ -89,6 +97,8 @@ function optedOut(): boolean {
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+
+const landedUtm = typeof window === 'undefined' ? {} : captureUTMFromURL()
 
 let memoryVisit: string | null = null
 let token: string | null = null
@@ -127,7 +137,8 @@ function allowed(path: string): boolean {
 function source(): string | null {
   if (sourceSent) return null
   sourceSent = true
-  return visitSource({ utm: getStoredUTMParams().source, referrer: getReferrerSource(), ownHost: window.location.hostname })
+  const utm = landedUtm.source ? landedUtm : getStoredUTMParams()
+  return visitSource({ utm: campaignSource(utm.source, utm.campaign), referrer: getReferrerSource(), ownHost: window.location.hostname })
 }
 
 async function send(kind: SiteEventKind, path: string, extra: { seconds?: number; detail?: string } = {}): Promise<void> {

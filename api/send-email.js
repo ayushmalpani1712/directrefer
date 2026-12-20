@@ -1,5 +1,7 @@
 import { handleCors, authenticate, error, success, parseBody } from './_lib.js';
 import { createEmailStore } from './_shared/emailStore.js';
+import { ACCOUNT_TEMPLATES } from './_shared/accountEmail.js';
+import { handleAccountEmail } from './_shared/accountEmailHandler.js';
 import { TEMPLATES, SENDER_LIMIT_PER_HOUR, decideEmail, optedOut, renderEmail } from './_shared/referralEmail.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -19,6 +21,7 @@ export default async function handler(req, res) {
     return error(res, 'Invalid JSON body', 400);
   }
   const template = body?.template;
+  if (ACCOUNT_TEMPLATES.includes(template)) return handleAccountEmail({ res, template, mode: body?.mode, profile: auth.profile });
   const referralId = body?.referral_id;
   if (!TEMPLATES.includes(template) || typeof referralId !== 'string' || !UUID.test(referralId)) {
     return error(res, 'Unknown template or referral', 400);

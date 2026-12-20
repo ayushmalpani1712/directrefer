@@ -67,6 +67,7 @@ export function toRouteRole(rawRole?: string | null): Role {
 
 export interface Professional {
   id: string
+  listed?: boolean
   experience?: ExperienceEntry[]
   slug?: string
   name: string

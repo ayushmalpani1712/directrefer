@@ -1,3 +1,4 @@
+import { ListingNotice } from '@/components/profile/ListingNotice'
 import { useBusy } from '@/hooks/useBusy'
 import { profileSavedToast } from '@/lib/profileToast'
 import { WritingAssist } from '@/components/WritingAssist'
@@ -41,7 +42,7 @@ import { formatHistoryDate, historyEntries } from '@/lib/profileHistory'
 import { HIDDEN } from '@/config/features'
 
 export default function ProfessionalProfile() {
-  const { professionals, updateProfessional, student, toggleProfessionalOpenForReferrals } = useApp()
+  const { professionals, updateProfessional, student, toggleProfessionalOpenForReferrals, ownProfileLoaded } = useApp()
   const saving = useBusy()
   const { user } = useAuth()
   const { loaded: ownProfileReady } = useOnboardingData()
@@ -280,6 +281,7 @@ export default function ProfessionalProfile() {
         <ShareSheet open onOpenChange={setSharing} kind="profile" path={profileUrl('professional', user.id, p.slug)} title="Share your profile" label="Your profile" text={`Ask ${p.name} for a referral on DirectRefer`} />
       )}
       <ProgressiveChips />
+      <ListingNotice company={ME.company} designation={ME.designation} ready={ownProfileLoaded && !editingHeader} />
 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         <ProfileHero

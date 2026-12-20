@@ -100,6 +100,10 @@ export function professionalExperienceSupported(): Promise<boolean> {
   return columnProbe('profiles_professional', 'experience')
 }
 
+export function listedSupported(): Promise<boolean> {
+  return columnProbe(PROFESSIONAL_DIRECTORY_VIEW, 'listed')
+}
+
 export function showOnFindSupported(): Promise<boolean> {
   return columnProbe('profiles_professional', 'show_on_find')
 }
@@ -164,6 +168,7 @@ type ProProfileRow = {
   job_title: string
   department: string | null
   hide_company?: boolean
+  listed?: boolean | null
   years_experience: number
   open_for_referrals: boolean
   is_open_to_work: boolean
@@ -212,6 +217,7 @@ function mapProfessionalRow(row: ProUserRow, profile: ProProfileRow | undefined,
 
   const pro: Professional = {
     id: row.id,
+    listed: typeof profile?.listed === 'boolean' ? profile.listed : undefined,
     slug: row.slug || undefined,
     name: row.full_name,
     designation: profile?.job_title ?? '',
@@ -280,7 +286,8 @@ export async function fetchProfessionals(currentUserId?: string, opts: { limit?:
   const limit = opts.limit ?? 500
   const offset = opts.offset ?? 0
   try {
-    const { select, showOnFind, hideCompany } = await professionalSelect()
+    const { select: baseSelect, showOnFind, hideCompany } = await professionalSelect()
+    const select = (await listedSupported()) ? `listed, ${baseSelect}` : baseSelect
     const allProfilesRes = await supabase
       .from(PROFESSIONAL_DIRECTORY_VIEW)
       .select(select)

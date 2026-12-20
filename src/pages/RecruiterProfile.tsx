@@ -1,3 +1,4 @@
+import { CompanyImport } from '@/components/CompanyImport'
 import { useCallback, useMemo, useState, useEffect, useRef } from 'react'
 import { profileLink } from '@/lib/safeHref'
 import { useNavigate } from 'react-router'
@@ -189,6 +190,7 @@ export default function RecruiterProfile() {
   }
   const cancelEdit = () => {
     setEditName(c.name); setEditIndustry(c.industry); setEditSize(c.size); setEditWebsite(c.website); setEditLinkedin(c.linkedin)
+    setDescription(c.description)
     setEditing(false)
     clearDraft()
   }
@@ -270,9 +272,20 @@ export default function RecruiterProfile() {
                 <EditField label="Website"><input className={editInputClass} placeholder="e.g. acme.com" value={editWebsite} onChange={(e) => setEditWebsite(e.target.value)} /></EditField>
                 <EditField label="LinkedIn"><input className={editInputClass} placeholder="e.g. linkedin.com/company/acme" value={editLinkedin} onChange={(e) => setEditLinkedin(e.target.value)} /></EditField>
               </div>
-              <div className="mt-4 flex justify-end gap-2">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                <CompanyImport
+                  current={{ name: editName, description, size: editSize, website: editWebsite }}
+                  onApply={(v) => {
+                    if (v.name) setEditName(v.name)
+                    if (v.size) setEditSize(v.size)
+                    if (v.website) setEditWebsite(v.website)
+                    if (v.description) setDescription(v.description)
+                  }}
+                />
+                <div className="flex gap-2">
                 <Button variant="secondary" size="sm" onClick={cancelEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
                 <Button size="sm" disabled={savingHeader} onClick={saveHeader}><Check className="mr-1.5 h-3.5 w-3.5" /> {savingHeader ? 'Saving…' : 'Save'}</Button>
+                </div>
               </div>
         </ProfileEditor>
       )}

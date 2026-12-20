@@ -31,6 +31,40 @@ export function createEmailStore() {
       if (error) throw new Error(error.message);
       return data?.id ?? null;
     },
+    async getSetting(key) {
+      const { data } = await db.from('platform_settings').select('value').eq('key', key).maybeSingle();
+      return data?.value ?? null;
+    },
+    async claimedKeys(keys) {
+      if (keys.length === 0) return new Set();
+      const { data, error } = await db.from('email_log').select('dedupe_key')
+        .in('dedupe_key', keys).in('status', ['pending', 'sent', 'skipped_opt_out']);
+      if (error) throw new Error(error.message);
+      return new Set((data ?? []).map((r) => r.dedupe_key));
+    },
+    async listProfessionals() {
+      const { data: users, error } = await db.from('users')
+        .select('id, email, full_name, role, status, is_demo, deleted_at, created_at')
+        .eq('role', 'professional').is('deleted_at', null).limit(1000);
+      if (error) throw new Error(error.message);
+      const ids = (users ?? []).map((u) => u.id);
+      if (ids.length === 0) return [];
+      const [{ data: profiles, error: pErr }, { data: refs, error: rErr }] = await Promise.all([
+        db.from('profiles_professional').select('user_id, company_name, job_title').in('user_id', ids),
+        db.from('referrals').select('professional_id, status').in('professional_id', ids),
+      ]);
+      if (pErr || rErr) throw new Error((pErr ?? rErr).message);
+      const byUser = new Map((profiles ?? []).map((p) => [p.user_id, p]));
+      return users.map((user) => {
+        const mine = (refs ?? []).filter((r) => r.professional_id === user.id);
+        return {
+          user,
+          profile: byUser.get(user.id) ?? null,
+          asked: mine.length,
+          waiting: mine.filter((r) => r.status === 'pending' || r.status === 'requested').length,
+        };
+      });
+    },
     async settleLog(id, patch) {
       const { error } = await db.from('email_log').update(patch).eq('id', id);
       if (error) throw new Error(error.message);

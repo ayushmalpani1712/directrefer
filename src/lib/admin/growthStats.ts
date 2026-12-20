@@ -7,6 +7,8 @@ export interface GrowthStats {
   professionals: { registered: number; has_job: number; has_skills: number; open: number; verified: number; complete: number; empty: number; asked: number; returned: number }
   job_seekers: { registered: number; has_resume: number; has_skills: number; complete: number; empty: number; asked: number }
   smart_fill: { role: string; kind: string; times: number }[]
+  campaigns?: { source: string; visits: number; signed_in: number; professionals: number }[]
+  emails?: { welcome_sent: number; winback_sent: number }
 }
 
 export type GrowthResult =

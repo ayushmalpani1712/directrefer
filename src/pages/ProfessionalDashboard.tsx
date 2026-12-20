@@ -1,3 +1,4 @@
+import { ListingNotice } from '@/components/profile/ListingNotice'
 import { useBusy } from '@/hooks/useBusy'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
@@ -59,7 +60,7 @@ function PendingRow({ r, onAccept, onDecline, busy }: { r: ReferralRequest; onAc
 }
 
 export default function ProfessionalDashboard() {
-  const { professionals, conversations, requests, setRequestStatus, student, loading, role } = useApp()
+  const { professionals, conversations, requests, setRequestStatus, student, loading, role, ownProfileLoaded } = useApp()
   const { user } = useAuth()
   const onboarding = useOnboardingData()
   const [inviteCode, setInviteCode] = useState<string | null>(null)
@@ -157,6 +158,7 @@ export default function ProfessionalDashboard() {
 
   return (
     <div className="space-y-8">
+      {me && role === 'professional' && <ListingNotice company={me.company} designation={me.designation} ready={ownProfileLoaded && !loading} linkToProfile />}
       <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div className="min-w-0">
           <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight">{name ? `${greeting()}, ${name}` : greeting()}</h1>

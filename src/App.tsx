@@ -13,6 +13,7 @@ import { useVersionCheck } from '@/lib/useVersionCheck'
 import { ROLE_ROUTE, ROLE_MESSAGES_ROUTE, getRoleFromPath, type Role } from '@/data/constants'
 import { SessionTimeout } from '@/components/SessionTimeout'
 import { ScrollToTop } from '@/components/ScrollToTop'
+import { WelcomeEmailTrigger } from '@/components/WelcomeEmailTrigger'
 import { SiteTracker } from '@/components/SiteTracker'
 import { ImpersonationBanner } from '@/components/ImpersonationBanner'
 import { isImpersonating } from '@/lib/impersonation'
@@ -60,6 +61,7 @@ const AdminAnalyticsPage = lazyWithRetry(() => import('@/pages/admin/Analytics')
 const AdminAuditLog = lazyWithRetry(() => import('@/pages/admin/AuditLog'))
 const AdminVisitors = lazyWithRetry(() => import('@/pages/admin/Visitors'))
 const AdminGrowth = lazyWithRetry(() => import('@/pages/admin/Growth'))
+const AdminOutreach = lazyWithRetry(() => import('@/pages/admin/Outreach'))
 const AdminReferrals = lazyWithRetry(() => import('@/pages/admin/Referrals'))
 const AdminIncentives = lazyWithRetry(() => import('@/pages/admin/IncentiveAdmin'))
 const NotificationsPage = lazyWithRetry(() => import('@/pages/Network').then((m) => ({ default: m.NotificationsPage })))
@@ -443,6 +445,7 @@ export default function App() {
                     <Route path="audit-log" element={<AdminAuditLog />} />
                     <Route path="visitors" element={<AdminVisitors />} />
                     <Route path="growth" element={<AdminGrowth />} />
+                    <Route path="outreach" element={<AdminOutreach />} />
                     <Route path="referrals" element={<AdminReferrals />} />
                     <Route path="incentives" element={<AdminIncentives />} />
                     <Route path="screening" element={<AdminScreeningQueue />} />
@@ -492,6 +495,7 @@ export default function App() {
             <SessionTimeout />
             <ScrollToTop />
             <SiteTracker />
+            <WelcomeEmailTrigger />
             <Suspense fallback={null}><CookieConsentBanner /></Suspense>
           </AppProvider>
         </AuthProvider>
