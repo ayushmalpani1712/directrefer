@@ -1,30 +1,26 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { MotionConfig } from 'framer-motion'
 
 import {
-  Bell, ChevronDown, CircleHelp, MessageSquare, MoreHorizontal, Search,
+  Bell, ChevronDown, CircleHelp, MessageSquare, Search,
   Settings, Shield, type LucideIcon,
 } from 'lucide-react'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-import {
-  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
-  SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem,
-  SidebarProvider, SidebarRail, SidebarTrigger, useSidebar,
-} from '@/components/ui/sidebar'
+import { SidebarProvider } from '@/components/ui/sidebar'
 import { GAvatar } from '@/components/ui-kit'
 import { AnnouncementBanner } from '@/components/AnnouncementBanner'
 import { IsThisYouCard } from '@/components/IsThisYouCard'
 import { WelcomePanel } from '@/components/WelcomePanel'
 import { useApp } from '@/context/AppContext'
-import { ROLE_META, ROLE_ROUTE, getMessagesPath } from '@/data/constants'
+import { ROLE_ROUTE, getMessagesPath } from '@/data/constants'
 import { navFor, isNavActive, type NavItem } from '@/data/nav'
 import { shellRole } from '@/lib/shellRole'
-import { Logo, LogoMark } from '@/components/Logo'
+import { Logo } from '@/components/Logo'
 import { cn } from '@/lib/utils'
 import { MobileBottomNav } from '@/components/MobileBottomNav'
 import { useMobile } from '@/hooks/use-mobile'
@@ -82,116 +78,58 @@ function useShellNav() {
   return { navRole, counts, pathname, role, viewingAs }
 }
 
-function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
+function NavTab({ item, active }: { item: NavItem; active: boolean }) {
   return (
-    <SidebarMenuItem>
-      <SidebarMenuButton asChild tooltip={item.label} isActive={active}>
-        <Link
-          to={item.href}
-          aria-current={active ? 'page' : undefined}
-          className={cn(
-            'relative flex min-h-[40px] items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-fast',
-            active
-              ? 'bg-foreground/[0.06] text-foreground before:absolute before:left-0 before:top-2 before:h-[calc(100%-1rem)] before:w-[3px] before:rounded-r-full before:bg-primary'
-              : 'text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground',
-          )}
-        >
-          <item.icon className={cn('size-[18px] shrink-0', active && 'text-primary')} aria-hidden />
-          <span className="truncate">{item.label}</span>
-        </Link>
-      </SidebarMenuButton>
+    <Link
+      to={item.href}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'focus-ring relative flex h-full items-center gap-2 whitespace-nowrap rounded-sm px-3 text-sm transition-colors duration-fast',
+        active
+          ? 'font-semibold text-foreground after:absolute after:inset-x-3 after:-bottom-px after:h-[1.5px] after:rounded-full after:bg-primary'
+          : 'font-medium text-muted-foreground hover:text-foreground',
+      )}
+    >
+      {item.label}
       {item.badge ? (
-        <SidebarMenuBadge className="tabular rounded-full bg-primary/15 px-1.5 text-2xs font-semibold text-primary" aria-label={`${item.badge} new`}>
+        <span className="tabular rounded-full bg-primary px-1.5 py-px text-2xs font-semibold text-primary-foreground" aria-label={`${item.badge} new`}>
           {item.badge > 99 ? '99+' : item.badge}
-        </SidebarMenuBadge>
+        </span>
       ) : null}
-    </SidebarMenuItem>
+    </Link>
   )
 }
 
-function AppSidebar() {
-  const { student } = useApp()
-  const { state, setOpenMobile } = useSidebar()
-  const { navRole, counts, pathname, role, viewingAs } = useShellNav()
-  const [moreOpen, setMoreOpen] = useState(false)
-  const prefix = ROLE_ROUTE[navRole]
-  const { primary, more, groups } = navFor(navRole, counts)
-  const moreActive = more.some((i) => isNavActive(i, pathname))
-
-  useEffect(() => { setOpenMobile(false) }, [setOpenMobile])
-
+function NavMenu({ label, items, active }: { label: string; items: NavItem[]; active: boolean }) {
+  const { pathname } = useLocation()
+  if (items.length === 0) return null
   return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
-      <SidebarHeader className="h-16 justify-center border-b border-sidebar-border px-4">
-        {state === 'collapsed' ? (
-          <Link to="/" className="focus-ring flex size-8 items-center justify-center rounded-lg" aria-label="DirectRefer — Go to homepage">
-            <LogoMark className="h-6" />
-          </Link>
-        ) : (
-          <Logo />
-        )}
-      </SidebarHeader>
-      <SidebarContent className="px-2 py-2">
-        {groups ? (
-          groups.map((group) => (
-            <SidebarGroup key={group.label}>
-              <SidebarGroupLabel className="text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{group.label}</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {group.items.map((item) => <SidebarLink key={item.href} item={item} active={isNavActive(item, pathname)} />)}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          ))
-        ) : (
-          <SidebarGroup>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {primary.map((item) => <SidebarLink key={item.href} item={item} active={isNavActive(item, pathname)} />)}
-              </SidebarMenu>
-            </SidebarGroupContent>
-            {more.length > 0 && (
-              <SidebarGroupContent className="mt-4">
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      onClick={() => setMoreOpen((v) => !v)}
-                      aria-expanded={moreOpen || moreActive}
-                      tooltip="More"
-                      className="flex min-h-[40px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-fast hover:bg-foreground/[0.04] hover:text-foreground"
-                    >
-                      <MoreHorizontal className="size-[18px] shrink-0" aria-hidden />
-                      <span className="truncate">More</span>
-                      <ChevronDown className={cn('ml-auto size-4 transition-transform duration-base', (moreOpen || moreActive) && 'rotate-180')} aria-hidden />
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  {(moreOpen || moreActive) && more.map((item) => <SidebarLink key={item.href} item={item} active={isNavActive(item, pathname)} />)}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            )}
-          </SidebarGroup>
-        )}
-      </SidebarContent>
-      <SidebarFooter className="border-t border-sidebar-border p-2">
-        <SidebarMenu>
-          <SidebarLink item={{ label: 'Settings', href: `${prefix}/settings`, icon: Settings, match: ['/settings'] }} active={pathname === `${prefix}/settings` || pathname === '/settings'} />
-          {role === 'admin' && viewingAs === 'admin' && navRole !== 'admin' && (
-            <SidebarLink item={{ label: 'Admin', href: '/admin/overview', icon: Shield }} active={false} />
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className={cn(
+            'focus-ring relative flex h-full items-center gap-1 whitespace-nowrap rounded-sm px-3 text-sm transition-colors duration-fast',
+            active
+              ? 'font-semibold text-foreground after:absolute after:inset-x-3 after:-bottom-px after:h-[1.5px] after:rounded-full after:bg-primary'
+              : 'font-medium text-muted-foreground hover:text-foreground',
           )}
-          <SidebarLink item={{ label: 'Help', href: `${prefix}/help`, icon: CircleHelp }} active={pathname === `${prefix}/help` || pathname === '/help'} />
-        </SidebarMenu>
-        {state !== 'collapsed' && (
-          <div className="mt-2 flex items-center gap-2.5 rounded-lg px-2 py-2">
-            <GAvatar name={student.name} color={student.gradient} className="size-8 text-xs" />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-body-sm font-medium">{student.name}</div>
-              <div className="truncate text-2xs text-muted-foreground">{ROLE_META[navRole].label}</div>
-            </div>
-          </div>
-        )}
-      </SidebarFooter>
-      <SidebarRail />
-    </Sidebar>
+        >
+          {label}
+          <ChevronDown className="size-3.5" aria-hidden />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" sideOffset={6} className="w-56 p-1.5">
+        {items.map((item) => (
+          <DropdownMenuItem key={item.href} asChild>
+            <Link to={item.href} aria-current={isNavActive(item, pathname) ? 'page' : undefined} className={cn('flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm', isNavActive(item, pathname) && 'bg-foreground/[0.05] font-medium')}>
+              <item.icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              {item.label}
+            </Link>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
@@ -202,26 +140,40 @@ function openCommandPalette() {
 
 function Topbar() {
   const { notifications } = useApp()
-  const { navRole, counts } = useShellNav()
+  const { navRole, counts, pathname, role, viewingAs } = useShellNav()
   const prefix = ROLE_ROUTE[navRole]
+  const { primary, more, groups } = navFor(navRole, counts)
   const unreadNotifs = notifications.filter((n) => !n.read).length
   const navigate = useNavigate()
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+  const extra: NavItem[] = [
+    ...more,
+    { label: 'Settings', href: `${prefix}/settings`, icon: Settings, match: ['/settings'] },
+    ...(role === 'admin' && viewingAs === 'admin' && navRole !== 'admin' ? [{ label: 'Admin', href: '/admin/overview', icon: Shield }] : []),
+    { label: 'Help', href: `${prefix}/help`, icon: CircleHelp, match: ['/help'] },
+  ]
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-[hsl(var(--surface-border))] bg-background/80 px-4 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70 lg:px-8">
-      <SidebarTrigger className="focus-ring -ml-1 size-10 text-muted-foreground hover:text-foreground" aria-label="Toggle sidebar" />
-      <button
-        type="button"
-        onClick={openCommandPalette}
-        className="focus-ring group flex h-10 min-w-0 max-w-md flex-1 items-center gap-2.5 rounded-field border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-3.5 text-left text-sm text-muted-foreground transition-colors duration-fast hover:border-foreground/15 hover:text-foreground"
-        aria-label="Search or jump to a page"
-        aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
-      >
-        <Search className="size-4 shrink-0" aria-hidden />
-        <span className="flex-1 truncate">Search or jump to…</span>
-        <kbd className="hidden rounded border border-[hsl(var(--surface-border))] px-1.5 py-0.5 font-mono text-2xs text-muted-foreground sm:inline">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
-      </button>
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-6 border-b border-[hsl(var(--surface-border))] bg-background/85 px-5 backdrop-blur-xl lg:px-7">
+      <Logo />
+      <nav aria-label="Main navigation" className="flex h-full min-w-0 items-stretch">
+        {groups
+          ? groups.map((g) => <NavMenu key={g.label} label={g.label} items={g.items} active={g.items.some((i) => isNavActive(i, pathname))} />)
+          : primary.map((item) => <NavTab key={item.href} item={item} active={isNavActive(item, pathname)} />)}
+        <NavMenu label="More" items={extra} active={extra.some((i) => isNavActive(i, pathname))} />
+      </nav>
       <div className="ml-auto flex items-center gap-1">
+        <button
+          type="button"
+          onClick={openCommandPalette}
+          className="focus-ring mr-1 hidden h-[34px] w-56 items-center gap-2 rounded-field border border-[hsl(var(--surface-border))] px-3 text-left text-[13px] text-muted-foreground transition-colors duration-fast hover:text-foreground xl:flex"
+          aria-label="Search or jump to a page"
+          aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
+        >
+          <Search className="size-4 shrink-0" aria-hidden />
+          <span className="flex-1 truncate">Search or jump to</span>
+          <kbd className="rounded border border-[hsl(var(--surface-border))] px-1.5 py-0.5 font-mono text-2xs">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+        </button>
+        <span className="xl:hidden"><IconLink onClick={openCommandPalette} label="Search" count={0} icon={Search} /></span>
         <IconLink onClick={() => navigate(getMessagesPath(navRole))} label="Messages" count={counts.unreadMessages} icon={MessageSquare} />
         <IconLink onClick={() => navigate(`${prefix}/notifications`)} label="Notifications" count={unreadNotifs} icon={Bell} tone="alert" />
         <WorkspaceSwitcher />
@@ -297,16 +249,15 @@ function AppShellInner() {
   return (
     <SidebarProvider>
       <SkipToContent />
-      <AppSidebar aria-label="Main navigation" />
-      <SidebarInset className="bg-background flex flex-col min-w-0 min-h-0 overflow-y-auto overflow-x-hidden">
+      <div className="flex min-h-dvh w-full min-w-0 flex-col bg-background">
         <AnnouncementBanner />
         <Topbar />
-        <main id="main-content" className="mx-auto w-full min-w-0 max-w-[1240px] min-h-0 overflow-x-clip px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pt-8">
+        <main id="main-content" className="mx-auto w-full min-w-0 max-w-[1320px] overflow-x-clip px-5 pb-16 pt-6 lg:px-7 lg:pt-7">
           <IsThisYouCard />
           <WelcomePanel />
           <AnimatedOutlet />
         </main>
-      </SidebarInset>
+      </div>
       <MobileBottomNav />
       <LazyCommandPalette />
     </SidebarProvider>
