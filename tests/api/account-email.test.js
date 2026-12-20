@@ -117,6 +117,18 @@ describe('runWinback', () => {
     expect(sent.length).toBe(2);
   });
 
+  it('still sends to someone who only has announcement emails off', async () => {
+    const sent = [];
+    const store = makeStore();
+    store.getEmailPrefs = async () => [{ type: 'product_announcement', channel: 'email', enabled: false }];
+    const out = await runWinback({ mode: 'send', store, sendMail: async (m) => { sent.push(m); return { ok: true, id: 'x' }; }, admin, siteUrl: SITE, now: NOW });
+    expect(out.skipped).toBe(0);
+    expect(out.sent).toBe(sent.length);
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent[0].text).toContain('one-time email');
+    expect(sent[0].text).not.toContain('Turn these emails off');
+  });
+
   it('counts a provider failure and leaves that person open for another try', async () => {
     const store = makeStore({ claimed: ['winback:b', 'winback:e'] });
     const out = await runWinback({ mode: 'send', store, sendMail: async () => ({ ok: false }), admin, siteUrl: SITE, now: NOW });

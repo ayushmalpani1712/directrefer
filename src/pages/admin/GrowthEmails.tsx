@@ -77,7 +77,7 @@ export function GrowthEmails({ sent }: { sent?: { welcome_sent: number; winback_
           <>
             <p className="text-sm">
               <span className="font-mono tabular-nums">{preview.eligible}</span> waiting to be sent
-              {preview.already_sent > 0 && <>, <span className="font-mono tabular-nums">{preview.already_sent}</span> already sent</>}.
+              {preview.already_sent > 0 && <>, <span className="font-mono tabular-nums">{preview.already_sent}</span> already handled</>}.
             </p>
             {preview.recipients.length > 0 && (
               <ul className="mt-3 divide-y divide-[hsl(var(--surface-border))] text-[13px]">

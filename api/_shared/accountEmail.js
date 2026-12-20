@@ -23,6 +23,10 @@ export function optedOutOfAccountEmail(prefs) {
   return prefs.some((p) => p.enabled === false && (p.type === 'all_email' || p.type === 'product_announcement'));
 }
 
+export function stoppedAllEmail(prefs) {
+  return prefs.some((p) => p.enabled === false && p.type === 'all_email');
+}
+
 export function welcomeDecision({ enabled, user, now = Date.now() }) {
   if (user?.role !== 'professional') return { ok: false, status: 403, reason: 'Only professionals get this email' };
   if (user.is_demo || isTestEmail(user.email)) return { ok: false, status: 204, reason: 'Test account' };
@@ -48,7 +52,12 @@ function esc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-function layout(heading, paragraphs, cta, siteUrl) {
+const ONCE = 'This is a one-time email about your DirectRefer account. We will not send it again.';
+
+function layout(heading, paragraphs, cta, siteUrl, once = false) {
+  const foot = once
+    ? esc(ONCE)
+    : `You got this because you have a professional account on DirectRefer. Turn these emails off in <a href="${esc(siteUrl)}/settings?tab=notifications" style="color:#4258B8;">Settings, Notifications</a>.`;
   const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3f4654;">${esc(p)}</p>`).join('');
   return `<!DOCTYPE html><html><body style="margin:0;background:#f5f6f8;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
 <div style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;padding:32px;">
@@ -57,11 +66,12 @@ function layout(heading, paragraphs, cta, siteUrl) {
 ${body}
 <p style="margin:24px 0;"><a href="${esc(cta.href)}" style="display:inline-block;padding:12px 24px;background:#4258B8;color:#ffffff;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px;">${esc(cta.label)}</a></p>
 <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0;" />
-<p style="margin:0;font-size:12px;line-height:1.5;color:#8a93a3;">You got this because you have a professional account on DirectRefer. Turn these emails off in <a href="${esc(siteUrl)}/settings?tab=notifications" style="color:#4258B8;">Settings, Notifications</a>.</p>
+<p style="margin:0;font-size:12px;line-height:1.5;color:#8a93a3;">${foot}</p>
 </div></body></html>`;
 }
 
-function plain(greeting, paragraphs, cta, siteUrl) {
+function plain(greeting, paragraphs, cta, siteUrl, once = false) {
+  if (once) return `${greeting}\n\n${paragraphs.join('\n\n')}\n\n${cta.label}: ${cta.href}\n\n${ONCE}`;
   return `${greeting}\n\n${paragraphs.join('\n\n')}\n\n${cta.label}: ${cta.href}\n\nYou got this because you have a professional account on DirectRefer. Turn these emails off in Settings, Notifications: ${siteUrl}/settings?tab=notifications`;
 }
 
@@ -104,7 +114,7 @@ export function renderAccountEmail({ template, name, asked = 0, waiting = 0, cre
   paragraphs.push('You can fill it from your resume or LinkedIn PDF. Open your profile, choose Import from resume, check what it found, and save.');
   paragraphs.push('If you no longer want to refer people, switch off Open for referrals on your profile. This is a one-time email.');
   const heading = asked > 0 ? 'People asked you for a referral' : 'Your profile is missing two details';
-  return { subject, html: layout(heading, [greeting, ...paragraphs], cta, siteUrl), text: plain(greeting, paragraphs, cta, siteUrl) };
+  return { subject, html: layout(heading, [greeting, ...paragraphs], cta, siteUrl, true), text: plain(greeting, paragraphs, cta, siteUrl, true) };
 }
 
 export async function runWinback({ mode, store, sendMail, admin, siteUrl, now = Date.now() }) {
@@ -147,7 +157,7 @@ export async function runWinback({ mode, store, sendMail, admin, siteUrl, now = 
     }
     try {
       const prefs = await store.getEmailPrefs(c.user.id);
-      if (optedOutOfAccountEmail(prefs)) {
+      if (stoppedAllEmail(prefs)) {
         await store.settleLog(claimId, { status: 'skipped_opt_out' });
         result.skipped += 1;
         continue;
