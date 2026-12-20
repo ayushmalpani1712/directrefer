@@ -180,7 +180,7 @@ export function getTierLabel(tier: TrustTier): string {
  */
 export function getTierColor(tier: TrustTier): string {
   switch (tier) {
-    case 'verified': return 'text-emerald-500'
+    case 'verified': return 'text-success'
     case 'provisional': return 'text-amber-500'
     case 'unverified': return 'text-muted-foreground'
   }

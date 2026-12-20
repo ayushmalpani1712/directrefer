@@ -34,7 +34,7 @@ function typeIcon(t: string) {
   switch (t) {
     case 'points': return <Star className="h-4 w-4 text-amber-500" />
     case 'badge': return <Trophy className="h-4 w-4 text-violet-500" />
-    case 'monetary': return <CircleDollarSign className="h-4 w-4 text-emerald-500" />
+    case 'monetary': return <CircleDollarSign className="h-4 w-4 text-success" />
     default: return <Gift className="h-4 w-4" />
   }
 }
@@ -123,8 +123,8 @@ export function IncentiveTracker() {
           <Card>
             <CardContent className="p-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10">
-                  <CircleDollarSign className="h-5 w-5 text-emerald-500" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-success/10">
+                  <CircleDollarSign className="h-5 w-5 text-success" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">${summary.total_monetary}</div>

@@ -16,8 +16,8 @@
     --card-foreground: 210 38% 95%;
     --popover: 216 29% 10%;
     --popover-foreground: 210 38% 95%;
-    --primary: 158 64% 52%;
-    --primary-foreground: 159 68% 7%;
+    --primary: 228.81 47.2% 49.02%;
+    --primary-foreground: 0 0% 100%;
     --secondary: 216 24% 14%;
     --secondary-foreground: 210 38% 95%;
     --muted: 216 24% 14%;
@@ -28,16 +28,16 @@
     --destructive-foreground: 0 0% 100%;
     --border: 217 14% 16%;
     --input: 217 14% 16%;
-    --ring: 158 64% 52%;
+    --ring: 228.81 47.2% 49.02%;
     --radius: 1rem;
     --radius-card: 1.5rem;
     --radius-field: 1.375rem;
     --radius-surface: var(--radius);
-    --primary-strong: 156 62% 47%;
-    --primary-fill: 158 64% 52%;
-    --primary-ink: 158 64% 52%;
-    --info: 213 94% 68%;
-    --success: 158 64% 52%;
+    --primary-strong: 228.81 47.2% 49.02%;
+    --primary-fill: 228.81 47.2% 49.02%;
+    --primary-ink: 240.92 35.91% 64.51%;
+    --info: 240.92 35.91% 64.51%;
+    --success: 240.92 35.91% 64.51%;
     --warning: 38 92% 56%;
     --error: 0 84% 66%;
     --surface: 216 29% 10%;
@@ -60,32 +60,32 @@
     /* ── Sidebar — dark ───────────────────────────────────────────── */
     --sidebar-background: 213 29% 6%;
     --sidebar-foreground: 215 20% 65%;
-    --sidebar-primary: 158 64% 52%;
-    --sidebar-primary-foreground: 159 68% 7%;
+    --sidebar-primary: 228.81 47.2% 49.02%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 216 24% 14%;
     --sidebar-accent-foreground: 210 38% 95%;
     --sidebar-border: 217 14% 16%;
-    --sidebar-ring: 158 64% 52%;
+    --sidebar-ring: 228.81 47.2% 49.02%;
 
     /* ── Semantic tokens ──────────────────────────────────────────── */
-    --card-glow: 158 64% 52%;
-    --card-glow-hover: 158 64% 52%;
+    --card-glow: 228.81 47.2% 49.02%;
+    --card-glow-hover: 228.81 47.2% 49.02%;
 
     /* ── Trust tiers ──────────────────────────────────────────────── */
-    --trust-verified: 173 66% 50%;
+    --trust-verified: 240.92 35.91% 64.51%;
     --trust-provisional: 38 92% 50%;
     --trust-unverified: 240 4% 55%;
 
     /* ── Avatar palette ───────────────────────────────────────────── */
     --avatar-rose: 340 82% 62%;
     --avatar-amber: 25 95% 53%;
-    --avatar-violet: 262 83% 58%;
-    --avatar-emerald: 160 84% 39%;
+    --avatar-violet: 240.92 35.91% 64.51%;
+    --avatar-emerald: 228.81 47.2% 49.02%;
     --avatar-sky: 199 89% 48%;
 
     /* ── Logo ─────────────────────────────────────────────────────── */
-    --logo: #34D399;
-    --logo-fallback: #2DD4BF;
+    --logo: #4258B8;
+    --logo-fallback: #8584C5;
 
     /* ── Shadows — dark ───────────────────────────────────────────── */
     --shadow-xs: 0 1px 2px rgba(0,0,0,0.2);
@@ -102,13 +102,13 @@
     --card-padding: 1.5rem;
 
     /* ── Gradient tokens ──────────────────────────────────────────── */
-    --gradient-primary: linear-gradient(135deg, hsl(158 64% 52%) 0%, hsl(173 66% 50%) 100%);
-    --gradient-subtle: linear-gradient(135deg, hsl(158 64% 52% / 0.06) 0%, hsl(158 64% 52% / 0.02) 100%);
-    --gradient-welcome: linear-gradient(135deg, hsl(158 64% 52% / 0.08) 0%, hsl(213 29% 6%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(228.81 47.2% 49.02%) 0%, hsl(228.81 47.2% 49.02%) 100%);
+    --gradient-subtle: linear-gradient(135deg, hsl(228.81 47.2% 49.02% / 0.06) 0%, hsl(228.81 47.2% 49.02% / 0.02) 100%);
+    --gradient-welcome: linear-gradient(135deg, hsl(228.81 47.2% 49.02% / 0.08) 0%, hsl(213 29% 6%) 100%);
 
     /* ── Button tokens ────────────────────────────────────────────── */
-    --btn-primary-bg: hsl(158 64% 52%);
-    --btn-primary-hover: hsl(156 62% 47%);
+    --btn-primary-bg: hsl(228.81 47.2% 49.02%);
+    --btn-primary-hover: hsl(228.81 47.2% 49.02% / 0.9);
     --btn-secondary-border: hsl(217 14% 16%);
     --btn-ghost-hover: hsl(216 24% 14%);
 
@@ -121,12 +121,12 @@
     --radius-full: 9999px;
 
     /* ── Status colors ────────────────────────────────────────────── */
-    --status-submitted: 158 64% 52%;
-    --status-screening: 262 83% 58%;
-    --status-shortlisted: 152 69% 41%;
+    --status-submitted: 240.92 35.91% 64.51%;
+    --status-screening: 240.92 35.91% 64.51%;
+    --status-shortlisted: 240.92 35.91% 64.51%;
     --status-interview: 38 92% 50%;
-    --status-offered: 160 84% 39%;
-    --status-accepted: 152 69% 41%;
+    --status-offered: 240.92 35.91% 64.51%;
+    --status-accepted: 240.92 35.91% 64.51%;
     --status-rejected: 0 84% 60%;
     --status-withdrawn: 240 4% 64%;
 
@@ -140,8 +140,8 @@
   }
 
   .light {
-    --logo: #0F3D2E;
-    --logo-fallback: #1F6F54;
+    --logo: #4258B8;
+    --logo-fallback: #8584C5;
     /* ── Core palette — light ─────────────────────────────────────── */
     --radius: 0.5rem;
     --radius-card: 0.75rem;
@@ -153,8 +153,8 @@
     --card-foreground: 160 8% 8%;
     --popover: 0 0% 100%;
     --popover-foreground: 160 8% 8%;
-    --primary: 160 61% 15%;
-    --primary-foreground: 60 11% 96%;
+    --primary: 228.81 47.2% 49.02%;
+    --primary-foreground: 0 0% 100%;
     --secondary: 90 6% 93%;
     --secondary-foreground: 160 8% 8%;
     --muted: 90 6% 93%;
@@ -165,34 +165,34 @@
     --destructive-foreground: 0 0% 100%;
     --border: 150 5% 89%;
     --input: 150 5% 89%;
-    --ring: 160 61% 15%;
-    --primary-strong: 159 61% 11%;
-    --primary-fill: var(--primary);
-    --primary-ink: var(--primary);
+    --ring: 228.81 47.2% 49.02%;
+    --primary-strong: 228.81 47.2% 49.02%;
+    --primary-fill: 228.81 47.2% 49.02%;
+    --primary-ink: 228.81 47.2% 49.02%;
     --error: 0 72% 45%;
     --surface: 0 0% 100%;
     --surface-hover: 90 6% 95%;
     --surface-border: 150 5% 89%;
-    --info: 221 83% 48%;
-    --success: 160 56% 28%;
+    --info: 228.81 47.2% 49.02%;
+    --success: 228.81 47.2% 49.02%;
     --warning: 32 95% 38%;
 
     /* ── Sidebar — light ──────────────────────────────────────────── */
     --sidebar-background: 60 11% 96%;
     --sidebar-foreground: 160 5% 34%;
-    --sidebar-primary: 160 61% 15%;
-    --sidebar-primary-foreground: 60 11% 96%;
+    --sidebar-primary: 228.81 47.2% 49.02%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 90 6% 93%;
     --sidebar-accent-foreground: 160 8% 8%;
     --sidebar-border: 150 5% 89%;
-    --sidebar-ring: 160 61% 15%;
+    --sidebar-ring: 228.81 47.2% 49.02%;
 
     /* ── Semantic — light ─────────────────────────────────────────── */
-    --card-glow: 160 61% 15%;
-    --card-glow-hover: 160 61% 15%;
+    --card-glow: 228.81 47.2% 49.02%;
+    --card-glow-hover: 228.81 47.2% 49.02%;
 
     /* ── Trust tiers — light ──────────────────────────────────────── */
-    --trust-verified: 160 56% 28%;
+    --trust-verified: 228.81 47.2% 49.02%;
     --trust-provisional: 38 92% 50%;
     --trust-unverified: 240 4% 64%;
 
@@ -211,23 +211,23 @@
     --card-padding: 1.5rem;
 
     /* ── Gradient tokens — light ──────────────────────────────────── */
-    --gradient-primary: linear-gradient(135deg, hsl(160 61% 15%) 0%, hsl(160 56% 28%) 100%);
-    --gradient-subtle: linear-gradient(135deg, hsl(160 61% 15% / 0.05) 0%, hsl(0 0% 100% / 0) 100%);
-    --gradient-welcome: linear-gradient(135deg, hsl(160 61% 15% / 0.06) 0%, hsl(0 0% 100%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(228.81 47.2% 49.02%) 0%, hsl(228.81 47.2% 49.02%) 100%);
+    --gradient-subtle: linear-gradient(135deg, hsl(228.81 47.2% 49.02% / 0.05) 0%, hsl(0 0% 100% / 0) 100%);
+    --gradient-welcome: linear-gradient(135deg, hsl(228.81 47.2% 49.02% / 0.06) 0%, hsl(0 0% 100%) 100%);
 
     /* ── Button tokens — light ────────────────────────────────────── */
-    --btn-primary-bg: hsl(160 61% 15%);
-    --btn-primary-hover: hsl(159 61% 11%);
+    --btn-primary-bg: hsl(228.81 47.2% 49.02%);
+    --btn-primary-hover: hsl(228.81 47.2% 49.02% / 0.9);
     --btn-secondary-border: hsl(150 5% 89%);
     --btn-ghost-hover: hsl(90 6% 93%);
 
     /* ── Status colors — light ────────────────────────────────────── */
-    --status-submitted: 160 61% 15%;
-    --status-screening: 262 83% 58%;
-    --status-shortlisted: 160 56% 28%;
+    --status-submitted: 240.92 35.91% 64.51%;
+    --status-screening: 240.92 35.91% 64.51%;
+    --status-shortlisted: 240.92 35.91% 64.51%;
     --status-interview: 38 92% 50%;
-    --status-offered: 160 56% 28%;
-    --status-accepted: 160 56% 28%;
+    --status-offered: 228.81 47.2% 49.02%;
+    --status-accepted: 228.81 47.2% 49.02%;
     --status-rejected: 0 84% 60%;
     --status-withdrawn: 240 4% 64%;
 
@@ -805,10 +805,6 @@ img[loading="lazy"]:not([data-src]) {
   }
 }
 
-html[data-route="login"] {
-  --primary-fill: var(--primary);
-  --primary-ink: var(--primary);
-}
 
 .landing-deferred {
   content-visibility: auto;
@@ -850,11 +846,9 @@ html[data-route="login"] {
 .logo-mark { filter: none; }
 .dark .logo-mark { filter: brightness(1.25) saturate(1.05); }
 
-.next-panel { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; border-radius: 24px; padding: 20px 24px; color: #F7F7F5; background: radial-gradient(90% 160% at 100% 0%, #1F6F54 0%, #0F3D2E 60%); }
-.dark .next-panel { color: #EDF2F7; background: radial-gradient(90% 160% at 100% 0%, #1B6B55 0%, #0F2A22 62%); }
+.next-panel { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; border-radius: 24px; padding: 20px 24px; color: #FFFFFF; background: #4258B8; }
 .next-panel::before { content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.07); pointer-events: none; }
 .next-panel > * { position: relative; }
-.next-panel-btn { display: inline-flex; height: 40px; flex-shrink: 0; align-items: center; gap: 8px; border-radius: 9999px; background: #FFFFFF; padding: 0 16px; font-size: 14px; font-weight: 500; color: #0F3D2E; transition: transform 150ms; }
+.next-panel-btn { display: inline-flex; height: 40px; flex-shrink: 0; align-items: center; gap: 8px; border-radius: 9999px; background: #FFFFFF; padding: 0 16px; font-size: 14px; font-weight: 500; color: #4258B8; transition: transform 150ms; }
 .next-panel-btn:active { transform: scale(0.98); }
-.dark .next-panel-btn { background: #34D399; color: #062017; }
 .next-panel h2, .next-panel p { color: inherit; }

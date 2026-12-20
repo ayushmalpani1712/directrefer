@@ -82,8 +82,8 @@ export default function Help() {
         <CardContent className="p-6">
           <h3 className="flex items-center gap-2 text-base font-semibold"><LifeBuoy className="h-4.5 w-4.5 text-primary" /> Contact support</h3>
           {sent ? (
-            <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="mt-5 flex flex-col items-center rounded-xl bg-emerald-500/5 py-10 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500"><Zap className="h-6 w-6" /></div>
+            <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="mt-5 flex flex-col items-center rounded-xl bg-success/5 py-10 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-success/15 text-success"><Zap className="h-6 w-6" /></div>
               <div className="mt-4 font-semibold">Your email is ready to send</div>
               <p className="mt-1 max-w-sm text-sm text-muted-foreground">Send it from your email app. We reply by email on business days. If nothing opened, write to {SUPPORT_EMAIL}.</p>
               <Button variant="secondary" size="sm" className="mt-4" onClick={() => setSent(false)}>Write another</Button>

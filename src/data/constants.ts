@@ -108,7 +108,7 @@ export interface Professional {
 }
 
 /** Official DirectRefer Avatar/Identity Accent Set — solid colors only, no gradients */
-export const AVATAR_COLORS = ['#F45485', '#F8971E', '#8378EE', '#34D399', '#38BDF8'] as const
+export const AVATAR_COLORS = ['#F45485', '#F8971E', '#8584C5', '#4258B8', '#38BDF8'] as const
 
 /** Backward-compatible alias — now returns solid hex colors from the official palette */
 export const GRADIENTS: readonly string[] = AVATAR_COLORS

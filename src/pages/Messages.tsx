@@ -4,7 +4,7 @@ import { validateChatFile, CHAT_FILE_ACCEPT } from '@/lib/chatFile'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowLeft, CheckCheck, Download, FileText, Image, MessageSquare, MoreVertical, Paperclip, Pin, Search, Send,
+  ArrowLeft, CheckCheck, Download, FileText, Image, Copy, MessageSquare, Paperclip, Pin, Search, Send,
 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -63,13 +63,7 @@ function getFileIcon(name: string) {
   return FileText
 }
 
-function getFileColor(name: string): string {
-  if (isPdfFile(name)) return 'text-red-500 bg-red-500/10'
-  if (isImageFile(name)) return 'text-blue-500 bg-blue-500/10'
-  if (/\.(csv|xlsx|xls)$/i.test(name)) return 'text-green-500 bg-green-500/10'
-  if (/\.(doc|docx)$/i.test(name)) return 'text-blue-600 bg-blue-600/10'
-  return 'text-primary bg-primary/10'
-}
+const FILE_TONE = 'text-primary bg-primary/10'
 
 async function copyToClipboard(text: string): Promise<void> {
   if (navigator.clipboard && window.isSecureContext) {
@@ -129,7 +123,7 @@ function FileAttachment({ fileInfo, isMe }: { fileInfo: FileInfo; isMe: boolean 
   const image = useViewableFileUrl(isImageFile(name) ? url : undefined)
 
   const Icon = getFileIcon(name)
-  const colorClass = getFileColor(name)
+  const colorClass = FILE_TONE
 
   const handlePreviewClick = useCallback(() => {
     if (!hasUrl) {
@@ -398,6 +392,7 @@ export default function Messages() {
     }
   }
 
+  const unreadTotal = conversations.reduce((n, c) => n + (c.unread || 0), 0)
   const profilePath = getProfilePath(active?.otherUserRole, active?.otherUserId, active?.otherUserSlug)
 
   if (isMobile) {
@@ -407,10 +402,11 @@ export default function Messages() {
         {!active ? (
           /* Mobile conversation list */
           <div className="flex flex-col">
-            <div className="sticky top-0 z-20 -mx-4 border-b border-border bg-background px-4 py-3">
-              <div className="relative">
+            <div className="sticky top-0 z-20 -mx-4 border-b border-[hsl(var(--surface-border))] bg-background px-4 pb-3 pt-1">
+              <p className="text-[22px] font-semibold tracking-[-0.01em]" aria-hidden>Messages</p>
+              <div className="relative mt-3">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations..." aria-label="Search conversations" className="w-full h-11 rounded-full bg-muted pl-9 pr-4 text-sm outline-none" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations..." aria-label="Search conversations" className="w-full h-11 rounded-full border border-[hsl(var(--surface-border))] bg-transparent pl-9 pr-4 text-sm outline-none" />
               </div>
             </div>
             <div className="pb-2">
@@ -424,7 +420,7 @@ export default function Messages() {
                 <button key={c.id} type="button" onClick={() => setActiveId(c.id)} className="flex w-full items-center gap-3 border-b border-border/60 py-3.5 text-left active:bg-muted/50">
                   <div className="relative shrink-0">
                     <GAvatar name={c.name} color={c.gradient} className="h-11 w-11 text-xs" />
-                    {c.online && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-emerald-500" />}
+                    {c.online && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-success" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
@@ -435,7 +431,7 @@ export default function Messages() {
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <p className="truncate text-xs text-muted-foreground">{c.lastMessage}</p>
-                      {c.unread > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">{c.unread}</span>}
+                      {c.unread > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-[11px] font-semibold text-white">{c.unread}</span>}
                     </div>
                   </div>
                 </button>
@@ -481,12 +477,12 @@ export default function Messages() {
                           {fileInfo ? (
                             <FileAttachment fileInfo={fileInfo} isMe={m.from === 'me'} />
                           ) : (
-                            <div className={cn('rounded-2xl px-3.5 py-2 text-sm leading-relaxed', m.from === 'me' ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md bg-muted')}>
+                            <div className={cn('rounded-[20px] px-4 py-2.5 text-sm leading-relaxed', m.from === 'me' ? 'rounded-br-md bg-primary text-white' : 'rounded-bl-md border border-[hsl(var(--surface-border))] bg-card')}>
                               {linkify(m.text)}
                             </div>
                           )}
                           <div className={cn('mt-0.5 flex items-center gap-1 text-xs text-muted-foreground', m.from === 'me' && 'justify-end')}>
-                            {m.time} {m.from === 'me' && <CheckCheck className={cn('h-2.5 w-2.5', m.is_read ? 'text-sky-500' : 'text-muted-foreground')} />}
+                            {m.time} {m.from === 'me' && <CheckCheck className={cn('h-2.5 w-2.5', m.is_read ? 'text-primary' : 'text-muted-foreground')} />}
                           </div>
                         </div>
                       </div>
@@ -525,9 +521,9 @@ export default function Messages() {
                   onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()}
                   placeholder={`Message ${active!.name.split(' ')[0]}...`}
                   aria-label="Message"
-                  className="h-10 min-w-0 flex-1 rounded-full bg-muted px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                  className="h-11 min-w-0 flex-1 rounded-full border border-[hsl(var(--surface-border))] bg-transparent px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                 />
-                <button type="button" onClick={() => send()} disabled={!draft.trim() || uploading} aria-label="Send message" className="tap-target relative flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50 active:scale-95 transition-transform">
+                <button type="button" onClick={() => send()} disabled={!draft.trim() || uploading} aria-label="Send message" className="tap-target relative flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-white disabled:opacity-50 active:scale-95 transition-transform">
                   <Send className="h-4 w-4" />
                 </button>
               </div></fieldset>
@@ -539,15 +535,17 @@ export default function Messages() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-var(--header-height)-6rem)] min-h-[480px] flex-col overflow-hidden rounded-xl border border-border bg-card lg:flex-row">
-      <h1 className="sr-only">Messages</h1>
+    <div className="flex h-[calc(100dvh-var(--header-height)-6rem)] min-h-[480px] flex-col overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card lg:flex-row">
       {/* Conversation list */}
-      <aside className={cn('w-full flex-1 flex-col bg-card lg:flex lg:w-80 lg:flex-none lg:border-r lg:border-border xl:w-[340px]', activeId && 'hidden lg:flex')}>
-        <div className="border-b border-border p-4">
-          <h2 className="flex items-center justify-between text-[15px] font-semibold tracking-[-0.01em]">Messages<span className="font-mono text-[11px] font-medium text-muted-foreground">{conversations.length}</span></h2>
-          <div className="relative mt-3">
+      <aside className={cn('w-full flex-1 flex-col bg-card lg:flex lg:w-80 lg:flex-none lg:border-r lg:border-[hsl(var(--surface-border))] xl:w-[360px]', activeId && 'hidden lg:flex')}>
+        <div className="border-b border-[hsl(var(--surface-border))] px-5 pb-4 pt-5">
+          <h1 className="text-[22px] font-semibold tracking-[-0.01em]">Messages</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            {conversations.length === 0 ? 'No conversations yet' : <><span className="font-mono tabular-nums">{conversations.length}</span> {conversations.length === 1 ? 'conversation' : 'conversations'}{unreadTotal > 0 && <>, <span className="font-mono tabular-nums text-foreground">{unreadTotal}</span> unread</>}</>}
+          </p>
+          <div className="relative mt-4">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations…" aria-label="Search conversations" className="h-9 rounded-lg bg-muted/50 pl-9 text-sm" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations…" aria-label="Search conversations" className="h-10 rounded-full bg-transparent pl-9 text-sm" />
           </div>
         </div>
         <ScrollArea className="flex-1">
@@ -556,11 +554,11 @@ export default function Messages() {
               type="button"
               key={c.id}
               onClick={() => setActiveId(c.id)}
-              className={cn('flex w-full items-center gap-3 border-b border-border/60 px-4 py-3 text-left transition-colors hover:bg-muted/50', activeId === c.id && 'bg-muted shadow-[inset_2px_0_0_hsl(var(--primary))]')}
+              className={cn('flex w-full items-center gap-3 border-b border-[hsl(var(--surface-border))] px-5 py-3.5 text-left transition-colors hover:bg-[hsl(var(--surface-hover))] focus-visible:outline-none focus-visible:bg-[hsl(var(--surface-hover))]', activeId === c.id && 'bg-[hsl(var(--surface-hover))]')}
             >
               <div className="relative shrink-0">
                 <GAvatar name={c.name} color={c.gradient} className="h-10 w-10 text-xs" />
-                {c.online && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-card bg-emerald-500" />}
+                {c.online && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-card bg-success" />}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
@@ -571,7 +569,7 @@ export default function Messages() {
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-xs text-muted-foreground">{c.lastMessage}</p>
-                  {c.unread > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-primary px-1.5 font-mono text-[11px] font-semibold text-primary-foreground">{c.unread}</span>}
+                  {c.unread > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-[11px] font-semibold text-white">{c.unread}</span>}
                 </div>
               </div>
             </button>
@@ -583,13 +581,13 @@ export default function Messages() {
       <div className={cn('flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background', !activeId && 'hidden lg:flex')}>
         {!active ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-            <div className="flex size-11 items-center justify-center rounded-xl border border-border bg-card"><MessageSquare className="size-5 text-muted-foreground" aria-hidden /></div>
+            <div className="flex size-12 items-center justify-center rounded-full border border-[hsl(var(--surface-border))] bg-card"><MessageSquare className="size-5 text-muted-foreground" aria-hidden /></div>
             <p className="text-sm font-medium text-foreground">{conversations.length === 0 ? 'No conversations yet' : 'Select a conversation'}</p>
             <p className="max-w-xs text-xs text-muted-foreground">{conversations.length === 0 ? 'Conversations start when a referral request is accepted.' : 'Pick someone on the left to read and reply.'}</p>
           </div>
         ) : (<>
         {/* Header */}
-        <div className="flex items-center gap-3 border-b border-border bg-card px-4 py-3">
+        <div className="flex items-center gap-3 border-b border-[hsl(var(--surface-border))] bg-card px-5 py-3.5">
           <button type="button" className="tap-target relative flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted lg:hidden" onClick={() => setActiveId('')} aria-label="Back to conversations">
             <ArrowLeft className="h-5 w-5" />
           </button>
@@ -607,14 +605,15 @@ export default function Messages() {
               <div className="truncate text-sm font-semibold">{active.name}</div>
             )}
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              {active.online ? <><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online · {active.subtitle}</> : `Away · ${active.subtitle}`}
+              {active.online && <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden />}
+              <span className="truncate">{[active.online ? 'Online' : 'Away', active.subtitle].filter(Boolean).join(', ')}</span>
             </div>
           </div>
-          <IconButton label="Copy conversation" variant="ghost" size="icon" onClick={copyChat}><MoreVertical className="h-4 w-4" aria-hidden="true" /></IconButton>
+          <IconButton label="Copy conversation" variant="ghost" size="icon" onClick={copyChat}><Copy className="h-4 w-4" aria-hidden="true" /></IconButton>
         </div>
 
         {/* Messages */}
-        <ScrollArea className="flex-1 px-4 py-4">
+        <ScrollArea className="flex-1 px-5 py-5">
           <div className="space-y-4">
             {olderButton}
             <AnimatePresence initial={false}>
@@ -636,15 +635,15 @@ export default function Messages() {
                           <FileAttachment fileInfo={fileInfo} isMe={m.from === 'me'} />
                         ) : (
                           <div className={cn(
-                            'rounded-xl px-3.5 py-2.5 text-sm leading-relaxed',
-                            m.from === 'me' ? 'rounded-br-sm bg-primary text-primary-foreground' : 'rounded-bl-sm border border-border bg-card text-foreground',
+                            'rounded-[20px] px-4 py-2.5 text-sm leading-relaxed',
+                            m.from === 'me' ? 'rounded-br-md bg-primary text-white' : 'rounded-bl-md border border-[hsl(var(--surface-border))] bg-card text-foreground',
                           )}>
                             {linkify(displayText)}
                           </div>
                         )}
                         <div className={cn('mt-1 flex items-center gap-1 text-[11px] tabular-nums text-muted-foreground', m.from === 'me' && 'justify-end')}>
                           {m.time} {m.from === 'me' && (
-                            <CheckCheck className={cn('h-3 w-3', m.is_read ? 'text-sky-500' : 'text-muted-foreground')} />
+                            <CheckCheck className={cn('h-3 w-3', m.is_read ? 'text-primary' : 'text-muted-foreground')} />
                           )}
                         </div>
                       </div>
@@ -658,7 +657,7 @@ export default function Messages() {
         </ScrollArea>
 
         {/* Composer */}
-        <div className="shrink-0 border-t border-border bg-card p-3">
+        <div className="shrink-0 border-t border-[hsl(var(--surface-border))] bg-card px-4 py-3">
           {messagingPaused && <PausedNotice action="messaging" className="mb-2" />}
               <fieldset disabled={messagingPaused} className="m-0 min-w-0 border-0 p-0"><div className="flex items-center gap-2">
             <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept={CHAT_FILE_ACCEPT} />
@@ -691,9 +690,9 @@ export default function Messages() {
               onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()}
               placeholder={`Message ${active.name.split(' ')[0]}…`}
               aria-label="Message"
-              className="h-10 rounded-lg bg-muted/50"
+              className="h-11 rounded-full bg-transparent px-4"
             />
-            <IconButton label="Send message" variant="primary" size="icon" className="h-10 w-10 shrink-0 rounded-lg" onClick={() => send()} disabled={!draft.trim() || uploading}>
+            <IconButton label="Send message" variant="primary" size="icon" className="size-11 shrink-0 rounded-full" onClick={() => send()} disabled={!draft.trim() || uploading}>
               <Send className="h-4 w-4" aria-hidden="true" />
             </IconButton>
           </div></fieldset>

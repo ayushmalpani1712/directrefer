@@ -25,8 +25,8 @@ const TIER_CONFIG: Record<TrustTier, {
   verified: {
     label: 'Verified',
     icon: ShieldCheck,
-    colors: 'text-emerald-500',
-    bgColor: 'bg-emerald-500/10 border-emerald-500/30',
+    colors: 'text-success',
+    bgColor: 'bg-success/10 border-success/30',
   },
   provisional: {
     label: 'Provisional',
@@ -65,7 +65,7 @@ export function TrustBadge({ tier, score, className, showScore = false }: TrustB
  */
 export function TrustScoreBar({ score, className }: { score: number; className?: string }) {
   const tier = score >= 80 ? 'verified' : score >= 50 ? 'provisional' : 'unverified'
-  const color = tier === 'verified' ? 'bg-emerald-500' : tier === 'provisional' ? 'bg-amber-500' : 'bg-muted-foreground/40'
+  const color = tier === 'verified' ? 'bg-primary' : tier === 'provisional' ? 'bg-amber-500' : 'bg-muted-foreground/40'
 
   return (
     <div className={cn('flex items-center gap-2', className)}>

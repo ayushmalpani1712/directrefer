@@ -132,7 +132,7 @@ export default function IncentiveAdmin() {
       case 'pending':
         return <Badge variant="outline" className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-600"><Clock className="h-3 w-3" />Pending</Badge>
       case 'approved':
-        return <Badge variant="outline" className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-600"><CheckCircle className="h-3 w-3" />Approved</Badge>
+        return <Badge variant="outline" className="gap-1 border-success/30 bg-success/10 text-success"><CheckCircle className="h-3 w-3" />Approved</Badge>
       case 'rejected':
         return <Badge variant="outline" className="gap-1 border-rose-500/30 bg-rose-500/10 text-rose-600"><XCircle className="h-3 w-3" />Rejected</Badge>
       default:
@@ -147,7 +147,7 @@ export default function IncentiveAdmin() {
       case 'badge':
         return <Trophy className="h-4 w-4 text-violet-500" />
       case 'monetary':
-        return <CreditCard className="h-4 w-4 text-emerald-500" />
+        return <CreditCard className="h-4 w-4 text-success" />
       default:
         return <Coins className="h-4 w-4" />
     }
@@ -231,7 +231,7 @@ export default function IncentiveAdmin() {
               <Button
                 size="sm"
                 variant="secondary"
-                className="gap-1 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
+                className="gap-1 text-success hover:bg-success/10 hover:text-success"
                 onClick={() => handleApprove(r.id)}
                 disabled={updatingId === r.id}
               >
@@ -278,7 +278,7 @@ export default function IncentiveAdmin() {
             <CheckCircle className="h-4 w-4" />
             Approved
           </div>
-          <div className="mt-2 text-3xl font-bold text-emerald-600">{stats.approved_count}</div>
+          <div className="mt-2 text-3xl font-bold text-success">{stats.approved_count}</div>
         </div>
         <div className="rounded-lg border bg-card p-4">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">

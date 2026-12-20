@@ -33,10 +33,10 @@ const SCORE_COLORS: Record<number, string> = {
   4: 'bg-orange-300 text-white',
   5: 'bg-yellow-400 text-white',
   6: 'bg-yellow-300 text-white',
-  7: 'bg-lime-400 text-white',
-  8: 'bg-green-400 text-white',
-  9: 'bg-green-500 text-white',
-  10: 'bg-emerald-500 text-white',
+  7: 'bg-primary text-white',
+  8: 'bg-primary text-white',
+  9: 'bg-primary text-white',
+  10: 'bg-primary text-white',
 }
 
 export function NPSSurveyModal({ open, onOpenChange, userId }: NPSSurveyModalProps) {
@@ -115,8 +115,8 @@ export function NPSSurveyModal({ open, onOpenChange, userId }: NPSSurveyModalPro
             key="success"
             className="flex flex-col items-center px-8 py-12 text-center animate-in fade-in slide-in-from-bottom-2 duration-300"
           >
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10">
-              <Star className="h-8 w-8 text-emerald-500" fill="currentColor" />
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
+              <Star className="h-8 w-8 text-success" fill="currentColor" />
             </div>
             <h3 className="mt-4 text-lg font-semibold text-foreground">Thank you!</h3>
             <p className="mt-2 text-sm text-muted-foreground">

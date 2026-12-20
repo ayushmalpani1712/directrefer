@@ -214,10 +214,10 @@ export function SkillsAssessment({
           <CardContent className="p-6 text-center space-y-4">
             <div className={cn(
               'mx-auto flex h-16 w-16 items-center justify-center rounded-full',
-              passed ? 'bg-emerald-500/10' : 'bg-amber-500/10',
+              passed ? 'bg-success/10' : 'bg-amber-500/10',
             )}>
               {passed ? (
-                <CheckCircle2 className="h-8 w-8 text-emerald-500" />
+                <CheckCircle2 className="h-8 w-8 text-success" />
               ) : (
                 <AlertCircle className="h-8 w-8 text-amber-500" />
               )}
@@ -226,7 +226,7 @@ export function SkillsAssessment({
               {passed ? 'Assessment Passed!' : 'Assessment Completed'}
             </h2>
             <div className="flex items-center justify-center gap-2">
-              <Trophy className={cn('h-5 w-5', passed ? 'text-emerald-500' : 'text-amber-500')} />
+              <Trophy className={cn('h-5 w-5', passed ? 'text-success' : 'text-amber-500')} />
               <span className="text-3xl font-bold">{results.score}%</span>
             </div>
             <p className="text-sm text-muted-foreground">
@@ -328,7 +328,7 @@ export function SkillsAssessment({
                             'w-full text-left rounded-lg border p-3 text-sm transition-all duration-150',
                             !showFeedback && isSelected && 'border-primary bg-primary/5 ring-1 ring-primary/20',
                             !showFeedback && !isSelected && 'hover:border-border/80 hover:bg-muted/50',
-                            showCorrect && 'border-emerald-500 bg-emerald-500/5 ring-1 ring-emerald-500/20',
+                            showCorrect && 'border-success bg-success/5 ring-1 ring-success/20',
                             showWrong && 'border-rose-500 bg-rose-500/5 ring-1 ring-rose-500/20',
                             showFeedback && !showCorrect && !showWrong && 'opacity-50',
                           )}
@@ -337,7 +337,7 @@ export function SkillsAssessment({
                             <div className={cn(
                               'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium',
                               isSelected && !showFeedback && 'border-primary bg-primary text-primary-foreground',
-                              showCorrect && 'border-emerald-500 bg-emerald-500 text-white',
+                              showCorrect && 'border-success bg-primary text-white',
                               showWrong && 'border-rose-500 bg-rose-500 text-white',
                               !isSelected && !showCorrect && 'border-muted-foreground/25 text-muted-foreground',
                             )}>
@@ -370,13 +370,13 @@ export function SkillsAssessment({
                   className={cn(
                     'rounded-lg border p-4 text-sm',
                     answers[answers.length - 1]?.isCorrect
-                      ? 'border-emerald-500/25 bg-emerald-500/5'
+                      ? 'border-success/25 bg-success/5'
                       : 'border-rose-500/25 bg-rose-500/5',
                   )}
                 >
                   <div className="flex items-center gap-2 font-medium mb-2">
                     {answers[answers.length - 1]?.isCorrect ? (
-                      <><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Correct!</>
+                      <><CheckCircle2 className="h-4 w-4 text-success" /> Correct!</>
                     ) : (
                       <><XCircle className="h-4 w-4 text-rose-500" /> Incorrect</>
                     )}

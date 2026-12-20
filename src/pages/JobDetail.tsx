@@ -281,7 +281,7 @@ export default function JobDetailPage() {
               </div>
               <div className="flex items-center gap-2">
                 {job.status === 'active' ? (
-                  <Badge variant="outline" className="border-emerald-500/25 bg-emerald-500/10 text-emerald-500 text-xs">Active</Badge>
+                  <Badge variant="outline" className="border-success/25 bg-success/10 text-success text-xs">Active</Badge>
                 ) : (
                   <Badge variant="outline" className="text-xs capitalize text-muted-foreground">{job.status.replace(/_/g, ' ')}</Badge>
                 )}
@@ -457,22 +457,22 @@ export default function JobDetailPage() {
                   <Separator />
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Match score</span>
-                    <span className={`font-bold ${skillGap.gap_score >= 70 ? 'text-emerald-500' : skillGap.gap_score >= 40 ? 'text-amber-500' : 'text-rose-500'}`}>
+                    <span className={`font-bold ${skillGap.gap_score >= 70 ? 'text-success' : skillGap.gap_score >= 40 ? 'text-amber-500' : 'text-rose-500'}`}>
                       {skillGap.gap_score}%
                     </span>
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${skillGap.gap_score >= 70 ? 'bg-emerald-500' : skillGap.gap_score >= 40 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                      className={`h-full rounded-full transition-all duration-500 ${skillGap.gap_score >= 70 ? 'bg-primary' : skillGap.gap_score >= 40 ? 'bg-amber-500' : 'bg-rose-500'}`}
                       style={{ width: `${skillGap.gap_score}%` }}
                     />
                   </div>
                   {skillGap.matching.length > 0 && (
                     <div>
-                      <div className="text-xs font-medium text-emerald-600 mb-1.5">Matching skills</div>
+                      <div className="text-xs font-medium text-success mb-1.5">Matching skills</div>
                       <div className="flex flex-wrap gap-1">
                         {skillGap.matching.map((s) => (
-                          <span key={s} className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600">{s}</span>
+                          <span key={s} className="rounded-md bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">{s}</span>
                         ))}
                       </div>
                     </div>

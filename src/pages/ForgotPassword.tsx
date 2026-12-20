@@ -55,8 +55,8 @@ export default function ForgotPassword() {
           className="w-full max-w-md rounded-2xl border border-border bg-card p-10 shadow-lg"
         >
           <div className="mb-6 flex justify-center"><Logo /></div>
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10">
-            <Mail className="h-8 w-8 text-emerald-500" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
+            <Mail className="h-8 w-8 text-success" />
           </div>
           <h1 className="mt-6 text-center text-2xl font-bold text-foreground">Check your email</h1>
           <p className="mt-2 text-center text-sm text-muted-foreground">

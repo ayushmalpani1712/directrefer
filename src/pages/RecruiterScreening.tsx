@@ -244,7 +244,7 @@ export default function RecruiterScreening() {
             <Button
               variant="secondary"
               size="sm"
-              className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400"
+              className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success"
               onClick={() => { setBulkAction('pass'); setBulkDialogOpen(true) }}
             >
               <CheckCircle2 className="h-3.5 w-3.5" /> Pass
@@ -314,7 +314,7 @@ export default function RecruiterScreening() {
                             <h3 className="text-sm font-semibold truncate">{attempt.candidate_name}</h3>
                             <Badge variant="outline" className={cn(
                               'text-xs capitalize',
-                              attempt.passed && 'border-emerald-500/25 bg-emerald-500/10 text-emerald-500',
+                              attempt.passed && 'border-success/25 bg-success/10 text-success',
                               !attempt.passed && attempt.reviewed_at && 'border-rose-500/25 bg-rose-500/10 text-rose-500',
                               !attempt.reviewed_at && 'border-amber-500/25 bg-amber-500/10 text-amber-500',
                             )}>
@@ -344,7 +344,7 @@ export default function RecruiterScreening() {
                             <Button
                               variant="secondary"
                               size="sm"
-                              className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400"
+                              className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success"
                               loading={reviewing.busyKey === `${attempt.id}:pass`}
                               disabled={reviewing.busy}
                               onClick={() => reviewing.run(() => reviewAttempt(attempt.id, true), `${attempt.id}:pass`)}

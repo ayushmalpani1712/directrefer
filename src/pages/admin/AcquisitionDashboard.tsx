@@ -32,7 +32,7 @@ interface DiagnosticRule {
 }
 
 function DiagnosticBadge({ status }: { status: DiagnosticRule['status'] }) {
-  if (status === 'healthy') return <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/25"><CheckCircle2 className="mr-1 h-3 w-3" /> Healthy</Badge>
+  if (status === 'healthy') return <Badge className="bg-success/10 text-success border-success/25"><CheckCircle2 className="mr-1 h-3 w-3" /> Healthy</Badge>
   if (status === 'warning') return <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/25"><AlertTriangle className="mr-1 h-3 w-3" /> Warning</Badge>
   return <Badge className="bg-rose-500/10 text-rose-600 border-rose-500/25"><XCircle className="mr-1 h-3 w-3" /> Critical</Badge>
 }
@@ -210,8 +210,8 @@ export default function AcquisitionDashboard() {
           <Link to="/admin/users">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10">
-                  <Target className="h-5 w-5 text-emerald-500" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success/10">
+                  <Target className="h-5 w-5 text-success" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">{metrics.activatedCandidates}</div>
@@ -256,7 +256,7 @@ export default function AcquisitionDashboard() {
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
                 <div>
-                  <div className="text-2xl font-bold text-emerald-600">{metrics.acceptedRequests}</div>
+                  <div className="text-2xl font-bold text-success">{metrics.acceptedRequests}</div>
                   <div className="text-xs text-muted-foreground">Accepted Requests</div>
                 </div>
               </CardContent>
@@ -371,7 +371,7 @@ export default function AcquisitionDashboard() {
             <div className="space-y-2">
               {[
                 { label: 'Registered', value: metrics.totalUsers, color: 'bg-blue-500' },
-                { label: 'Activated (sent request)', value: metrics.activatedCandidates, color: 'bg-emerald-500' },
+                { label: 'Activated (sent request)', value: metrics.activatedCandidates, color: 'bg-primary' },
                 { label: 'Requests accepted', value: metrics.acceptedRequests, color: 'bg-violet-500' },
                 { label: 'Completed', value: metrics.completedReferrals, color: 'bg-primary' },
               ].map((step, _i, arr) => {
@@ -414,14 +414,14 @@ export default function AcquisitionDashboard() {
                     </div>
                     <div className="mt-1 flex h-2 overflow-hidden rounded-full bg-muted">
                       <div className="bg-amber-500" style={{ width: `${demandPct}%` }} />
-                      <div className="bg-emerald-500" style={{ width: `${supplyPct}%` }} />
+                      <div className="bg-primary" style={{ width: `${supplyPct}%` }} />
                     </div>
                   </div>
                 )
               })}
               <div className="flex items-center gap-4 text-xs text-muted-foreground pt-1">
                 <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-amber-500" /> Demand</span>
-                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Supply</span>
+                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-primary" /> Supply</span>
               </div>
             </div>
           </CardContent>

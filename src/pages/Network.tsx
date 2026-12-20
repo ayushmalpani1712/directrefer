@@ -22,7 +22,7 @@ import { dateGroup } from '@/lib/notificationGroups'
 
 
 const ICONS: Record<string, { icon: typeof Bell; cls: string }> = {
-  accepted: { icon: CheckCheck, cls: 'bg-emerald-500/10 text-emerald-500' },
+  accepted: { icon: CheckCheck, cls: 'bg-success/10 text-success' },
   rejected: { icon: Mail, cls: 'bg-rose-500/10 text-rose-500' },
   declined: { icon: Mail, cls: 'bg-rose-500/10 text-rose-500' },
   message: { icon: MessageSquare, cls: 'bg-sky-500/10 text-sky-500' },
@@ -219,7 +219,7 @@ export function BookmarksPage() {
 
 const ACT_ICON: Record<string, { icon: typeof Bell; cls: string }> = {
   referral: { icon: Send, cls: 'bg-primary/10 text-primary' },
-  profile: { icon: User, cls: 'bg-emerald-500/10 text-emerald-500' },
+  profile: { icon: User, cls: 'bg-success/10 text-success' },
   bookmark: { icon: BookmarkCheck, cls: 'bg-amber-500/10 text-amber-500' },
   message: { icon: MessageSquare, cls: 'bg-sky-500/10 text-sky-500' },
 }

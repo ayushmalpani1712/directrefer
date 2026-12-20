@@ -51,7 +51,7 @@ export function DataCard({
                 className={cn(
                   "flex items-center gap-1 text-xs font-medium",
                   trend.direction === "up"
-                    ? "text-emerald-500"
+                    ? "text-success"
                     : "text-red-500"
                 )}
               >

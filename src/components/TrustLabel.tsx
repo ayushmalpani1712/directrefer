@@ -32,7 +32,7 @@ export const BADGE_CONFIG: Record<BadgeLevel, { label: string; className: string
   },
   proven: {
     label: 'Proven',
-    className: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+    className: 'border-success/25 bg-success/10 text-success dark:text-success',
     hint: 'Referrals confirmed by the other party.',
   },
   'profile-reviewed': {
@@ -42,7 +42,7 @@ export const BADGE_CONFIG: Record<BadgeLevel, { label: string; className: string
   },
   'verified-employer': {
     label: 'Work email verified',
-    className: 'border-emerald-600/30 bg-emerald-600/15 text-emerald-700 dark:text-emerald-400',
+    className: 'border-success/30 bg-success/15 text-success dark:text-success',
     hint: 'They entered a code sent to their company email address. Checked again every 6 months.',
   },
 }
@@ -199,7 +199,7 @@ export function VouchButton({ professionalId, className }: VouchButtonProps) {
   if (eligible === null) return null
   if (done) {
     return (
-      <span className={cn('inline-flex h-9 items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 text-xs font-medium text-emerald-600', className)}>
+      <span className={cn('inline-flex h-9 items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-3 text-xs font-medium text-success', className)}>
         <HandHeart className="h-3.5 w-3.5" /> Vouched
       </span>
     )

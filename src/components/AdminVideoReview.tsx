@@ -197,7 +197,7 @@ export function AdminVideoReview({
           </div>
 
           <div className="flex justify-end gap-2 pt-2 border-t border-border">
-            <Button variant="secondary" className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400" disabled={saving} onClick={() => saveReview(true)}>
+            <Button variant="secondary" className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success" disabled={saving} onClick={() => saveReview(true)}>
               {processingAction === 'pass' ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
               Approve
             </Button>

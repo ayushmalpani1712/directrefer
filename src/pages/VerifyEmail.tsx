@@ -122,7 +122,7 @@ export default function VerifyEmail() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-primary">
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="rounded-2xl bg-white p-10 text-center shadow-2xl">
-          <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
+          <CheckCircle2 className="mx-auto h-12 w-12 text-success" />
           <h2 className="mt-6 text-xl font-bold">Email Verified!</h2>
           <p className="mt-2 text-sm text-muted-foreground">Redirecting to your dashboard…</p>
         </motion.div>

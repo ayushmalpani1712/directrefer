@@ -64,7 +64,7 @@ export function TrustScoreHistory({ userId }: Props) {
   const trend = prevScore === null ? 'stable' : current.score > prevScore ? 'up' : current.score < prevScore ? 'down' : 'stable'
 
   const trendIcon = {
-    up: <TrendingUp className="h-4 w-4 text-emerald-500" />,
+    up: <TrendingUp className="h-4 w-4 text-success" />,
     down: <TrendingDown className="h-4 w-4 text-red-500" />,
     stable: <Minus className="h-4 w-4 text-muted-foreground" />,
   }[trend]

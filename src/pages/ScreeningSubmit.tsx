@@ -216,7 +216,7 @@ export default function ScreeningSubmit() {
   if (existingAttempt) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 py-20">
-        <CheckCircle2 className="h-12 w-12 text-emerald-500" />
+        <CheckCircle2 className="h-12 w-12 text-success" />
         <h2 className="text-lg font-semibold">Already Screened</h2>
         <p className="text-sm text-muted-foreground text-center max-w-sm">
           You have already passed the screening for this position. You can proceed to request a referral.
@@ -399,11 +399,11 @@ export default function ScreeningSubmit() {
                     <span className="text-xs font-mono text-muted-foreground">#{attempt.attempt_number}</span>
                     <span className={cn(
                       'text-xs font-medium',
-                      attempt.passed ? 'text-emerald-500' : 'text-muted-foreground',
+                      attempt.passed ? 'text-success' : 'text-muted-foreground',
                     )}>
                       {attempt.score !== null ? `${attempt.score}%` : attempt.reviewed ? 'Not passed' : 'Awaiting review'}
                     </span>
-                    {attempt.passed && <CheckCircle2 className="h-3 w-3 text-emerald-500" />}
+                    {attempt.passed && <CheckCircle2 className="h-3 w-3 text-success" />}
                   </div>
                 ))}
               </div>
@@ -454,7 +454,7 @@ export default function ScreeningSubmit() {
                 <CardContent className="p-5 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     {allAnswered ? (
-                      <><CheckCircle2 className="h-4 w-4 text-emerald-500" /> All questions answered</>
+                      <><CheckCircle2 className="h-4 w-4 text-success" /> All questions answered</>
                     ) : (
                       <><AlertCircle className="h-4 w-4 text-amber-500" /> {answers.filter(a => !a.answer.trim()).length} questions remaining</>
                     )}
@@ -529,19 +529,19 @@ export default function ScreeningSubmit() {
               <h3 className="text-sm font-semibold">Review & Submit</h3>
               <div className="space-y-2 text-xs text-muted-foreground">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-success" />
                   <span>{criteria.length} questionnaire answers</span>
                 </div>
                 <div className="flex items-center gap-2">
                   {skillsResults ? (
-                    <><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /><span>Skills assessment completed</span></>
+                    <><CheckCircle2 className="h-3.5 w-3.5 text-success" /><span>Skills assessment completed</span></>
                   ) : (
                     <><AlertCircle className="h-3.5 w-3.5 text-amber-500" /><span>Skills assessment skipped</span></>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
                   {videoUrl ? (
-                    <><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /><span>Video recorded ({videoDuration ?? 0}s)</span></>
+                    <><CheckCircle2 className="h-3.5 w-3.5 text-success" /><span>Video recorded ({videoDuration ?? 0}s)</span></>
                   ) : (
                     <><AlertCircle className="h-3.5 w-3.5 text-amber-500" /><span>{isFeatureEnabled('videoScreening') ? 'Video interview skipped' : 'Video interview not required'}</span></>
                   )}

@@ -277,7 +277,7 @@ export default function RequestReferral() {
           <ArrowLeft className="mr-1.5 h-4 w-4" /> {step > 1 && step < 7 ? 'Previous step' : 'Back'}
         </Button>
         {savedAt && step < 7 && (
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Save className="h-3.5 w-3.5 text-emerald-500" /> Draft saved<span className="hidden sm:inline"> {savedAt}</span></span>
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Save className="h-3.5 w-3.5 text-success" /> Draft saved<span className="hidden sm:inline"> {savedAt}</span></span>
         )}
       </div>
 
@@ -365,10 +365,10 @@ export default function RequestReferral() {
                         <div className="flex items-center gap-1.5 text-sm font-semibold">{p.name} {p.verified && <ShieldCheck className="h-3.5 w-3.5 text-sky-500" aria-label="Work email verified" />}</div>
                         <TrustLabel professionalId={p.id} linkedin={p.linkedinUrl} className="mb-1" />
                         <div className="truncate text-xs text-muted-foreground">{p.designation} · {p.company}</div>
-                        <div className="mt-0.5 text-xs text-muted-foreground sm:hidden"><span className="font-semibold text-emerald-500">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</span> · {slotsLeft(p)} slots left</div>
+                        <div className="mt-0.5 text-xs text-muted-foreground sm:hidden"><span className="font-semibold text-success">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</span> · {slotsLeft(p)} slots left</div>
                       </div>
                       <div className="hidden text-right text-xs text-muted-foreground sm:block">
-                        <div className="font-semibold text-emerald-500">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</div>
+                        <div className="font-semibold text-success">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</div>
                         <div>{slotsLeft(p)} slots left</div>
                       </div>
                       {draft.professionalId === p.id && <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />}
@@ -470,13 +470,13 @@ export default function RequestReferral() {
                   </button>
                 ) : (
                   <div className="mt-4 space-y-3">
-                    <div className="flex items-center gap-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500"><FileText className="h-5 w-5" /></div>
+                    <div className="flex items-center gap-3.5 rounded-xl border border-success/30 bg-success/5 p-4">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success/10 text-success"><FileText className="h-5 w-5" /></div>
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-semibold">{draft.resumeName}</div>
                         <div className="text-xs text-muted-foreground">Uploaded</div>
                       </div>
-                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />
                     </div>
                     <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>Replace file</Button>
                   </div>
@@ -566,7 +566,7 @@ export default function RequestReferral() {
                 <div className="mt-4 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="msg">Message</Label>
-                    <span className={cn('text-xs', draft.message.length >= 40 ? 'text-emerald-500' : 'text-muted-foreground')}>{draft.message.length} / 40+ chars</span>
+                    <span className={cn('text-xs', draft.message.length >= 40 ? 'text-success' : 'text-muted-foreground')}>{draft.message.length} / 40+ chars</span>
                   </div>
                   <Textarea
                     id="msg"
@@ -665,12 +665,12 @@ export default function RequestReferral() {
            {step === 7 && pro && (
              <Card className="overflow-hidden">
                <CardContent className="relative flex flex-col items-center px-6 py-14 text-center">
-                 <div className="absolute inset-0 bg-gradient-to-b from-emerald-500/10 to-transparent" />
+                 <div className="absolute inset-0 bg-gradient-to-b from-success/10 to-transparent" />
                  <motion.div
                    initial={{ scale: 0 }}
                    animate={{ scale: 1 }}
                    transition={{ type: 'spring', stiffness: 220, damping: 14, delay: 0.1 }}
-                   className="relative flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500 text-white"
+                   className="relative flex h-20 w-20 items-center justify-center rounded-full bg-primary text-white"
                  >
                    <Check className="h-10 w-10" strokeWidth={3} />
                  </motion.div>

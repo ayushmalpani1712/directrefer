@@ -16,7 +16,7 @@ export function CertificationList({ items }: { items: string[] }) {
             <span
               className={cn(
                 'rounded-full px-2 py-0.5 text-[11px] font-medium',
-                c.status === 'In progress' ? 'bg-amber-500/10 text-amber-600' : 'bg-emerald-500/10 text-emerald-600',
+                c.status === 'In progress' ? 'bg-amber-500/10 text-amber-600' : 'bg-success/10 text-success',
               )}
             >
               {c.status}

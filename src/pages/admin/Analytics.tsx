@@ -11,7 +11,7 @@ const fadeUp = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 } }
 
 const ROLE_COLORS: Record<string, string> = {
   student: 'bg-blue-500',
-  professional: 'bg-emerald-500',
+  professional: 'bg-primary',
   recruiter: 'bg-purple-500',
   admin: 'bg-amber-500',
   unknown: 'bg-gray-400',
@@ -19,7 +19,7 @@ const ROLE_COLORS: Record<string, string> = {
 
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-amber-500/10 text-amber-600 border-amber-500/25',
-  accepted: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/25',
+  accepted: 'bg-success/10 text-success border-success/25',
   rejected: 'bg-rose-500/10 text-rose-600 border-rose-500/25',
   expired: 'bg-gray-500/10 text-gray-600 border-gray-500/25',
 }
@@ -83,8 +83,8 @@ export default function AdminAnalytics() {
           <Link to="/admin/referrals">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10">
-                  <Target className="h-5 w-5 text-emerald-500" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success/10">
+                  <Target className="h-5 w-5 text-success" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">{analytics.totalReferrals}</div>

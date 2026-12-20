@@ -61,7 +61,7 @@ export function IsThisYouCard() {
             </p>
             {companyGuess && (
               <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
-                <BadgeCheck className="h-3.5 w-3.5 text-emerald-500" />
+                <BadgeCheck className="h-3.5 w-3.5 text-success" />
                 <span className="font-medium">{companyGuess}</span>
                 <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600">
                   Self-declared

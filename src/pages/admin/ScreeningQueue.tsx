@@ -318,7 +318,7 @@ export default function ScreeningQueue() {
       {selectedIds.size > 0 && (
         <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2">
           <span className="text-xs text-muted-foreground">{selectedIds.size} selected</span>
-          <Button variant="secondary" size="sm" className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400" onClick={() => { setBulkAction('pass'); setBulkDialogOpen(true) }}>
+          <Button variant="secondary" size="sm" className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success" onClick={() => { setBulkAction('pass'); setBulkDialogOpen(true) }}>
             <CheckCircle2 className="h-3.5 w-3.5" /> Pass
           </Button>
           <Button variant="secondary" size="sm" className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400" onClick={() => { setBulkAction('fail'); setBulkDialogOpen(true) }}>
@@ -365,7 +365,7 @@ export default function ScreeningQueue() {
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
                               <h3 className="text-sm font-semibold truncate">{attempt.candidate_name}</h3>
-                              <Badge variant="outline" className={cn('text-xs capitalize', attempt.passed && attempt.reviewed_at && 'border-emerald-500/25 bg-emerald-500/10 text-emerald-500', attempt.passed === false && attempt.reviewed_at && 'border-rose-500/25 bg-rose-500/10 text-rose-500', !attempt.reviewed_at && 'border-amber-500/25 bg-amber-500/10 text-amber-500')}>
+                              <Badge variant="outline" className={cn('text-xs capitalize', attempt.passed && attempt.reviewed_at && 'border-success/25 bg-success/10 text-success', attempt.passed === false && attempt.reviewed_at && 'border-rose-500/25 bg-rose-500/10 text-rose-500', !attempt.reviewed_at && 'border-amber-500/25 bg-amber-500/10 text-amber-500')}>
                                 {attempt.status}
                               </Badge>
                             </div>
@@ -394,7 +394,7 @@ export default function ScreeningQueue() {
                           )}
                           {!attempt.reviewed_at && (
                             <>
-                              <Button variant="secondary" size="sm" className="gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400" disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, true)}>
+                              <Button variant="secondary" size="sm" className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success" disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, true)}>
                                 {processingId === attempt.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />} Pass
                               </Button>
                               <Button variant="secondary" size="sm" className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400" disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, false)}>

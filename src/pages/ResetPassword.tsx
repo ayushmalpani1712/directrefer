@@ -19,7 +19,7 @@ function getPasswordStrength(pw: string): { score: number; label: string; color:
   if (score <= 1) return { score, label: 'Weak', color: 'bg-rose-500' }
   if (score <= 2) return { score, label: 'Fair', color: 'bg-amber-500' }
   if (score <= 3) return { score, label: 'Good', color: 'bg-blue-500' }
-  return { score, label: 'Strong', color: 'bg-emerald-500' }
+  return { score, label: 'Strong', color: 'bg-primary' }
 }
 
 export default function ResetPassword() {
@@ -141,8 +141,8 @@ export default function ResetPassword() {
       <div className="flex min-h-screen items-center justify-center bg-background p-4">
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md rounded-2xl border border-border bg-card p-10 text-center shadow-lg">
           <div className="mb-6 flex justify-center"><Logo /></div>
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10">
-            <CheckCircle2 className="h-8 w-8 text-emerald-500" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
+            <CheckCircle2 className="h-8 w-8 text-success" />
           </div>
           <h2 className="mt-6 text-xl font-bold text-foreground">Password updated!</h2>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -236,7 +236,7 @@ export default function ResetPassword() {
               {confirmPassword.length > 0 && (
                 <div className="absolute right-3 top-1/2 -translate-y-1/2">
                   {passwordsMatch ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                    <CheckCircle2 className="h-4 w-4 text-success" />
                   ) : (
                     <AlertCircle className="h-4 w-4 text-rose-500" />
                   )}

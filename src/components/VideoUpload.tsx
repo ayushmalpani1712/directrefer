@@ -232,7 +232,7 @@ export function VideoUpload({
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center gap-3 mb-4">
-              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+              <CheckCircle2 className="h-5 w-5 text-success" />
               <div>
                 <h3 className="text-sm font-semibold">Video Uploaded</h3>
                 <p className="text-xs text-muted-foreground">{uploaded.name} — {formatTime(uploaded.duration)}</p>

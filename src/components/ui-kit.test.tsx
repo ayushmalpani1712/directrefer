@@ -35,9 +35,9 @@ describe('GAvatar', () => {
   })
 
   it('applies the background color', () => {
-    render(<GAvatar name="Jane Smith" color="#34D399" />)
+    render(<GAvatar name="Jane Smith" color="#4258B8" />)
     const el = screen.getByText('JS')
-    expect(el.closest('div')).toHaveStyle({ backgroundColor: '#34D399' })
+    expect(el.closest('div')).toHaveStyle({ backgroundColor: '#4258B8' })
   })
 
   it('applies ring class when ring prop is true', () => {

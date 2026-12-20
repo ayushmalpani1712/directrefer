@@ -9,7 +9,7 @@ export const dsButtonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-primary-strong text-white hover:bg-primary',
+        primary: 'bg-primary text-white hover:bg-primary/90',
         secondary: 'border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] text-foreground hover:bg-[hsl(var(--surface-hover))]',
         ghost: 'text-muted-foreground hover:bg-[hsl(var(--surface-hover))] hover:text-foreground',
         danger: 'border border-error/30 bg-error/10 text-error hover:bg-error/15',

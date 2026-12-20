@@ -57,7 +57,7 @@ export function MigrationReadiness() {
             return (
               <div key={table} className="flex items-center gap-3">
                 {ready ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
                 ) : (
                   <XCircle className="h-4 w-4 shrink-0 text-muted-foreground" />
                 )}
@@ -66,7 +66,7 @@ export function MigrationReadiness() {
                 </span>
                 <span className={cn(
                   'text-xs font-medium',
-                  ready ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'
+                  ready ? 'text-success dark:text-success' : 'text-muted-foreground'
                 )}>
                   {ready ? 'Ready' : state === 'missing' ? 'Missing' : 'Unverified'}
                 </span>

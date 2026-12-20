@@ -31,7 +31,7 @@ const STAGE_COLORS: Record<string, string> = {
   Applied: 'border-t-slate-400',
   Screened: 'border-t-sky-500',
   Review: 'border-t-[var(--logo)]',
-  Offer: 'border-t-emerald-500',
+  Offer: 'border-t-success',
 }
 
 const STAGES = ['Applied', 'Screened', 'Review', 'Offer'] as const
@@ -586,7 +586,7 @@ function RecruiterJobsManager() {
                       <div className="flex flex-wrap items-center gap-2">
 <Link to={`/jobs/${j.id}`} className="font-semibold hover:text-primary transition-colors">{j.title}</Link>
                         <Badge variant="outline" className={cn(
-                          j.stage === 'Active' && 'border-emerald-500/25 bg-emerald-500/10 text-emerald-500',
+                          j.stage === 'Active' && 'border-success/25 bg-success/10 text-success',
                           j.stage === 'Paused' && 'border-amber-500/25 bg-amber-500/10 text-amber-500',
                           j.stage === 'Draft' && 'text-muted-foreground',
                         )}>{j.stage}</Badge>
@@ -619,7 +619,7 @@ function RecruiterJobsManager() {
                             </IconButton>
                             {j.stage === 'Draft' && (
                               <IconButton label="Publish job" variant="ghost" size="icon" disabled={jobAction.busy} onClick={() => jobAction.run(() => handlePauseResume(j.id), j.id)}>
-                                <Play className="h-4 w-4 text-emerald-500" />
+                                <Play className="h-4 w-4 text-success" />
                               </IconButton>
                             )}
                             {j.stage === 'Active' && (
@@ -629,7 +629,7 @@ function RecruiterJobsManager() {
                             )}
                             {(j.stage === 'Paused' || j.stage === 'Closed') && (
                               <IconButton label={`${j.stage === 'Closed' ? 'Reopen' : 'Resume'} job ${j.title}`} variant="ghost" size="icon" disabled={jobAction.busy} onClick={() => jobAction.run(() => handlePauseResume(j.id), j.id)}>
-                                <Play className="h-4 w-4 text-emerald-500" />
+                                <Play className="h-4 w-4 text-success" />
                               </IconButton>
                             )}
                             {j.stage !== 'Closed' && (
