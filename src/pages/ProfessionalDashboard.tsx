@@ -2,7 +2,7 @@ import { ListingNotice } from '@/components/profile/ListingNotice'
 import { useBusy } from '@/hooks/useBusy'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Copy, Inbox, MessageSquare, Search, Share2 } from 'lucide-react'
+import { ArrowRight, Copy, Github, Inbox, Linkedin, MessageSquare, Search, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, EmptyState, SectionHeading, SkeletonRows, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
@@ -19,6 +19,7 @@ import { getMessagesPath, type ReferralRequest } from '@/data/constants'
 import { HIDDEN } from '@/config/features'
 import { generateInviteCode, fetchUserInviteStats, getInviteUrl } from '@/lib/invites'
 import { onboardingFor } from '@/lib/onboarding'
+import { profileLink } from '@/lib/safeHref'
 
 const PENDING = new Set(['requested', 'under_review'])
 const ACCEPTED = new Set(['accepted', 'referral_submitted', 'application_submitted', 'closed'])
@@ -128,6 +129,15 @@ export default function ProfessionalDashboard() {
   }
 
   const name = firstName(me?.name || student.name)
+  const linkedin = me?.linkedinUrl ? profileLink(me.linkedinUrl, 'linkedin') : ''
+  const github = me?.githubUrl ? profileLink(me.githubUrl, 'github') : ''
+  const linkClass = 'focus-ring inline-flex h-9 items-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium transition-colors hover:border-primary/40 hover:text-primary'
+  const profileFacts = [
+    me?.location ? { label: 'Location', value: me.location } : null,
+    me && me.yearsExp > 0 ? { label: 'Experience', value: `${me.yearsExp} year${me.yearsExp === 1 ? '' : 's'}` } : null,
+    me?.industry ? { label: 'Department', value: me.industry } : null,
+    me ? { label: 'Referrals', value: me.openForReferrals ? 'Open to requests' : 'Paused' } : null,
+  ].filter((f): f is { label: string; value: string } => f !== null)
   const messagesPath = getMessagesPath(role)
   const setupNext = onboarding.loaded ? onboardingFor('professional', onboarding.data).next : undefined
   const statItems: { label: string; value: string | number; href?: string; hint?: string }[] = [
@@ -254,22 +264,50 @@ export default function ProfessionalDashboard() {
         </div>
 
         <div className="space-y-6">
-          <Surface as="section" aria-label="Capacity">
-            <Capacity used={me?.usedThisMonth ?? 0} max={me?.maxPerMonth ?? 5} />
-            {me?.company && (
-              <div className="mt-5 border-t border-[hsl(var(--surface-border))] pt-4">
-                <p className="text-xs text-muted-foreground">You refer for</p>
-                <p className="mt-0.5 text-sm font-semibold">{me.company}</p>
-                {me.openPositions.length > 0 && (
+          {me && (
+            <Surface as="section" aria-labelledby="profile-title">
+              <SectionHeading
+                title={<span id="profile-title">Your profile</span>}
+                action={<Link to="/professional/profile" className="focus-ring rounded text-sm text-primary hover:underline">Edit</Link>}
+              />
+              <div className="mt-4 flex items-center gap-3">
+                <GAvatar name={me.name || '?'} userId={me.id} className="size-12 text-sm" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">{me.name}</p>
+                  {(me.designation || me.company) && (
+                    <p className="truncate text-[13px] text-muted-foreground">{[me.designation, me.company].filter(Boolean).join(' at ')}</p>
+                  )}
+                </div>
+              </div>
+              <dl className="mt-4 space-y-2.5 text-sm">
+                {profileFacts.map((f) => (
+                  <div key={f.label} className="flex items-baseline justify-between gap-4">
+                    <dt className="shrink-0 text-muted-foreground">{f.label}</dt>
+                    <dd className="min-w-0 truncate text-right font-medium">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {me.openPositions.length > 0 && (
+                <div className="mt-4 border-t border-[hsl(var(--surface-border))] pt-4">
+                  <p className="text-xs text-muted-foreground">Roles you refer for</p>
                   <ul className="mt-2 flex flex-wrap gap-1.5">
                     {me.openPositions.slice(0, 6).map((p) => (
                       <li key={p} className="inline-flex h-6 max-w-full items-center truncate rounded-full border border-[hsl(var(--surface-border))] px-2.5 text-xs text-muted-foreground">{p}</li>
                     ))}
                   </ul>
-                )}
-                <Link to="/professional/profile" className="focus-ring mt-2 inline-flex min-h-10 items-center rounded text-sm text-primary hover:underline">Edit</Link>
-              </div>
-            )}
+                </div>
+              )}
+              {(linkedin || github) && (
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-[hsl(var(--surface-border))] pt-4">
+                  {linkedin && <a href={linkedin} target="_blank" rel="noopener noreferrer" className={linkClass}><Linkedin className="size-3.5" aria-hidden /> LinkedIn</a>}
+                  {github && <a href={github} target="_blank" rel="noopener noreferrer" className={linkClass}><Github className="size-3.5" aria-hidden /> GitHub</a>}
+                </div>
+              )}
+            </Surface>
+          )}
+
+          <Surface as="section" aria-label="Capacity">
+            <Capacity used={me?.usedThisMonth ?? 0} max={me?.maxPerMonth ?? 5} />
           </Surface>
 
           {!HIDDEN.talentSearch && (

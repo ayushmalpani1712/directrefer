@@ -38,7 +38,7 @@ export const employeeReferralVsJobBoards: Guide = {
         { list: [
           'Context: a job board application is a document. A referral is a document plus a sentence from a person inside the company.',
           'Information: a job post tells you what the company chose to publish. An employee can tell you what the team really needs and how the interviews are run.',
-          'Feedback: job boards often send an automatic email or nothing. A referrer may at least be able to tell you whether the role is still open.',
+          'Feedback: job boards often send an automatic email or nothing. The professional who refers you may at least be able to tell you whether the role is still open.',
           'Effort: you can submit ten job board applications in an hour. One good referral request may take thirty minutes.',
           'Reach: a job board works at any company with an opening. A referral needs someone who works there and is willing to help.',
         ] },

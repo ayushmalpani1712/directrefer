@@ -16,7 +16,6 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
-import { ProgressiveChips } from '@/components/ProgressiveChips'
 import { Button, ExpandableText, IconButton } from '@/components/ds'
 import { EditField, MetaItem, OwnerColumns, ProfileBadge, ProfileEditor, ProfileHero, ProfilePage, ProfileSection, ProfileStats, SettingRow, editInputClass, yearsLabel } from '@/components/profile/ProfileShell'
 
@@ -280,7 +279,6 @@ export default function ProfessionalProfile() {
       {sharing && user?.id && (
         <ShareSheet open onOpenChange={setSharing} kind="profile" path={profileUrl('professional', user.id, p.slug)} title="Share your profile" label="Your profile" text={`Ask ${p.name} for a referral on DirectRefer`} />
       )}
-      <ProgressiveChips />
       <ListingNotice company={ME.company} designation={ME.designation} ready={ownProfileLoaded && !editingHeader} />
 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>

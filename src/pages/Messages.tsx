@@ -548,7 +548,7 @@ export default function Messages() {
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations…" aria-label="Search conversations" className="h-10 rounded-full bg-transparent pl-9 text-sm" />
           </div>
         </div>
-        <ScrollArea className="flex-1">
+        <ScrollArea className="[&>[data-radix-scroll-area-viewport]>div]:!block flex-1">
           {sorted.map((c) => (
             <button
               type="button"

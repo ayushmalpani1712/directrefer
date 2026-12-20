@@ -14,7 +14,7 @@ export const RECRUITER_VISIBLE = true
 
 export const ROLE_META: Record<Role, { label: string; singular: string }> = {
   student: { label: 'Job Seeker', singular: 'Student' },
-  professional: { label: 'Referrer', singular: 'Referrer' },
+  professional: { label: 'Professional', singular: 'Professional' },
   recruiter: { label: 'Recruiter', singular: 'Recruiter' },
   admin: { label: 'Admin', singular: 'Admin' },
 }
@@ -153,11 +153,11 @@ export interface ReputationBreakdown {
 
 export const BADGE_DEFINITIONS: { id: string; label: string; description: string; icon: string; condition: (p: Professional) => boolean }[] = [
   { id: 'quick_responder', label: 'Quick Responder', description: 'Responds within 24 hours consistently', icon: '⚡', condition: (p) => (p.responseRate ?? 0) >= 90 && p.avgReplyHours !== null && p.avgReplyHours <= 24 },
-  { id: 'trusted_referrer', label: 'Trusted Referrer', description: 'High acceptance rate with 10+ referrals', icon: '🛡️', condition: (p) => (p.successRate ?? 0) >= 70 && p.referralsCompleted >= 10 },
+  { id: 'trusted_referrer', label: 'Trusted Professional', description: 'High acceptance rate with 10+ referrals', icon: '🛡️', condition: (p) => (p.successRate ?? 0) >= 70 && p.referralsCompleted >= 10 },
   { id: 'verified_pro', label: 'Verified', description: 'Identity and employment verified', icon: '✓', condition: (p) => p.verified },
-  { id: 'top_referrer', label: 'Top Referrer', description: '25+ successful referrals', icon: '🏆', condition: (p) => p.referralsCompleted >= 25 },
+  { id: 'top_referrer', label: 'Top Professional', description: '25+ successful referrals', icon: '🏆', condition: (p) => p.referralsCompleted >= 25 },
   { id: 'consistent_performer', label: 'Consistent', description: 'High response rate, 30+ days active', icon: '📈', condition: (p) => (p.responseRate ?? 0) >= 80 && p.joinedDaysAgo >= 30 },
-  { id: 'company_champion', label: 'Champion', description: 'Active referrer at their company', icon: '🏢', condition: (p) => p.referralsCompleted >= 5 && p.openForReferrals },
+  { id: 'company_champion', label: 'Champion', description: 'Active professional at their company', icon: '🏢', condition: (p) => p.referralsCompleted >= 5 && p.openForReferrals },
   { id: 'open_book', label: 'Transparent', description: 'Complete profile with policy and bio', icon: '📖', condition: (p) => p.bio.length > 100 && p.referralPolicy.length > 20 && p.skills.length >= 3 },
   { id: 'fast_track', label: 'Fast Track', description: 'Average reply under 4 hours', icon: '🚀', condition: (p) => p.avgReplyHours !== null && p.avgReplyHours <= 4 },
 ]

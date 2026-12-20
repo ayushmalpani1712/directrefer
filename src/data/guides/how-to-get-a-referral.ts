@@ -30,7 +30,7 @@ export const howToGetAReferral: Guide = {
       blocks: [
         'Do not start by asking people if there are "any openings". That hands your research to a stranger. Open the careers page of the company, read the job posts, and choose one or two that you could defend in an interview.',
         'For each role, write down the job title, the link or job ID, the location, and the three requirements that appear most important. Then write one line of evidence next to each requirement. For example, if the post asks for experience with REST APIs, your line might be: "Built the order API for our college fest site, used by 600 students over three days."',
-        'If you cannot fill in two of the three lines, pick another role. You have just saved yourself and a referrer some time.',
+        'If you cannot fill in two of the three lines, pick another role. You have just saved yourself and a professional some time.',
       ],
     },
     {
@@ -94,7 +94,7 @@ export const howToGetAReferral: Guide = {
           'Asking several people at the same company for the same role without telling them. They may all submit you, which creates confusion.',
           'Offering money for a referral. It puts the employee at risk of breaking company policy.',
           'Exaggerating your experience. The person who referred you will hear about it.',
-          'Disappearing after the result. Tell your referrer what happened, even if it is a no.',
+          'Disappearing after the result. Tell the professional who referred you what happened, even if it is a no.',
         ] },
       ],
     },

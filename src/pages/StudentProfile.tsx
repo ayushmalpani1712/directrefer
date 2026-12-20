@@ -6,7 +6,6 @@ import { Link } from 'react-router'
 import { motion } from 'framer-motion'
 import { Briefcase, FileText, BadgeCheck, Award, Download, Pencil, Linkedin, Github, Globe, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
-import { ProgressiveChips } from '@/components/ProgressiveChips'
 import ResumePreview from '@/components/ResumePreview'
 import { openStoredFile } from '@/lib/fileUrl'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -361,7 +360,6 @@ export default function StudentProfile() {
   return (
     <ProfilePage>
       <input ref={resumeInputRef} type="file" accept=".pdf" className="hidden" onChange={handleResumeUpload} />
-      <ProgressiveChips />
 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         <ProfileHeader

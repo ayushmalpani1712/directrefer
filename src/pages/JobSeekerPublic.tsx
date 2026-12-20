@@ -1,3 +1,4 @@
+import { profileIntro } from '@/lib/profileIntro'
 import { applyHead } from '@/lib/applyHead'
 import { fetchSharedJobSeeker, landedShareCode, type SharedJobSeeker } from '@/lib/shareLinks'
 import { useBusy } from '@/hooks/useBusy'
@@ -173,6 +174,7 @@ export default function JobSeekerPublic() {
   const website = safeHref(seeker.links.website)
   const hasLinks = !!(linkedin || github || website)
   const years = yearsLabel(seeker.experienceYears)
+  const intro = profileIntro(seeker.headline, seeker.whyFit, validExp)
   const themed = bannerTheme ? getProfileTheme(bannerTheme).color : undefined
   const linkClass = 'focus-ring inline-flex h-9 items-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary'
 
@@ -198,7 +200,7 @@ export default function JobSeekerPublic() {
         <ProfileHero
           avatar={<GAvatar name={seeker.name} userId={seeker.id} color={themed} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
           title={seeker.name}
-          subtitle={seeker.headline ? <span className="min-w-0 break-words">{seeker.headline}</span> : undefined}
+          subtitle={intro.position ? <span className="min-w-0 break-words">{intro.position}</span> : undefined}
           meta={seeker.location ? <MetaItem icon={<MapPin aria-hidden />}>{seeker.location}</MetaItem> : undefined}
           badges={(seeker.openToWork || years || seeker.noticePeriod || seeker.workPreference) ? <>
             {seeker.openToWork && <ProfileBadge tone="success"><span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden /> Open to work</ProfileBadge>}
@@ -228,8 +230,8 @@ export default function JobSeekerPublic() {
       <ProfileColumns
         main={<>
           <ProfileSheet>
-            <ProfileSection title="About" empty={!seeker.whyFit}>
-              <ExpandableText text={seeker.whyFit ?? ''} />
+            <ProfileSection title="About" empty={!intro.about}>
+              <ExpandableText text={intro.about} />
             </ProfileSection>
 
             <ProfileSection title="Experience" empty={validExp.length === 0}>
@@ -247,17 +249,6 @@ export default function JobSeekerPublic() {
               />
             </ProfileSection>
 
-            <ProfileSection title="Projects" empty={seeker.projects.length === 0}>
-              <ul className="grid gap-x-8 gap-y-6 md:grid-cols-2">
-                {seeker.projects.map((p, i) => (
-                  <li key={i} className="min-w-0">
-                    <h3 className="break-words text-sm font-semibold text-foreground">{p.name}</h3>
-                    {p.desc && <ExpandableText text={tidyDescription(p.desc)} lines={3} threshold={220} className="mt-1 [&_p]:text-[13px] [&_p]:text-muted-foreground" />}
-                    <SkillChips skills={p.tags} max={4} label="Tags" className="mt-2.5" />
-                  </li>
-                ))}
-              </ul>
-            </ProfileSection>
           </ProfileSheet>
         </>}
         aside={<>
@@ -268,6 +259,18 @@ export default function JobSeekerPublic() {
 
             <ProfileSection title="Skills" empty={seeker.skills.length === 0}>
               <SkillChips skills={seeker.skills} max={12} expandable wrap />
+            </ProfileSection>
+
+            <ProfileSection title="Projects" empty={seeker.projects.length === 0}>
+              <ul className="space-y-5">
+                {seeker.projects.map((p, i) => (
+                  <li key={i} className="min-w-0">
+                    <h3 className="break-words text-sm font-semibold text-foreground">{p.name}</h3>
+                    {p.desc && <ExpandableText text={tidyDescription(p.desc)} lines={3} threshold={220} className="mt-1 [&_p]:text-[13px] [&_p]:text-muted-foreground" />}
+                    <SkillChips skills={p.tags} max={4} label="Tags" className="mt-2.5" />
+                  </li>
+                ))}
+              </ul>
             </ProfileSection>
 
             <ProfileSection title="Education" empty={seeker.education.length === 0}>
