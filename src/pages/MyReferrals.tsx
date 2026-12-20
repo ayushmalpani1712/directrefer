@@ -1,9 +1,11 @@
 import { useBusy } from '@/hooks/useBusy'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Ban, CheckCircle2, ChevronDown, Clock, Download, FileCheck, MessageSquare, Send, ShieldCheck, Users } from 'lucide-react'
+import { Ban, ChevronDown, Download, MessageSquare, Send, ShieldCheck, Users } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, EmptyState, PageHeader, SkeletonRows, StatGrid, StatTile, StatusBadge, Surface, SegmentedTabs } from '@/components/ds'
+import { Button, EmptyState, SkeletonRows, StatusBadge, SegmentedTabs } from '@/components/ds'
+import { StageTrack } from '@/components/dashboard/parts'
+import { ProfileStats } from '@/components/profile/ProfileShell'
 import { GAvatar } from '@/components/ui-kit'
 import { LinkedInShareButton } from '@/components/LinkedInShareButton'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -59,32 +61,34 @@ export default function MyReferrals() {
   const count = (s: (st: ReferralStatus) => boolean) => mine.filter((r) => s(r.status)).length
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        title="My referrals"
-        description="Every request, from sent to closed."
-        actions={
-          <>
-            <Button
-              variant="secondary"
-              onClick={() => { exportReferralsCSV(mine); toast.success('Downloaded as CSV') }}
-              disabled={mine.length === 0}
-            >
-              <Download className="size-4" aria-hidden /> Export
-            </Button>
-            <Button asChild>
-              <Link to="/job-seeker/professionals"><Send className="size-4" aria-hidden /> New request</Link>
-            </Button>
-          </>
-        }
-      />
+    <div className="mx-auto w-full max-w-[1200px] space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">My referrals</h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">Every request, from sent to closed.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => { exportReferralsCSV(mine); toast.success('Downloaded as CSV') }}
+            disabled={mine.length === 0}
+          >
+            <Download className="size-4" aria-hidden /> Export
+          </Button>
+          <Button asChild>
+            <Link to="/job-seeker/professionals"><Send className="size-4" aria-hidden /> New request</Link>
+          </Button>
+        </div>
+      </header>
 
-      <StatGrid>
-        <StatTile label="Sent" value={mine.length} icon={Send} />
-        <StatTile label="Waiting" value={count(TABS[1].match)} icon={Clock} />
-        <StatTile label="Accepted" value={count((s) => s === 'accepted')} icon={CheckCircle2} />
-        <StatTile label="Referred" value={count((s) => s === 'referral_submitted' || s === 'application_submitted' || s === 'closed')} icon={FileCheck} />
-      </StatGrid>
+      <ProfileStats
+        items={[
+          { label: 'Sent', value: mine.length },
+          { label: 'Waiting', value: count(TABS[1].match), hint: 'No reply yet' },
+          { label: 'Accepted', value: count((s) => s === 'accepted'), hint: 'Referral not sent yet' },
+          { label: 'Referred', value: count((s) => s === 'referral_submitted' || s === 'application_submitted' || s === 'closed') },
+        ]}
+      />
 
       <SegmentedTabs
         label="Filter referrals"
@@ -94,71 +98,76 @@ export default function MyReferrals() {
         onChange={setTab}
       />
 
-      {loading ? (
-        <Surface><SkeletonRows rows={5} /></Surface>
-      ) : filtered.length === 0 ? (
-        <Surface>
+      <section className="overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+        {loading ? (
+          <div className="p-5"><SkeletonRows rows={5} /></div>
+        ) : filtered.length === 0 ? (
           <EmptyState
             icon={Send}
             title={tab === 'all' ? 'No requests yet' : `Nothing in ${current.label.toLowerCase()}`}
             description={tab === 'all' ? 'Find a professional at a company you want to join and ask for a referral.' : 'Requests move here as they progress.'}
             action={tab === 'all' ? <Button asChild size="sm"><Link to="/job-seeker/professionals">Find professionals</Link></Button> : undefined}
           />
-        </Surface>
-      ) : (
-        <ul className="space-y-3">
-          {filtered.map((r) => {
-            const p = professionals.find((x) => x.id === r.professionalId)
-            const proName = p?.name || r.professionalName || 'Professional'
-            const company = p?.company ?? ''
-            const actions = allowedActions(r.status, 'requester')
-            const expanded = open === r.id
-            const relationship = r.relationshipType ? REFERRAL_RELATIONSHIPS.find((x) => x.value === r.relationshipType)?.label : undefined
-            const panelId = `ref-${r.id}`
-            return (
-              <li key={r.id}>
-                <Surface padding="none" className={cn('overflow-hidden transition-colors', expanded && 'border-primary/30')}>
+        ) : (
+          <ul className="divide-y divide-[hsl(var(--surface-border))]">
+            {filtered.map((r) => {
+              const p = professionals.find((x) => x.id === r.professionalId)
+              const proName = p?.name || r.professionalName || 'Professional'
+              const company = p?.company ?? ''
+              const actions = allowedActions(r.status, 'requester')
+              const expanded = open === r.id
+              const relationship = r.relationshipType ? REFERRAL_RELATIONSHIPS.find((x) => x.value === r.relationshipType)?.label : undefined
+              const panelId = `ref-${r.id}`
+              return (
+                <li key={r.id} className={cn(expanded && 'bg-[hsl(var(--surface-hover))]/40')}>
                   <button
                     type="button"
                     onClick={() => setOpen(expanded ? null : r.id)}
                     aria-expanded={expanded}
                     aria-controls={panelId}
-                    className="focus-ring flex w-full items-center gap-3 p-4 text-left sm:p-5"
+                    className="focus-ring flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-[hsl(var(--surface-hover))] sm:px-6"
                   >
                     <GAvatar name={proName} userId={r.professionalId} className="size-10 text-xs" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{r.role || 'Open role'}</span>
-                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                      <span className="block break-words text-sm font-semibold sm:truncate">{r.role || 'Open role'}</span>
+                      <span className="mt-0.5 block text-[13px] text-muted-foreground sm:truncate">
                         {[company, proName, r.date].filter(Boolean).join(' · ')}
                       </span>
-                      <span className="mt-1 block truncate text-xs text-muted-foreground/90">
+                      <span className="mt-1 block text-[13px] text-muted-foreground sm:truncate">
                         {referralNextStep(r.status, 'requester', { name: proName.split(' ')[0], company })}
                       </span>
                     </span>
+                    <StageTrack status={r.status} className="hidden w-[300px] shrink-0 lg:block xl:w-[360px]" />
                     <StatusBadge status={r.status} />
                     <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-base', expanded && 'rotate-180')} aria-hidden />
                   </button>
 
                   {expanded && (
-                    <div id={panelId} className="grid gap-6 border-t border-[hsl(var(--surface-border))] p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                    <div id={panelId} className="grid gap-6 px-4 pb-5 pt-1 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:pl-[76px]">
+                      <StageTrack status={r.status} className="md:col-span-2 lg:hidden" />
                       <ReferralTimeline r={r} actor="requester" otherName={proName} company={company} />
                       <div className="space-y-4">
                         {(relationship || r.policyAcknowledged) && (
                           <div className="flex flex-wrap gap-1.5">
                             {relationship && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-[hsl(var(--surface-border))] px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                                 <Users className="size-3" aria-hidden /> {relationship}
                               </span>
                             )}
                             {r.policyAcknowledged && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-success/30 px-2.5 py-0.5 text-xs font-medium text-success">
                                 <ShieldCheck className="size-3" aria-hidden /> Policy read
                               </span>
                             )}
                           </div>
                         )}
                         <JobLink url={r.jobUrl} />
-                        {r.note && <p className="text-sm text-muted-foreground">“{r.note}”</p>}
+                        {r.note && (
+                          <div>
+                            <p className="text-xs text-muted-foreground">Your note</p>
+                            <p className="mt-1 text-sm leading-relaxed">{r.note}</p>
+                          </div>
+                        )}
                         <div className="flex flex-wrap gap-2">
                           {actions.includes('mark_applied') && (
                             <Button size="sm" loading={busy === `${r.id}:applied`} onClick={() => run(r, 'applied', () => updateApplicationStatus(r.id, 'application_submitted'), 'Marked as applied')}>
@@ -190,12 +199,12 @@ export default function MyReferrals() {
                       </div>
                     </div>
                   )}
-                </Surface>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
       <ConfirmDialog
         open={!!withdrawing}
         onOpenChange={(open) => { if (!open) setWithdrawing(null) }}
