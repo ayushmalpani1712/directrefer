@@ -23,6 +23,7 @@ export function ProfileHero({
   badges,
   meta,
   actions,
+  id,
 }: {
   avatar: ReactNode
   title: ReactNode
@@ -30,9 +31,10 @@ export function ProfileHero({
   badges?: ReactNode
   meta?: ReactNode
   actions?: ReactNode
+  id?: string
 }) {
   return (
-    <header className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+    <header id={id} className="flex scroll-mt-24 flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
       <div className="flex min-w-0 items-start gap-4 sm:gap-5">
         <div className="shrink-0">{avatar}</div>
         <div className="min-w-0 pt-0.5">
@@ -47,7 +49,7 @@ export function ProfileHero({
   )
 }
 
-export function ProfileStats({ items }: { items: { label: string; value: ReactNode }[] }) {
+export function ProfileStats({ items }: { items: { label: string; value: ReactNode; hint?: ReactNode }[] }) {
   if (items.length === 0) return null
   return (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-[hsl(var(--surface-border))] py-4 sm:flex sm:flex-wrap sm:gap-x-12">
@@ -55,6 +57,7 @@ export function ProfileStats({ items }: { items: { label: string; value: ReactNo
         <div key={item.label} className="min-w-0">
           <dt className="text-xs text-muted-foreground">{item.label}</dt>
           <dd className="mt-1 font-mono text-lg font-semibold leading-none tabular-nums">{item.value}</dd>
+          {item.hint && <dd className="mt-1.5 text-[11px] text-muted-foreground">{item.hint}</dd>}
         </div>
       ))}
     </dl>
@@ -168,18 +171,28 @@ export function ProfileBadge({ tone = 'muted', children }: { tone?: 'muted' | 's
   )
 }
 
-export function OwnerColumns({ main, rail, railLabel, stickyRail = true }: { main: ReactNode; rail: ReactNode; railLabel: string; stickyRail?: boolean }) {
+export function ProfilePanel({ children, className }: { children: ReactNode; className?: string }) {
+  const inSheet = useContext(ProfileSheetContext)
+  return <div className={cn('w-full p-5 sm:p-6', !inSheet && 'surface overflow-hidden', className)}>{children}</div>
+}
+
+export function ProfileEditor({ children }: { children: ReactNode }) {
+  return <div className="rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-5 sm:p-6">{children}</div>
+}
+
+export function OwnerColumns({ main, rail, railAfter, railLabel, stickyRail = true }: { main: ReactNode; rail: ReactNode; railAfter?: ReactNode; railLabel: string; stickyRail?: boolean }) {
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-12">
-      <div className="flex min-w-0 flex-col gap-5 lg:col-span-8">{main}</div>
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="min-w-0"><ProfileSheet>{main}</ProfileSheet></div>
       <aside
         aria-label={railLabel}
         className={cn(
-          'flex min-w-0 flex-col gap-5 lg:col-span-4',
+          'flex min-w-0 flex-col gap-6',
           stickyRail && 'lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:max-h-[calc(100dvh-var(--header-height)-3rem)] lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]',
         )}
       >
-        {rail}
+        <ProfileSheet>{rail}</ProfileSheet>
+        {railAfter}
       </aside>
     </div>
   )

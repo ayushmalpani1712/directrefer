@@ -1,7 +1,7 @@
 import { Button, IconButton } from '@/components/ds'
 import { useState } from 'react'
 import { WritingAssist } from '@/components/WritingAssist'
-import { Card, CardContent } from '@/components/ui/card'
+import { ProfilePanel } from '@/components/profile/ProfileShell'
 import { Pencil, Trash2, Building2, Plus, Briefcase } from 'lucide-react'
 
 interface Experience {
@@ -49,8 +49,7 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
   }
 
   return (
-    <Card className="w-full overflow-hidden">
-      <CardContent className="p-6">
+    <ProfilePanel>
         <div className="flex items-center justify-between mb-3">
           <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground"><Briefcase className="h-4 w-4 shrink-0 text-primary" aria-hidden />Experience</h3>
           <Button
@@ -157,7 +156,6 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
             </div>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ProfilePanel>
   )
 }

@@ -6,8 +6,8 @@ import { Switch } from '@/components/ui/switch'
 import { GAvatar } from '@/components/ui-kit'
 import { TrustBadge } from '@/components/TrustBadge'
 import { WritingAssist } from '@/components/WritingAssist'
-import { EditField, editInputClass } from '@/components/profile/ProfileShell'
-import { getBannerStyle, getProfileTheme } from '@/lib/utils'
+import { EditField, ProfileEditor, ProfileHero, editInputClass } from '@/components/profile/ProfileShell'
+import { getProfileTheme } from '@/lib/utils'
 import type { StudentProfile } from '@/context/AppContext'
 
 interface ProfileHeaderProps {
@@ -51,7 +51,7 @@ export function ProfileHeader({
   onResumeDownload,
   importAction,
 }: ProfileHeaderProps) {
-  const bs = getBannerStyle(userId, bannerTheme)
+  const themed = bannerTheme ? getProfileTheme(bannerTheme).color : undefined
 
   const share = async () => {
     if (!userId) return
@@ -64,74 +64,55 @@ export function ProfileHeader({
   }
 
   return (
-    <section id="profile-header" className="surface w-full scroll-mt-24 overflow-hidden">
-      <div className="relative h-16 sm:h-20" style={bs.style}>
-        <div className="absolute inset-0 bg-grid opacity-10" aria-hidden />
-      </div>
+    <div className="space-y-5">
+      <ProfileHero
+        id="profile-header"
+        avatar={<GAvatar name={s.name} userId={userId} color={themed} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
+        title={<span className="inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1"><span className="break-words">{s.name}</span>{s.verified && <TrustBadge tier="verified" />}</span>}
+        subtitle={s.headline ? <span className="break-words">{s.headline}</span> : undefined}
+        meta={s.location ? (
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.location)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-w-0 items-center gap-1.5 transition-colors hover:text-foreground"
+          >
+            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden /> <span className="break-words">{s.location}</span>
+          </a>
+        ) : undefined}
+        actions={!editing ? <>
+          <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3 text-xs font-medium">
+            <Switch checked={openToWork} onCheckedChange={onToggleOpenToWork} aria-label="Open to work" />
+            <span className={openToWork ? 'text-success' : 'text-muted-foreground'}>Open to work</span>
+          </label>
+          <IconButton label="Copy public profile link" variant="ghost" size="sm" className="h-9 w-9 rounded-full p-0 text-muted-foreground" onClick={share}>
+            <Share2 className="h-4 w-4" />
+          </IconButton>
+          <IconButton label="Download resume" variant="ghost" size="sm" className="h-9 w-9 rounded-full p-0 text-muted-foreground" onClick={onResumeDownload}>
+            <Download className="h-4 w-4" />
+          </IconButton>
+          {importAction}
+        </> : undefined}
+      />
 
-      <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
-            <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
-              <GAvatar name={s.name} color={getProfileTheme(bannerTheme).color} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />
+      {editing && (
+        <ProfileEditor>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <EditField label="Full name"><input className={editInputClass} placeholder="Your full name" value={editName} onChange={(e) => setEditName(e.target.value)} /></EditField>
+            <EditField label="Location"><input className={editInputClass} placeholder="e.g. Pune, India" value={editLocation} onChange={(e) => setEditLocation(e.target.value)} /></EditField>
+            <div className="sm:col-span-2">
+              <EditField label="Headline"><input className={editInputClass} placeholder="e.g. Software Engineer | React & Node.js" value={editHeadline} onChange={(e) => setEditHeadline(e.target.value)} /></EditField>
+              <div className="mt-1 flex justify-end"><WritingAssist value={editHeadline} onApply={setEditHeadline} maxLength={120} /></div>
             </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <h1 className="break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">{s.name}</h1>
-                {s.verified && <TrustBadge tier="verified" />}
-              </div>
-              {s.headline && <p className="mt-0.5 break-words text-sm text-muted-foreground">{s.headline}</p>}
-              {s.location && (
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.location)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1.5 inline-flex min-w-0 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  <MapPin className="h-3.5 w-3.5 shrink-0" /> <span className="break-words">{s.location}</span>
-                </a>
-              )}
-            </div>
+            <EditField label="LinkedIn"><input className={editInputClass} placeholder="e.g. linkedin.com/in/yourname" value={editLinkedin} onChange={(e) => setEditLinkedin(e.target.value)} /></EditField>
+            <EditField label="GitHub"><input className={editInputClass} placeholder="e.g. github.com/yourname" value={editGithub} onChange={(e) => setEditGithub(e.target.value)} /></EditField>
           </div>
-
-          {!editing && (
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 xl:shrink-0 xl:justify-end">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border px-2.5 py-1.5 text-xs font-medium">
-                <Switch checked={openToWork} onCheckedChange={onToggleOpenToWork} aria-label="Open to work" />
-                <span className={openToWork ? 'text-success' : 'text-muted-foreground'}>Open to work</span>
-              </label>
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <IconButton label="Copy public profile link" variant="ghost" size="sm" className="h-8 w-8 rounded-full p-0 text-muted-foreground" onClick={share}>
-                  <Share2 className="h-4 w-4" />
-                </IconButton>
-                <IconButton label="Download resume" variant="ghost" size="sm" className="h-8 w-8 rounded-full p-0 text-muted-foreground" onClick={onResumeDownload}>
-                  <Download className="h-4 w-4" />
-                </IconButton>
-              </div>
-              {importAction}
-            </div>
-          )}
-        </div>
-
-        {editing && (
-          <div className="mt-5 border-t border-border pt-5">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <EditField label="Full name"><input className={editInputClass} placeholder="Your full name" value={editName} onChange={(e) => setEditName(e.target.value)} /></EditField>
-              <EditField label="Location"><input className={editInputClass} placeholder="e.g. Pune, India" value={editLocation} onChange={(e) => setEditLocation(e.target.value)} /></EditField>
-              <div className="sm:col-span-2">
-                <EditField label="Headline"><input className={editInputClass} placeholder="e.g. Software Engineer | React & Node.js" value={editHeadline} onChange={(e) => setEditHeadline(e.target.value)} /></EditField>
-                <div className="mt-1 flex justify-end"><WritingAssist value={editHeadline} onApply={setEditHeadline} maxLength={120} /></div>
-              </div>
-              <EditField label="LinkedIn"><input className={editInputClass} placeholder="e.g. linkedin.com/in/yourname" value={editLinkedin} onChange={(e) => setEditLinkedin(e.target.value)} /></EditField>
-              <EditField label="GitHub"><input className={editInputClass} placeholder="e.g. github.com/yourname" value={editGithub} onChange={(e) => setEditGithub(e.target.value)} /></EditField>
-            </div>
-            <div className="mt-4 flex justify-end gap-2">
-              <Button variant="secondary" size="sm" onClick={handleCancelEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
-              <Button size="sm" loading={saving} onClick={handleSaveProfile}><CheckCircle2 className="mr-1.5 h-3.5 w-3.5" /> Save</Button>
-            </div>
+          <div className="mt-4 flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={handleCancelEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
+            <Button size="sm" loading={saving} onClick={handleSaveProfile}><CheckCircle2 className="mr-1.5 h-3.5 w-3.5" /> Save</Button>
           </div>
-        )}
-      </div>
-    </section>
+        </ProfileEditor>
+      )}
+    </div>
   )
 }

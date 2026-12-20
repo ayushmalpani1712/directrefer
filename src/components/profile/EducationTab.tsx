@@ -1,6 +1,6 @@
 import { Button, IconButton } from '@/components/ds'
 import { useState } from 'react'
-import { Card, CardContent } from '@/components/ui/card'
+import { ProfilePanel } from '@/components/profile/ProfileShell'
 import { Pencil, Trash2, GraduationCap, Plus } from 'lucide-react'
 
 interface Education {
@@ -48,8 +48,7 @@ export function EducationTab({ education, onAdd, onEdit, onDelete }: EducationTa
   }
 
   return (
-    <Card className="w-full overflow-hidden">
-      <CardContent className="p-6">
+    <ProfilePanel>
         <div className="flex items-center justify-between mb-3">
           <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground"><GraduationCap className="h-4 w-4 shrink-0 text-primary" aria-hidden />Education</h3>
           <Button
@@ -154,7 +153,6 @@ export function EducationTab({ education, onAdd, onEdit, onDelete }: EducationTa
             </div>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ProfilePanel>
   )
 }

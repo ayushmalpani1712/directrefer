@@ -8,9 +8,9 @@ import {
 import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
 import { ProgressiveChips } from '@/components/ProgressiveChips'
-import { cn, getBannerStyle } from '@/lib/utils'
-import { Button, ExpandableText, StatGrid, StatTile } from '@/components/ds'
-import { EditField, MetaItem, OwnerColumns, ProfileSection, editInputClass } from '@/components/profile/ProfileShell'
+import { cn } from '@/lib/utils'
+import { Button, ExpandableText } from '@/components/ds'
+import { EditField, MetaItem, OwnerColumns, ProfileEditor, ProfileHero, ProfilePage, ProfileSection, ProfileStats, editInputClass } from '@/components/profile/ProfileShell'
 
 import { Chip, CompanyChip, GAvatar } from '@/components/ui-kit'
 import { useApp } from '@/context/AppContext'
@@ -31,15 +31,6 @@ export default function RecruiterProfile() {
   const navigate = useNavigate()
   const profileLoadedRef = useRef(false)
   const [companyReady, setCompanyReady] = useState(false)
-  const [bannerTheme, setBannerTheme] = useState<string | null>(null)
-
-  // Load banner theme from DB
-  useEffect(() => {
-    if (!user?.id) return
-    supabase.from('users').select('banner_theme').eq('id', user.id).single()
-      .then(({ data }) => setBannerTheme(data?.banner_theme ?? null))
-  }, [user?.id])
-
   const [editing, setEditing] = useState(false)
   const [description, setDescription] = useState(c.description)
   const [editName, setEditName] = useState(c.name)
@@ -239,43 +230,32 @@ export default function RecruiterProfile() {
   )
 
   return (
-    <div className="space-y-5">
+    <ProfilePage>
       <ProgressiveChips />
 
-      <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="surface overflow-hidden">
-        <div className="relative h-16 sm:h-20" style={getBannerStyle(user?.id, bannerTheme).style}>
-          <div className="absolute inset-0 bg-grid opacity-10" aria-hidden />
-        </div>
-        <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
-              <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
-                <CompanyChip name={c.name} className="h-20 w-20 rounded-2xl border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />
-              </div>
-              <div className="min-w-0">
-                <h1 className="break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">{c.name || 'Your company'}</h1>
-                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  {c.industry && <MetaItem icon={<Briefcase />}>{c.industry}</MetaItem>}
-                  {c.size && <MetaItem icon={<Users />}>{c.size} employees</MetaItem>}
-                  {websiteHref && <a href={websiteHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1.5 text-primary hover:underline"><Globe className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{c.website}</span></a>}
-                </div>
-              </div>
-            </div>
-            {!editing && (
-              <div className="flex flex-wrap items-center gap-2 xl:shrink-0">
-                <Button size="sm" variant="secondary" onClick={startEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile</Button>
-                <ProfileImportButton
-                  role="recruiter"
-                  loaded={recruiterLoaded}
-                  recruiterExisting={recruiterExisting}
-                  onSaved={() => { void refreshIdentity() }}
-                />
-              </div>
-            )}
-          </div>
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+        <ProfileHero
+          avatar={<CompanyChip name={c.name} className="size-16 rounded-full text-lg sm:size-[72px] sm:text-xl" />}
+          title={<span className="break-words">{c.name || 'Your company'}</span>}
+          meta={(c.industry || c.size || websiteHref) ? <>
+            {c.industry && <MetaItem icon={<Briefcase />}>{c.industry}</MetaItem>}
+            {c.size && <MetaItem icon={<Users />}>{c.size} employees</MetaItem>}
+            {websiteHref && <a href={websiteHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1.5 text-primary hover:underline"><Globe className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{c.website}</span></a>}
+          </> : undefined}
+          actions={!editing ? <>
+            <Button size="sm" variant="secondary" onClick={startEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile</Button>
+            <ProfileImportButton
+              role="recruiter"
+              loaded={recruiterLoaded}
+              recruiterExisting={recruiterExisting}
+              onSaved={() => { void refreshIdentity() }}
+            />
+          </> : undefined}
+        />
+      </motion.div>
 
-          {editing && (
-            <div className="mt-5 border-t border-border pt-5">
+      {editing && (
+        <ProfileEditor>
               <div className="grid gap-3 sm:grid-cols-2">
                 <EditField label="Company name"><input className={editInputClass} placeholder="Company name" value={editName} onChange={(e) => setEditName(e.target.value)} /></EditField>
                 <EditField label="Hiring department"><input className={editInputClass} placeholder="e.g. Technology" value={editIndustry} onChange={(e) => setEditIndustry(e.target.value)} /></EditField>
@@ -294,17 +274,17 @@ export default function RecruiterProfile() {
                 <Button variant="secondary" size="sm" onClick={cancelEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
                 <Button size="sm" disabled={savingHeader} onClick={saveHeader}><Check className="mr-1.5 h-3.5 w-3.5" /> {savingHeader ? 'Saving…' : 'Save'}</Button>
               </div>
-            </div>
-          )}
-        </div>
-      </motion.section>
+        </ProfileEditor>
+      )}
 
-      <StatGrid>
-        <StatTile label="Active jobs" value={activeJobs.length} hint="Open right now" />
-        <StatTile label="Applicants" value={applicants} hint="Across active jobs" />
-        <StatTile label="Candidates" value={candidates.length} hint="In your pipeline" />
-        <StatTile label="Screened" value={screened.length} hint="Moved past screening" />
-      </StatGrid>
+      <ProfileStats
+        items={[
+          { label: 'Active jobs', value: activeJobs.length, hint: 'Open right now' },
+          { label: 'Applicants', value: applicants, hint: 'Across active jobs' },
+          { label: 'Candidates', value: candidates.length, hint: 'In your pipeline' },
+          { label: 'Screened', value: screened.length, hint: 'Moved past screening' },
+        ]}
+      />
 
       <OwnerColumns
         railLabel="Company details and activity"
@@ -486,6 +466,6 @@ export default function RecruiterProfile() {
           </ProfileSection>
         </>}
       />
-    </div>
+    </ProfilePage>
   )
 }

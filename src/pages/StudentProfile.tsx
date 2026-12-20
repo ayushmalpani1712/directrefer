@@ -11,8 +11,10 @@ import ResumePreview from '@/components/ResumePreview'
 import { openStoredFile } from '@/lib/fileUrl'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { GAvatar, Chip } from '@/components/ui-kit'
-import { Button, ExpandableText, StatGrid, StatTile, StatusBadge } from '@/components/ds'
-import { EditField, OwnerColumns, ProfileSection, editInputClass } from '@/components/profile/ProfileShell'
+import { Button, ExpandableText, StatusBadge } from '@/components/ds'
+import { EditField, OwnerColumns, ProfilePage, ProfileSection, ProfileStats, editInputClass } from '@/components/profile/ProfileShell'
+import { TrustScoreHistory } from '@/components/TrustScoreHistory'
+import { HIDDEN } from '@/config/features'
 import { resumeDownloadAction } from '@/lib/resumeDownload'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ProfileSkeleton } from '@/components/ui/skeleton'
@@ -357,11 +359,11 @@ export default function StudentProfile() {
   )
 
   return (
-    <div className="space-y-5">
+    <ProfilePage>
       <input ref={resumeInputRef} type="file" accept=".pdf" className="hidden" onChange={handleResumeUpload} />
       <ProgressiveChips />
 
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         <ProfileHeader
           student={s}
           userId={user?.id}
@@ -391,36 +393,39 @@ export default function StudentProfile() {
         />
       </motion.div>
 
-      <StatGrid>
-        <StatTile label="Requests sent" value={myRequests.length} hint="All time" />
-        <StatTile label="Accepted" value={acceptedCount} hint="By a professional" />
-        <StatTile label="Referred" value={referredCount} hint="Referral submitted" />
-        <StatTile label="Profile strength" value={`${s.profileCompletion}%`} hint={s.profileCompletion >= 80 ? 'Looking good' : 'Fill in the gaps'} />
-      </StatGrid>
+      <ProfileStats
+        items={[
+          { label: 'Requests sent', value: myRequests.length, hint: 'All time' },
+          { label: 'Accepted', value: acceptedCount, hint: 'By a professional' },
+          { label: 'Referred', value: referredCount, hint: 'Referral submitted' },
+          { label: 'Profile strength', value: `${s.profileCompletion}%`, hint: s.profileCompletion >= 80 ? 'Looking good' : 'Fill in the gaps' },
+        ]}
+      />
 
       <OwnerColumns
         railLabel="Profile strength and links"
         stickyRail={false}
+        railAfter={user?.id && !HIDDEN.trustHistory ? <TrustScoreHistory userId={user.id} /> : undefined}
         main={<>
           <Tabs id="profile-tabs" value={profileTab} onValueChange={setProfileTab} className="w-full scroll-mt-24">
-            <TabsList className="h-auto w-full justify-start gap-0 overflow-x-auto rounded-none border-b border-border bg-transparent p-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-[hsl(var(--surface-border))] bg-transparent px-3 pt-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden">
               {profileTabs.map(({ value, label }) => (
-                <TabsTrigger key={value} value={value} className="h-9 rounded-none border-b-2 border-transparent px-3 py-0 text-xs font-medium text-muted-foreground transition-colors whitespace-nowrap shrink-0 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-sm">{label}</TabsTrigger>
+                <TabsTrigger key={value} value={value} className="-mb-px h-11 flex-none shrink-0 whitespace-nowrap rounded-none border-0 border-b-2 border-transparent px-3 py-0 dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none sm:text-sm">{label}</TabsTrigger>
               ))}
             </TabsList>
-            <TabsContent value="about" className="mt-4">
+            <TabsContent value="about" className="mt-0">
               <AboutTab student={s} onEdit={startEditing} />
             </TabsContent>
-            <TabsContent value="experience" className="mt-4">
+            <TabsContent value="experience" className="mt-0">
               <ExperienceTab experience={s.experience} onAdd={handleAddExperience} onEdit={handleEditExperience} onDelete={handleDeleteExperience} />
             </TabsContent>
-            <TabsContent value="education" className="mt-4">
+            <TabsContent value="education" className="mt-0">
               <EducationTab education={s.education} onAdd={handleAddEducation} onEdit={handleEditEducation} onDelete={handleDeleteEducation} />
             </TabsContent>
-            <TabsContent value="projects" className="mt-4">
+            <TabsContent value="projects" className="mt-0">
               <ProjectsTab projects={s.projects} onAdd={handleAddProject} onEdit={handleEditProject} onDelete={handleDeleteProject} />
             </TabsContent>
-            <TabsContent value="skills" className="mt-4">
+            <TabsContent value="skills" className="mt-0">
               <SkillsTab skills={s.skills} onAdd={handleAddSkill} onRemove={handleRemoveSkill} />
             </TabsContent>
           </Tabs>
@@ -548,7 +553,7 @@ export default function StudentProfile() {
             }}
           />
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <>
             <TextListCard
               title="Certifications"
               noun="certification"
@@ -574,7 +579,7 @@ export default function StudentProfile() {
                 return ok
               }}
             />
-          </div>
+          </>
         </>}
         rail={<>
           <div id="profile-resume" className="scroll-mt-24">
@@ -653,6 +658,6 @@ export default function StudentProfile() {
       {s.resumeFile?.url && (
         <ResumePreview url={s.resumeFile.url} fileName={s.resumeFile.name} open={showResumePreview} onOpenChange={setShowResumePreview} />
       )}
-    </div>
+    </ProfilePage>
   )
 }

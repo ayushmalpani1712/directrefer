@@ -2,6 +2,12 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import type { StudentProfile } from '@/context/AppContext'
 import { ProfileHeader } from '@/components/profile/ProfileHeader'
+import { getProfileTheme } from '@/lib/utils'
+
+function hexToRgb(hex: string): string {
+  const n = parseInt(hex.slice(1), 16)
+  return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`
+}
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
@@ -35,18 +41,14 @@ describe('ProfileHeader', () => {
     expect(screen.getByRole('button', { name: 'Download resume' })).toBeInTheDocument()
   })
 
-  it('paints the avatar in exactly the banner colour, purple by default, with light initials', () => {
+  it('shows no colour banner and gives the avatar a quiet tint when no colour was picked', () => {
     const { container } = renderHeader(null)
-    const banner = container.querySelector('section > div') as HTMLElement
-    const avatar = screen.getByText('AL')
-    expect(banner.style.backgroundColor).toBe('rgb(67, 56, 202)')
-    expect(avatar.style.backgroundColor).toBe(banner.style.backgroundColor)
-    expect(avatar.style.color).toBe('rgb(242, 242, 245)')
+    expect(container.querySelector('[style*="background-color: rgb(67, 56, 202)"]')).toBeNull()
+    expect(screen.getByText('AL').style.backgroundColor).not.toBe('rgb(67, 56, 202)')
   })
 
-  it('keeps them matched when another banner colour is picked', () => {
-    const { container } = renderHeader('teal')
-    const banner = container.querySelector('section > div') as HTMLElement
-    expect(screen.getByText('AL').style.backgroundColor).toBe(banner.style.backgroundColor)
+  it('paints the avatar in the picked profile colour', () => {
+    renderHeader('teal')
+    expect(screen.getByText('AL').style.backgroundColor).toBe(hexToRgb(getProfileTheme('teal').color))
   })
 })

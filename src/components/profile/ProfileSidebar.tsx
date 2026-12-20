@@ -1,7 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ProgressRing } from '@/components/ui-kit'
-import { TrustScoreHistory } from '@/components/TrustScoreHistory'
-import { HIDDEN } from '@/config/features'
+import { ProfileSection } from '@/components/profile/ProfileShell'
 import { cn } from '@/lib/utils'
 import { CheckCircle2, Circle, Eye, Lock, Download, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
@@ -35,19 +33,15 @@ function ProfileStrengthCard(props: ProfileSidebarProps) {
   const next = items.find((i) => !i.done)
 
   return (
-    <Card className="w-full overflow-hidden">
-      <CardContent className="p-5">
+    <ProfileSection title="Profile strength">
         <div className="flex items-center gap-4">
-          <ProgressRing value={props.profileCompletion} size={72} />
-          <div className="min-w-0">
-            <div className="text-sm font-semibold">Profile strength</div>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {next ? 'Professionals read this before they refer you.' : 'Everything’s filled in.'}
-            </p>
-          </div>
+          <ProgressRing value={props.profileCompletion} size={64} />
+          <p className="min-w-0 text-[13px] leading-relaxed text-muted-foreground">
+            {next ? 'Professionals read this before they refer you.' : 'Everything’s filled in.'}
+          </p>
         </div>
 
-        <ul className="mt-4 space-y-1">
+        <ul className="-mx-2 mt-4 space-y-0.5">
           {items.map((item) => (
             <li key={item.label}>
               {item.done ? (
@@ -70,8 +64,7 @@ function ProfileStrengthCard(props: ProfileSidebarProps) {
             </li>
           ))}
         </ul>
-      </CardContent>
-    </Card>
+    </ProfileSection>
   )
 }
 
@@ -82,11 +75,8 @@ function QuickLinksCard({ publicHref }: { publicHref?: string }) {
     { icon: Download, label: 'Download your data', href: '/job-seeker/settings?tab=privacy' },
   ]
   return (
-    <Card className="w-full overflow-hidden">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-semibold">Quick links</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-1 pt-0">
+    <ProfileSection title="Quick links">
+      <div className="-mx-3 space-y-0.5">
         {links.map(({ icon: Icon, label, href }) => (
           <Link
             key={label}
@@ -98,17 +88,16 @@ function QuickLinksCard({ publicHref }: { publicHref?: string }) {
             <ChevronRight className="ml-auto h-3.5 w-3.5 opacity-50" aria-hidden />
           </Link>
         ))}
-      </CardContent>
-    </Card>
+      </div>
+    </ProfileSection>
   )
 }
 
 export function ProfileSidebar(props: ProfileSidebarProps) {
   return (
-    <div className="flex flex-col gap-5">
+    <>
       <ProfileStrengthCard {...props} />
-      {props.userId && !HIDDEN.trustHistory && <TrustScoreHistory userId={props.userId} />}
       <QuickLinksCard publicHref={props.publicHref} />
-    </div>
+    </>
   )
 }

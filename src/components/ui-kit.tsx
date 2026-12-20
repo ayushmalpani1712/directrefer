@@ -160,8 +160,8 @@ export function Chip({ children, tone = 'default' }: { children: ReactNode; tone
   return (
     <span className={cn(
       'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
-      tone === 'default' && 'bg-muted text-muted-foreground',
-      tone === 'primary' && 'bg-primary/10 text-primary',
+      tone === 'default' && 'border border-[hsl(var(--surface-border))] text-muted-foreground',
+      tone === 'primary' && 'border border-primary/30 text-primary',
       tone === 'outline' && 'border border-border text-muted-foreground',
     )}>
       {children}

@@ -16,8 +16,8 @@ import {
 import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
 import { ProgressiveChips } from '@/components/ProgressiveChips'
-import { Button, ExpandableText, StatGrid, StatTile, IconButton } from '@/components/ds'
-import { EditField, MetaItem, OwnerColumns, ProfileSection, SettingRow, editInputClass, yearsLabel } from '@/components/profile/ProfileShell'
+import { Button, ExpandableText, IconButton } from '@/components/ds'
+import { EditField, MetaItem, OwnerColumns, ProfileBadge, ProfileEditor, ProfileHero, ProfilePage, ProfileSection, ProfileStats, SettingRow, editInputClass, yearsLabel } from '@/components/profile/ProfileShell'
 
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
@@ -33,7 +33,7 @@ import { usePageLoading } from '@/hooks/usePageLoading'
 import { useProfileDraft, draftDiffers } from '@/hooks/useProfileDraft'
 import { type Professional, profileUrl } from '@/data/constants'
 import { supabase } from '@/lib/supabase'
-import { cn, getBannerStyle, getProfileTheme } from '@/lib/utils'
+import { cn, getProfileTheme } from '@/lib/utils'
 import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { formatHistoryDate, historyEntries } from '@/lib/profileHistory'
@@ -273,54 +273,36 @@ export default function ProfessionalProfile() {
   const githubHref = profileLink(p.githubUrl, 'github') ?? ''
 
   return (
-    <div className="space-y-5">
+    <ProfilePage>
       <ProgressiveChips />
 
-      <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="surface overflow-hidden">
-        <div className="relative h-16 sm:h-20" style={getBannerStyle(user?.id, bannerTheme).style}>
-          <div className="absolute inset-0 bg-grid opacity-10" aria-hidden />
-        </div>
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+        <ProfileHero
+          avatar={<GAvatar name={p.name} userId={user?.id} color={bannerTheme ? getProfileTheme(bannerTheme).color : undefined} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
+          title={<span className="inline-flex max-w-full flex-wrap items-center gap-2"><span className="break-words">{p.name}</span>{p.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-primary" aria-label="Work email verified" />}</span>}
+          subtitle={(p.designation || p.company) ? <>
+            {p.designation && <span className="break-words">{p.designation}</span>}
+            {p.designation && p.company && <span>at</span>}
+            {p.company && <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground"><CompanyChip name={p.company} className="h-5 w-5 shrink-0 text-[8px]" /><span className="truncate">{p.company}</span></span>}
+          </> : undefined}
+          meta={(p.location || p.industry || p.college || years) ? <>
+            {p.location && <MetaItem icon={<MapPin />}>{p.location}</MetaItem>}
+            {p.industry && <MetaItem icon={<Building2 />}>{p.industry}</MetaItem>}
+            {p.college && <MetaItem icon={<GraduationCap />}>{p.college}</MetaItem>}
+            {years && <MetaItem icon={<Briefcase />}>{years}</MetaItem>}
+          </> : undefined}
+          badges={<ProfileBadge tone={open ? 'success' : 'muted'}><span className={cn('h-1.5 w-1.5 rounded-full', open ? 'bg-success' : 'bg-muted-foreground/60')} aria-hidden />{open ? 'Open to referrals' : 'Referrals paused'}</ProfileBadge>}
+          actions={!editingHeader ? <>
+            <Button size="sm" variant="secondary" onClick={startHeaderEdit}>
+              <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile
+            </Button>
+            <ProfileImportButton role="professional" loaded={ownProfileReady} />
+          </> : undefined}
+        />
+      </motion.div>
 
-        <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
-              <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">
-                <GAvatar name={p.name} color={getProfileTheme(bannerTheme).color} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />
-              </div>
-              <div className="min-w-0">
-                <h1 className="flex flex-wrap items-center gap-2 break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">
-                  {p.name}
-                  {p.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-success" aria-label="Work email verified" />}
-                </h1>
-                <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
-                  {p.designation && <span className="break-words">{p.designation}</span>}
-                  {p.designation && p.company && <span>at</span>}
-                  {p.company && <span className="inline-flex min-w-0 items-center gap-1.5"><CompanyChip name={p.company} className="h-5 w-5 shrink-0 text-[8px]" /><span className="truncate">{p.company}</span></span>}
-                </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  {p.location && <MetaItem icon={<MapPin />}>{p.location}</MetaItem>}
-                  {p.industry && <MetaItem icon={<Building2 />}>{p.industry}</MetaItem>}
-                  {p.college && <MetaItem icon={<GraduationCap />}>{p.college}</MetaItem>}
-                  {years && <MetaItem icon={<Briefcase />}>{years}</MetaItem>}
-                </div>
-              </div>
-            </div>
-            {!editingHeader && (
-              <div className="flex flex-wrap items-center gap-2 xl:shrink-0">
-                <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium', open ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground')}>
-                  <span className={cn('h-1.5 w-1.5 rounded-full', open ? 'bg-success' : 'bg-muted-foreground/60')} aria-hidden />
-                  {open ? 'Open to referrals' : 'Referrals paused'}
-                </span>
-                <Button size="sm" variant="secondary" onClick={startHeaderEdit}>
-                  <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile
-                </Button>
-                <ProfileImportButton role="professional" loaded={ownProfileReady} />
-              </div>
-            )}
-          </div>
-
-          {editingHeader && (
-            <div className="mt-5 border-t border-border pt-5">
+      {editingHeader && (
+        <ProfileEditor>
               <div className="grid gap-3 sm:grid-cols-2">
                 <EditField label="Full name"><input className={editInputClass} placeholder="Your full name" value={editName} onChange={(e) => setEditName(e.target.value)} /></EditField>
                 <EditField label="Title"><input className={editInputClass} placeholder="Professional title" value={editDesignation} onChange={(e) => setEditDesignation(e.target.value)} /></EditField>
@@ -336,19 +318,20 @@ export default function ProfessionalProfile() {
                 <Button variant="secondary" size="sm" onClick={cancelHeaderEdit}><X className="mr-1.5 h-3.5 w-3.5" /> Cancel</Button>
                 <Button size="sm" loading={saving.busyKey === 'header'} onClick={() => saving.run(saveHeader, 'header')}><Check className="mr-1.5 h-4 w-4" /> Save</Button>
               </div>
-            </div>
-          )}
-        </div>
-      </motion.section>
+        </ProfileEditor>
+      )}
 
-      <StatGrid className="lg:grid-cols-2">
-        <StatTile label="Referrals done" value={p.referralsCompleted} hint="All time" />
-        <StatTile label="Slots this month" value={<>{p.usedThisMonth}<span className="text-base text-muted-foreground">/{p.maxPerMonth}</span></>} hint={`${slotsLeft} left`} />
-      </StatGrid>
+      <ProfileStats
+        items={[
+          { label: 'Referrals done', value: p.referralsCompleted, hint: 'All time' },
+          { label: 'Slots this month', value: <>{p.usedThisMonth}<span className="text-sm text-muted-foreground">/{p.maxPerMonth}</span></>, hint: `${slotsLeft} left` },
+        ]}
+      />
 
       <OwnerColumns
         railLabel="Profile status and links"
         stickyRail={false}
+        railAfter={user?.id && !HIDDEN.trustHistory ? <TrustScoreHistory userId={user.id} /> : undefined}
         main={<>
           <ProfileSection
             title="About"
@@ -591,8 +574,6 @@ export default function ProfessionalProfile() {
               )}
             </ul>
           </ProfileSection>
-
-          {user?.id && !HIDDEN.trustHistory && <TrustScoreHistory userId={user.id} />}
         </>}
       />
 
@@ -615,6 +596,6 @@ export default function ProfessionalProfile() {
           setDeleteConfirm({ open: false, type: 'skill', value: '' })
         }}
       />
-    </div>
+    </ProfilePage>
   )
 }

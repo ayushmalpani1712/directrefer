@@ -1,5 +1,5 @@
 import { Button } from '@/components/ds'
-import { Card, CardContent } from '@/components/ui/card'
+import { ProfilePanel } from '@/components/profile/ProfileShell'
 import { Chip } from '@/components/ui-kit'
 import { Pencil, User, Info, Wrench } from 'lucide-react'
 import type { StudentProfile } from '@/context/AppContext'
@@ -11,9 +11,8 @@ interface AboutTabProps {
 
 export function AboutTab({ student: s, onEdit }: AboutTabProps) {
   return (
-    <div className="space-y-6">
-      <Card className="w-full overflow-hidden">
-        <CardContent className="p-6">
+    <div className="divide-y divide-[hsl(var(--surface-border))]">
+      <ProfilePanel>
           <div className="mb-3 flex items-center justify-between gap-2">
             <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground"><Info className="h-4 w-4 shrink-0 text-primary" aria-hidden />About</h3>
             {s.headline && onEdit && (
@@ -33,20 +32,17 @@ export function AboutTab({ student: s, onEdit }: AboutTabProps) {
               </Button>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </ProfilePanel>
 
       {s.skills.length > 0 && (
-        <Card className="w-full overflow-hidden">
-          <CardContent className="p-6">
+        <ProfilePanel>
             <h3 className="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground"><Wrench className="h-4 w-4 shrink-0 text-primary" aria-hidden />Skills</h3>
             <div className="flex flex-wrap gap-2">
               {s.skills.map((sk) => (
                 <Chip key={sk} tone="primary">{sk}</Chip>
               ))}
             </div>
-          </CardContent>
-        </Card>
+          </ProfilePanel>
       )}
     </div>
   )
