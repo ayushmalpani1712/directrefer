@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useState } from 'react'
-import { Route, Routes, Navigate, useNavigate, useLocation } from 'react-router'
+import { Link, Outlet, Route, Routes, Navigate, useNavigate, useLocation } from 'react-router'
+import { Logo } from '@/components/Logo'
 import { ThemeRoot } from '@/components/system/ThemeRoot'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider, useAuth } from '@/context/AuthContext'
@@ -220,6 +221,40 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   return <TermsGate>{children}</TermsGate>
 }
 
+function ProfileFrame() {
+  const { user, loading, emailVerified } = useAuth()
+  const { authed, roleLoaded, roleUnknown } = useApp()
+  const flags = usePlatformFlags()
+  const spinner = (
+    <div className="flex min-h-screen items-center justify-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+    </div>
+  )
+
+  if (loading || (user && authed && !roleLoaded)) return spinner
+  if (user && authed && emailVerified && !roleUnknown && !flags.maintenance) {
+    return <Suspense fallback={spinner}><AppShell /></Suspense>
+  }
+  return (
+    <div className="min-h-dvh bg-background">
+      <header className="border-b border-[hsl(var(--surface-border))]">
+        <div className="mx-auto flex h-14 w-full max-w-[1320px] items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
+          <Logo />
+          {!user && (
+            <div className="flex items-center gap-4 text-sm font-medium">
+              <Link to="/login" className="text-muted-foreground transition-colors hover:text-foreground">Sign in</Link>
+              <Link to="/login" className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-[13px] text-primary-foreground transition-opacity hover:opacity-90">Get started</Link>
+            </div>
+          )}
+        </div>
+      </header>
+      <main className="px-4 py-6 sm:px-6 sm:py-8">
+        <Suspense fallback={spinner}><Outlet /></Suspense>
+      </main>
+    </div>
+  )
+}
+
 function RequireRole({ allowed, children }: { allowed: Role[]; children: React.ReactNode }) {
   const { role, roleLoaded, roleUnknown } = useApp()
   const effectiveRole = useEffectiveRole()
@@ -335,9 +370,11 @@ export default function App() {
                 <Route path="/success-stories/:slug" element={<Navigate to="/" replace />} />
 
                 {/* ── Public profile pages (accessible by anyone) ── */}
-                <Route path="/job-seekers/:id" element={<JobSeekerPublic />} />
-                <Route path="/professionals/:id" element={<ProfessionalPublic />} />
-                <Route path="/company/:id" element={<RecruiterPublic />} />
+                <Route element={<ProfileFrame />}>
+                  <Route path="/job-seekers/:id" element={<JobSeekerPublic />} />
+                  <Route path="/professionals/:id" element={<ProfessionalPublic />} />
+                  <Route path="/company/:id" element={<RecruiterPublic />} />
+                </Route>
 
                 {/* ── Public job detail page ── */}
                 <Route path="/jobs/:id" element={<RequireAuth><JobDetailPage /></RequireAuth>} />

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 export function tidyDescription(text: string): string {
@@ -10,16 +10,13 @@ export function yearsLabel(years: number | null | undefined): string | null {
   return `${years} year${years === 1 ? '' : 's'} experience`
 }
 
+const ProfileSheetContext = createContext(false)
+
 export function ProfilePage({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className="min-h-screen bg-background px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <div className={cn('mx-auto w-full max-w-5xl space-y-5', className)}>{children}</div>
-    </div>
-  )
+  return <div className={cn('mx-auto w-full max-w-[1120px] space-y-6', className)}>{children}</div>
 }
 
 export function ProfileHero({
-  bannerStyle,
   avatar,
   title,
   subtitle,
@@ -27,7 +24,6 @@ export function ProfileHero({
   meta,
   actions,
 }: {
-  bannerStyle?: CSSProperties
   avatar: ReactNode
   title: ReactNode
   subtitle?: ReactNode
@@ -36,34 +32,49 @@ export function ProfileHero({
   actions?: ReactNode
 }) {
   return (
-    <section className="surface overflow-hidden">
-      <div className="relative h-16 sm:h-20" style={bannerStyle} aria-hidden>
-        <div className="bg-grid absolute inset-0 opacity-20" />
-      </div>
-      <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
-            <div className="relative z-10 -mt-10 shrink-0 sm:-mt-12">{avatar}</div>
-            <div className="min-w-0 sm:pb-0.5">
-              <h1 className="break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
-              {subtitle && <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">{subtitle}</div>}
-              {badges && <div className="mt-2 flex flex-wrap items-center gap-1.5">{badges}</div>}
-            </div>
-          </div>
-          {actions && <div className="flex flex-wrap items-center gap-2 xl:shrink-0 xl:justify-end">{actions}</div>}
+    <header className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex min-w-0 items-start gap-4 sm:gap-5">
+        <div className="shrink-0">{avatar}</div>
+        <div className="min-w-0 pt-0.5">
+          <h1 className="break-words text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">{title}</h1>
+          {subtitle && <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">{subtitle}</div>}
+          {meta && <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted-foreground">{meta}</div>}
+          {badges && <div className="mt-3 flex flex-wrap items-center gap-1.5">{badges}</div>}
         </div>
-        {meta && <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4 text-[13px] text-muted-foreground">{meta}</div>}
       </div>
-    </section>
+      {actions && <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:justify-end">{actions}</div>}
+    </header>
+  )
+}
+
+export function ProfileStats({ items }: { items: { label: string; value: ReactNode }[] }) {
+  if (items.length === 0) return null
+  return (
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-[hsl(var(--surface-border))] py-4 sm:flex sm:flex-wrap sm:gap-x-12">
+      {items.map((item) => (
+        <div key={item.label} className="min-w-0">
+          <dt className="text-xs text-muted-foreground">{item.label}</dt>
+          <dd className="mt-1 font-mono text-lg font-semibold leading-none tabular-nums">{item.value}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
 export function ProfileColumns({ main, aside }: { main: ReactNode; aside?: ReactNode }) {
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-3">
-      <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">{main}</div>
-      {aside && <aside className="flex min-w-0 flex-col gap-5">{aside}</aside>}
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="flex min-w-0 flex-col gap-6">{main}</div>
+      {aside && <aside className="flex min-w-0 flex-col gap-6">{aside}</aside>}
     </div>
+  )
+}
+
+export function ProfileSheet({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <ProfileSheetContext.Provider value>
+      <div className={cn('divide-y divide-[hsl(var(--surface-border))] overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card empty:hidden', className)}>{children}</div>
+    </ProfileSheetContext.Provider>
   )
 }
 
@@ -82,15 +93,65 @@ export function ProfileSection({
   children: ReactNode
   className?: string
 }) {
+  const inSheet = useContext(ProfileSheetContext)
   if (empty) return null
   return (
-    <section className={cn('surface p-5 sm:p-6', className)}>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">{icon}{title}</h2>
+    <section className={cn(inSheet ? 'p-5 sm:p-6' : 'surface p-5 sm:p-6', className)}>
+      <div className={cn('flex items-center justify-between gap-3', inSheet ? 'mb-4' : 'mb-3')}>
+        <h2 className={cn('flex min-w-0 items-center gap-2 font-semibold text-foreground', inSheet ? 'text-[15px] tracking-tight' : 'text-sm')}>{icon}{title}</h2>
         {action}
       </div>
       {children}
     </section>
+  )
+}
+
+export function ProfileTimeline({ items }: { items: { title?: string; sub?: string; period?: string; body?: ReactNode }[] }) {
+  return (
+    <ol className="space-y-6">
+      {items.map((item, i) => (
+        <li key={i} className="grid gap-x-6 gap-y-1 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
+          <div className="pt-0.5 text-xs leading-5 tabular-nums text-muted-foreground">{item.period}</div>
+          <div className="min-w-0">
+            {item.title && <h3 className="break-words text-sm font-semibold text-foreground">{item.title}</h3>}
+            {item.sub && <p className="break-words text-[13px] text-muted-foreground">{item.sub}</p>}
+            {item.body}
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export function ProfileFacts({ items }: { items: { label: string; value: ReactNode }[] }) {
+  return (
+    <dl className="space-y-2.5 text-[13px]">
+      {items.map((item) => (
+        <div key={item.label} className={cn(typeof item.value === 'string' && item.value.length > 32 ? 'space-y-0.5' : 'flex items-baseline justify-between gap-4')}>
+          <dt className="shrink-0 text-muted-foreground">{item.label}</dt>
+          <dd className={cn('min-w-0 break-words font-medium leading-relaxed text-foreground', !(typeof item.value === 'string' && item.value.length > 32) && 'text-right')}>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+export function ProfileSkeleton() {
+  return (
+    <ProfilePage>
+      <div className="flex items-start gap-5" aria-hidden>
+        <div className="size-[72px] shrink-0 animate-pulse rounded-full bg-muted" />
+        <div className="flex-1 space-y-3 pt-1">
+          <div className="h-6 w-56 max-w-full animate-pulse rounded-full bg-muted" />
+          <div className="h-4 w-72 max-w-full animate-pulse rounded-full bg-muted" />
+        </div>
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]" aria-hidden>
+        <div className="h-72 animate-pulse rounded-[24px] bg-muted" />
+        <div className="h-48 animate-pulse rounded-[24px] bg-muted" />
+      </div>
+      <span className="sr-only" role="status">Loading profile</span>
+    </ProfilePage>
   )
 }
 
@@ -101,8 +162,8 @@ export function MetaItem({ icon, children }: { icon?: ReactNode; children: React
 export function ProfileBadge({ tone = 'muted', children }: { tone?: 'muted' | 'success'; children: ReactNode }) {
   return (
     <span className={cn(
-      'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium [&>svg]:size-3',
-      tone === 'success' ? 'border border-success/30 bg-success/10 text-success' : 'bg-muted text-muted-foreground',
+      'inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium [&>svg]:size-3',
+      tone === 'success' ? 'border-success/30 text-success' : 'border-[hsl(var(--surface-border))] text-muted-foreground',
     )}>{children}</span>
   )
 }

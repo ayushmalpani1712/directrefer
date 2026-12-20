@@ -6,17 +6,15 @@ import { isProfessionalVerified, replyHours } from '@/lib/professionalRules'
 import { Link, useNavigate, useParams } from 'react-router'
 import { motion } from 'framer-motion'
 import {
-  BadgeCheck, Bookmark, BookmarkCheck, Briefcase, Calendar,
-  Globe, Linkedin, MapPin, MessageSquare, Phone, Send, TrendingUp, Star,
+  BadgeCheck, Bookmark, BookmarkCheck, Briefcase,
+  Globe, Linkedin, Lock, Mail, MapPin, MessageSquare, Phone, Send, TrendingUp,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, ExpandableText, SkillChips, BackButton, IconButton } from '@/components/ds'
 import { normalizeExperience, type ExperienceEntry } from '@/lib/proExperience'
-import { MetaItem, ProfileHero, ProfilePage, ProfileSection, yearsLabel } from '@/components/profile/ProfileShell'
-import { Card, CardContent } from '@/components/ui/card'
+import { MetaItem, ProfileColumns, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileSheet, ProfileSkeleton, ProfileStats, ProfileTimeline, yearsLabel } from '@/components/profile/ProfileShell'
 import { Progress } from '@/components/ui/progress'
 
-import { SkeletonCard } from '@/components/ui/skeleton'
 import { CompanyChip, GAvatar, ReportDialog } from '@/components/ui-kit'
 import { TrustBadge } from '@/components/TrustBadge'
 import { TrustLabel, VouchButton } from '@/components/TrustLabel'
@@ -27,7 +25,7 @@ import { supabase } from '@/lib/supabase'
 import { fetchContactDetails } from '@/lib/privateFields'
 import { getMessagesPath, calculateReputationScore, BADGE_DEFINITIONS, type Professional } from '@/data/constants'
 import { useAuth } from '@/context/AuthContext'
-import { getBannerStyle, getProfileTheme } from '@/lib/utils'
+import { cn, getProfileTheme } from '@/lib/utils'
 import NotFound from '@/pages/NotFound'
 import { replySpeed, statValue } from '@/lib/proStats'
 import { canTakeRequest, slotsLeft } from '@/lib/professionalRules'
@@ -60,6 +58,12 @@ function toProfessional(p: PublicProfessional): Professional {
     referralDuration: p.referralDuration, linkedinUrl: p.linkedinUrl,
     githubUrl: p.githubUrl,
   }
+}
+
+function usualReply(hours: number | null): string {
+  if (hours === null) return 'New'
+  if (hours < 24) return `${Math.max(1, Math.round(hours))}h`
+  return `${Math.max(1, Math.round(hours / 24))}d`
 }
 
 async function resolveUserId(paramId: string): Promise<string | null> {
@@ -192,35 +196,47 @@ export default function ProfessionalPublic() {
   // V2 trust score
   const { score: trustScore } = useTrustScore(pro?.id)
 
-  if (loading || loadingData) {
-    return (
-      <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl space-y-6">
-          <SkeletonCard />
-        </div>
-      </div>
-    )
-  }
+  if (loading || loadingData) return <ProfileSkeleton />
 
   if (!pro) return <NotFound />
   const saved = bookmarks?.includes(pro.id) ?? false
   const hasAcceptedReferral = contactUnlocked
 
   const years = yearsLabel(pro.yearsExp)
+  const open = canTakeRequest(pro)
+  const themed = bannerTheme ? getProfileTheme(bannerTheme).color : undefined
+  const rep = calculateReputationScore(toProfessional(pro))
+  const repBadges = rep.badges.map((id) => BADGE_DEFINITIONS.find((b) => b.id === id)).filter((b): b is NonNullable<typeof b> => !!b)
+  const companyRequests = requests
+    ? requests.filter((r) => {
+        const proUser = app?.professionals?.find((x) => x.id === r.professionalId)
+        return proUser?.company === pro.company && (r.status === 'requested' || r.status === 'under_review')
+      }).length
+    : 0
+  const contactRows = [
+    { icon: Phone, label: 'Phone', value: pro.phone },
+    { icon: MessageSquare, label: 'WhatsApp', value: pro.whatsapp },
+    { icon: Mail, label: 'Email', value: pro.email },
+  ]
+  const linkClass = 'focus-ring inline-flex h-9 items-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium transition-colors'
+
   return (
     <ProfilePage>
-        <BackButton />
+      <BackButton />
 
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         <ProfileHero
-          bannerStyle={getBannerStyle(userId, bannerTheme).style}
-          avatar={<GAvatar name={pro.name} color={getProfileTheme(bannerTheme).color} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />}
-          title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{pro.name}</span>{pro.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-sky-500" aria-label="Work email verified" />}</span>}
+          avatar={<GAvatar name={pro.name} userId={pro.id} color={themed} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
+          title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{pro.name}</span>{pro.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-primary" aria-label="Work email verified" />}</span>}
           subtitle={<>
             {pro.designation && <span className="break-words">{pro.designation}</span>}
-            {pro.designation && pro.company && <span aria-hidden>·</span>}
-            {pro.company && <span className="inline-flex min-w-0 items-center gap-1.5"><CompanyChip name={pro.company} className="h-5 w-5 text-[8px]" /><span className="truncate">{pro.company}</span></span>}
+            {pro.designation && pro.company && <span aria-hidden>at</span>}
+            {pro.company && <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground"><CompanyChip name={pro.company} className="h-5 w-5 text-[8px]" /><span className="truncate">{pro.company}</span></span>}
           </>}
+          meta={(pro.location || years) ? <>
+            {pro.location && <MetaItem icon={<MapPin aria-hidden />}>{pro.location}</MetaItem>}
+            {years && <MetaItem icon={<Briefcase aria-hidden />}>{years}</MetaItem>}
+          </> : undefined}
           badges={(trustScore || userId) ? <>
             {trustScore && <TrustBadge tier={trustScore.tier} score={trustScore.score} showScore />}
             {userId && (
@@ -235,240 +251,156 @@ export default function ProfessionalPublic() {
             {userId && user && user.id !== userId && (
               <VouchButton professionalId={userId} />
             )}
-            <Button
-              className="bg-primary"
-              disabled={!canTakeRequest(pro)}
-              asChild={canTakeRequest(pro)}
-            >
-              {canTakeRequest(pro)
-                ? <Link to={`/job-seeker/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" /> Request referral</Link>
-                : <span>At capacity</span>}
-            </Button>
-            <Button variant="secondary" loading={messaging.busy} onClick={() => messaging.run(async () => {
-              const convId = await app.startConversation(pro.id)
-              if (convId) navigate(`${getMessagesPath(app.role)}?conversation=${convId}`)
-            })}><MessageSquare className="mr-1.5 h-4 w-4" /> Message</Button>
             <IconButton label={saved ? 'Remove from bookmarks' : 'Save to bookmarks'} variant="secondary" size="icon" className="rounded-full" onClick={() => { toggleBookmark?.(pro.id); toast(saved ? 'Removed from bookmarks' : 'Saved to bookmarks') }}>
               {saved ? <BookmarkCheck className="h-4.5 w-4.5 text-primary" /> : <Bookmark className="h-4.5 w-4.5" />}
             </IconButton>
             <ReportDialog targetUserId={pro.id} targetUserName={pro.name} />
           </>}
-          meta={<>
-            {pro.location && <MetaItem icon={<MapPin />}>{pro.location}</MetaItem>}
-            {years && <MetaItem icon={<Briefcase />}>{years}</MetaItem>}
-            {hasAcceptedReferral ? (
-              <>
-                {pro.linkedinUrl ? (
-                  <a href={profileLink(pro.linkedinUrl, 'linkedin')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-primary hover:underline transition-colors"><Linkedin className="h-3.5 w-3.5" /> LinkedIn</a>
-                ) : (
-                  <span className="flex items-center gap-1.5 text-muted-foreground"><Linkedin className="h-3.5 w-3.5" /> LinkedIn</span>
-                )}
-                {pro.githubUrl ? (
-                  <a href={profileLink(pro.githubUrl, 'github')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-primary hover:underline transition-colors"><Globe className="h-3.5 w-3.5" /> Portfolio</a>
-                ) : (
-                  <span className="flex items-center gap-1.5 text-muted-foreground"><Globe className="h-3.5 w-3.5" /> Portfolio</span>
-                )}
-              </>
-            ) : (
-              <span className="flex items-center gap-1.5 text-muted-foreground"><Linkedin className="h-3.5 w-3.5" /> <Globe className="h-3.5 w-3.5" /> Profile links hidden until you're accepted</span>
-            )}
-          </>}
         />
       </motion.div>
 
-      {/* Reputation badges */}
-      {pro && (() => {
-        const rep = calculateReputationScore(toProfessional(pro))
-        if (rep.badges.length === 0) return null
-        return (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            <Card className="">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <Star className="h-4 w-4 text-amber-500" />
-                  <span className="text-sm font-semibold">Trust Badges</span>
-                  <span className="text-xs text-muted-foreground">({rep.score}/100 reputation)</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {rep.badges.map((badgeId) => {
-                    const def = BADGE_DEFINITIONS.find((b) => b.id === badgeId)
-                    if (!def) return null
-                    return (
-                      <div key={badgeId} className="flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1.5 text-xs font-medium" title={def.description}>
-                        <span>{def.icon}</span> {def.label}
-                      </div>
-                    )
-                  })}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        )
-      })()}
+      <ProfileStats
+        items={[
+          { label: 'Trust score', value: trustScore ? trustScore.score : 'New' },
+          { label: 'Slots left this month', value: `${slotsLeft(pro)} of ${pro.maxPerMonth}` },
+          { label: 'Usual reply', value: usualReply(pro.avgReplyHours) },
+          ...(pro.yearsExp > 0 ? [{ label: 'Years of experience', value: pro.yearsExp }] : []),
+        ]}
+      />
 
-      {/* Demand signal */}
-      {pro && requests && (() => {
-        const companyRequests = requests.filter((r) => {
-          const proUser = app?.professionals?.find((p) => p.id === r.professionalId)
-          return proUser?.company === pro.company && (r.status === 'requested' || r.status === 'under_review')
-        }).length
-        if (companyRequests === 0) return null
-        return (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-            <div className="flex items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-sm">
-              <TrendingUp className="h-4 w-4 shrink-0 text-amber-500" />
-              <span className="text-muted-foreground">
-                <strong className="text-foreground">{companyRequests} candidate{companyRequests !== 1 ? 's' : ''}</strong> {companyRequests === 1 ? 'is' : 'are'} looking for referrals at {pro.company} right now
-              </span>
-            </div>
-          </motion.div>
-        )
-      })()}
+      {companyRequests > 0 && (
+        <p className="flex items-center gap-2 rounded-full border border-warning/30 px-4 py-2.5 text-[13px] text-muted-foreground">
+          <TrendingUp className="h-4 w-4 shrink-0 text-warning" aria-hidden />
+          <span>
+            <strong className="font-semibold text-foreground">{companyRequests} candidate{companyRequests !== 1 ? 's' : ''}</strong> {companyRequests === 1 ? 'is' : 'are'} looking for referrals at {pro.company} right now
+          </span>
+        </p>
+      )}
 
-      <div className="grid items-start gap-5 lg:grid-cols-3">
-        <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
-          {/* About */}
-          <ProfileSection title="About" empty={!pro.bio?.trim()}>
-            <ExpandableText text={pro.bio ?? ''} />
-          </ProfileSection>
+      <ProfileColumns
+        main={<>
+          <ProfileSheet>
+            <ProfileSection title="About" empty={!pro.bio?.trim()}>
+              <ExpandableText text={pro.bio ?? ''} />
+            </ProfileSection>
 
-          {/* Skills */}
-          {(pro.experience?.length ?? 0) > 0 && (
-            <ProfileSection title="Experience">
-              <ul className="divide-y divide-border">
-                {pro.experience!.map((e, i) => (
-                  <li key={i} className="py-3 first:pt-0 last:pb-0">
-                    <div className="break-words text-sm font-semibold">{e.title || e.org}</div>
-                    <div className="break-words text-sm text-muted-foreground">{[e.title ? e.org : '', e.period].filter(Boolean).join(' · ')}</div>
-                    {e.desc && <p className="mt-1.5 break-words text-sm leading-relaxed text-muted-foreground">{e.desc}</p>}
+            <ProfileSection title="Experience" empty={(pro.experience?.length ?? 0) === 0}>
+              <ProfileTimeline
+                items={(pro.experience ?? []).map((e) => ({
+                  title: e.title || e.org,
+                  sub: e.title ? e.org : '',
+                  period: e.period,
+                  body: e.desc ? <p className="mt-2 break-words text-[13px] leading-relaxed text-muted-foreground">{e.desc}</p> : undefined,
+                }))}
+              />
+            </ProfileSection>
+
+            <ProfileSection title="Skills and technologies" empty={pro.skills.length === 0}>
+              <SkillChips skills={pro.skills} max={12} expandable wrap />
+            </ProfileSection>
+
+            <ProfileSection title="Current openings" empty={pro.openPositions.length === 0}>
+              <ul className="divide-y divide-[hsl(var(--surface-border))]">
+                {pro.openPositions.map((o) => (
+                  <li key={o} className="flex min-w-0 items-center gap-3 py-3 first:pt-0 last:pb-0">
+                    <CompanyChip name={pro.company} className="h-9 w-9 shrink-0 rounded-full text-xs" />
+                    <div className="min-w-0">
+                      <div className="break-words text-sm font-semibold">{o}</div>
+                      {pro.location && <div className="truncate text-xs text-muted-foreground">{pro.location}</div>}
+                    </div>
                   </li>
                 ))}
               </ul>
             </ProfileSection>
-          )}
 
-          <ProfileSection title="Skills & technologies" empty={pro.skills.length === 0}>
-            <SkillChips skills={pro.skills} max={12} expandable wrap />
-          </ProfileSection>
-
-          {/* Current Openings */}
-          {pro.openPositions.length > 0 && (
-            <ProfileSection title="Current openings">
-                <div className="space-y-2.5">
-                  {pro.openPositions.map((o) => (
-                    <div key={o} className="flex min-w-0 items-center gap-3 rounded-xl border border-border p-4">
-                      <CompanyChip name={pro.company} className="h-9 w-9 shrink-0 rounded-lg text-xs" />
-                      <div className="min-w-0">
-                        <div className="break-words text-sm font-semibold">{o}</div>
-                        {pro.location && <div className="truncate text-xs text-muted-foreground">{pro.location}</div>}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </ProfileSection>
-          )}
-
-          {/* Referral Availability */}
-          <ProfileSection title="Referral availability">
-              <div className="flex items-center gap-3 rounded-xl border border-border p-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                  <Calendar className="h-5 w-5 text-primary" />
-                </div>
+            <ProfileSection title={<>Trust badges <span className="font-mono text-xs font-normal tabular-nums text-muted-foreground">{rep.score}/100 reputation</span></>} empty={repBadges.length === 0}>
+              <div className="flex flex-wrap gap-2">
+                {repBadges.map((def) => (
+                  <span key={def.id} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[hsl(var(--surface-border))] px-3 text-xs font-medium" title={def.description}>
+                    <span aria-hidden>{def.icon}</span> {def.label}
+                  </span>
+                ))}
+              </div>
+            </ProfileSection>
+          </ProfileSheet>
+        </>}
+        aside={<>
+          <ProfileSheet>
+            <ProfileSection title="Ask for a referral">
+              <div className="space-y-4">
                 <div>
-                  <div className="text-sm font-medium">{pro.referralDuration}</div>
-                  <div className="mt-0.5 text-xs text-muted-foreground">
-                    {canTakeRequest(pro)
-                      ? `${slotsLeft(pro)} of ${pro.maxPerMonth} slots remaining`
-                      : 'Currently at capacity'}
+                  <div className="flex items-baseline justify-between text-[13px]">
+                    <span className="text-muted-foreground">Slots used this month</span>
+                    <span className="font-mono font-semibold tabular-nums">{pro.usedThisMonth} / {pro.maxPerMonth}</span>
                   </div>
+                  <Progress value={pro.maxPerMonth > 0 ? Math.min(100, (pro.usedThisMonth / pro.maxPerMonth) * 100) : 100} className="mt-2 h-1.5" />
+                  <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
+                    {open
+                      ? `${slotsLeft(pro)} referral slots remaining. Requests are reviewed in the order received.`
+                      : 'Fully booked for this month. Check back later or send a message.'}
+                  </p>
+                </div>
+                <ProfileFacts
+                  items={[
+                    { label: 'Reply time', value: replySpeed(pro.avgReplyHours) ?? 'New here, no reply history yet' },
+                    { label: 'Referral window', value: pro.referralDuration },
+                  ]}
+                />
+                <div className="space-y-2">
+                  <Button size="lg" block className="h-11" disabled={!open} asChild={open}>
+                    {open
+                      ? <Link to={`/job-seeker/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" aria-hidden /> Request referral</Link>
+                      : <span>At capacity</span>}
+                  </Button>
+                  <Button variant="secondary" size="lg" block className="h-11" loading={messaging.busy} onClick={() => messaging.run(async () => {
+                    const convId = await app.startConversation(pro.id)
+                    if (convId) navigate(`${getMessagesPath(app.role)}?conversation=${convId}`)
+                  })}><MessageSquare className="mr-1.5 h-4 w-4" aria-hidden /> Message</Button>
                 </div>
               </div>
-          </ProfileSection>
-        </div>
+            </ProfileSection>
 
-        {/* Right column */}
-        <div className="flex min-w-0 flex-col gap-5">
-          <ProfileSection title="Capacity this month">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Slots used</span>
-                <span className="font-semibold">{pro.usedThisMonth} / {pro.maxPerMonth}</span>
-              </div>
-              <Progress value={pro.maxPerMonth > 0 ? Math.min(100, (pro.usedThisMonth / pro.maxPerMonth) * 100) : 100} className="h-2" />
-              <p className="text-xs text-muted-foreground">
-                {canTakeRequest(pro)
-                  ? `${slotsLeft(pro)} referral slots remaining — requests are reviewed in the order received.`
-                  : 'Fully booked for this month. Check back later or send a message.'}
-              </p>
-              <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
-                <Calendar className="h-4 w-4 shrink-0 text-primary" /> {replySpeed(pro.avgReplyHours) ?? 'New to DirectRefer, no reply history yet'}
-              </div>
-            </div>
-          </ProfileSection>
+            <ProfileSection title="Contact">
+              <ul className="space-y-3">
+                {contactRows.map((row) => (
+                  <li key={row.label} className="flex items-center gap-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[hsl(var(--surface-border))] text-muted-foreground">
+                      <row.icon className="h-4 w-4" aria-hidden />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs text-muted-foreground">{row.label}</div>
+                      {hasAcceptedReferral && user
+                        ? <div className={cn('break-all text-sm font-medium', !row.value && 'text-muted-foreground')}>{row.value || 'Not provided'}</div>
+                        : <div className="text-sm font-medium text-muted-foreground" aria-label="Hidden">••••••••</div>}
+                    </div>
+                    {!(hasAcceptedReferral && user) && <Lock className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
+                  </li>
+                ))}
+              </ul>
+              {!(hasAcceptedReferral && user) && <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Contact details unlock once your referral request is accepted.</p>}
+            </ProfileSection>
 
-          <ProfileSection title="Contact information">
-              {hasAcceptedReferral && user ? (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-                      <Phone className="h-4 w-4 text-primary" />
-                    </div>
-                    <div>
-                      <div className="text-xs text-muted-foreground">Phone</div>
-                      <div className="text-sm font-medium">{pro.phone}</div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-                      <MessageSquare className="h-4 w-4 text-primary" />
-                    </div>
-                    <div>
-                      <div className="text-xs text-muted-foreground">WhatsApp</div>
-                      <div className="text-sm font-medium">{pro.whatsapp}</div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-                      <svg className="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                      </svg>
-                    </div>
-                    <div>
-                      <div className="text-xs text-muted-foreground">Email</div>
-                      <div className="text-sm font-medium">{pro.email}</div>
-                    </div>
-                  </div>
+            <ProfileSection title="Links">
+              {hasAcceptedReferral ? (
+                <div className="flex flex-wrap gap-2">
+                  {pro.linkedinUrl ? (
+                    <a href={profileLink(pro.linkedinUrl, 'linkedin')} target="_blank" rel="noopener noreferrer" className={cn(linkClass, 'text-foreground hover:border-primary/40 hover:text-primary')}><Linkedin className="h-3.5 w-3.5" aria-hidden /> LinkedIn</a>
+                  ) : (
+                    <span className={cn(linkClass, 'text-muted-foreground')}><Linkedin className="h-3.5 w-3.5" aria-hidden /> LinkedIn</span>
+                  )}
+                  {pro.githubUrl ? (
+                    <a href={profileLink(pro.githubUrl, 'github')} target="_blank" rel="noopener noreferrer" className={cn(linkClass, 'text-foreground hover:border-primary/40 hover:text-primary')}><Globe className="h-3.5 w-3.5" aria-hidden /> Portfolio</a>
+                  ) : (
+                    <span className={cn(linkClass, 'text-muted-foreground')}><Globe className="h-3.5 w-3.5" aria-hidden /> Portfolio</span>
+                  )}
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {[
-                    { icon: Phone, label: 'Phone' },
-                    { icon: MessageSquare, label: 'WhatsApp' },
-                    { icon: () => (
-                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                      </svg>
-                    ), label: 'Email' },
-                  ].map((item) => (
-                    <div key={item.label} className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
-                        <item.icon className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="text-xs text-muted-foreground">{item.label}</div>
-                        <div className="text-sm font-medium text-muted-foreground">••••••••</div>
-                      </div>
-                      <svg className="h-4 w-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                      </svg>
-                    </div>
-                  ))}
-                  <p className="text-xs text-muted-foreground">Accept a referral request to unlock contact details.</p>
-                </div>
+                <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground"><Linkedin className="h-3.5 w-3.5 shrink-0" aria-hidden /> <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden /> Profile links hidden until you're accepted</p>
               )}
-          </ProfileSection>
-        </div>
-      </div>
+            </ProfileSection>
+          </ProfileSheet>
+        </>}
+      />
     </ProfilePage>
   )
 }

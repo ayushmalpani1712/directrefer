@@ -79,6 +79,8 @@ function titleFor(pathname: string): string {
   if (pathname.startsWith('/job-seeker/screening')) return 'Screening'
   if (pathname.startsWith('/job-seeker/request-referral')) return 'Request referral'
   if (pathname.startsWith('/jobs/')) return 'Job details'
+  if (pathname.startsWith('/professionals/') || pathname.startsWith('/job-seekers/')) return 'Profile'
+  if (pathname.startsWith('/company/')) return 'Company'
   const seg = pathname.split('/').filter(Boolean).pop() || 'Home'
   const words = seg.split('-').join(' ')
   return words.charAt(0).toUpperCase() + words.slice(1)

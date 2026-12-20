@@ -5,20 +5,19 @@ import { safeHref, profileLink } from '@/lib/safeHref'
 import { useParams, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import {
-  Briefcase, Clock, ExternalLink, GraduationCap,
-  Globe, Github, MapPin, MessageSquare, Send, Sparkles, Star, Trophy,
+  Briefcase, Clock, ExternalLink,
+  Globe, Github, MapPin, MessageSquare, Send,
 } from 'lucide-react'
 
-import { SkeletonCard } from '@/components/ui/skeleton'
 import { GAvatar } from '@/components/ui-kit'
 import { Button, ExpandableText, SkillChips, BackButton } from '@/components/ds'
-import { ProfileBadge, ProfileColumns, ProfileHero, ProfilePage, ProfileSection, tidyDescription, yearsLabel } from '@/components/profile/ProfileShell'
+import { MetaItem, ProfileBadge, ProfileColumns, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileSheet, ProfileSkeleton, ProfileTimeline, tidyDescription, yearsLabel } from '@/components/profile/ProfileShell'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { supabase } from '@/lib/supabase'
 import { GRADIENTS, getMessagesPath } from '@/data/constants'
-import { getBannerStyle, getProfileTheme } from '@/lib/utils'
+import { getProfileTheme } from '@/lib/utils'
 import NotFound from '@/pages/NotFound'
 import { SignInToView } from '@/components/SignInToView'
 
@@ -51,7 +50,6 @@ export default function JobSeekerPublic() {
   const messaging = useBusy()
   const loading = usePageLoading(400)
   const [seeker, setSeeker] = useState<PublicJobSeeker | null>(null)
-  const [userId, setUserId] = useState<string | null>(null)
   const [bannerTheme, setBannerTheme] = useState<string | null>(null)
   const [loadingData, setLoadingData] = useState(true)
 
@@ -62,7 +60,6 @@ export default function JobSeekerPublic() {
       try {
         const userId = await resolveUserId(paramId)
         if (!userId) { setLoadingData(false); return }
-        setUserId(userId)
         const { data: profileData } = await supabase
           .from('profiles_job_seeker')
           .select('user_id, headline, preferred_role, is_open_to_work, skills, experience_years, experience, education, projects, certifications, achievements, portfolio_url, github_url, website, notice_period, work_preference, why_me')
@@ -121,23 +118,28 @@ export default function JobSeekerPublic() {
     fetchSeeker()
   }, [paramId])
 
-  if (loading || loadingData) {
-    return (
-      <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl space-y-6">
-          <SkeletonCard />
-        </div>
-      </div>
-    )
-  }
+  if (loading || loadingData) return <ProfileSkeleton />
 
   if (!seeker) return !user && !authLoading ? <SignInToView /> : <NotFound />
 
   const isOwnProfile = user?.id === seeker.id
 
   const validExp = seeker.experience.filter((e) => (e.title && e.title.trim() && e.title.trim() !== '.') || (e.org && e.org.trim() && e.org.trim() !== '.'))
-  const hasLinks = !!(profileLink(seeker.links.linkedin, 'linkedin') || profileLink(seeker.links.github, 'github') || safeHref(seeker.links.website))
+  const linkedin = profileLink(seeker.links.linkedin, 'linkedin')
+  const github = profileLink(seeker.links.github, 'github')
+  const website = safeHref(seeker.links.website)
+  const hasLinks = !!(linkedin || github || website)
   const years = yearsLabel(seeker.experienceYears)
+  const themed = bannerTheme ? getProfileTheme(bannerTheme).color : undefined
+  const linkClass = 'focus-ring inline-flex h-9 items-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary'
+
+  const facts = [
+    seeker.preferredRole ? { label: 'Looking for', value: seeker.preferredRole } : null,
+    seeker.experienceYears > 0 ? { label: 'Experience', value: `${seeker.experienceYears} year${seeker.experienceYears === 1 ? '' : 's'}` } : null,
+    seeker.noticePeriod ? { label: 'Notice period', value: seeker.noticePeriod } : null,
+    seeker.workPreference ? { label: 'Work preference', value: seeker.workPreference } : null,
+    seeker.location ? { label: 'Location', value: seeker.location } : null,
+  ].filter((f): f is { label: string; value: string } => f !== null)
 
   const openConversation = (draft?: string) => messaging.run(async () => {
     const convId = await startConversation(seeker.id)
@@ -149,34 +151,30 @@ export default function JobSeekerPublic() {
     <ProfilePage>
       <BackButton />
 
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         <ProfileHero
-          bannerStyle={getBannerStyle(userId, bannerTheme).style}
-          avatar={<GAvatar name={seeker.name} color={getProfileTheme(bannerTheme).color} className="h-20 w-20 border-4 border-card text-xl sm:h-24 sm:w-24 sm:text-2xl" />}
+          avatar={<GAvatar name={seeker.name} userId={seeker.id} color={themed} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
           title={seeker.name}
-          subtitle={<>
-            {seeker.headline && <span className="min-w-0 break-words">{seeker.headline}</span>}
-            {seeker.headline && seeker.location && <span aria-hidden>·</span>}
-            {seeker.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 shrink-0" /> {seeker.location}</span>}
-          </>}
+          subtitle={seeker.headline ? <span className="min-w-0 break-words">{seeker.headline}</span> : undefined}
+          meta={seeker.location ? <MetaItem icon={<MapPin aria-hidden />}>{seeker.location}</MetaItem> : undefined}
           badges={(seeker.openToWork || years || seeker.noticePeriod || seeker.workPreference) ? <>
-            {seeker.openToWork && <ProfileBadge tone="success"><span className="h-1.5 w-1.5 rounded-full bg-success" /> Open to work</ProfileBadge>}
-            {years && <ProfileBadge><Briefcase /> {years}</ProfileBadge>}
-            {seeker.noticePeriod && <ProfileBadge><Clock /> {seeker.noticePeriod}</ProfileBadge>}
-            {seeker.workPreference && <ProfileBadge><Briefcase /> {seeker.workPreference}</ProfileBadge>}
+            {seeker.openToWork && <ProfileBadge tone="success"><span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden /> Open to work</ProfileBadge>}
+            {years && <ProfileBadge><Briefcase aria-hidden /> {years}</ProfileBadge>}
+            {seeker.noticePeriod && <ProfileBadge><Clock aria-hidden /> {seeker.noticePeriod}</ProfileBadge>}
+            {seeker.workPreference && <ProfileBadge>{seeker.workPreference}</ProfileBadge>}
           </> : undefined}
           actions={!isOwnProfile ? <>
             {role === 'professional' && (
-              <Button className="bg-primary" loading={messaging.busyKey === 'offer'} disabled={messaging.busy} onClick={() => {
+              <Button loading={messaging.busyKey === 'offer'} disabled={messaging.busy} onClick={() => {
                 const firstName = seeker.name.split(' ')[0] || 'there'
                 const roleText = seeker.preferredRole ? ` for ${seeker.preferredRole} roles` : ''
                 openConversation(`Hi ${firstName}, I saw your profile on DirectRefer and I'd be glad to refer you${roleText} at my company. Send me a referral request with the role you want and I'll take it from there.`)
               }}>
-                <Send className="mr-1.5 h-4 w-4" /> Offer a referral
+                <Send className="mr-1.5 h-4 w-4" aria-hidden /> Offer a referral
               </Button>
             )}
             <Button variant="secondary" loading={messaging.busyKey === 'message'} disabled={messaging.busy} onClick={() => openConversation()}>
-              <MessageSquare className="mr-1.5 h-4 w-4" /> Message
+              <MessageSquare className="mr-1.5 h-4 w-4" aria-hidden /> Message
             </Button>
           </> : undefined}
         />
@@ -184,86 +182,91 @@ export default function JobSeekerPublic() {
 
       <ProfileColumns
         main={<>
-          <ProfileSection title="About" icon={<Sparkles className="h-4 w-4 text-primary" />} empty={!seeker.whyFit}>
-            <ExpandableText text={seeker.whyFit ?? ''} />
-          </ProfileSection>
+          <ProfileSheet>
+            <ProfileSection title="About" empty={!seeker.whyFit}>
+              <ExpandableText text={seeker.whyFit ?? ''} />
+            </ProfileSection>
 
-          <ProfileSection title="Skills" empty={seeker.skills.length === 0}>
-            <SkillChips skills={seeker.skills} max={12} expandable wrap />
-          </ProfileSection>
+            <ProfileSection title="Experience" empty={validExp.length === 0}>
+              <ProfileTimeline
+                items={validExp.map((e) => {
+                  const org = e.org && e.org.trim() && e.org.trim() !== '.' ? e.org : ''
+                  const title = e.title && e.title.trim() && e.title.trim() !== '.' ? e.title.replace(/^[|\s]+/, '') : ''
+                  return {
+                    title: title || org,
+                    sub: title ? org : '',
+                    period: e.period && e.period.trim() ? e.period.trim() : 'Present',
+                    body: e.desc ? <ExpandableText text={tidyDescription(e.desc)} lines={3} threshold={220} className="mt-2 [&_p]:text-[13px] [&_p]:text-muted-foreground" /> : undefined,
+                  }
+                })}
+              />
+            </ProfileSection>
 
-          <ProfileSection title="Experience" icon={<Briefcase className="h-4 w-4 text-primary" />} empty={validExp.length === 0}>
-            <ol className="space-y-5">
-              {validExp.map((e, i) => {
-                const org = e.org && e.org.trim() && e.org.trim() !== '.' ? e.org : ''
-                const title = e.title && e.title.trim() && e.title.trim() !== '.' ? e.title.replace(/^[|\s]+/, '') : ''
-                return (
-                  <li key={i} className="relative border-l border-border pl-4">
-                    <span className="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-primary" aria-hidden />
-                    {title && <h3 className="text-sm font-medium text-foreground">{title}</h3>}
-                    <p className="text-[13px] text-muted-foreground">
-                      {org}{org && e.period ? ' · ' : ''}{e.period && e.period.trim() ? e.period.trim() : 'Present'}
-                    </p>
-                    {e.desc && <ExpandableText text={tidyDescription(e.desc)} lines={3} threshold={220} className="mt-1.5 [&_p]:text-[13px] [&_p]:text-muted-foreground" />}
+            <ProfileSection title="Projects" empty={seeker.projects.length === 0}>
+              <ul className="grid gap-x-8 gap-y-6 md:grid-cols-2">
+                {seeker.projects.map((p, i) => (
+                  <li key={i} className="min-w-0">
+                    <h3 className="break-words text-sm font-semibold text-foreground">{p.name}</h3>
+                    {p.desc && <ExpandableText text={tidyDescription(p.desc)} lines={3} threshold={220} className="mt-1 [&_p]:text-[13px] [&_p]:text-muted-foreground" />}
+                    <SkillChips skills={p.tags} max={4} label="Tags" className="mt-2.5" />
                   </li>
-                )
-              })}
-            </ol>
-          </ProfileSection>
-
-          <ProfileSection title="Projects" empty={seeker.projects.length === 0}>
-            <ul className="divide-y divide-border">
-              {seeker.projects.map((p, i) => (
-                <li key={i} className="py-3 first:pt-0 last:pb-0">
-                  <h3 className="text-sm font-medium text-foreground">{p.name}</h3>
-                  {p.desc && <ExpandableText text={tidyDescription(p.desc)} lines={3} threshold={220} className="mt-1 [&_p]:text-[13px] [&_p]:text-muted-foreground" />}
-                  <SkillChips skills={p.tags} max={4} label="Tags" className="mt-2" />
-                </li>
-              ))}
-            </ul>
-          </ProfileSection>
+                ))}
+              </ul>
+            </ProfileSection>
+          </ProfileSheet>
         </>}
         aside={<>
-          <ProfileSection title="Education" icon={<GraduationCap className="h-4 w-4 text-primary" />} empty={seeker.education.length === 0}>
-            <ul className="space-y-3">
-              {seeker.education.map((e, i) => (
-                <li key={i}>
-                  <div className="text-sm font-medium">{e.school}</div>
-                  <div className="text-[13px] text-muted-foreground">{[e.degree, e.period].filter(Boolean).join(' · ')}</div>
-                </li>
-              ))}
-            </ul>
-          </ProfileSection>
+          <ProfileSheet>
+            <ProfileSection title="At a glance" empty={facts.length === 0}>
+              <ProfileFacts items={facts} />
+            </ProfileSection>
 
-          <ProfileSection title="Certifications" icon={<Star className="h-4 w-4 text-amber-400" />} empty={seeker.certifications.length === 0}>
-            <CertificationList items={seeker.certifications} />
-          </ProfileSection>
+            <ProfileSection title="Skills" empty={seeker.skills.length === 0}>
+              <SkillChips skills={seeker.skills} max={12} expandable wrap />
+            </ProfileSection>
 
-          <ProfileSection title="Achievements" icon={<Trophy className="h-4 w-4 text-primary" />} empty={seeker.achievements.length === 0}>
-            <ul className="space-y-1.5 text-[13px] text-muted-foreground">
-              {seeker.achievements.map((a, i) => <li key={i}>{a}</li>)}
-            </ul>
-          </ProfileSection>
+            <ProfileSection title="Education" empty={seeker.education.length === 0}>
+              <ul className="space-y-3.5">
+                {seeker.education.map((e, i) => (
+                  <li key={i}>
+                    <div className="break-words text-sm font-semibold">{e.school}</div>
+                    {e.degree && <div className="break-words text-[13px] text-muted-foreground">{e.degree}</div>}
+                    {e.period && <div className="mt-0.5 text-xs tabular-nums text-muted-foreground">{e.period}</div>}
+                  </li>
+                ))}
+              </ul>
+            </ProfileSection>
 
-          <ProfileSection title="Links" empty={!hasLinks}>
-            <div className="space-y-2">
-              {profileLink(seeker.links.linkedin, 'linkedin') && (
-                <a href={profileLink(seeker.links.linkedin, 'linkedin')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
-                  <ExternalLink className="h-3.5 w-3.5" /> LinkedIn
-                </a>
-              )}
-              {profileLink(seeker.links.github, 'github') && (
-                <a href={profileLink(seeker.links.github, 'github')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
-                  <Github className="h-3.5 w-3.5" /> GitHub
-                </a>
-              )}
-              {safeHref(seeker.links.website) && (
-                <a href={safeHref(seeker.links.website)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[13px] text-primary hover:underline">
-                  <Globe className="h-3.5 w-3.5" /> Website
-                </a>
-              )}
-            </div>
-          </ProfileSection>
+            <ProfileSection title="Certifications" empty={seeker.certifications.length === 0}>
+              <CertificationList items={seeker.certifications} />
+            </ProfileSection>
+
+            <ProfileSection title="Achievements" empty={seeker.achievements.length === 0}>
+              <ul className="space-y-2 text-[13px] leading-relaxed text-muted-foreground">
+                {seeker.achievements.map((a, i) => <li key={i} className="break-words">{a}</li>)}
+              </ul>
+            </ProfileSection>
+
+            <ProfileSection title="Links" empty={!hasLinks}>
+              <div className="flex flex-wrap gap-2">
+                {linkedin && (
+                  <a href={linkedin} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden /> LinkedIn
+                  </a>
+                )}
+                {github && (
+                  <a href={github} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    <Github className="h-3.5 w-3.5" aria-hidden /> GitHub
+                  </a>
+                )}
+                {website && (
+                  <a href={website} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    <Globe className="h-3.5 w-3.5" aria-hidden /> Website
+                  </a>
+                )}
+              </div>
+            </ProfileSection>
+          </ProfileSheet>
         </>}
       />
     </ProfilePage>

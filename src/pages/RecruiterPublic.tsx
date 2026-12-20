@@ -1,21 +1,18 @@
 import { useBusy } from '@/hooks/useBusy'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { motion } from 'framer-motion'
 import {
-  BadgeCheck, Briefcase, Building2, Globe, Send, Users,
+  BadgeCheck, Building2, Globe, Send, Users,
 } from 'lucide-react'
 import { Button, ExpandableText, BackButton } from '@/components/ds'
-import { MetaItem, ProfileHero, ProfilePage, ProfileSection } from '@/components/profile/ProfileShell'
-import { Card, CardContent } from '@/components/ui/card'
+import { MetaItem, ProfileColumns, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileSheet, ProfileSkeleton, ProfileStats } from '@/components/profile/ProfileShell'
 
-import { SkeletonCard } from '@/components/ui/skeleton'
-import { Chip, CompanyChip, ReportDialog } from '@/components/ui-kit'
+import { CompanyChip, ReportDialog } from '@/components/ui-kit'
 import { useApp } from '@/context/AppContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { supabase } from '@/lib/supabase'
 import { getMessagesPath, RECRUITER_VISIBLE } from '@/data/constants'
-import { getBannerStyle } from '@/lib/utils'
 import NotFound from '@/pages/NotFound'
 import { SignInToView } from '@/components/SignInToView'
 import { useAuth } from '@/context/AuthContext'
@@ -48,8 +45,6 @@ export default function RecruiterPublic() {
   const messaging = useBusy()
   const { user, loading: authLoading } = useAuth()
   const [recruiter, setRecruiter] = useState<RecruiterData | null>(null)
-  const [userId, setUserId] = useState<string | null>(null)
-  const [bannerTheme, setBannerTheme] = useState<string | null>(null)
   const [loadingData, setLoadingData] = useState(true)
 
   useEffect(() => {
@@ -59,7 +54,6 @@ export default function RecruiterPublic() {
       try {
         const userId = await resolveUserId(paramId)
         if (!userId) { setLoadingData(false); return }
-        setUserId(userId)
         const { data: profile } = await supabase
           .from('profiles_recruiter')
           .select('user_id, company_name, hiring_department, company_size, company_website, company_description, benefits, office_locations')
@@ -78,7 +72,6 @@ export default function RecruiterPublic() {
           setLoadingData(false)
           return
         }
-        setBannerTheme(userData.banner_theme ?? null)
         setRecruiter({
           user: userData as RecruiterData['user'],
           company_name: profile.company_name ?? 'Company',
@@ -99,104 +92,105 @@ export default function RecruiterPublic() {
 
   if (!RECRUITER_VISIBLE) return <Navigate to="/" replace />
 
-  if (loading || loadingData) {
-    return (
-      <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl space-y-6">
-          <SkeletonCard />
-        </div>
-      </div>
-    )
-  }
+  if (loading || loadingData) return <ProfileSkeleton />
 
   if (!recruiter) return !user && !authLoading ? <SignInToView /> : <NotFound />
 
   const c = recruiter
   const activeJobs = jobs.filter((j) => j.stage === 'Active' && j.recruiterId === recruiter?.user.id)
+  const facts: { label: string; value: ReactNode }[] = [
+    c.hiring_department ? { label: 'Hiring for', value: c.hiring_department } : null,
+    c.company_size ? { label: 'Company size', value: `${c.company_size} employees` } : null,
+    c.office_locations.length > 0 ? { label: 'Offices', value: c.office_locations.join(', ') } : null,
+    c.company_website ? {
+      label: 'Website',
+      value: <a href={`https://${c.company_website}`} target="_blank" rel="noopener noreferrer" className="break-all text-primary hover:underline">{c.company_website}</a>,
+    } : null,
+  ].filter((f) => f !== null)
 
   return (
     <ProfilePage>
-        <BackButton />
+      <BackButton />
 
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         <ProfileHero
-          bannerStyle={getBannerStyle(userId, bannerTheme).style}
-          avatar={<CompanyChip name={c.company_name} className="h-20 w-20 rounded-2xl border-4 border-card text-2xl sm:h-24 sm:w-24" />}
-          title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{c.company_name}</span>{c.user.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-sky-500" aria-label="Verified" />}</span>}
-          subtitle={c.hiring_department ? <span className="inline-flex items-center gap-1"><Building2 className="h-3.5 w-3.5" aria-hidden="true" /> {c.hiring_department}</span> : undefined}
-          actions={<>
-            <Button variant="secondary" loading={messaging.busy} onClick={() => messaging.run(async () => {
-              const convId = await startConversation(recruiter?.user.id ?? '')
-              if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
-            })}>
-              <Send className="mr-1.5 h-4 w-4" /> Contact recruiter
-            </Button>
-            <ReportDialog targetUserId={recruiter?.user.id ?? ''} targetUserName={c.company_name} />
-          </>}
+          avatar={<CompanyChip name={c.company_name} className="size-16 rounded-full text-lg sm:size-[72px] sm:text-xl" />}
+          title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{c.company_name}</span>{c.user.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-primary" aria-label="Verified" />}</span>}
+          subtitle={c.hiring_department ? <span className="inline-flex items-center gap-1.5"><Building2 className="h-3.5 w-3.5" aria-hidden="true" /> {c.hiring_department}</span> : undefined}
           meta={(c.company_size || c.company_website) ? <>
             {c.company_size && <MetaItem icon={<Users aria-hidden="true" />}>{c.company_size} employees</MetaItem>}
             {c.company_website && (
               <a href={`https://${c.company_website}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1.5 text-primary hover:underline">
-                <Globe className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{c.company_website}</span>
+                <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden /> <span className="truncate">{c.company_website}</span>
               </a>
             )}
           </> : undefined}
+          actions={<>
+            <Button loading={messaging.busy} onClick={() => messaging.run(async () => {
+              const convId = await startConversation(recruiter?.user.id ?? '')
+              if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
+            })}>
+              <Send className="mr-1.5 h-4 w-4" aria-hidden /> Contact recruiter
+            </Button>
+            <ReportDialog targetUserId={recruiter?.user.id ?? ''} targetUserName={c.company_name} />
+          </>}
         />
       </motion.div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-3">
-        <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
-          <ProfileSection title={`About ${c.company_name}`} empty={!c.company_description?.trim()}>
-            <ExpandableText text={c.company_description ?? ''} />
-          </ProfileSection>
+      <ProfileStats items={[{ label: 'Active jobs', value: activeJobs.length }]} />
 
-          <ProfileSection title={<>Open positions <span className="font-mono tabular-nums text-muted-foreground">{activeJobs.length}</span></>} icon={<Briefcase className="h-4 w-4 text-primary" />}>
-            <div className="space-y-2.5">
+      <ProfileColumns
+        main={<>
+          <ProfileSheet>
+            <ProfileSection title={`About ${c.company_name}`} empty={!c.company_description?.trim()}>
+              <ExpandableText text={c.company_description ?? ''} />
+            </ProfileSection>
+
+            <ProfileSection title={<>Open positions <span className="font-mono text-xs font-normal tabular-nums text-muted-foreground">{activeJobs.length}</span></>}>
               {activeJobs.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No active job postings right now.</p>
-              ) : activeJobs.map((j) => (
-                <div key={j.id} className="flex flex-col gap-3 rounded-xl border border-border p-4 transition-colors hover:border-primary/30 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <div className="break-words text-sm font-semibold">{j.title}</div>
-                    <div className="mt-0.5 text-xs text-muted-foreground">{[j.location, j.type, j.salary].filter(Boolean).join(' · ')}</div>
-                  </div>
-                  <Button size="sm" variant="secondary" className="text-xs" asChild>
-                    <Link to={`/job-seeker/request-referral/${recruiter?.user.id}`}><Send className="mr-1 h-3 w-3" /> Get referral</Link>
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </ProfileSection>
+              ) : (
+                <ul className="divide-y divide-[hsl(var(--surface-border))]">
+                  {activeJobs.map((j) => (
+                    <li key={j.id} className="flex flex-col gap-3 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <div className="break-words text-sm font-semibold">{j.title}</div>
+                        <div className="mt-0.5 text-xs text-muted-foreground">{[j.location, j.type, j.salary].filter(Boolean).join(' · ')}</div>
+                      </div>
+                      <Button size="sm" variant="secondary" className="shrink-0 self-start sm:self-auto" asChild>
+                        <Link to={`/job-seeker/request-referral/${recruiter?.user.id}`}><Send className="mr-1 h-3 w-3" aria-hidden /> Get referral</Link>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </ProfileSection>
 
-          <ProfileSection title="Benefits & perks" empty={recruiter.benefits.length === 0}>
-            <div className="flex flex-wrap gap-2">
-              {recruiter.benefits.map((b) => (
-                <Chip key={b} tone="primary">{b}</Chip>
-              ))}
-            </div>
-          </ProfileSection>
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-5">
-          <ProfileSection title="Hiring stats">
-              <div className="rounded-xl bg-muted/50 p-3 text-center">
-                <div className="font-mono text-lg font-semibold tabular-nums text-primary">{activeJobs.length}</div>
-                <div className="text-[11px] text-muted-foreground">Active jobs</div>
+            <ProfileSection title="Benefits and perks" empty={recruiter.benefits.length === 0}>
+              <div className="flex flex-wrap gap-2">
+                {recruiter.benefits.map((b) => (
+                  <span key={b} className="inline-flex min-h-7 items-center rounded-full border border-[hsl(var(--surface-border))] px-3 py-0.5 text-xs font-medium text-muted-foreground">{b}</span>
+                ))}
               </div>
-          </ProfileSection>
+            </ProfileSection>
+          </ProfileSheet>
+        </>}
+        aside={<>
+          <ProfileSheet>
+            <ProfileSection title="Company details" empty={facts.length === 0}>
+              <ProfileFacts items={facts} />
+            </ProfileSection>
 
-          {c.user.verified && (
-            <Card className="border-primary/25 bg-gradient-to-br from-primary/[0.05] to-[var(--logo-fallback)]/[0.05]">
-              <CardContent className="p-5">
-                <div className="flex items-center gap-2 text-sm font-semibold"><BadgeCheck className="h-4 w-4 text-sky-500" aria-hidden="true" /> Verified account</div>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+            {c.user.verified && (
+              <ProfileSection title={<><BadgeCheck className="h-4 w-4 text-primary" aria-hidden="true" /> Verified account</>}>
+                <p className="text-[13px] leading-relaxed text-muted-foreground">
                   This recruiter's account has been verified by DirectRefer.
                 </p>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      </div>
+              </ProfileSection>
+            )}
+          </ProfileSheet>
+        </>}
+      />
     </ProfilePage>
   )
 }
