@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Briefcase, FileText, Pause, Play, Plus, Star, UserCheck, Users } from 'lucide-react'
+import { ArrowRight, Briefcase, Pause, Play, Plus, Search, Star } from 'lucide-react'
 import { toast } from 'sonner'
 import { LazyBar, LazyBarChart, LazyCartesianGrid, LazyResponsiveContainer, LazyTooltip, LazyXAxis, LazyYAxis } from '@/components/Charts'
-import { Button, EmptyState, PageHeader, SectionHeading, SkeletonRows, SkeletonTiles, StatGrid, StatTile, StatusBadge, Surface } from '@/components/ds'
+import { Button, EmptyState, SectionHeading, SkeletonRows, StatusBadge, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { CompanyTeam } from '@/components/CompanyTeam'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
@@ -39,9 +39,9 @@ function Funnel({ data }: { data: { stage: string; value: number }[] }) {
   return (
     <ol className="space-y-2.5">
       {data.map((s) => (
-        <li key={s.stage} className="grid grid-cols-[80px_1fr_40px] items-center gap-3 text-sm">
+        <li key={s.stage} className="grid grid-cols-[80px_1fr_40px] items-center gap-3 text-[13px]">
           <span className="text-muted-foreground">{s.stage}</span>
-          <span className="h-2 overflow-hidden rounded-full bg-muted">
+          <span className="h-1 overflow-hidden rounded-full bg-muted">
             <span className="block h-full rounded-full bg-primary" style={{ width: `${(s.value / max) * 100}%` }} />
           </span>
           <span className="text-right font-mono font-medium tabular-nums">{s.value}</span>
@@ -125,38 +125,84 @@ export default function RecruiterDashboard() {
   const applicants = myJobs.reduce((a, j) => a + (j.applicants || 0), 0)
   const viaReferral = myJobs.reduce((a, j) => a + (j.referrals || 0), 0)
   const saved = candidates.filter((c) => savedCandidates.includes(c.id)).slice(0, 4)
+  const statItems: { label: string; value: string | number; href?: string; hint?: string }[] = [
+    { label: 'Open jobs', value: active, href: '/recruiter/jobs' },
+    { label: 'Applications', value: applicants, hint: 'Across your jobs' },
+    { label: 'Via referral', value: viaReferral },
+    { label: 'Hired', value: funnel ? funnel[4].value : '—' },
+  ]
+  const next = active === 0
+    ? {
+        title: myJobs.length === 0 ? 'Post your first job' : 'Open a job for applications',
+        body: 'Post a role and professionals can refer candidates to it.',
+        to: '/recruiter/jobs',
+        label: 'Post a job',
+        icon: Plus,
+      }
+    : applicants > 0
+      ? {
+          title: `${applicants} application${applicants === 1 ? '' : 's'} across your jobs`,
+          body: 'Open a job to read who applied and who was referred.',
+          to: '/recruiter/jobs',
+          label: 'Review applications',
+          icon: Briefcase,
+        }
+      : {
+          title: 'Find candidates for your open jobs',
+          body: 'Save candidates from Find talent to keep track of them.',
+          to: '/recruiter/talent',
+          label: 'Find talent',
+          icon: Search,
+        }
+  const NextIcon = next.icon
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        title={company ? `${greeting()} · ${company}` : greeting()}
-        description={active > 0 ? `${active} job${active === 1 ? '' : 's'} open for applications.` : 'Post a job to start receiving referred candidates.'}
-        actions={
-          <Button asChild>
-            <Link to="/recruiter/jobs"><Plus className="size-4" aria-hidden /> Post a job</Link>
-          </Button>
-        }
-      />
+      <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+        <div className="min-w-0">
+          <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">{company ? `${greeting()} · ${company}` : greeting()}</h1>
+          <p className="mt-1 text-muted-foreground">
+            {active > 0 ? `${active} job${active === 1 ? '' : 's'} open for applications.` : 'Post a job to start receiving referred candidates.'}
+          </p>
+        </div>
+        {!loading && (
+          <dl className="flex w-full justify-between gap-4 rounded-card border border-[hsl(var(--surface-border))] bg-card px-5 py-3 sm:w-auto sm:justify-start sm:gap-7 sm:border-0 sm:bg-transparent sm:p-0">
+            {statItems.map((s) => (
+              <div key={s.label} className="flex flex-col-reverse text-center" title={s.hint}>
+                <dt className="text-xs text-muted-foreground">{s.label}</dt>
+                <dd className="font-mono text-xl font-semibold tabular-nums">
+                  {s.href ? <Link to={s.href} className="focus-ring rounded hover:text-primary" aria-label={`${s.value} open jobs. Manage jobs`}>{s.value}</Link> : s.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </header>
 
-      {companyLoaded && <OnboardingChecklist role="recruiter" data={{ company, jobCount: myJobs.length }} />}
-
-      {loading ? (
-        <SkeletonTiles count={4} />
-      ) : (
-        <StatGrid>
-          <StatTile label="Open jobs" value={active} icon={Briefcase} href="/recruiter/jobs" />
-          <StatTile label="Applications" value={applicants} icon={FileText} hint="Across your jobs" />
-          <StatTile label="Via referral" value={viaReferral} icon={UserCheck} />
-          <StatTile label="Hired" value={funnel ? funnel[4].value : '—'} icon={Users} />
-        </StatGrid>
-      )}
+      <section className="next-panel" aria-labelledby="next-title">
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium uppercase tracking-wider opacity-70">Your next step</p>
+          <h2 id="next-title" className="mt-1 font-display text-[19px] font-semibold leading-snug tracking-tight">{next.title}</h2>
+          <p className="mt-1 text-sm opacity-75">{next.body}</p>
+        </div>
+        <Link to={next.to} className="next-panel-btn focus-ring">
+          <NextIcon className="size-4" aria-hidden />
+          {next.label}
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           <Surface as="section" aria-labelledby="jobs-title">
             <SectionHeading
               title={<span id="jobs-title">Your jobs</span>}
-              action={myJobs.length > 0 ? <Link to="/recruiter/jobs" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">Manage <ArrowRight className="size-3.5" aria-hidden /></Link> : undefined}
+              action={
+                <span className="flex items-center gap-4">
+                  <Link to="/recruiter/jobs" className="focus-ring inline-flex min-h-10 items-center gap-1 rounded text-sm text-primary hover:underline sm:min-h-0"><Plus className="size-3.5" aria-hidden /> Post a job</Link>
+                  {myJobs.length > 0 && <Link to="/recruiter/jobs" className="focus-ring inline-flex min-h-10 items-center gap-1 rounded text-sm text-primary hover:underline sm:min-h-0">Manage <ArrowRight className="size-3.5" aria-hidden /></Link>}
+                </span>
+              }
             />
             {loading ? (
               <SkeletonRows rows={3} className="mt-4" />
@@ -171,14 +217,17 @@ export default function RecruiterDashboard() {
             ) : (
               <ul className="mt-1 divide-y divide-[hsl(var(--surface-border))]">
                 {live.slice(0, 6).map((j) => (
-                  <li key={j.id} className="flex items-center gap-3 py-3">
-                    <Link to={`/jobs/${j.id}`} className="focus-ring -mx-1 min-w-0 flex-1 rounded-lg px-1">
-                      <span className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium">{j.title}</span>
-                        <StatusBadge status={JOB_STATUS[j.stage]} size="sm" />
-                      </span>
-                      <span className="tabular mt-0.5 block truncate text-xs text-muted-foreground">
-                        {[j.location, j.type].filter(Boolean).join(' · ')} · {j.applicants} applied · {j.referrals} referred
+                  <li key={j.id} className="flex items-center gap-3 py-1.5">
+                    <Link to={`/jobs/${j.id}`} className="focus-ring -mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted"><Briefcase className="size-4 text-muted-foreground" aria-hidden /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2">
+                          <span className="truncate text-sm font-semibold">{j.title}</span>
+                          <StatusBadge status={JOB_STATUS[j.stage]} size="sm" />
+                        </span>
+                        <span className="mt-0.5 block truncate text-[13px] tabular-nums text-muted-foreground">
+                          {[j.location, j.type].filter(Boolean).join(' · ')} · {j.applicants} applied · {j.referrals} referred
+                        </span>
                       </span>
                     </Link>
                     <Button
@@ -186,6 +235,7 @@ export default function RecruiterDashboard() {
                       size="sm"
                       onClick={() => togglePause(j)}
                       loading={busyJob === j.id}
+                      className="h-10 min-w-10 shrink-0 sm:h-9"
                       aria-label={j.stage === 'Active' ? `Pause ${j.title}` : `Resume ${j.title}`}
                     >
                       {j.stage === 'Active' ? <Pause className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
@@ -230,6 +280,8 @@ export default function RecruiterDashboard() {
             </Surface>
           </div>
 
+          {companyLoaded && <OnboardingChecklist role="recruiter" data={{ company, jobCount: myJobs.length }} />}
+
           {teamCompanyId && user && <CompanyTeam companyId={teamCompanyId} currentUserId={user.id} />}
         </div>
 
@@ -237,7 +289,7 @@ export default function RecruiterDashboard() {
           <Surface as="section" aria-labelledby="saved-title">
             <SectionHeading
               title={<span id="saved-title">Saved candidates</span>}
-              action={<Link to="/recruiter/talent" className="focus-ring rounded text-sm text-primary hover:underline">Find talent</Link>}
+              action={<Link to="/recruiter/talent" className="focus-ring inline-flex min-h-10 items-center rounded text-sm text-primary hover:underline sm:min-h-0">Find talent</Link>}
             />
             {saved.length === 0 ? (
               <EmptyState compact icon={Star} title="Nothing saved" description="Save candidates from Find talent to keep track of them." />

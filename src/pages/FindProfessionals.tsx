@@ -1,11 +1,11 @@
 import { memo, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
-import { BadgeCheck, Bookmark, BookmarkCheck, Building2, ChevronDown, MapPin, Search, SlidersHorizontal, Users, X } from 'lucide-react'
+import { Link, useLocation } from 'react-router'
+import { ArrowRight, BadgeCheck, Bookmark, BookmarkCheck, Building2, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, EmptyState, FilterBar, Modal, NativeSelect, PageHeader, Skeleton, SkillChips, Surface } from '@/components/ds'
+import { Button, EmptyState, Modal, NativeSelect, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { MatchScore } from '@/components/MatchScore'
-import { showMatchPill } from '@/lib/professionalRules'
+import { canTakeRequest, showMatchPill } from '@/lib/professionalRules'
 import { FacetPicker, facetOptions } from '@/components/search/FacetPicker'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { useApp } from '@/context/AppContext'
@@ -16,17 +16,18 @@ import { PRO_SORTS, searchProfessionals } from '@/lib/professionalSearch'
 import { findMatchesForJobSeeker, type MatchResult } from '@/lib/v2/matching'
 import { cn } from '@/lib/utils'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Chip, ChipCount, PeopleSearchBar, RowSkeletons, SkillTags } from '@/pages/peopleSearchParts'
 
 function FacetMenu({ title, options, selected, onChange }: { title: string; options: { value: string; count?: number }[]; selected: string[]; onChange: (next: string[]) => void }) {
   if (options.length === 0) return null
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="secondary" className="hidden md:inline-flex" aria-label={selected.length ? `${title}, ${selected.length} selected` : title}>
+        <Chip active={selected.length > 0} className="hidden md:inline-flex" aria-label={selected.length ? `${title}, ${selected.length} selected` : title}>
           {title}
-          {selected.length > 0 && <span className="rounded-full bg-primary px-1.5 font-mono text-2xs font-semibold tabular-nums text-primary-foreground">{selected.length}</span>}
+          {selected.length > 0 && <ChipCount n={selected.length} />}
           <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden />
-        </Button>
+        </Chip>
       </PopoverTrigger>
       <PopoverContent align="start" className="max-h-[22rem] w-64 overflow-y-auto p-3">
         <FacetPicker title={title} options={options} selected={selected} onChange={onChange} />
@@ -37,76 +38,197 @@ function FacetMenu({ title, options, selected, onChange }: { title: string; opti
 
 const DEFAULTS = { q: '', company: [] as string[], skill: [] as string[], location: [] as string[], sort: 'best_match' }
 
-function trustTone(score: number) {
-  if (score >= 80) return 'bg-success'
-  if (score >= 50) return 'bg-warning'
-  return 'bg-muted-foreground'
+const REQUEST_BASE = '/job-seeker/request-referral'
+
+function useCanRequest() {
+  const { pathname } = useLocation()
+  const { user } = useAuth()
+  const inSeekerSpace = pathname.startsWith('/job-seeker/')
+  return (p: Professional) => inSeekerSpace && p.id !== user?.id
 }
 
-export const ProfessionalCard = memo(function ProfessionalCard({ p, matchResult }: { p: Professional; index?: number; matchResult?: MatchResult }) {
+function usualReply(hours: number | null): string {
+  if (hours === null) return 'New'
+  if (hours < 24) return `${Math.max(1, Math.round(hours))}h`
+  return `${Math.max(1, Math.round(hours / 24))}d`
+}
+
+function SaveButton({ p, className }: { p: Professional; className?: string }) {
   const { bookmarks, toggleBookmark } = useApp()
   const saved = bookmarks.includes(p.id)
+  return (
+    <button
+      type="button"
+      onClick={(e) => { e.stopPropagation(); toggleBookmark(p.id); toast(saved ? 'Removed from saved' : 'Saved', { duration: 1500 }) }}
+      aria-pressed={saved}
+      aria-label={saved ? `Remove ${p.name} from saved` : `Save ${p.name}`}
+      className={cn('focus-ring relative z-10 flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-[hsl(var(--surface-hover))] hover:text-foreground', className)}
+    >
+      {saved ? <BookmarkCheck className="size-4 text-primary" /> : <Bookmark className="size-4" />}
+    </button>
+  )
+}
+
+function TrustCell({ score, className }: { score?: number; className?: string }) {
+  return (
+    <div className={cn('shrink-0 text-right leading-none', className)}>
+      {score != null ? (
+        <>
+          <span className="block font-mono text-[15px] font-semibold tabular-nums">{score}</span>
+          <span className="mt-1 block text-[11px] text-muted-foreground">Trust</span>
+        </>
+      ) : (
+        <span className="block font-mono text-xs text-muted-foreground">New</span>
+      )}
+    </div>
+  )
+}
+
+function RequestAction({ p, allowed }: { p: Professional; allowed: boolean }) {
+  if (!allowed) return null
+  if (!canTakeRequest(p)) return <span className="relative z-10 w-[76px] shrink-0 text-center text-xs text-muted-foreground">At capacity</span>
+  return (
+    <Button asChild variant="secondary" size="sm" className="relative z-10 h-10 w-[76px] shrink-0 px-0 lg:h-8">
+      <Link to={`${REQUEST_BASE}/${p.id}`} onClick={(e) => e.stopPropagation()} aria-label={`Request a referral from ${p.name}`}>Request</Link>
+    </Button>
+  )
+}
+
+function ProfessionalRow({
+  p, matchResult, wide, matchColumn, selected, onSelect,
+}: { p: Professional; matchResult?: MatchResult; wide: boolean; matchColumn?: boolean; selected?: boolean; onSelect?: (id: string) => void }) {
+  const canRequest = useCanRequest()(p)
   const role = [p.designation, p.company].filter(Boolean).join(' at ')
+  const pill = matchResult && showMatchPill(matchResult)
+  const selectable = !!onSelect
+  const hasMeta = !!p.location || p.yearsExp > 0 || p.referralsCompleted > 0
+  const hasActions = pill || canRequest || (wide && matchColumn)
 
   return (
-    <article className="surface surface-interactive group relative flex h-full flex-col p-5">
-      <div className="flex items-start gap-3">
-        <GAvatar name={p.name} userId={p.id} className="size-11 text-sm" />
-        <div className="min-w-0 flex-1">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold">
-            <Link to={profileUrl('professional', p.id, p.slug)} className="truncate after:absolute after:inset-0 after:rounded-card focus-visible:outline-none">
-              {p.name}
-            </Link>
-            {p.verified && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label="Work email verified" />}
-          </h3>
-          {role && <p className="mt-0.5 truncate text-sm text-muted-foreground">{role}</p>}
-        </div>
-        <button
-          type="button"
-          onClick={() => { toggleBookmark(p.id); toast(saved ? 'Removed from saved' : 'Saved', { duration: 1500 }) }}
-          aria-pressed={saved}
-          aria-label={saved ? `Remove ${p.name} from saved` : `Save ${p.name}`}
-          className="focus-ring relative z-10 -m-1 flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-[hsl(var(--surface-hover))] hover:text-foreground"
-        >
-          {saved ? <BookmarkCheck className="size-4 text-primary" /> : <Bookmark className="size-4" />}
-        </button>
-      </div>
-
-      {(p.location || p.yearsExp > 0) && (
-        <p className="mt-3 flex min-w-0 items-center gap-3 text-xs text-muted-foreground">
-          {p.location && <span className="inline-flex min-w-0 items-center gap-1"><MapPin className="size-3 shrink-0" aria-hidden /><span className="truncate">{p.location}</span></span>}
-          {p.yearsExp > 0 && <span className="shrink-0">{p.yearsExp} yr{p.yearsExp === 1 ? '' : 's'} experience</span>}
-        </p>
+    <article
+      onClick={selectable ? () => onSelect(p.id) : undefined}
+      onFocus={selectable ? () => onSelect(p.id) : undefined}
+      aria-current={selectable && selected ? 'true' : undefined}
+      className={cn(
+        'group relative flex flex-wrap items-center gap-x-3.5 gap-y-2.5 px-4 py-3.5 transition-colors duration-150 hover:bg-[hsl(var(--surface-hover))]',
+        wide && 'lg:flex-nowrap lg:gap-x-4',
+        selectable && 'xl:cursor-pointer',
+        selectable && selected && 'xl:bg-primary/[0.05] xl:shadow-[inset_2px_0_0_hsl(var(--primary))] xl:hover:bg-primary/[0.05]',
       )}
-
-      <SkillChips skills={p.skills} max={4} className="mt-3" />
-
-      <div className="flex-1" />
-
-      {(p.trustScore != null || p.referralsCompleted > 0 || showMatchPill(matchResult)) && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[hsl(var(--surface-border))] pt-3 text-xs text-muted-foreground">
-          {matchResult && showMatchPill(matchResult) && <MatchScore score={matchResult.match_score} confidence={matchResult.confidence} />}
-          {p.trustScore != null && (
-            <span className="inline-flex items-center gap-1.5"><span className={cn('size-1.5 rounded-full', trustTone(p.trustScore))} aria-hidden />Trust <span className="font-mono tabular-nums text-foreground">{p.trustScore}</span></span>
-          )}
-          {p.referralsCompleted > 0 && <span className="inline-flex items-center gap-1"><Users className="size-3" aria-hidden /><span className="font-mono tabular-nums text-foreground">{p.referralsCompleted}</span> referred</span>}
+    >
+      <GAvatar name={p.name} userId={p.id} className={cn('size-10 self-start text-xs', wide && 'lg:self-center')} />
+      <div className="min-w-0 flex-1">
+        <h3 className="flex items-center gap-1.5 text-[14.5px] font-semibold leading-snug tracking-tight">
+          <Link
+            to={profileUrl('professional', p.id, p.slug)}
+            className={cn('truncate after:absolute after:inset-0 focus-visible:underline focus-visible:outline-none', selectable && 'xl:after:hidden xl:hover:underline')}
+          >
+            {p.name}
+          </Link>
+          {p.verified && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label="Work email verified" />}
+        </h3>
+        {role && <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{role}</p>}
+        {hasMeta && (
+          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            {p.location && <span className="truncate">{p.location}</span>}
+            {p.location && p.yearsExp > 0 && <span aria-hidden>·</span>}
+            {p.yearsExp > 0 && <span className="shrink-0"><span className="font-mono tabular-nums">{p.yearsExp}</span> yr{p.yearsExp === 1 ? '' : 's'} experience</span>}
+            {(p.location || p.yearsExp > 0) && p.referralsCompleted > 0 && <span aria-hidden>·</span>}
+            {p.referralsCompleted > 0 && <span className="shrink-0"><span className="font-mono tabular-nums">{p.referralsCompleted}</span> referred</span>}
+          </p>
+        )}
+      </div>
+      <TrustCell score={p.trustScore} className={cn('w-11 self-start pt-0.5', wide && 'lg:order-2 lg:self-center lg:pt-0')} />
+      <SaveButton p={p} className={cn('-my-1 -mr-2 self-start', wide && 'lg:order-3 lg:my-0 lg:mr-0 lg:self-center')} />
+      <SkillTags skills={p.skills} max={3} className={cn('basis-full pl-[54px]', wide && 'lg:order-1 lg:w-[190px] lg:shrink-0 lg:basis-auto lg:flex-nowrap lg:overflow-hidden lg:pl-0 xl:w-[150px] 2xl:w-[200px]')} />
+      {hasActions && (
+        <div className={cn('flex basis-full items-center justify-between gap-3 pl-[54px]', wide && 'lg:order-4 lg:basis-auto lg:justify-end lg:pl-0')}>
+          <span className={cn('flex min-w-0 items-center', wide && matchColumn && 'lg:w-[108px] lg:justify-end')}>{pill && <MatchScore score={matchResult.match_score} confidence={matchResult.confidence} />}</span>
+          <RequestAction p={p} allowed={canRequest} />
         </div>
       )}
     </article>
   )
+}
+
+export const ProfessionalCard = memo(function ProfessionalCard({ p, matchResult }: { p: Professional; index?: number; matchResult?: MatchResult }) {
+  return (
+    <div className="h-full overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+      <ProfessionalRow p={p} matchResult={matchResult} wide={false} />
+    </div>
+  )
 })
 
-function CardSkeletons() {
+function Stat({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]" aria-hidden>
-      {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="surface space-y-3 p-5">
-          <div className="flex gap-3"><Skeleton className="size-11 rounded-full" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/2" /></div></div>
-          <Skeleton className="h-3 w-1/3" />
-          <div className="flex gap-1.5"><Skeleton className="h-5 w-14" /><Skeleton className="h-5 w-16" /><Skeleton className="h-5 w-12" /></div>
-        </div>
-      ))}
+    <div className="rounded-xl border border-[hsl(var(--surface-border))] px-3 py-3">
+      <span className="block font-mono text-lg font-semibold leading-none tabular-nums">{value}</span>
+      <span className="mt-2 block text-[11px] leading-tight text-muted-foreground">{label}</span>
     </div>
+  )
+}
+
+function DetailPanel({ p, matchResult }: { p: Professional; matchResult?: MatchResult }) {
+  const canRequest = useCanRequest()(p)
+  const role = [p.designation, p.company].filter(Boolean).join(' at ')
+  const line = [role, p.location].filter(Boolean).join(' · ')
+  const policy = p.referralPolicy?.trim()
+  const heading = 'text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground'
+
+  return (
+    <aside
+      aria-label={`About ${p.name}`}
+      className="sticky top-[calc(var(--header-height)+7.75rem)] hidden max-h-[calc(100dvh-var(--header-height)-9rem)] w-[400px] shrink-0 self-start overflow-y-auto rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-6 xl:block"
+    >
+      <div className="flex items-start justify-between">
+        <GAvatar name={p.name} userId={p.id} className="size-14 text-base" />
+        <SaveButton p={p} className="-mr-2 -mt-2" />
+      </div>
+      <h2 className="mt-4 text-lg font-semibold leading-snug tracking-tight">{p.name}</h2>
+      {line && <p className="mt-0.5 text-sm text-muted-foreground">{line}</p>}
+      {p.verified && (
+        <p className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-primary"><BadgeCheck className="size-4 shrink-0" aria-hidden /> Work email verified</p>
+      )}
+      {matchResult && showMatchPill(matchResult) && <div className="mt-3"><MatchScore score={matchResult.match_score} confidence={matchResult.confidence} /></div>}
+
+      <div className="mt-5 grid grid-cols-3 gap-2">
+        <Stat value={p.trustScore ?? 'New'} label="Trust score" />
+        <Stat value={p.referralsCompleted} label="People referred" />
+        <Stat value={usualReply(p.avgReplyHours)} label="Usual reply" />
+      </div>
+
+      {p.openPositions.length > 0 && (
+        <>
+          <h3 className={cn(heading, 'mt-6')}>Can refer for</h3>
+          <SkillTags skills={p.openPositions} max={8} wrap label="Roles they can refer for" className="mt-2.5" />
+        </>
+      )}
+      {p.skills.length > 0 && (
+        <>
+          <h3 className={cn(heading, 'mt-6')}>Skills</h3>
+          <SkillTags skills={p.skills} max={8} wrap className="mt-2.5" />
+        </>
+      )}
+      {policy && (
+        <>
+          <h3 className={cn(heading, 'mt-6')}>Referral policy</h3>
+          <p className="mt-2 line-clamp-6 whitespace-pre-line text-sm leading-relaxed">{policy}</p>
+        </>
+      )}
+
+      <div className="mt-6 space-y-1.5">
+        {canRequest && (canTakeRequest(p) ? (
+          <Button asChild size="lg" block className="h-11">
+            <Link to={`${REQUEST_BASE}/${p.id}`}>Request a referral <ArrowRight className="size-4" aria-hidden /></Link>
+          </Button>
+        ) : (
+          <Button size="lg" block className="h-11" disabled>At capacity</Button>
+        ))}
+        <Button asChild variant="ghost" size="lg" block className="text-foreground">
+          <Link to={profileUrl('professional', p.id, p.slug)}>View full profile</Link>
+        </Button>
+      </div>
+    </aside>
   )
 }
 
@@ -116,6 +238,7 @@ export default function FindProfessionals() {
   const { filters: f, setFilters, resetFilters, activeCount } = useUrlFilters(DEFAULTS)
   const [sheet, setSheet] = useState(false)
   const [matches, setMatches] = useState<MatchResult[]>([])
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
   useEffect(() => {
     if (!user?.id) return
@@ -150,43 +273,56 @@ export default function FindProfessionals() {
     ...f.location.map((v) => ({ key: `l:${v}`, label: v, onToggle: () => setFilters({ location: f.location.filter((x) => x !== v) }) })),
   ]
 
+  const selected = results.find((p) => p.id === selectedId) ?? visible[0]
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Find professionals"
-        description={loading ? 'People at companies you want to join.' : `${open.length} professional${open.length === 1 ? '' : 's'} open to referrals.`}
-        actions={<Button asChild variant="secondary" size="sm"><Link to="../companies" relative="path"><Building2 className="size-4" aria-hidden /> Browse by company</Link></Button>}
-      />
+    <div className="space-y-4">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight">Find professionals</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {loading ? 'People at companies you want to join.' : <><span className="font-mono tabular-nums">{open.length}</span> professional{open.length === 1 ? '' : 's'} open to referrals.</>}
+          </p>
+        </div>
+        <Button asChild variant="secondary" size="sm" className="h-10 shrink-0 self-start sm:h-8 sm:self-auto"><Link to="../companies" relative="path"><Building2 className="size-4" aria-hidden /> Browse by company</Link></Button>
+      </header>
 
-      <div>
-        <div className="min-w-0 space-y-5">
-          <FilterBar
-            search={f.q}
-            onSearch={(q) => setFilters({ q })}
-            placeholder="Search by name, company or skill"
-            chips={activeChips.map((c) => ({ ...c, active: true }))}
-            count={loading ? undefined : results.length}
-            noun={['professional', 'professionals']}
-            onClear={resetFilters}
-            trailing={
-              <div className="flex gap-2">
-                <FacetMenu title="Company" options={companies} selected={f.company} onChange={(company) => setFilters({ company })} />
-                <FacetMenu title="Skills" options={skills} selected={f.skill} onChange={(skill) => setFilters({ skill })} />
-                <FacetMenu title="Location" options={locations} selected={f.location} onChange={(location) => setFilters({ location })} />
-                <Button variant="secondary" className="md:hidden" onClick={() => setSheet(true)} aria-label={facetCount ? `Filters, ${facetCount} selected` : 'Filters'}>
-                  <SlidersHorizontal className="size-4" aria-hidden /> Filters
-                  {facetCount > 0 && <span className="rounded-full bg-primary px-1.5 font-mono text-2xs font-semibold tabular-nums text-primary-foreground">{facetCount}</span>}
-                </Button>
-                <label className="sr-only" htmlFor="pro-sort">Sort by</label>
-                <NativeSelect id="pro-sort" value={f.sort} onChange={(e) => setFilters({ sort: e.target.value })} className="w-auto min-w-[10.5rem]">
-                  {PRO_SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-                </NativeSelect>
-              </div>
-            }
-          />
+      <div className="min-w-0">
+        <PeopleSearchBar
+          search={f.q}
+          onSearch={(q) => setFilters({ q })}
+          placeholder="Search by name, company or skill"
+          count={loading ? undefined : results.length}
+          noun={['professional', 'professionals']}
+          anyActive={f.q.trim().length > 0 || activeChips.length > 0}
+          onClear={resetFilters}
+          sort={
+            <>
+              <label className="sr-only" htmlFor="pro-sort">Sort by</label>
+              <NativeSelect id="pro-sort" value={f.sort} onChange={(e) => setFilters({ sort: e.target.value })} className="h-[46px] w-auto min-w-[7.5rem] shrink-0 rounded-full font-medium sm:min-w-[10.5rem]">
+                {PRO_SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+              </NativeSelect>
+            </>
+          }
+        >
+          <FacetMenu title="Company" options={companies} selected={f.company} onChange={(company) => setFilters({ company })} />
+          <FacetMenu title="Skills" options={skills} selected={f.skill} onChange={(skill) => setFilters({ skill })} />
+          <FacetMenu title="Location" options={locations} selected={f.location} onChange={(location) => setFilters({ location })} />
+          <Chip active={facetCount > 0} className="md:hidden" onClick={() => setSheet(true)} aria-label={facetCount ? `Filters, ${facetCount} selected` : 'Filters'}>
+            <SlidersHorizontal className="size-3.5" aria-hidden /> Filters
+            {facetCount > 0 && <ChipCount n={facetCount} />}
+          </Chip>
+          {activeChips.map((c) => (
+            <Chip key={c.key} active aria-pressed onClick={c.onToggle}>
+              {c.label}
+              <X className="size-3 text-muted-foreground" aria-hidden />
+            </Chip>
+          ))}
+        </PeopleSearchBar>
 
+        <div className="mt-2">
           {loading ? (
-            <CardSkeletons />
+            <RowSkeletons />
           ) : results.length === 0 ? (
             <Surface>
               <EmptyState
@@ -197,14 +333,19 @@ export default function FindProfessionals() {
               />
             </Surface>
           ) : (
-            <>
-              <ul className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
-                {visible.map((p) => (
-                  <li key={p.id}><ProfessionalCard p={p} matchResult={matchById.get(p.id)} /></li>
-                ))}
-              </ul>
-              <LoadMore more={more} onMore={showMore} remaining={remaining} />
-            </>
+            <div className="flex items-start gap-5">
+              <div className="min-w-0 flex-1 space-y-4">
+                <ul className="divide-y divide-[hsl(var(--surface-border))] overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+                  {visible.map((p) => (
+                    <li key={p.id}>
+                      <ProfessionalRow p={p} matchResult={matchById.get(p.id)} wide matchColumn={matches.length > 0} selected={selected?.id === p.id} onSelect={setSelectedId} />
+                    </li>
+                  ))}
+                </ul>
+                <LoadMore more={more} onMore={showMore} remaining={remaining} />
+              </div>
+              {selected && <DetailPanel p={selected} matchResult={matchById.get(selected.id)} />}
+            </div>
           )}
         </div>
       </div>

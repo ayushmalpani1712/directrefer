@@ -1,9 +1,9 @@
 import { useBusy } from '@/hooks/useBusy'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, CheckCircle2, Copy, Inbox, MessageSquare, Search, Send, Share2 } from 'lucide-react'
+import { ArrowRight, Copy, Inbox, MessageSquare, Search, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, EmptyState, PageHeader, SectionHeading, SkeletonRows, SkeletonTiles, StatGrid, StatTile, Surface } from '@/components/ds'
+import { Button, EmptyState, SectionHeading, SkeletonRows, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
@@ -17,6 +17,7 @@ import { useOnboardingData } from '@/hooks/useOnboardingData'
 import { getMessagesPath, type ReferralRequest } from '@/data/constants'
 import { HIDDEN } from '@/config/features'
 import { generateInviteCode, fetchUserInviteStats, getInviteUrl } from '@/lib/invites'
+import { onboardingFor } from '@/lib/onboarding'
 
 const PENDING = new Set(['requested', 'under_review'])
 const ACCEPTED = new Set(['accepted', 'referral_submitted', 'application_submitted', 'closed'])
@@ -28,30 +29,30 @@ function Capacity({ used, max }: { used: number; max: number }) {
   return (
     <div>
       <div className="flex items-baseline justify-between text-sm">
-        <span className="text-muted-foreground">Referral slots this month</span>
-        <span className="tabular font-medium">{used} of {max} used</span>
+        <h2 className="font-display text-base font-semibold tracking-tight">Referral slots this month</h2>
+        <span className="font-mono text-[13px] tabular-nums text-muted-foreground"><span className="text-base font-semibold text-foreground">{used}</span> of {max} used</span>
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={used} aria-label="Referral slots used">
+      <div className="mt-3 h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={used} aria-label="Referral slots used">
         <div className={pct >= 80 ? 'h-full rounded-full bg-warning' : 'h-full rounded-full bg-primary'} style={{ width: `${pct}%` }} />
       </div>
-      <p className="mt-1.5 text-xs text-muted-foreground">{left === 0 ? 'You’re at your limit. Change it in your profile.' : `${left} left`}</p>
+      <p className="mt-2 text-xs text-muted-foreground">{left === 0 ? 'You’re at your limit. Change it in your profile.' : `${left} left`}</p>
     </div>
   )
 }
 
 function PendingRow({ r, onAccept, onDecline, busy }: { r: ReferralRequest; onAccept: () => void; onDecline: () => void; busy: boolean }) {
   return (
-    <li className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center">
-      <Link to="/professional/referrals" className="focus-ring -mx-1 flex min-w-0 flex-1 items-center gap-3 rounded-lg px-1">
-        <GAvatar name={r.student || '?'} userId={r.requesterId} className="size-9 text-xs" />
+    <li className="flex flex-col gap-2 py-1.5 sm:flex-row sm:items-center sm:gap-3">
+      <Link to="/professional/referrals" className="focus-ring -mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
+        <GAvatar name={r.student || '?'} userId={r.requesterId} className="size-10 text-xs" />
         <span className="min-w-0">
-          <span className="block truncate text-sm font-medium">{r.student || 'Candidate'}</span>
-          <span className="block truncate text-xs text-muted-foreground">{r.role || 'Open role'} · {r.date}</span>
+          <span className="block truncate text-sm font-semibold">{r.student || 'Candidate'}</span>
+          <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{r.role || 'Open role'} · {r.date}</span>
         </span>
       </Link>
-      <div className="flex gap-2 sm:shrink-0">
-        <Button size="sm" onClick={onAccept} loading={busy} className="flex-1 sm:flex-none">Accept</Button>
-        <Button size="sm" variant="secondary" onClick={onDecline} disabled={busy} className="flex-1 sm:flex-none">Decline</Button>
+      <div className="flex gap-2 pb-1.5 sm:shrink-0 sm:pb-0">
+        <Button onClick={onAccept} loading={busy} className="h-10 flex-1 sm:h-9 sm:flex-none">Accept</Button>
+        <Button variant="ghost" onClick={onDecline} disabled={busy} className="h-10 flex-1 sm:h-9 sm:flex-none">Decline</Button>
       </div>
     </li>
   )
@@ -127,46 +128,77 @@ export default function ProfessionalDashboard() {
 
   const name = firstName(me?.name || student.name)
   const messagesPath = getMessagesPath(role)
+  const setupNext = onboarding.loaded ? onboardingFor('professional', onboarding.data).next : undefined
+  const statItems: { label: string; value: string | number; href?: string; hint?: string }[] = [
+    { label: 'Waiting', value: pending.length, href: '/professional/referrals', hint: 'Waiting on you' },
+    { label: 'Accepted', value: stats.accepted },
+    { label: 'Submitted', value: stats.submitted, hint: 'Referrals submitted' },
+    { label: 'Accept rate', value: stats.rate === null ? '—' : `${stats.rate}%`, hint: stats.rate === null ? 'Shows after your first answer' : 'Of answered requests' },
+  ]
+  const next = pending.length > 0
+    ? {
+        title: `${pending.length} request${pending.length === 1 ? ' is' : 's are'} waiting for your answer`,
+        body: 'Read each one, then accept or decline. Candidates are told either way.',
+        to: '/professional/referrals',
+        label: 'Review requests',
+      }
+    : toSubmit.length > 0
+      ? {
+          title: `Submit ${toSubmit.length} accepted referral${toSubmit.length === 1 ? '' : 's'}`,
+          body: 'You accepted these. Submit them in your company’s referral system.',
+          to: '/professional/referrals',
+          label: 'Open referral requests',
+        }
+      : setupNext
+        ? { title: setupNext.label, body: setupNext.hint, to: setupNext.href, label: 'Open profile' }
+        : HIDDEN.talentSearch
+          ? { title: 'You’re all caught up', body: 'New requests from candidates show up here.', to: '/professional/referrals', label: 'Referral requests' }
+          : { title: 'Find people to refer', body: 'Browse candidates who are open to work.', to: '/professional/talent', label: 'Find candidates' }
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        title={name ? `${greeting()}, ${name}` : greeting()}
-        description={
-          pending.length > 0
-            ? `${pending.length} request${pending.length === 1 ? '' : 's'} waiting for your answer.`
-            : 'No requests waiting. Browse candidates you could refer.'
-        }
-        actions={
-          <Button asChild>
-            <Link to="/professional/referrals"><Inbox className="size-4" aria-hidden /> Referral requests</Link>
-          </Button>
-        }
-      />
+      <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+        <div className="min-w-0">
+          <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight">{name ? `${greeting()}, ${name}` : greeting()}</h1>
+          <p className="mt-1 text-muted-foreground">
+            {pending.length > 0
+              ? `${pending.length} request${pending.length === 1 ? '' : 's'} waiting for your answer.`
+              : 'No requests waiting. Browse candidates you could refer.'}
+          </p>
+        </div>
+        {!loading && (
+          <dl className="flex w-full justify-between gap-4 rounded-card border border-[hsl(var(--surface-border))] bg-card px-5 py-3 sm:w-auto sm:justify-start sm:gap-7 sm:border-0 sm:bg-transparent sm:p-0">
+            {statItems.map((s) => (
+              <div key={s.label} className="flex flex-col-reverse text-center" title={s.hint}>
+                <dt className="text-xs text-muted-foreground">{s.label}</dt>
+                <dd className="font-mono text-xl font-semibold tabular-nums">
+                  {s.href ? <Link to={s.href} className="focus-ring rounded hover:text-primary" aria-label={`${s.value} waiting on you. Open referral requests`}>{s.value}</Link> : s.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </header>
 
-      <OnboardingChecklist role="professional" data={onboarding.data} />
-
-      {loading ? (
-        <SkeletonTiles count={4} />
-      ) : (
-        <StatGrid>
-          <StatTile label="Waiting on you" value={pending.length} icon={Inbox} href="/professional/referrals" />
-          <StatTile label="Accepted" value={stats.accepted} icon={CheckCircle2} />
-          <StatTile label="Referrals submitted" value={stats.submitted} icon={Send} />
-          <StatTile
-            label="Acceptance rate"
-            value={stats.rate === null ? '—' : `${stats.rate}%`}
-            hint={stats.rate === null ? 'Shows after your first answer' : 'Of answered requests'}
-          />
-        </StatGrid>
-      )}
+      <section className="next-panel" aria-labelledby="next-title">
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium uppercase tracking-wider opacity-70">Your next step</p>
+          <h2 id="next-title" className="mt-1 font-display text-[19px] font-semibold leading-snug tracking-tight">{next.title}</h2>
+          <p className="mt-1 text-sm opacity-75">{next.body}</p>
+        </div>
+        <Link to={next.to} className="next-panel-btn focus-ring">
+          {next.to === '/professional/talent' ? <Search className="size-4" aria-hidden /> : next.to === '/professional/referrals' ? <Inbox className="size-4" aria-hidden /> : null}
+          {next.label}
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           <Surface as="section" aria-labelledby="pending-title">
             <SectionHeading
               title={<span id="pending-title">Waiting for your answer</span>}
-              action={inbox.length > 0 ? <Link to="/professional/referrals" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">Open inbox <ArrowRight className="size-3.5" aria-hidden /></Link> : undefined}
+              action={<Link to="/professional/referrals" className="focus-ring inline-flex min-h-10 items-center gap-1 rounded text-sm text-primary hover:underline sm:min-h-0">{inbox.length > 0 ? 'Open inbox' : 'Referral requests'} <ArrowRight className="size-3.5" aria-hidden /></Link>}
             />
             {loading ? (
               <SkeletonRows rows={3} className="mt-4" />
@@ -188,7 +220,7 @@ export default function ProfessionalDashboard() {
           </Surface>
 
           {toSubmit.length > 0 && (
-            <Surface as="section" tone="accent" aria-labelledby="submit-title">
+            <Surface as="section" aria-labelledby="submit-title">
               <SectionHeading title={<span id="submit-title">Ready to submit</span>} description="You accepted these. Submit them in your company’s referral system." />
               <ul className="mt-2 divide-y divide-[hsl(var(--surface-border))]">
                 {toSubmit.slice(0, 5).map((r) => (
@@ -197,6 +229,8 @@ export default function ProfessionalDashboard() {
               </ul>
             </Surface>
           )}
+
+          <OnboardingChecklist role="professional" data={onboarding.data} />
 
           <Surface as="section" aria-labelledby="recent-title">
             <SectionHeading title={<span id="recent-title">Recent requests</span>} />
@@ -223,22 +257,22 @@ export default function ProfessionalDashboard() {
             {me?.company && (
               <div className="mt-5 border-t border-[hsl(var(--surface-border))] pt-4">
                 <p className="text-xs text-muted-foreground">You refer for</p>
-                <p className="mt-0.5 text-sm font-medium">{me.company}</p>
+                <p className="mt-0.5 text-sm font-semibold">{me.company}</p>
                 {me.openPositions.length > 0 && (
                   <ul className="mt-2 flex flex-wrap gap-1.5">
                     {me.openPositions.slice(0, 6).map((p) => (
-                      <li key={p} className="rounded-full border border-[hsl(var(--surface-border))] px-2.5 py-0.5 text-xs">{p}</li>
+                      <li key={p} className="inline-flex h-6 max-w-full items-center truncate rounded-full border border-[hsl(var(--surface-border))] px-2.5 text-xs text-muted-foreground">{p}</li>
                     ))}
                   </ul>
                 )}
-                <Link to="/professional/profile" className="focus-ring mt-3 inline-block rounded text-sm text-primary hover:underline">Edit</Link>
+                <Link to="/professional/profile" className="focus-ring mt-2 inline-flex min-h-10 items-center rounded text-sm text-primary hover:underline">Edit</Link>
               </div>
             )}
           </Surface>
 
           {!HIDDEN.talentSearch && (
             <Surface as="section" aria-labelledby="find-title">
-              <h2 id="find-title" className="text-base font-semibold">Find people to refer</h2>
+              <h2 id="find-title" className="font-display text-base font-semibold tracking-tight">Find people to refer</h2>
               <p className="mt-1 text-sm text-muted-foreground">Browse candidates who are open to work.</p>
               <Button asChild variant="secondary" className="mt-4 w-full">
                 <Link to="/professional/talent"><Search className="size-4" aria-hidden /> Find candidates</Link>
@@ -263,7 +297,7 @@ export default function ProfessionalDashboard() {
                         <span className="block truncate text-sm font-medium">{c.name}</span>
                         <span className="block truncate text-xs text-muted-foreground">{c.lastMessage || 'No messages yet'}</span>
                       </span>
-                      {c.unread > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-2xs font-semibold text-primary-foreground" aria-label={`${c.unread} unread`}>{c.unread}</span>}
+                      {c.unread > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full border border-primary/40 px-1.5 font-mono text-2xs font-semibold tabular-nums text-primary" aria-label={`${c.unread} unread`}>{c.unread}</span>}
                     </Link>
                   </li>
                 ))}
@@ -272,10 +306,10 @@ export default function ProfessionalDashboard() {
           </Surface>
 
           <Surface as="section" aria-labelledby="invite-title">
-            <h2 id="invite-title" className="text-base font-semibold">Invite colleagues</h2>
+            <h2 id="invite-title" className="font-display text-base font-semibold tracking-tight">Invite colleagues</h2>
             <p className="mt-1 text-sm text-muted-foreground">More professionals at your company means more people get referred.</p>
             {inviteStats && (
-              <p className="tabular mt-3 text-xs text-muted-foreground">{inviteStats.totalInvites} sent · {inviteStats.successfulSignups} joined</p>
+              <p className="mt-3 font-mono text-xs tabular-nums text-muted-foreground">{inviteStats.totalInvites} sent · {inviteStats.successfulSignups} joined</p>
             )}
             {inviteCode ? (
               <div className="mt-4 flex gap-2">

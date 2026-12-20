@@ -1,6 +1,5 @@
 import { useRef, useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { motion } from 'framer-motion'
 import {
   ArrowRight,
   Briefcase,
@@ -13,7 +12,6 @@ import {
   Send,
   Shield,
   Users,
-  Zap,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -79,10 +77,22 @@ const ROLE_CARDS: { role: Role; icon: typeof GraduationCap; label: string; descr
 ]
 
 const PIPELINE_STEPS = [
-  { icon: Send, label: 'Request Sent', color: 'text-[var(--logo-fallback)]', bg: 'bg-primary/10' },
-  { icon: Clock, label: 'Under Review', color: 'text-amber-400', bg: 'bg-amber-500/10' },
-  { icon: CheckCircle2, label: 'Accepted', color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
+  { icon: Send, label: 'Request sent' },
+  { icon: Clock, label: 'Under review' },
+  { icon: CheckCircle2, label: 'Accepted' },
 ]
+
+const PANEL_POINTS = [
+  { title: 'Free for job seekers', desc: 'No fees. You ask a person, and open roles are there when recruiters post them.' },
+  { title: 'Work email checked', desc: 'Professionals verify their employer with a code sent to their work email before earning a verified badge.' },
+  { title: 'Request limits', desc: 'Request limits protect every professional. Contact details are hidden until a request is accepted.' },
+]
+
+const LABEL_CLASS = 'text-[13px] font-medium text-foreground'
+
+const FIELD_CLASS = 'h-11 rounded-[22px] border border-input bg-card text-foreground shadow-none placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15'
+
+const GOOGLE_WRAP_CLASS = '[&>button]:rounded-[22px] [&>button]:border-[hsl(var(--surface-border))] [&>button]:bg-card [&>button]:text-foreground [&>button]:transition-colors [&>button]:duration-150 [&>button:hover]:border-foreground/25 [&>button:hover]:bg-card'
 
 export default function Login() {
   const { signIn, signUp, signInWithLinkedIn } = useAuth()
@@ -254,327 +264,299 @@ export default function Login() {
   }
 
   return (
-    <div className="legacy-mobile grid min-h-screen md:grid-cols-2">
+    <div className="legacy-mobile min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <h1 className="sr-only">Sign in to DirectRefer</h1>
 
-      <div className="relative hidden md:flex flex-col justify-between overflow-hidden bg-black p-10 lg:p-14">
-        <div className="pointer-events-none absolute -left-32 -top-32 h-[500px] w-[500px] rounded-full bg-primary/[0.07] blur-[120px]" />
-        <div className="pointer-events-none absolute -bottom-20 -right-20 h-[300px] w-[300px] rounded-full bg-secondary/[0.04] blur-[80px]" />
-
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <Link to="/" className="group inline-flex items-center gap-3" aria-label="DirectRefer — Go to homepage">
-            <svg viewBox="0 0 512 385" className="h-12 w-auto" aria-hidden="true">
+      <div className="flex min-h-screen flex-col px-5 py-5 sm:px-8 lg:px-12 lg:py-8">
+        <div>
+          <Link to="/" className="inline-flex items-center gap-3 rounded-lg" aria-label="DirectRefer — Go to homepage">
+            <svg viewBox="0 0 512 385" className="logo-mark h-8 w-auto shrink-0" aria-hidden="true">
               <image href="/logo-emblem.webp" width="512" height="385" />
             </svg>
-            <span className="font-display text-2xl font-bold tracking-tight text-white">DirectRefer</span>
+            <span className="font-display text-[19px] font-bold tracking-tight text-foreground">DirectRefer</span>
           </Link>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="max-w-md"
-        >
-          <h2 className="font-display text-4xl font-bold leading-tight tracking-tight text-white lg:text-[44px]">
-            Connect directly with{' '}
-            <span className="bg-gradient-to-r from-primary to-[var(--logo-fallback)] bg-clip-text text-transparent">
-              verified corporate insiders.
-            </span>
-          </h2>
-          <p className="mt-5 text-base leading-relaxed text-slate-400">
-            Skip the noise. Get real referrals from people who actually work at your dream companies.
-          </p>
-        </motion.div>
+        <div className="flex flex-1 items-center justify-center py-8 lg:py-10">
+          <div className="w-full max-w-[440px]">
+            <div className="mb-7">
+              <h2 className="text-[25px] font-semibold leading-tight tracking-tight text-foreground">
+                {isSignUp ? 'Create your account' : 'Welcome back'}
+              </h2>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                {isSignUp ? 'Join the referral network and start connecting.' : 'Sign in to your workspace to continue'}
+              </p>
+            </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="relative rounded-2xl border border-white/[0.08] bg-white/[0.04] p-5 backdrop-blur-sm"
-        >
-          <p className="mb-4 text-xs font-medium uppercase tracking-wider text-slate-500">Referral Pipeline</p>
-          <div className="flex items-center gap-3">
-            {PIPELINE_STEPS.map((step, i) => (
-              <div key={step.label} className="flex items-center gap-3 flex-1">
-                <div className="flex flex-col items-center gap-2 flex-1">
-                  <div className={cn('flex h-10 w-10 items-center justify-center rounded-xl', step.bg)}>
-                    <step.icon className={cn('h-4.5 w-4.5', step.color)} />
-                  </div>
-                  <span className="text-[11px] font-medium text-slate-400 text-center leading-tight">{step.label}</span>
+            <form onSubmit={submit} className="space-y-4">
+              {error && (
+                <div className="flex items-start gap-2 rounded-[22px] border border-[hsl(var(--error)/0.35)] bg-[hsl(var(--error)/0.08)] px-3.5 py-3 text-sm text-[hsl(var(--error))]">
+                  <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="15" y1="9" x2="9" y2="15" />
+                    <line x1="9" y1="9" x2="15" y2="15" />
+                  </svg>
+                  <span className="flex-1">{error}</span>
+                  <button
+                    type="button"
+                    onClick={() => setError(null)}
+                    className="-my-2.5 -mr-2.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg opacity-70 transition-opacity duration-150 hover:opacity-100"
+                    aria-label="Dismiss error"
+                  >
+                    <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
                 </div>
-                {i < PIPELINE_STEPS.length - 1 && (
-                  <div className="mb-6 h-px flex-1 bg-gradient-to-r from-white/10 to-white/5" />
-                )}
+              )}
+
+              {lockoutRemaining > 0 && !error && (
+                <div className="flex items-center gap-2 rounded-[22px] border border-[hsl(var(--warning)/0.35)] bg-[hsl(var(--warning)/0.08)] px-3.5 py-3 text-sm text-[hsl(var(--warning))]">
+                  <Clock className="h-4 w-4 shrink-0" />
+                  <span>Account locked due to too many attempts. Try again in {formatTimeRemaining(lockoutRemaining)}.</span>
+                </div>
+              )}
+
+              {isSignUp && (
+                <div className="space-y-1.5">
+                  <Label className={LABEL_CLASS}>Full name</Label>
+                  <Input
+                    id="fullname"
+                    type="text"
+                    placeholder="Alex Morgan"
+                    value={fullName}
+                    onChange={(e) => { setFullName(e.target.value); if (error) setError(null) }}
+                    className={FIELD_CLASS}
+                  />
+                  {inviteCode && (
+                    <p className="flex items-center gap-1 text-xs text-[hsl(var(--success))]">
+                      <CheckCircle2 className="h-3 w-3" /> You were invited by a colleague
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <Label className={LABEL_CLASS}>Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => { setEmail(e.target.value); if (error) setError(null) }}
+                  className={FIELD_CLASS}
+                />
               </div>
-            ))}
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <Label className={LABEL_CLASS}>Password</Label>
+                  {!isSignUp && (
+                    <Link to="/forgot-password" className="inline-flex items-center text-[13px] font-medium text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline">
+                      Forgot password?
+                    </Link>
+                  )}
+                </div>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => { setPassword(e.target.value); if (error) setError(null) }}
+                    className={cn(FIELD_CLASS, 'pr-11')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[22px] text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <Label className={LABEL_CLASS}>I want to…</Label>
+                <div className={cn('grid grid-cols-1 gap-2', ROLE_CARDS.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
+                  {ROLE_CARDS.map((card) => {
+                    const active = selected === card.role
+                    return (
+                      <button
+                        key={card.role}
+                        type="button"
+                        onClick={() => { setSelected(card.role); setPickerTouched(true) }}
+                        className={cn(
+                          'group flex items-center gap-3 rounded-[22px] border px-3 py-2.5 text-left transition-colors duration-150 sm:flex-col sm:items-start sm:gap-2 sm:p-3',
+                          active
+                            ? 'border-primary bg-primary/[0.06]'
+                            : 'border-[hsl(var(--surface-border))] bg-card hover:border-foreground/25',
+                        )}
+                      >
+                        <div className={cn(
+                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150',
+                          active
+                            ? 'border-primary/30 text-primary'
+                            : 'border-[hsl(var(--surface-border))] text-muted-foreground group-hover:text-foreground',
+                        )}>
+                          <card.icon className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className={cn(
+                            'block text-[13px] font-semibold leading-tight',
+                            active ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground',
+                          )}>
+                            {card.label}
+                          </span>
+                          <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+                            {card.description}
+                          </p>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+                <p className="text-xs text-muted-foreground">You can switch roles later from your profile.</p>
+              </div>
+
+              {isSignUp && (
+                <label className="flex items-start gap-2.5 text-[13px] leading-relaxed text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={isAdult}
+                    onChange={(e) => setIsAdult(e.target.checked)}
+                    className="mt-0.5 h-4 min-h-0 w-4 shrink-0 rounded border-input accent-primary"
+                  />
+                  <span>
+                    I am 18 or older and I agree to the{' '}
+                    <Link to="/terms" className="text-foreground underline underline-offset-2 hover:text-primary">Terms</Link>{' '}and{' '}
+                    <Link to="/privacy" className="text-foreground underline underline-offset-2 hover:text-primary">Privacy Policy</Link>.
+                  </span>
+                </label>
+              )}
+
+              <div className="pt-2">
+                <Button
+                  type="submit"
+                  disabled={loading || !selected || (!isSignUp && lockoutRemaining > 0)}
+                  className={cn(
+                    'h-11 w-full rounded-[22px] bg-primary text-[14.5px] font-semibold text-primary-foreground shadow-none',
+                    'hover:bg-primary/90 hover:shadow-none',
+                    'disabled:cursor-not-allowed disabled:opacity-50',
+                  )}
+                >
+                  <span className="flex items-center justify-center">
+                    {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {loading ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in'}
+                    {!loading && selected ? ` as ${ROLE_META[selected].label}` : ''}
+                  </span>
+                </Button>
+              </div>
+            </form>
+
+            <div className="mt-6 flex items-center gap-3">
+              <Separator className="flex-1 bg-[hsl(var(--surface-border))]" />
+              <span className="text-xs text-muted-foreground">or continue with</span>
+              <Separator className="flex-1 bg-[hsl(var(--surface-border))]" />
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className={GOOGLE_WRAP_CLASS}>
+                <GoogleSignInButton onError={setError} disabled={loading || !selected} role={selected ?? undefined} />
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleLinkedIn}
+                disabled={loading || !selected}
+                className="h-11 rounded-[22px] border border-[hsl(var(--surface-border))] bg-card font-medium text-foreground shadow-none transition-colors duration-150 hover:border-foreground/25 hover:bg-card hover:text-foreground"
+              >
+                <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24" fill="#0A66C2">
+                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                </svg>
+                LinkedIn
+              </Button>
+            </div>
+
+            <p className="mt-6 text-center text-sm text-muted-foreground">
+              {isSignUp ? 'Already have an account?' : 'New to DirectRefer?'}{' '}
+              <button
+                type="button"
+                onClick={() => { setIsSignUp(!isSignUp); setError(null) }}
+                className="inline-flex min-h-[44px] items-center gap-1 px-2 font-semibold text-foreground underline-offset-4 transition-colors duration-150 hover:text-primary hover:underline"
+              >
+                {isSignUp ? 'Sign in' : (
+                  <span className="inline-flex items-center gap-1">
+                    Create an account <ArrowRight className="inline h-3.5 w-3.5" />
+                  </span>
+                )}
+              </button>
+            </p>
+
+            <div className="mt-6 flex items-center justify-center gap-4">
+              {[
+                { icon: Shield, label: 'Encrypted connection' },
+              ].map(({ icon: Icon, label }) => (
+                <div key={label} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Icon className="h-3 w-3" />
+                  <span>{label}</span>
+                </div>
+              ))}
+              <a href="mailto:support@directrefer.in" className="inline-flex items-center text-xs font-medium text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline">
+                Support
+              </a>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      <div className="relative flex items-center justify-center bg-black px-5 py-10 sm:px-8 md:py-12">
-        <div className="pointer-events-none absolute left-1/2 top-1/3 h-[400px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.03] blur-[100px]" />
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="w-full max-w-[420px]"
+      <div className="hidden p-4 pl-0 lg:flex">
+        <aside
+          className="flex flex-1 flex-col justify-between gap-10 rounded-[22px] border border-[hsl(var(--surface-border))] bg-primary/[0.06] p-10 xl:p-14"
+          style={{
+            backgroundImage: 'radial-gradient(hsl(var(--border)) 1px, transparent 1px)',
+            backgroundSize: '18px 18px',
+          }}
         >
-          <div className="mb-8 flex justify-center md:hidden">
-            <Link to="/" className="group inline-flex items-center gap-3" aria-label="DirectRefer — Go to homepage">
-              <svg viewBox="0 0 512 385" className="h-10 w-auto" aria-hidden="true">
-              <image href="/logo-emblem.webp" width="512" height="385" />
-              </svg>
-              <span className="font-display text-2xl font-bold tracking-tight text-white">DirectRefer</span>
-            </Link>
-          </div>
-
-          <div className="mb-8">
-            <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              {isSignUp ? 'Create your account' : 'Welcome back'}
-            </h2>
-            <p className="mt-2 text-sm text-slate-400">
-              {isSignUp ? 'Join the referral network and start connecting.' : 'Sign in to your workspace to continue'}
+          <div className="max-w-[460px]">
+            <p className="text-[34px] font-semibold leading-[1.1] tracking-tight text-foreground xl:text-[40px]">
+              Get referred by someone who <span className="text-primary">works there.</span>
+            </p>
+            <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
+              Find professionals at the companies you want to join, then send a short referral request.
             </p>
           </div>
 
-          <form onSubmit={submit} className="space-y-4">
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-3 text-sm text-rose-300"
-              >
-                <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="15" y1="9" x2="9" y2="15" />
-                  <line x1="9" y1="9" x2="15" y2="15" />
-                </svg>
-                <span className="flex-1">{error}</span>
-                <button
-                  type="button"
-                  onClick={() => setError(null)}
-                  className="shrink-0 mt-0.5 flex h-11 w-11 items-center justify-center -mr-2 text-rose-400 transition-colors hover:text-rose-300"
-                  aria-label="Dismiss error"
-                >
-                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-              </motion.div>
-            )}
-
-            {lockoutRemaining > 0 && !error && (
-              <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-3 text-sm text-amber-300"
-              >
-                <Clock className="h-4 w-4 shrink-0" />
-                <span>Account locked due to too many attempts. Try again in {formatTimeRemaining(lockoutRemaining)}.</span>
-              </motion.div>
-            )}
-
-            {isSignUp && (
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-slate-300">Full name</Label>
-                <Input
-                  id="fullname"
-                  type="text"
-                  placeholder="Alex Morgan"
-                  value={fullName}
-                  onChange={(e) => { setFullName(e.target.value); if (error) setError(null) }}
-                  className="h-11 rounded-xl border border-white/[0.08] bg-white/[0.04] text-white placeholder:text-slate-500 transition-[border-color,box-shadow] duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                />
-                {inviteCode && (
-                  <p className="text-xs text-emerald-400 flex items-center gap-1">
-                    <CheckCircle2 className="h-3 w-3" /> You were invited by a colleague
-                  </p>
-                )}
-              </div>
-            )}
-
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-slate-300">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => { setEmail(e.target.value); if (error) setError(null) }}
-                className="h-11 rounded-xl border border-white/[0.08] bg-white/[0.04] text-white placeholder:text-slate-500 transition-[border-color,box-shadow] duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <Label className="text-xs font-medium text-slate-300">Password</Label>
-                {!isSignUp && (
-                  <Link to="/forgot-password" className="text-xs font-medium text-primary transition-colors duration-200 hover:text-primary/80 hover:underline">
-                    Forgot password?
-                  </Link>
-                )}
-              </div>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => { setPassword(e.target.value); if (error) setError(null) }}
-                  className="h-11 rounded-xl border border-white/[0.08] bg-white/[0.04] pr-10 text-white placeholder:text-slate-500 transition-[border-color,box-shadow] duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center text-slate-500 transition-colors duration-200 hover:text-slate-300"
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-2 pt-1">
-              <Label className="text-xs font-medium text-slate-300">I want to…</Label>
-              <div className="grid grid-cols-3 gap-2.5">
-                {ROLE_CARDS.map((card) => {
-                  const active = selected === card.role
-                  return (
-                    <button
-                      key={card.role}
-                      type="button"
-                      onClick={() => { setSelected(card.role); setPickerTouched(true) }}
-                      className={cn(
-                        'group flex flex-col items-center gap-2 rounded-xl border p-3.5 text-center transition-[border-color,background-color,box-shadow] duration-200',
-                        active
-                          ? 'border-primary/60 bg-primary/[0.08] shadow-[0_0_24px_-6px_rgba(59,95,229,0.3)]'
-                          : 'border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12] hover:bg-white/[0.04]',
-                      )}
-                    >
-                      <div className={cn(
-                        'flex h-9 w-9 items-center justify-center rounded-lg transition-colors duration-200',
-                        active ? 'bg-primary/20 text-[var(--logo-fallback)]' : 'bg-white/[0.06] text-slate-400 group-hover:text-slate-300',
-                      )}>
-                        <card.icon className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <span className={cn(
-                          'text-xs font-semibold leading-tight',
-                          active ? 'text-white' : 'text-slate-400 group-hover:text-slate-300',
-                        )}>
-                          {card.label}
-                        </span>
-                        <p className={cn(
-                          'mt-0.5 text-xs leading-tight',
-                          active ? 'text-[var(--logo-fallback)]/70' : 'text-slate-500',
-                        )}>
-                          {card.description}
-                        </p>
-                      </div>
-                    </button>
-                  )
-                })}
-              </div>
-              <p className="text-[11px] text-slate-500">You can switch roles later from your profile.</p>
-            </div>
-
-            {isSignUp && (
-              <label className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-400">
-                <input
-                  type="checkbox"
-                  checked={isAdult}
-                  onChange={(e) => setIsAdult(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/20 bg-white/[0.04] accent-primary"
-                />
-                <span>
-                  I am 18 or older and I agree to the{' '}
-                  <Link to="/terms" className="text-slate-300 underline underline-offset-2 hover:text-white">Terms</Link>{' '}and{' '}
-                  <Link to="/privacy" className="text-slate-300 underline underline-offset-2 hover:text-white">Privacy Policy</Link>.
-                </span>
-              </label>
-            )}
-
-            <div className="pt-2">
-              <Button
-                type="submit"
-                disabled={loading || !selected || (!isSignUp && lockoutRemaining > 0)}
-                className={cn(
-                  'relative h-11 w-full rounded-xl bg-primary font-semibold text-white shadow-lg shadow-primary/25 transition-[box-shadow] duration-300',
-                  'hover:bg-primary/90 hover:shadow-primary/30',
-                  'disabled:opacity-50 disabled:cursor-not-allowed',
-                )}
-              >
-                <span className="relative flex items-center justify-center">
-                  {loading ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Zap className="mr-2 h-4 w-4" />
-                  )}
-                  {loading ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in'}
-                  {!loading && selected ? ` as ${ROLE_META[selected].label}` : ''}
-                </span>
-              </Button>
-            </div>
-          </form>
-
-          <div className="mt-6 flex items-center gap-3">
-            <Separator className="flex-1 bg-white/[0.08]" />
-            <span className="text-xs text-slate-500">or continue with</span>
-            <Separator className="flex-1 bg-white/[0.08]" />
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <GoogleSignInButton onError={setError} disabled={loading || !selected} role={selected ?? undefined} />
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleLinkedIn}
-              disabled={loading || !selected}
-              className="h-11 rounded-xl border border-white/[0.08] bg-white/[0.02] font-medium text-slate-300 transition-[border-color,background-color] duration-200 hover:bg-white/[0.06] hover:border-white/[0.15]"
-            >
-              <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24" fill="#0A66C2">
-                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-              </svg>
-              LinkedIn
-            </Button>
-          </div>
-
-          <p className="mt-6 text-center text-sm text-slate-400">
-            {isSignUp ? 'Already have an account?' : 'New to DirectRefer?'}{' '}
-            <button
-              type="button"
-              onClick={() => { setIsSignUp(!isSignUp); setError(null) }}
-              className="inline-flex min-h-[44px] items-center gap-1 px-2 font-semibold text-primary transition-colors duration-200 hover:text-primary/80 hover:underline"
-            >
-              {isSignUp ? 'Sign in' : (
-                <span className="inline-flex items-center gap-1">
-                  Create an account <ArrowRight className="inline h-3.5 w-3.5" />
-                </span>
-              )}
-            </button>
-          </p>
-
-          <div className="mt-8 flex items-center justify-center gap-4">
-            {[
-              { icon: Shield, label: 'Encrypted connection' },
-            ].map(({ icon: Icon, label }) => (
-              <div key={label} className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                <Icon className="h-3 w-3" />
-                <span>{label}</span>
-              </div>
+          <ul className="max-w-[460px] divide-y divide-[hsl(var(--surface-border))] border-y border-[hsl(var(--surface-border))]">
+            {PANEL_POINTS.map((point) => (
+              <li key={point.title} className="py-3.5">
+                <p className="text-[14.5px] font-semibold tracking-tight text-foreground">{point.title}</p>
+                <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">{point.desc}</p>
+              </li>
             ))}
-            <a href="mailto:support@directrefer.in" className="text-[11px] font-medium text-slate-500 transition-colors duration-200 hover:text-slate-300 hover:underline">
-              Support
-            </a>
+          </ul>
+
+          <div className="max-w-[460px] rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-5">
+            <p className="text-[13px] font-semibold tracking-tight text-foreground">Referral pipeline</p>
+            <div className="mt-4 flex items-start">
+              {PIPELINE_STEPS.map((step, i) => (
+                <div key={step.label} className="flex flex-1 items-start">
+                  <div className="flex flex-1 flex-col items-center gap-2">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-[22px] border border-[hsl(var(--surface-border))] text-muted-foreground">
+                      <step.icon className="h-4 w-4" />
+                    </div>
+                    <span className="text-center text-xs font-medium leading-tight text-muted-foreground">{step.label}</span>
+                  </div>
+                  {i < PIPELINE_STEPS.length - 1 && (
+                    <div className="mt-[18px] h-px flex-1 bg-[hsl(var(--surface-border))]" />
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
-        </motion.div>
+        </aside>
       </div>
     </div>
   )

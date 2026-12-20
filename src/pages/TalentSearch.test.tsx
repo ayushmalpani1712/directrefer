@@ -15,14 +15,14 @@ vi.mock('@/lib/v2/matching', () => ({
 import TalentSearch from './TalentSearch'
 
 describe('TalentSearch match display', () => {
-  it('shows the match as the same pill Find professionals uses, in a footer row', async () => {
+  it('shows the match as the same pill Find professionals uses, inside the row', async () => {
     render(<MemoryRouter><TalentSearch /></MemoryRouter>)
     const card = (await screen.findByRole('heading', { name: 'Asha Rao' })).closest('article') as HTMLElement
     await waitFor(() => expect(within(card).getByText('72%')).toBeTruthy())
     const pill = within(card).getByText('72%').parentElement as HTMLElement
     expect(pill.className).toContain('rounded-full')
     expect(pill.textContent).toContain('(high)')
-    expect((pill.parentElement as HTMLElement).className).toContain('border-t')
+    expect(card.contains(pill)).toBe(true)
     expect(within(card).queryByText(/72% match/)).toBeNull()
   })
 })

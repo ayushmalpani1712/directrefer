@@ -1,10 +1,10 @@
-import { useState, useEffect, lazy, Suspense } from 'react'
-import { Link } from 'react-router'
+import { useState, useEffect, lazy, Suspense, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
 import {
   ArrowRight,
   Briefcase,
   ChartColumn,
-  CheckCircle2,
+  Check,
   FileText,
   GraduationCap,
   Menu,
@@ -12,15 +12,12 @@ import {
   Send,
   ShieldCheck,
   ShieldOff,
-  Sparkles,
   TrendingUp,
   Users,
   X,
   Zap,
 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Logo } from '@/components/Logo'
 import { FadeIn } from '@/components/FadeIn'
 import { DeferUntilVisible } from '@/components/DeferUntilVisible'
@@ -31,6 +28,20 @@ import { RECRUITER_VISIBLE } from '@/data/constants'
 import { LANDING_FAQS } from '@/data/faqs'
 import { operatorLine, SUPPORT_EMAIL } from '@/config/legal'
 import { captureUTMFromURL, storeUTMParams, trackPageVisit, persistUTMEvent } from '@/lib/analytics'
+import { cn } from '@/lib/utils'
+
+const WRAP = 'mx-auto w-full max-w-[1240px] px-4 sm:px-7'
+const LINE = 'border-[hsl(var(--surface-border))]'
+const CARD = 'rounded-[24px] border border-[hsl(var(--surface-border))] bg-card'
+const SECTION = 'landing-deferred py-12 sm:py-16'
+const H2 = 'font-display text-[22px] font-semibold leading-tight tracking-tight text-foreground sm:text-[26px]'
+const LEAD = 'mt-2.5 max-w-[52ch] text-[15px] leading-relaxed text-muted-foreground'
+const NAV_LINK = 'flex min-h-[44px] items-center rounded-md transition-colors duration-150 hover:text-foreground'
+const MENU_LINK = 'flex min-h-[44px] items-center rounded-lg px-3 py-3 text-left transition-colors duration-150 hover:bg-muted hover:text-foreground'
+const FOOT_LINK = 'flex min-h-[40px] items-center text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground'
+const FOOT_HEAD = 'mb-1 text-[12px] font-semibold text-foreground'
+const SOCIAL = 'flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground'
+const DOTS = { backgroundImage: 'radial-gradient(hsl(var(--border)) 1px, transparent 1px)', backgroundSize: '18px 18px' }
 
 const ROLES = [
   {
@@ -48,149 +59,121 @@ const ROLES = [
   ...(RECRUITER_VISIBLE ? [{
     icon: Users,
     title: 'For Recruiters',
-    desc: 'Access referral-warmed talent that other recruiters can\u2019t find. Run your pipeline and measure every stage of the hiring funnel.',
+    desc: 'Access referral-warmed talent that other recruiters can’t find. Run your pipeline and measure every stage of the hiring funnel.',
     points: ['Talent search', 'Pipeline kanban', 'Hiring funnel analytics'],
   }] : []),
 ]
+
+const PROOF = [
+  { title: 'Free for job seekers', desc: 'No fees, no spam' },
+  { title: 'Work email checked', desc: 'The badge shows only after that' },
+  { title: 'Request limits', desc: 'They protect every professional' },
+]
+
+const HIGHLIGHTS = [
+  { icon: Zap, label: 'Direct connections' },
+  { icon: ShieldCheck, label: 'Verified profiles' },
+  { icon: ChartColumn, label: 'Transparent tracking' },
+]
+
+const STEPS = [
+  { step: '1', title: 'Find your insider', desc: 'Search verified professionals by company, role, and availability.', icon: Users },
+  { step: '2', title: 'Send a short request', desc: 'Write a short note, attach your resume. It goes directly to a real employee.', icon: Send },
+  { step: '3', title: 'Know where you stand', desc: 'Track your referral from sent to accepted. No more guessing.', icon: TrendingUp },
+]
+
+const TRUST = [
+  { icon: ShieldCheck, title: 'Verified professionals', desc: 'Professionals verify their employer with a code sent to their work email before earning a verified badge.' },
+  { icon: Users, title: 'Request limits', desc: 'Candidates can hold up to 5 active requests. No spam, no unlimited messages.' },
+  { icon: Send, title: 'Private contacts', desc: 'Contact details are hidden until a request is accepted. No cold outreach to inboxes.' },
+  { icon: FileText, title: 'Honest outcomes', desc: 'A referral is an opportunity, not a guarantee. No fabricated jobs, users, or success stories.' },
+]
+
+const GAPS = [
+  { icon: Search, title: 'You don’t know who refers', problem: 'Finding someone who can actually refer you at a specific company means scrolling through endless profiles.', solution: 'DirectRefer shows you exactly who’s verified, available, and accepting referral requests, filtered by company and role.' },
+  { icon: ShieldOff, title: 'No verification layer', problem: 'Anyone can claim to work anywhere on LinkedIn. You can’t tell real insiders from people who just updated their headline.', solution: 'Professionals can verify their employer with a code sent to their work email. The verified badge appears only after they do.' },
+  { icon: Send, title: 'Cold DMs get ignored', problem: 'Cold messages are easy to miss, and most referral asks never get a reply.', solution: 'DirectRefer requests are structured, professional, and include your resume + note. Professionals have capacity limits, so they actually read them.' },
+]
+
+const SAMPLE_PROS = [
+  { initials: 'VP', role: 'Software engineer', area: 'Product company', verified: true },
+  { initials: 'VP', role: 'Product manager', area: 'Fintech', verified: true },
+  { initials: 'P', role: 'Data scientist', area: 'E-commerce', verified: false },
+]
+
+const SAMPLE_STEPS = ['Requested', 'In review', 'Accepted', 'Referred', 'Applied']
+const SAMPLE_REACHED = 3
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-// ── Typewriter hook ──────────────────────────────────────────
-// ═══════════════════════════════════════════════════════════════
-// Interactive Mock – tabbed dashboard preview
-// ═══════════════════════════════════════════════════════════════
-
-const MOCK_TABS = [
-  { id: 'dashboard', label: 'Dashboard', icon: Users },
-  { id: 'professionals', label: 'Professionals', icon: Users },
-  { id: 'referrals', label: 'Referrals', icon: FileText },
-]
-
-const SAMPLE_STEPS = ['Requested', 'In review', 'Accepted', 'Referred', 'Applied']
-
-function SampleStepper({ reached }: { reached: number }) {
+function HeroPreview() {
   return (
-    <div className="flex gap-2">
-      {SAMPLE_STEPS.map((step, i) => (
-        <div key={step} className="flex-1 text-center">
-          <div className={`mb-1.5 h-1.5 rounded-full ${i <= reached ? 'bg-primary' : 'bg-muted'}`} />
-          <span className={`text-[10px] ${i <= reached ? 'text-primary' : 'text-muted-foreground'}`}>{step}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function DashboardTab() {
-  return (
-    <div className="space-y-4">
-      <div>
-        <div className="text-sm text-muted-foreground">Good Morning</div>
-        <div className="font-display text-lg font-bold text-foreground">Your referrals at a glance</div>
-      </div>
-      <div className="rounded-xl border border-primary/20 bg-primary/10 p-4">
-        <div className="text-xs font-semibold text-primary">Your move</div>
-        <p className="mt-1 text-sm text-foreground">You were referred. Apply on the company site, then mark it as applied.</p>
-      </div>
-      <div className="rounded-xl bg-muted p-4">
-        <div className="mb-3 text-xs font-medium text-muted-foreground">Where your request is</div>
-        <SampleStepper reached={3} />
-      </div>
-    </div>
-  )
-}
-
-function ProfessionalsTab() {
-  const pros = [
-    { initials: 'VP', role: 'Software engineer', area: 'Product company', verified: true },
-    { initials: 'VP', role: 'Product manager', area: 'Fintech', verified: true },
-    { initials: 'P', role: 'Data scientist', area: 'E-commerce', verified: false },
-  ]
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2">
-        <Search className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-        <span className="text-xs text-muted-foreground">Search by company, skill or role</span>
-      </div>
-      {pros.map((p) => (
-        <div key={p.role} className="flex items-center gap-3 rounded-xl bg-muted p-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">{p.initials}</div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">{p.role} {p.verified && <ShieldCheck className="h-3 w-3 text-emerald-500" aria-label="Verified" />}</div>
-            <div className="text-[11px] text-muted-foreground">{p.area} · open to referrals</div>
+    <div className="min-w-0">
+      <div className="relative">
+        <div aria-hidden className="absolute bottom-8 left-6 right-0 top-0 rounded-[28px] bg-primary/[0.06] lg:bottom-10 lg:left-10" style={DOTS} />
+        <div className="relative flex min-h-[380px] flex-col justify-between gap-6 pt-9 lg:min-h-[500px] lg:pt-11">
+          <div className={cn(CARD, 'w-[94%] overflow-hidden lg:w-[86%]')}>
+            {SAMPLE_PROS.map((p, i) => (
+              <div
+                key={p.role}
+                className={cn(
+                  'flex items-center gap-3 px-4 py-3.5 sm:px-[18px]',
+                  i > 0 && 'border-t border-[hsl(var(--surface-border))]',
+                  i === 0 && 'bg-primary/[0.05] shadow-[inset_2px_0_0_hsl(var(--primary))]',
+                )}
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-[12px] font-semibold text-primary">{p.initials}</div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
+                    <span className="truncate">{p.role}</span>
+                    {p.verified && <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-label="Verified" />}
+                  </div>
+                  <div className="truncate text-[12.5px] text-muted-foreground">{p.area} · open to referrals</div>
+                </div>
+                <span
+                  className={cn(
+                    'flex h-8 shrink-0 items-center rounded-lg px-3 text-[12.5px] font-medium',
+                    i === 0 ? 'bg-primary text-primary-foreground' : 'border border-[hsl(var(--surface-border))] text-foreground',
+                  )}
+                >
+                  Request
+                </span>
+              </div>
+            ))}
           </div>
-          <span className="shrink-0 rounded-full border border-border px-3 py-1 text-xs text-foreground">Request</span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function ReferralsTab() {
-  const items = [
-    { role: 'Frontend engineer', stage: 'Accepted', reached: 2 },
-    { role: 'Backend engineer', stage: 'In review', reached: 1 },
-  ]
-  return (
-    <div className="space-y-3">
-      {items.map((j) => (
-        <div key={j.role} className="rounded-xl bg-muted p-3">
-          <div className="mb-3 flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted"><Briefcase className="h-4 w-4 text-muted-foreground" aria-hidden /></div>
-            <div className="min-w-0 flex-1 text-xs font-semibold text-foreground">{j.role}</div>
-            <div className="text-[11px] font-medium text-primary">{j.stage}</div>
-          </div>
-          <SampleStepper reached={j.reached} />
-        </div>
-      ))}
-    </div>
-  )
-}
-
-const TAB_CONTENT: Record<string, React.FC> = { dashboard: DashboardTab, professionals: ProfessionalsTab, referrals: ReferralsTab }
-
-function InteractiveMock() {
-  const [activeTab, setActiveTab] = useState('dashboard')
-  const ActiveContent = TAB_CONTENT[activeTab]
-
-  return (
-    <div className="hero-mock-anim relative mx-auto mt-12 max-w-4xl px-0 sm:px-4">
-      <div className="overflow-hidden rounded-xl sm:rounded-2xl border border-border bg-card shadow-sm">
-        <div className="flex items-center gap-2 border-b border-border bg-muted px-3 sm:px-4 py-2 sm:py-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-          <div className="ml-3 hidden sm:flex h-6 flex-1 max-w-xs items-center rounded-md bg-muted/60 px-2.5 text-[11px] text-muted-foreground">www.directrefer.in/{activeTab}</div>
-        </div>
-        <div className="flex border-b border-border bg-transparent px-2 gap-1">
-          {MOCK_TABS.map(tab => (
-            <button key={tab.id} type="button" aria-label={tab.label} aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)} className={`flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-[11px] font-medium transition-all ${activeTab === tab.id ? 'bg-muted text-foreground border-t border-x border-border' : 'text-muted-foreground hover:text-foreground'}`}>
-              <tab.icon className="h-3 w-3" aria-hidden="true" />
-              <span className="hidden sm:inline">{tab.label}</span>
-            </button>
-          ))}
-        </div>
-        <div className="p-3 sm:p-6 min-h-[280px]">
-          <div key={activeTab} className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 duration-200">
-              <ActiveContent />
+          <div className={cn(CARD, 'ml-auto w-[88%] px-4 py-4 sm:px-5 lg:mr-5 lg:w-[74%]')}>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <span className="text-[14px] font-semibold text-foreground">Where your request is</span>
+              <span className="flex h-[22px] shrink-0 items-center rounded-full border border-primary/30 px-2.5 text-[11.5px] font-medium text-primary">{SAMPLE_STEPS[SAMPLE_REACHED]}</span>
+            </div>
+            <div className="flex gap-1.5" aria-hidden>
+              {SAMPLE_STEPS.map((step, i) => (
+                <span key={step} className={cn('h-[3px] flex-1 rounded-full', i <= SAMPLE_REACHED ? 'bg-primary' : 'bg-foreground/[0.08]')} />
+              ))}
+            </div>
+            <div className="mt-2 flex justify-between gap-1 text-[10.5px] leading-none text-muted-foreground sm:text-[11.5px]">
+              {SAMPLE_STEPS.map((step, i) => (
+                <span key={step} className={cn(i === SAMPLE_REACHED && 'font-semibold text-foreground')}>{step}</span>
+              ))}
+            </div>
+            <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">
+              <span className="font-semibold text-foreground">Your move.</span> You were referred. Apply on the company site, then mark it as applied.
+            </p>
           </div>
         </div>
-        <p className="border-t border-border px-4 py-2 text-center text-[11px] text-muted-foreground">Product preview with sample content</p>
       </div>
+      <p className="mt-3 text-center text-[11px] text-muted-foreground lg:pl-10">Product preview with sample content</p>
     </div>
   )
 }
-
-
-// ═══════════════════════════════════════════════════════════════
-// Main Landing page
-// ═══════════════════════════════════════════════════════════════
 
 export default function Landing() {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [company, setCompany] = useState('')
 
   useEffect(() => {
     const utm = captureUTMFromURL()
@@ -199,34 +182,39 @@ export default function Landing() {
     persistUTMEvent()
   }, [])
 
+  const onSearch = (e: FormEvent) => {
+    e.preventDefault()
+    const q = company.trim()
+    navigate(q ? `/job-seeker/professionals?q=${encodeURIComponent(q)}` : '/job-seeker/professionals')
+  }
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-background">
-      {/* ── Nav ── */}
-      <header className="glass-nav sticky top-0 z-20">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <header className={cn('sticky top-0 z-20 border-b bg-background', LINE)}>
+        <div className={cn(WRAP, 'flex h-14 items-center gap-8 sm:h-[68px]')}>
           <Logo />
           <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
-            <Link to="/referral-jobs" className="flex min-h-[44px] items-center hover:text-foreground">Referral Jobs</Link>
-            <Link to="/job-seeker/professionals" className="flex min-h-[44px] items-center hover:text-foreground">Professionals</Link>
-            <button type="button" onClick={() => scrollTo('how-it-works')} className="flex min-h-[44px] items-center hover:text-foreground">How it works</button>
-            <button type="button" onClick={() => scrollTo('trust')} className="flex min-h-[44px] items-center hover:text-foreground">Why Trust</button>
+            <Link to="/job-seeker/professionals" className={NAV_LINK}>Professionals</Link>
+            <Link to="/referral-jobs" className={NAV_LINK}>Referral jobs</Link>
+            <button type="button" onClick={() => scrollTo('how-it-works')} className={NAV_LINK}>How it works</button>
+            <button type="button" onClick={() => scrollTo('trust')} className={NAV_LINK}>Why trust</button>
           </nav>
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             {user ? (
-              <Button size="sm" className="rounded-lg bg-primary shadow-sm text-xs sm:text-sm" asChild>
-                <Link to="/dashboard">Go to Dashboard <ArrowRight className="ml-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4" /></Link>
+              <Button size="sm" className="h-10 rounded-[22px] px-3.5 text-[13px] shadow-none hover:shadow-none sm:h-9" asChild>
+                <Link to="/dashboard">Go to Dashboard <ArrowRight className="h-3.5 w-3.5" /></Link>
               </Button>
             ) : (
               <>
-                <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild><Link to="/login">Sign in</Link></Button>
-                <Button size="sm" className="rounded-lg bg-primary shadow-sm text-xs sm:text-sm" asChild>
-                  <Link to="/login">Get started <ArrowRight className="ml-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4" /></Link>
+                <Button variant="ghost" size="sm" className="hidden h-9 text-[14px] text-muted-foreground sm:inline-flex" asChild><Link to="/login">Sign in</Link></Button>
+                <Button size="sm" className="h-10 rounded-[22px] px-3.5 text-[13px] shadow-none hover:shadow-none sm:h-9" asChild>
+                  <Link to="/login">Get started</Link>
                 </Button>
               </>
             )}
             <button
               type="button"
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted md:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted md:hidden"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             >
@@ -235,14 +223,14 @@ export default function Landing() {
           </div>
         </div>
         {mobileMenuOpen && (
-          <div className="border-t border-border/50 bg-background px-4 pb-4 pt-2 md:hidden">
+          <div className={cn('border-t bg-background px-4 pb-4 pt-2 md:hidden', LINE)}>
             <nav className="flex flex-col gap-1 text-sm font-medium text-muted-foreground">
-              <Link to="/referral-jobs" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-3 min-h-[44px] flex items-center hover:bg-muted hover:text-foreground">Referral Jobs</Link>
-              <Link to="/job-seeker/professionals" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-3 min-h-[44px] flex items-center hover:bg-muted hover:text-foreground">Professionals</Link>
-              <button type="button" onClick={() => { scrollTo('how-it-works'); setMobileMenuOpen(false) }} className="rounded-lg px-3 py-3 min-h-[44px] text-left hover:bg-muted hover:text-foreground">How it works</button>
-              <button type="button" onClick={() => { scrollTo('trust'); setMobileMenuOpen(false) }} className="rounded-lg px-3 py-3 min-h-[44px] text-left hover:bg-muted hover:text-foreground">Why Trust</button>
+              <Link to="/job-seeker/professionals" onClick={() => setMobileMenuOpen(false)} className={MENU_LINK}>Professionals</Link>
+              <Link to="/referral-jobs" onClick={() => setMobileMenuOpen(false)} className={MENU_LINK}>Referral jobs</Link>
+              <button type="button" onClick={() => { scrollTo('how-it-works'); setMobileMenuOpen(false) }} className={MENU_LINK}>How it works</button>
+              <button type="button" onClick={() => { scrollTo('trust'); setMobileMenuOpen(false) }} className={MENU_LINK}>Why trust</button>
               {!user && (
-                <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-3 min-h-[44px] flex items-center hover:bg-muted hover:text-foreground">Sign in</Link>
+                <Link to="/login" onClick={() => setMobileMenuOpen(false)} className={MENU_LINK}>Sign in</Link>
               )}
             </nav>
           </div>
@@ -250,93 +238,100 @@ export default function Landing() {
       </header>
 
       <main id="main-content">
-        {/* ── 1. Hero ── */}
-        <section className="relative overflow-hidden px-4 pb-14 pt-10 sm:px-6 sm:pb-24 sm:pt-20 lg:px-8">
-          <div className="absolute inset-0 bg-dots opacity-30" />
-          <div className="absolute left-1/2 top-0 -z-10 h-[400px] w-[700px] -translate-x-1/2 rounded-full bg-primary/[0.03] blur-[100px]" />
-          <div className="mx-auto max-w-3xl text-center relative z-10">
-            <div className="hero-anim-1">
-              <Badge variant="outline" className="gap-1.5 rounded-full border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-medium text-primary">
-                <Sparkles className="h-3 w-3" /> <span>Ask for the referral, without the awkward cold DM</span>
-              </Badge>
-            </div>
-              <h1 className="hero-anim-2 font-display mt-6 text-3xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">
-              Get referred into<br className="hidden sm:block" />{' '}
-              <span className="bg-gradient-to-r from-primary to-[var(--logo-fallback)] bg-clip-text text-transparent">your dream company</span>
-            </h1>
-            <p className="hero-anim-3 mx-auto mt-5 max-w-xl text-base sm:text-lg text-muted-foreground leading-relaxed">
-              Stop sending resumes into the void. Find professionals at the companies you want to join, then send a short referral request.
-            </p>
-            <div className="hero-anim-4 mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button size="lg" className="rounded-lg bg-primary px-6 sm:px-8 text-white shadow-sm hover:shadow-md transition-all duration-200 text-sm sm:text-base" asChild>
-                <Link to={user ? '/dashboard' : '/login'}><GraduationCap className="mr-2 h-4 w-4" /> {user ? 'Go to Dashboard' : "Find a professional \u2014 it's free"} <ArrowRight className="ml-1 h-4 w-4" /></Link>
-              </Button>
-              <Button size="lg" variant="outline" className="rounded-lg border-border/70 px-6 text-sm sm:text-base text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors duration-200" onClick={() => scrollTo('how-it-works')}>
-                How it works
-              </Button>
-            </div>
-            <p className="hero-anim-4 mt-4 text-xs text-muted-foreground">
-              Free for job seekers. No spam. Request limits protect every professional.
-            </p>
-            <div className="hero-anim-4 mt-5">
-              <Link to="/referral-jobs" className="-my-1.5 inline-flex items-center gap-1.5 py-1.5 text-xs font-medium text-primary hover:underline hover:underline-offset-4 transition-all">
-                <Briefcase className="h-3.5 w-3.5" /> Browse referral jobs and companies
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
-          </div>
-          <InteractiveMock />
-        </section>
-
-        {/* ── 2. Social Proof Bar ── */}
-        <section className="border-t border-border/50 px-4 py-6 sm:py-8">
-          <div className="mx-auto max-w-4xl">
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-muted-foreground">
-              <span className="flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-primary/70" /> Direct connections</span>
-              <span className="hidden sm:inline text-border">{'\u2022'}</span>
-              <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary/70" /> Verified profiles</span>
-              <span className="hidden sm:inline text-border">{'\u2022'}</span>
-              <span className="flex items-center gap-1.5"><ChartColumn className="h-3.5 w-3.5 text-primary/70" /> Transparent tracking</span>
-            </div>
-          </div>
-        </section>
-
-        {/* ── 3. How It Works ── */}
-        <section id="how-it-works" className="landing-deferred border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <FadeIn className="mx-auto max-w-2xl text-center">
-              <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Three steps. One referral. Zero cold applications.</h2>
-              <p className="mt-3 text-muted-foreground">No fees. The referral comes first: you ask a person, and open roles are there when recruiters post them.</p>
-            </FadeIn>
-            <div className="mt-12 grid gap-8 sm:grid-cols-3 items-stretch">
-              {[
-                { step: '1', title: 'Find your insider', desc: 'Search verified professionals by company, role, and availability.', icon: Users },
-                { step: '2', title: 'Send a short request', desc: 'Write a short note, attach your resume \u2014 it goes directly to a real employee.', icon: Send },
-                { step: '3', title: 'Know where you stand', desc: 'Track your referral from sent to accepted. No more guessing.', icon: TrendingUp },
-              ].map((s, i) => (
-                <FadeIn key={s.step} delay={i * 0.12} className="text-center group h-full flex flex-col items-center">
-                  <div className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-white shadow-sm group-hover:shadow-md transition-all duration-200">
-                    <s.icon className="h-6 w-6" />
-                    <div className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-background text-xs font-bold text-primary border border-primary/20">{s.step}</div>
+        <section className="pb-12 pt-8 sm:pb-16 lg:pt-12">
+          <div className={cn(WRAP, 'grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14')}>
+            <div className="min-w-0">
+              <h1 className="font-display text-[34px] font-semibold leading-[1.06] tracking-[-0.03em] text-foreground sm:text-[46px] xl:text-[54px]">
+                Get referred by someone who <span className="text-primary">works there.</span>
+              </h1>
+              <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-muted-foreground sm:text-[17px]">
+                Find a professional at the company you want, send one short request, and track it until you hear back.
+              </p>
+              <form
+                role="search"
+                onSubmit={onSearch}
+                className={cn('mt-7 flex max-w-[520px] flex-col gap-2 rounded-[24px] border bg-card p-2 sm:flex-row', LINE)}
+              >
+                <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 px-3">
+                  <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <input
+                    type="search"
+                    name="q"
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                    placeholder="Company you want to join"
+                    aria-label="Company you want to join"
+                    autoComplete="off"
+                    enterKeyHint="search"
+                    className="h-full w-full min-w-0 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground sm:text-[15px] [&::-webkit-search-cancel-button]:appearance-none"
+                  />
+                </label>
+                <Button type="submit" size="lg" className="h-11 rounded-[22px] px-5 text-[15px] shadow-none hover:shadow-none">
+                  Find professionals <ArrowRight className="h-4 w-4" />
+                </Button>
+              </form>
+              <p className="mt-3 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted-foreground">
+                <span>Or</span>
+                <Link to="/referral-jobs" className={cn('inline-flex min-h-[40px] items-center border-b font-semibold text-foreground transition-colors duration-150 hover:text-primary sm:min-h-0', LINE)}>
+                  browse referral jobs and companies
+                </Link>
+                <span aria-hidden>·</span>
+                <button type="button" onClick={() => scrollTo('how-it-works')} className={cn('inline-flex min-h-[40px] items-center border-b font-semibold text-foreground transition-colors duration-150 hover:text-primary sm:min-h-0', LINE)}>
+                  How it works
+                </button>
+              </p>
+              <dl className={cn('mt-7 flex flex-col gap-3 border-t pt-6 sm:flex-row sm:gap-7', LINE)}>
+                {PROOF.map((p) => (
+                  <div key={p.title}>
+                    <dt className="text-[14px] font-semibold text-foreground">{p.title}</dt>
+                    <dd className="text-[13px] text-muted-foreground">{p.desc}</dd>
                   </div>
-                  <h3 className="mt-5 text-base font-semibold text-foreground">{s.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground max-w-xs mx-auto">{s.desc}</p>
+                ))}
+              </dl>
+            </div>
+            <HeroPreview />
+          </div>
+        </section>
+
+        <section id="how-it-works" className={cn(SECTION, 'scroll-mt-20')}>
+          <div className={WRAP}>
+            <FadeIn>
+              <h2 className={H2}>Three steps. One referral. Zero cold applications.</h2>
+              <p className={LEAD}>No fees. The referral comes first: you ask a person, and open roles are there when recruiters post them.</p>
+            </FadeIn>
+            <div className="mt-7 grid gap-4 md:grid-cols-[1.4fr_1fr_1fr]">
+              {STEPS.map((s, i) => (
+                <FadeIn key={s.step} delay={i * 0.08} className="h-full">
+                  <div className={cn('flex h-full flex-col rounded-[24px] p-5 sm:p-[22px]', i === 0 ? 'bg-primary/[0.06]' : cn('border bg-card', LINE))}>
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[12px] tabular-nums text-muted-foreground">0{s.step}</span>
+                      <s.icon className="h-4 w-4 text-primary" aria-hidden />
+                    </div>
+                    <h3 className="mt-5 text-[17px] font-semibold tracking-tight text-foreground">{s.title}</h3>
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{s.desc}</p>
+                  </div>
                 </FadeIn>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ── 4. See It In Action ── */}
-        <section className="landing-deferred border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <FadeIn className="mx-auto max-w-2xl text-center">
-              <h2 className="font-display text-2xl sm:text-[30px] lg:text-[34px] font-bold tracking-tight">See it in action</h2>
-              <p className="mt-3 text-muted-foreground">From sign-up to your first referral request.</p>
+        <section className={SECTION}>
+          <div className={cn(WRAP, 'grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14')}>
+            <FadeIn>
+              <h2 className={H2}>See it in action</h2>
+              <p className={LEAD}>From sign-up to your first referral request.</p>
+              <ul className={cn('mt-6 divide-y divide-[hsl(var(--surface-border))] border-y', LINE)}>
+                {HIGHLIGHTS.map((h) => (
+                  <li key={h.label} className="flex items-center gap-3 py-3 text-[14px] font-medium text-foreground">
+                    <h.icon className="h-4 w-4 shrink-0 text-primary" aria-hidden /> {h.label}
+                  </li>
+                ))}
+              </ul>
             </FadeIn>
-            <FadeIn delay={0.15} className="mt-10">
-              <DeferUntilVisible fallback={<div className="mx-auto h-[400px] max-w-3xl rounded-2xl border border-border/60 bg-card sm:h-[460px]" />}>
-                <Suspense fallback={<div className="mx-auto h-[400px] max-w-3xl rounded-2xl border border-border/60 bg-card sm:h-[460px]" />}>
+            <FadeIn delay={0.1} className="min-w-0">
+              <DeferUntilVisible fallback={<div className={cn(CARD, 'h-[440px] sm:h-[500px]')} />}>
+                <Suspense fallback={<div className={cn(CARD, 'h-[440px] sm:h-[500px]')} />}>
                   <SceneCarousel />
                 </Suspense>
               </DeferUntilVisible>
@@ -344,194 +339,191 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* ── 5. Why Trust DirectRefer ── */}
-        <section id="trust" className="landing-deferred border-t border-border/50 bg-muted/5 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <FadeIn className="mx-auto max-w-2xl text-center">
-              <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Trust is the product</h2>
-              <p className="mt-3 text-muted-foreground">A referral marketplace only works when both sides feel safe.</p>
+        <section id="trust" className={cn(SECTION, 'scroll-mt-20')}>
+          <div className={WRAP}>
+            <FadeIn>
+              <h2 className={H2}>Trust is the product</h2>
+              <p className={LEAD}>A referral marketplace only works when both sides feel safe.</p>
             </FadeIn>
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
-              {[
-                { icon: ShieldCheck, title: 'Verified professionals', desc: 'Professionals verify their employer with a code sent to their work email before earning a verified badge.' },
-                { icon: Users, title: 'Request limits', desc: 'Candidates can hold up to 5 active requests \u2014 no spam, no unlimited messages.' },
-                { icon: Send, title: 'Private contacts', desc: 'Contact details are hidden until a request is accepted. No cold outreach to inboxes.' },
-                { icon: FileText, title: 'Honest outcomes', desc: 'A referral is an opportunity, not a guarantee. No fabricated jobs, users, or success stories.' },
-              ].map((t, i) => (
-                <FadeIn key={t.title} delay={i * 0.08}>
-                  <Card className="h-full rounded-xl border border-border/60 bg-card p-4 sm:p-5 transition-[border-color,box-shadow] duration-300 hover:border-border/80 hover:shadow-sm">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><t.icon className="h-5 w-5" /></div>
-                    <h3 className="mt-4 text-sm sm:text-base font-semibold text-foreground">{t.title}</h3>
-                    <p className="mt-1.5 text-xs sm:text-[14px] text-muted-foreground leading-relaxed">{t.desc}</p>
-                  </Card>
-                </FadeIn>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── 6. Why Not Just Use LinkedIn? ── */}
-        <section className="landing-deferred border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <div className="mx-auto max-w-5xl">
-            <FadeIn className="text-center">
-              <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Why not just use LinkedIn?</h2>
-              <p className="mt-3 text-muted-foreground max-w-xl mx-auto">LinkedIn is great for networking. But when you need a referral, it has three critical gaps.</p>
-            </FadeIn>
-            <div className="mt-12 grid gap-5 sm:grid-cols-3 items-stretch">
-              {[
-                { icon: Search, title: "You don\u2019t know who refers", problem: 'Finding someone who can actually refer you at a specific company means scrolling through endless profiles.', solution: "DirectRefer shows you exactly who\u2019s verified, available, and accepting referral requests \u2014 filtered by company and role." },
-                { icon: ShieldOff, title: 'No verification layer', problem: 'Anyone can claim to work anywhere on LinkedIn. You can\u2019t tell real insiders from people who just updated their headline.', solution: 'Professionals can verify their employer with a code sent to their work email. The verified badge appears only after they do.' },
-                { icon: Send, title: 'Cold DMs get ignored', problem: 'Cold messages are easy to miss, and most referral asks never get a reply.', solution: "DirectRefer requests are structured, professional, and include your resume + note. Professionals have capacity limits \u2014 so they actually read them." },
-              ].map((item, i) => (
-                <FadeIn key={item.title} delay={i * 0.1}>
-                  <Card className="flex flex-col h-full rounded-xl border border-border/60 bg-card p-5 sm:p-6 transition-[border-color,box-shadow] duration-300 hover:border-border/80 hover:shadow-sm">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><item.icon className="h-5 w-5" /></div>
-                    <h3 className="mt-4 text-sm sm:text-base font-semibold text-foreground">{item.title}</h3>
-                    <div className="mt-4 flex flex-1 flex-col gap-2">
-                      <div className="flex-1 rounded-lg bg-rose-500/5 border border-rose-500/10 p-3">
-                        <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">On LinkedIn</p>
-                        <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{item.problem}</p>
-                      </div>
-                      <div className="flex-1 rounded-lg bg-emerald-500/5 border border-emerald-500/10 p-3">
-                        <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">On DirectRefer</p>
-                        <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{item.solution}</p>
-                      </div>
+            <FadeIn delay={0.08} className="mt-7">
+              <div className={cn(CARD, 'grid overflow-hidden sm:grid-cols-2')}>
+                {TRUST.map((t, i) => (
+                  <div
+                    key={t.title}
+                    className={cn(
+                      'flex gap-3.5 p-5 sm:p-6',
+                      i > 0 && 'border-t border-[hsl(var(--surface-border))]',
+                      i === 1 && 'sm:border-t-0',
+                      i % 2 === 1 && 'sm:border-l sm:border-[hsl(var(--surface-border))]',
+                    )}
+                  >
+                    <t.icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-primary" aria-hidden />
+                    <div>
+                      <h3 className="text-[15px] font-semibold text-foreground">{t.title}</h3>
+                      <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{t.desc}</p>
                     </div>
-                  </Card>
-                </FadeIn>
-              ))}
-            </div>
+                  </div>
+                ))}
+              </div>
+            </FadeIn>
           </div>
         </section>
 
-        {/* ── 8. Candidate / Referrer Paths ── */}
-        <section id="roles" className="landing-deferred border-t border-border/50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <FadeIn className="mx-auto max-w-2xl text-center">
-              <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Built for the referral workflow</h2>
-              <p className="mt-3 text-muted-foreground">Every role gets its own dashboard, navigation, and workflow &mdash; purpose-built, not one-size-fits-all.</p>
+        <section className={SECTION}>
+          <div className={WRAP}>
+            <FadeIn>
+              <h2 className={H2}>Why not just use LinkedIn?</h2>
+              <p className={LEAD}>LinkedIn is great for networking. But when you need a referral, it has three critical gaps.</p>
             </FadeIn>
-            <div className="mt-12 grid gap-5 md:grid-cols-3 items-stretch">
+            <FadeIn delay={0.08} className="mt-7">
+              <div className={cn(CARD, 'divide-y divide-[hsl(var(--surface-border))] overflow-hidden')}>
+                {GAPS.map((item) => (
+                  <div key={item.title} className="grid gap-4 p-5 sm:p-6 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-8">
+                    <h3 className="flex items-start gap-3 text-[15px] font-semibold text-foreground">
+                      <item.icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden />
+                      {item.title}
+                    </h3>
+                    <div>
+                      <p className="text-[12px] font-semibold text-muted-foreground">On LinkedIn</p>
+                      <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{item.problem}</p>
+                    </div>
+                    <div>
+                      <p className="text-[12px] font-semibold text-primary">On DirectRefer</p>
+                      <p className="mt-1 text-[14px] leading-relaxed text-foreground">{item.solution}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </FadeIn>
+          </div>
+        </section>
+
+        <section id="roles" className={cn(SECTION, 'scroll-mt-20')}>
+          <div className={WRAP}>
+            <FadeIn>
+              <h2 className={H2}>Built for the referral workflow</h2>
+              <p className={LEAD}>Every role gets its own dashboard, navigation, and workflow. Purpose-built, not one-size-fits-all.</p>
+            </FadeIn>
+            <div className={cn('mt-7 grid gap-4', ROLES.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
               {ROLES.map((r, i) => (
-                <FadeIn key={r.title} delay={i * 0.1}>
-                  <Card className="h-full rounded-xl border border-border/60 bg-card transition-[border-color,box-shadow] duration-300 hover:border-border/80 hover:shadow-sm group">
-                    <CardContent className="p-6">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:scale-110 transition-transform">
-                        <r.icon className="h-6 w-6" />
-                      </div>
-                      <h3 className="mt-4 text-base sm:text-[18px] font-semibold text-foreground">{r.title}</h3>
-                      <p className="mt-2 text-sm sm:text-[14px] leading-relaxed text-muted-foreground">{r.desc}</p>
-                      <ul className="mt-4 space-y-2.5">
-                        {r.points.map(p => (
-                          <li key={p} className="flex items-center gap-2 text-sm">
-                            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" /> {p}
-                          </li>
-                        ))}
-                      </ul>
-                    </CardContent>
-                  </Card>
+                <FadeIn key={r.title} delay={i * 0.08} className="h-full">
+                  <div className={cn(CARD, 'flex h-full flex-col p-5 sm:p-6')}>
+                    <div className="flex items-center gap-2.5">
+                      <r.icon className="h-[18px] w-[18px] text-primary" aria-hidden />
+                      <h3 className="text-[16px] font-semibold tracking-tight text-foreground">{r.title}</h3>
+                    </div>
+                    <p className="mt-2.5 text-[14px] leading-relaxed text-muted-foreground">{r.desc}</p>
+                    <ul className={cn('mt-5 divide-y divide-[hsl(var(--surface-border))] border-t', LINE)}>
+                      {r.points.map((p) => (
+                        <li key={p} className="flex items-center gap-2.5 py-2.5 text-[14px] text-foreground">
+                          <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden /> {p}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </FadeIn>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ── 9. FAQ ── */}
-        <section className="landing-deferred border-t border-border/50 bg-muted/5 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <div className="mx-auto max-w-3xl">
-            <FadeIn className="text-center">
-              <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px]">Frequently asked questions</h2>
-              <p className="mt-3 text-muted-foreground">What people ask before they start.</p>
+        <section className={SECTION}>
+          <div className={cn(WRAP, 'grid grid-cols-1 items-start gap-7 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-14')}>
+            <FadeIn>
+              <h2 className={H2}>Frequently asked questions</h2>
+              <p className={LEAD}>What people ask before they start.</p>
             </FadeIn>
-            <div className="mt-12 space-y-4">
-              {LANDING_FAQS.map((item, i) => (
-                <FadeIn key={item.q} delay={i * 0.06}>
-                  <Card className="rounded-xl border border-border/60 bg-card p-4 sm:p-5 transition-[border-color,box-shadow] duration-300 hover:border-border/80 hover:shadow-sm">
-                    <h3 className="text-sm sm:text-[15px] font-semibold text-foreground">{item.q}</h3>
-                    <p className="mt-2 text-xs sm:text-[14px] leading-relaxed text-muted-foreground">{item.a}</p>
-                  </Card>
-                </FadeIn>
-              ))}
-            </div>
+            <FadeIn delay={0.08} className="min-w-0">
+              <div className={cn(CARD, 'divide-y divide-[hsl(var(--surface-border))]')}>
+                {LANDING_FAQS.map((item) => (
+                  <div key={item.q} className="p-5 sm:px-6">
+                    <h3 className="text-[15px] font-semibold text-foreground">{item.q}</h3>
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{item.a}</p>
+                  </div>
+                ))}
+              </div>
+            </FadeIn>
           </div>
         </section>
 
-        {/* ── 10. CTA ── */}
-        <section className="landing-deferred relative overflow-hidden border-t border-border/50 px-4 py-12 text-center sm:px-6 sm:py-20 lg:px-8">
-          <div className="absolute inset-0 bg-dots opacity-20" />
-          <div className="absolute left-1/2 top-1/2 -z-10 h-[380px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.04] blur-[100px]" />
-          <FadeIn>
-            <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[30px] lg:text-[34px] text-foreground">
-              Don&rsquo;t just apply.<br /><span className="text-primary">Get referred.</span>
-            </h2>
-            <p className="mx-auto mt-4 max-w-md text-muted-foreground">Your next role can start with one introduction.</p>
-            <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <Button size="lg" className="rounded-lg bg-primary px-6 sm:px-8 text-white shadow-sm hover:shadow-md transition-all duration-200 text-sm sm:text-base" asChild>
-                <Link to={user ? '/dashboard' : '/login'}>{user ? 'Go to Dashboard' : 'Find a professional'} <ArrowRight className="ml-2 h-4 w-4" /></Link>
-              </Button>
-              <Button size="lg" variant="outline" className="rounded-lg px-6 sm:px-8 text-sm sm:text-base" asChild>
-                <Link to="/referral-jobs">Browse referral jobs</Link>
-              </Button>
-            </div>
-          </FadeIn>
+        <section className="landing-deferred pb-14 pt-6 sm:pb-20">
+          <div className={WRAP}>
+            <FadeIn>
+              <div className="next-panel">
+                <div className="min-w-0">
+                  <h2 className="font-display text-[22px] font-semibold leading-tight tracking-tight sm:text-[26px]">
+                    Don&rsquo;t just apply. Get referred.
+                  </h2>
+                  <p className="mt-1.5 text-[15px] opacity-80">Your next role can start with one introduction.</p>
+                </div>
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
+                  <Link to={user ? '/dashboard' : '/login'} className="next-panel-btn justify-center">
+                    {user ? 'Go to Dashboard' : 'Find a professional'} <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link to="/referral-jobs" className="flex h-11 items-center justify-center rounded-[22px] border border-white/25 px-4 text-[14px] font-medium transition-colors duration-150 hover:bg-white/10">
+                    Browse referral jobs
+                  </Link>
+                </div>
+              </div>
+            </FadeIn>
+          </div>
         </section>
       </main>
 
-      {/* ── Footer ── */}
-      <footer className="border-t border-border/50 bg-muted/30 px-4 py-10 sm:px-6 sm:py-14 lg:px-8" style={{ paddingBottom: 'max(2.5rem, env(safe-area-inset-bottom))' }}>
-        <div className="mx-auto max-w-5xl">
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex flex-col items-center gap-3 sm:items-start">
-              <Link to="/" className="flex items-center gap-2.5" aria-label="DirectRefer — Home">
+      <footer className={cn('border-t py-10 sm:py-12', LINE)} style={{ paddingBottom: 'max(2.5rem, env(safe-area-inset-bottom))' }}>
+        <div className={WRAP}>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+            <div className="col-span-2 flex flex-col items-start gap-3 lg:col-span-1">
+              <Link to="/" className="flex min-h-[40px] items-center gap-2.5" aria-label="DirectRefer — Home">
                 <svg viewBox="0 0 512 385" className="logo-mark h-7 w-auto" aria-hidden="true">
                   <image href="/logo-emblem.webp" width="512" height="385" />
                 </svg>
                 <span className="font-display text-base font-bold text-foreground">DirectRefer</span>
               </Link>
-              <p className="max-w-[220px] text-center text-xs text-muted-foreground leading-relaxed sm:text-left">Ask for the referral, without the awkward cold DM.</p>
-              <div className="flex items-center gap-2">
-                <a href="https://linkedin.com/in/direct-refer" target="_blank" rel="noopener noreferrer" className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-all hover:text-foreground hover:bg-muted" aria-label="LinkedIn">
+              <p className="max-w-[240px] text-[13px] leading-relaxed text-muted-foreground">Ask for the referral, without the awkward cold DM.</p>
+              <div className="-ml-3 flex items-center gap-1">
+                <a href="https://linkedin.com/in/direct-refer" target="_blank" rel="noopener noreferrer" className={SOCIAL} aria-label="LinkedIn">
                   <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>
                 </a>
-                <a href="https://x.com/directrefer" target="_blank" rel="noopener noreferrer" className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-all hover:text-foreground hover:bg-muted" aria-label="X (Twitter)">
+                <a href="https://x.com/directrefer" target="_blank" rel="noopener noreferrer" className={SOCIAL} aria-label="X (Twitter)">
                   <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
                 </a>
-                <a href="mailto:support@directrefer.in" className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-all hover:text-foreground hover:bg-muted" aria-label="Email">
+                <a href="mailto:support@directrefer.in" className={SOCIAL} aria-label="Email">
                   <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
                 </a>
               </div>
             </div>
-            <div className="flex flex-col items-center gap-2.5 sm:items-start">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">Product</p>
-              <Link to="/job-seeker/professionals" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Browse Professionals</Link>
-              <Link to="/referral-jobs" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Referral Jobs</Link>
-              <Link to="/guides" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Guides</Link>
+            <div className="flex flex-col items-start">
+              <p className={FOOT_HEAD}>Product</p>
+              <Link to="/job-seeker/professionals" className={FOOT_LINK}>Browse Professionals</Link>
+              <Link to="/referral-jobs" className={FOOT_LINK}>Referral Jobs</Link>
+              <Link to="/guides" className={FOOT_LINK}>Guides</Link>
             </div>
-            <div className="flex flex-col items-center gap-2.5 sm:items-start">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">Company</p>
-              <Link to="/about" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">About Us</Link>
-              <Link to="/contact" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
+            <div className="flex flex-col items-start">
+              <p className={FOOT_HEAD}>Company</p>
+              <Link to="/about" className={FOOT_LINK}>About Us</Link>
+              <Link to="/contact" className={FOOT_LINK}>Contact</Link>
             </div>
-            <div className="flex flex-col items-center gap-2.5 sm:items-start">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">Support</p>
-              <Link to="/help" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Help Center</Link>
-              <Link to="/contact" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Contact Us</Link>
+            <div className="flex flex-col items-start">
+              <p className={FOOT_HEAD}>Support</p>
+              <Link to="/help" className={FOOT_LINK}>Help Center</Link>
+              <Link to="/contact" className={FOOT_LINK}>Contact Us</Link>
               {user ? (
-                <Link to="/dashboard" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Dashboard</Link>
+                <Link to="/dashboard" className={FOOT_LINK}>Dashboard</Link>
               ) : (
-                <Link to="/login" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Sign in</Link>
+                <Link to="/login" className={FOOT_LINK}>Sign in</Link>
               )}
-              <div className="mt-1 flex flex-col items-center gap-1.5 sm:items-start">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">Legal</p>
-                <Link to="/privacy" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
-                <Link to="/terms" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Terms of Service</Link>
-                <Link to="/cookies" className="-my-1 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Cookie Policy</Link>
-              </div>
+            </div>
+            <div className="flex flex-col items-start">
+              <p className={FOOT_HEAD}>Legal</p>
+              <Link to="/privacy" className={FOOT_LINK}>Privacy Policy</Link>
+              <Link to="/terms" className={FOOT_LINK}>Terms of Service</Link>
+              <Link to="/cookies" className={FOOT_LINK}>Cookie Policy</Link>
             </div>
           </div>
-          <div className="mt-10 border-t border-border/50 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="text-center text-[11px] text-muted-foreground sm:text-left">&copy; {new Date().getFullYear()} {operatorLine()}. <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-foreground hover:underline">{SUPPORT_EMAIL}</a></p>
-            <p className="text-[11px] text-muted-foreground">Made with care in India</p>
+          <div className={cn('mt-9 flex flex-col items-start justify-between gap-2 border-t pt-5 sm:flex-row sm:items-center', LINE)}>
+            <p className="text-[12px] text-muted-foreground">&copy; {new Date().getFullYear()} {operatorLine()}. <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-foreground hover:underline">{SUPPORT_EMAIL}</a></p>
+            <p className="text-[12px] text-muted-foreground">Made with care in India</p>
           </div>
         </div>
       </footer>

@@ -15,7 +15,7 @@ export function GAvatar({ name, userId, color, className, ring }: { name: string
   return (
     <div
       className={cn(
-        'flex shrink-0 select-none items-center justify-center rounded-[30%] border font-semibold',
+        'flex shrink-0 select-none items-center justify-center rounded-full border font-semibold',
         ring && 'ring-2 ring-background',
         className ?? 'h-10 w-10 text-sm',
       )}

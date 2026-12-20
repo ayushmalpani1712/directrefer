@@ -21,10 +21,10 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[hsl(var(--surface-border))] bg-background/90 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/75 md:hidden"
+      className="fixed inset-x-3 bottom-[max(0.625rem,env(safe-area-inset-bottom,0px))] z-40 rounded-[29px] border border-[hsl(var(--surface-border))] bg-card/95 shadow-[0_8px_24px_-14px_rgba(18,21,20,0.45)] backdrop-blur-xl md:hidden"
       aria-label="Main navigation"
     >
-      <ul className="flex h-16 items-stretch px-1">
+      <ul className="flex h-[58px] items-stretch px-1">
         {items.map((item) => {
           const active = isNavActive(item, pathname)
           const Icon = item.icon
@@ -39,10 +39,10 @@ export function MobileBottomNav() {
                   active ? 'text-foreground' : 'text-muted-foreground active:text-foreground',
                 )}
               >
-                <span className={cn('relative flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-base', active && 'bg-primary/15')}>
-                  <Icon className={cn('size-[22px]', active && 'text-primary')} strokeWidth={active ? 2.25 : 1.85} aria-hidden />
+                <span className={cn('relative flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-base', active && 'bg-primary/10')}>
+                  <Icon className={cn('size-5', active && 'text-primary')} strokeWidth={active ? 2.25 : 1.85} aria-hidden />
                   {item.badge ? (
-                    <span className="tabular absolute right-2 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-strong px-1 text-[10px] font-bold text-white ring-2 ring-background" aria-hidden>
+                    <span className="tabular absolute right-2 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground ring-2 ring-background" aria-hidden>
                       {item.badge > 9 ? '9+' : item.badge}
                     </span>
                   ) : null}
