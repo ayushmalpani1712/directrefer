@@ -59,8 +59,7 @@ const AdminModeration = lazyWithRetry(() => import('@/pages/admin/Moderation'))
 const AdminSettingsPage = lazyWithRetry(() => import('@/pages/admin/Settings'))
 const AdminAnalyticsPage = lazyWithRetry(() => import('@/pages/admin/Analytics'))
 const AdminAuditLog = lazyWithRetry(() => import('@/pages/admin/AuditLog'))
-const AdminVisitors = lazyWithRetry(() => import('@/pages/admin/Visitors'))
-const AdminGrowth = lazyWithRetry(() => import('@/pages/admin/Growth'))
+const AdminInsights = lazyWithRetry(() => import('@/pages/admin/Insights'))
 const AdminOutreach = lazyWithRetry(() => import('@/pages/admin/Outreach'))
 const AdminReferrals = lazyWithRetry(() => import('@/pages/admin/Referrals'))
 const AdminIncentives = lazyWithRetry(() => import('@/pages/admin/IncentiveAdmin'))
@@ -456,8 +455,8 @@ export default function App() {
                     <Route path="acquisition" element={<AcquisitionDashboard />} />
                     <Route path="settings" element={<AdminSettingsPage />} />
                     <Route path="audit-log" element={<AdminAuditLog />} />
-                    <Route path="visitors" element={<AdminVisitors />} />
-                    <Route path="growth" element={<AdminGrowth />} />
+                    <Route path="visitors" element={<AdminInsights />} />
+                    <Route path="growth" element={<Navigate to="/admin/visitors?tab=people" replace />} />
                     <Route path="outreach" element={<AdminOutreach />} />
                     <Route path="referrals" element={<AdminReferrals />} />
                     <Route path="incentives" element={<AdminIncentives />} />

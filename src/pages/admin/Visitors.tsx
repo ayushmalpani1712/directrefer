@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { Download, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ds'
 import { ProfileSection, ProfileSheet, ProfileStats } from '@/components/profile/ProfileShell'
 import { barPercent } from '@/lib/admin/funnel'
 import { change, coversWholePeriod, trackedFor, fetchSiteStats, formatDuration, pageName, share, summary, type SiteStats, type SiteStatsResult } from '@/lib/admin/siteStats'
+import { downloadCsv, type CsvRow } from '@/lib/admin/insights'
 import { cn } from '@/lib/utils'
 
 const PERIODS = [
@@ -70,6 +71,36 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
   )
 }
 
+function visitorRows(stats: SiteStats): CsvRow[] {
+  const t = stats.totals
+  return [
+    ['Visits', t.visits],
+    ['Signed in', t.signed_in],
+    ['Opened the sign-in page', t.saw_login],
+    ['Pages opened', t.page_views],
+    ['Left after one page', t.one_page],
+    ['Typical visit in seconds', t.median_seconds],
+    [],
+    ['Day', 'Visits', 'Signed in'],
+    ...stats.days.map((d): CsvRow => [d.day, d.visits, d.signed_in]),
+    [],
+    ['Page', 'Times opened', 'Average seconds'],
+    ...stats.pages.map((p): CsvRow => [p.path, p.views, Math.round(p.avg_seconds)]),
+    [],
+    ['Last page before leaving', 'Visits'],
+    ...stats.exits.map((e): CsvRow => [e.path, e.visits]),
+    [],
+    ['How people arrive', 'Visits'],
+    ...stats.sources.map((s): CsvRow => [s.source, s.visits]),
+    [],
+    ['Device', 'Visits'],
+    ...stats.devices.map((d): CsvRow => [d.device, d.visits]),
+    [],
+    ['Trouble', 'Page', 'Detail', 'Times', 'Visits'],
+    ...stats.trouble.map((r): CsvRow => [TROUBLE_NAME[r.kind], r.path, r.detail, r.times, r.visits]),
+  ]
+}
+
 export default function Visitors() {
   const [days, setDays] = useState(7)
   const [result, setResult] = useState<SiteStatsResult | null>(null)
@@ -112,9 +143,16 @@ export default function Visitors() {
             </button>
           ))}
         </div>
-        <Button variant="secondary" size="sm" loading={loading} onClick={() => void load(days)}>
-          <RefreshCw className="h-4 w-4" aria-hidden /> Refresh
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {stats && stats.totals.visits > 0 && (
+            <Button variant="secondary" size="sm" onClick={() => downloadCsv('visitors', visitorRows(stats))}>
+              <Download className="h-4 w-4" aria-hidden /> Download as spreadsheet
+            </Button>
+          )}
+          <Button variant="secondary" size="sm" loading={loading} onClick={() => void load(days)}>
+            <RefreshCw className="h-4 w-4" aria-hidden /> Refresh
+          </Button>
+        </div>
       </div>
 
       {stats?.range?.from && (

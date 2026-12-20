@@ -28,8 +28,7 @@ const ALL_ADMIN_GROUPS: AdminNavGroup[] = [
     icon: LayoutDashboard,
     items: [
       { to: '/admin/overview', label: 'Dashboard', icon: LayoutDashboard, summary: 'Platform health and what needs you now.' },
-      { to: '/admin/visitors', label: 'Visitors', icon: Activity, summary: 'How many people visit, how long they stay and where they get stuck.' },
-      { to: '/admin/growth', label: 'Growth', icon: TrendingUp, summary: 'Sign-ups, complete profiles and Smart fill use, with professionals first.' },
+      { to: '/admin/visitors', label: 'Visitors and growth', icon: Activity, summary: 'Visits, sign-ups, profiles and referrals in one place, with a plain note under each number.' },
       { to: '/admin/outreach', label: 'Outreach', icon: Megaphone, summary: 'Countable links and ready messages for inviting professionals.' },
     ],
   },
