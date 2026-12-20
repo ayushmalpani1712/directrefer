@@ -21,6 +21,7 @@ import { EditField, MetaItem, OwnerColumns, ProfileBadge, ProfileEditor, Profile
 
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { CompanyChip, GAvatar } from '@/components/ui-kit'
 import { mergeSkills } from '@/lib/skills'
@@ -88,6 +89,7 @@ export default function ProfessionalProfile() {
   const [capacity, setCapacity] = useState(ME.maxPerMonth)
   const [editingHeader, setEditingHeader] = useState(false)
   const [sharing, setSharing] = useState(false)
+  const [profileTab, setProfileTab] = useState('about')
   const [editingAbout, setEditingAbout] = useState(false)
   const [bio, setBio] = useState(ME.bio)
   const [referralPolicy, setReferralPolicy] = useState(ME.referralPolicy)
@@ -244,6 +246,11 @@ export default function ProfessionalProfile() {
   const slotsLeft = Math.max(0, p.maxPerMonth - p.usedThisMonth)
   const linkedinHref = profileLink(p.linkedinUrl, 'linkedin') ?? ''
   const githubHref = profileLink(p.githubUrl, 'github') ?? ''
+  const profileTabs = [
+    { value: 'about', label: 'About' },
+    ...(experienceReady ? [{ value: 'experience', label: 'Experience' }] : []),
+    { value: 'referrals', label: 'Referral settings' },
+  ]
   const policyClean = referralPolicy === (p.referralPolicy ?? '')
   const notSet = <span className="font-normal text-muted-foreground">Not added</span>
   const glance = [
@@ -327,6 +334,13 @@ export default function ProfessionalProfile() {
         stickyRail={false}
         railAfter={user?.id && !HIDDEN.trustHistory ? <TrustScoreHistory userId={user.id} /> : undefined}
         main={<>
+          <Tabs id="profile-tabs" value={profileTab} onValueChange={setProfileTab} className="w-full scroll-mt-24">
+            <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-[hsl(var(--surface-border))] bg-transparent px-3 pt-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden">
+              {profileTabs.map(({ value, label }) => (
+                <TabsTrigger key={value} value={value} className="-mb-px h-11 flex-none shrink-0 whitespace-nowrap rounded-none border-0 border-b-2 border-transparent px-3 py-0 dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none sm:text-sm">{label}</TabsTrigger>
+              ))}
+            </TabsList>
+            <TabsContent value="about" className="mt-0">
           <ProfileSection
             title="About"
             icon={<Info className="h-4 w-4 text-primary" />}
@@ -349,15 +363,6 @@ export default function ProfessionalProfile() {
               </button>
             )}
           </ProfileSection>
-
-          {experienceReady && (
-            <ExperienceTab
-              experience={p.experience ?? []}
-              onAdd={(e) => saveExperience([...(p.experience ?? []), e], 'Experience added')}
-              onEdit={(i, e) => saveExperience((p.experience ?? []).map((x, j) => (j === i ? e : x)), 'Experience updated')}
-              onDelete={(i) => saveExperience((p.experience ?? []).filter((_, j) => j !== i), 'Experience removed')}
-            />
-          )}
 
           <ProfileSection title="Skills" icon={<Wrench className="h-4 w-4 text-primary" />}>
             {p.skills.length > 0 ? (
@@ -385,7 +390,18 @@ export default function ProfessionalProfile() {
               <Button type="submit" size="sm" variant="secondary" className="h-10 shrink-0" disabled={!newSkill.trim()}><Plus className="mr-1 h-3.5 w-3.5" /> Add</Button>
             </form>
           </ProfileSection>
-
+            </TabsContent>
+            {experienceReady && (
+              <TabsContent value="experience" className="mt-0">
+            <ExperienceTab
+              experience={p.experience ?? []}
+              onAdd={(e) => saveExperience([...(p.experience ?? []), e], 'Experience added')}
+              onEdit={(i, e) => saveExperience((p.experience ?? []).map((x, j) => (j === i ? e : x)), 'Experience updated')}
+              onDelete={(i) => saveExperience((p.experience ?? []).filter((_, j) => j !== i), 'Experience removed')}
+            />
+              </TabsContent>
+            )}
+            <TabsContent value="referrals" className="mt-0">
           <ProfileSection title="Referral settings" icon={<ShieldCheck className="h-4 w-4 text-primary" />}>
             <div className="space-y-6">
               <div className="divide-y divide-border">
@@ -487,6 +503,8 @@ export default function ProfessionalProfile() {
               </div>
             </div>
           </ProfileSection>
+            </TabsContent>
+          </Tabs>
 
         </>}
         rail={<>
