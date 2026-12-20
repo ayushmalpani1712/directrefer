@@ -15,11 +15,11 @@ export function GAvatar({ name, userId, color, className, ring }: { name: string
   return (
     <div
       className={cn(
-        'flex shrink-0 select-none items-center justify-center rounded-full font-semibold',
+        'flex shrink-0 select-none items-center justify-center rounded-[30%] border font-semibold',
         ring && 'ring-2 ring-background',
         className ?? 'h-10 w-10 text-sm',
       )}
-      style={{ backgroundColor: bg, color: readableInk(bg) }}
+      style={usable ? { backgroundColor: bg, color: readableInk(bg), borderColor: 'transparent' } : { backgroundColor: `color-mix(in srgb, ${bg} 14%, hsl(var(--card)))`, color: `color-mix(in srgb, ${bg} 62%, hsl(var(--foreground)))`, borderColor: `color-mix(in srgb, ${bg} 22%, transparent)` }}
     >
       {initials(name)}
     </div>

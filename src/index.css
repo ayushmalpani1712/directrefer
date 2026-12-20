@@ -849,3 +849,12 @@ html[data-route="login"] {
 
 .logo-mark { filter: none; }
 .dark .logo-mark { filter: brightness(1.25) saturate(1.05); }
+
+.next-panel { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; border-radius: 14px; padding: 20px 24px; color: #F7F7F5; background: radial-gradient(90% 160% at 100% 0%, #1F6F54 0%, #0F3D2E 60%); }
+.dark .next-panel { color: #EDF2F7; background: radial-gradient(90% 160% at 100% 0%, #1B6B55 0%, #0F2A22 62%); }
+.next-panel::before { content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.07); pointer-events: none; }
+.next-panel > * { position: relative; }
+.next-panel-btn { display: inline-flex; height: 40px; flex-shrink: 0; align-items: center; gap: 8px; border-radius: 10px; background: #FFFFFF; padding: 0 16px; font-size: 14px; font-weight: 500; color: #0F3D2E; transition: transform 150ms; }
+.next-panel-btn:active { transform: scale(0.98); }
+.dark .next-panel-btn { background: #34D399; color: #062017; }
+.next-panel h2, .next-panel p { color: inherit; }

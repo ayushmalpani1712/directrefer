@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Bookmark, Briefcase, CheckCircle2, Clock, Search, Send } from 'lucide-react'
-import { Button, EmptyState, PageHeader, SectionHeading, SkeletonRows, SkeletonTiles, StatGrid, StatTile, Surface } from '@/components/ds'
+import { ArrowRight, Bookmark, Briefcase, Search, Send } from 'lucide-react'
+import { Button, EmptyState, SectionHeading, SkeletonRows, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
 import { ActivityList, ReferralRow, firstName, greeting } from '@/components/dashboard/parts'
@@ -46,63 +46,59 @@ export default function StudentDashboard() {
   const saved = professionals.filter((p) => bookmarks.includes(p.id)).slice(0, 4)
   const name = firstName(student.name)
   const needsAttention = mine.filter((r) => r.status === 'referral_submitted')
+  const asked = new Set(mine.map((r) => r.professionalId))
+  const suggestions = professionals.filter((p) => !asked.has(p.id) && p.id !== user?.id).slice(0, 3)
+  const step = needsAttention[0]
+  const statItems: [string, string | number][] = [
+    ['Sent', stats.total],
+    ['Waiting', stats.active],
+    ['Accepted', stats.accepted],
+    ['Accept rate', stats.rate === null ? '—' : `${stats.rate}%`],
+  ]
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        title={name ? `${greeting()}, ${name}` : greeting()}
-        description={
-          stats.active > 0
-            ? `${stats.active} request${stats.active === 1 ? '' : 's'} waiting on a professional.`
-            : 'Find someone at a company you want to join and ask for a referral.'
-        }
-        actions={<>
-          {!HIDDEN.jobBoard && (
-            <>
-              <Button asChild variant="ghost">
-                <Link to="/job-seeker/applications">Applications</Link>
-              </Button>
-              <Button asChild variant="secondary">
-                <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
-              </Button>
-            </>
-          )}
-          <Button asChild>
-            <Link to="/job-seeker/professionals"><Search className="size-4" aria-hidden /> Find professionals</Link>
-          </Button>
-        </>}
-      />
+      <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+        <div className="min-w-0">
+          <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight">{name ? `${greeting()}, ${name}` : greeting()}</h1>
+          <p className="mt-1 text-muted-foreground">
+            {stats.active > 0
+              ? `${stats.active} request${stats.active === 1 ? '' : 's'} waiting on a professional.`
+              : 'Find someone at a company you want to join and ask for a referral.'}
+          </p>
+        </div>
+        {!loading && (
+          <dl className="flex w-full justify-between gap-7 rounded-card border border-[hsl(var(--surface-border))] bg-card px-5 py-3 sm:w-auto sm:justify-start sm:border-0 sm:bg-transparent sm:p-0">
+            {statItems.map(([label, value]) => (
+              <div key={label} className="flex flex-col-reverse text-center">
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dd className="font-mono text-xl font-semibold tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </header>
 
-      <OnboardingChecklist role="student" data={onboarding.data} />
-
-      {loading ? (
-        <SkeletonTiles count={4} />
-      ) : (
-        <StatGrid>
-          <StatTile label="Requests sent" value={stats.total} icon={Send} href="/job-seeker/referrals" />
-          <StatTile label="Waiting" value={stats.active} icon={Clock} hint="Requested or in review" />
-          <StatTile label="Accepted" value={stats.accepted} icon={CheckCircle2} />
-          <StatTile
-            label="Acceptance rate"
-            value={stats.rate === null ? '—' : `${stats.rate}%`}
-            hint={stats.rate === null ? 'Shows after your first answer' : 'Of answered requests'}
-          />
-        </StatGrid>
-      )}
+      <section className="next-panel" aria-labelledby="next-title">
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium uppercase tracking-wider opacity-70">Your next step</p>
+          <h2 id="next-title" className="mt-1 font-display text-[19px] font-semibold leading-snug tracking-tight">
+            {step ? `You were referred for ${step.role || 'a role'}` : mine.length === 0 ? 'Send your first referral request' : 'Ask one more professional'}
+          </h2>
+          <p className="mt-1 text-sm opacity-75">
+            {step
+              ? 'Apply on the company site with the referral, then mark it as applied here.'
+              : 'Search by company, pick someone open to referrals, and send one short request.'}
+          </p>
+        </div>
+        <Link to={step ? '/job-seeker/referrals' : '/job-seeker/professionals'} className="next-panel-btn focus-ring">
+          {step ? 'Mark as applied' : <><Search className="size-4" aria-hidden /> Find professionals</>}
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
-          {needsAttention.length > 0 && (
-            <Surface as="section" tone="accent" aria-labelledby="attention-title">
-              <SectionHeading title={<span id="attention-title">Your move</span>} description="Your referral is in. Apply on the company site, then mark it as applied." />
-              <ul className="mt-2 divide-y divide-[hsl(var(--surface-border))]">
-                {needsAttention.slice(0, 3).map((r) => (
-                  <ReferralRow key={r.id} r={r} actor="requester" otherName={proName(r.professionalId, r.professionalName)} otherId={r.professionalId} href="/job-seeker/referrals" />
-                ))}
-              </ul>
-            </Surface>
-          )}
-
           <Surface as="section" aria-labelledby="referrals-title">
             <SectionHeading
               title={<span id="referrals-title">Your referrals</span>}
@@ -126,6 +122,34 @@ export default function StudentDashboard() {
               </ul>
             )}
           </Surface>
+
+          <OnboardingChecklist role="student" data={onboarding.data} />
+
+          {!loading && suggestions.length > 0 && (
+            <Surface as="section" aria-labelledby="suggest-title">
+              <SectionHeading
+                title={<span id="suggest-title">People you could ask next</span>}
+                action={<Link to="/job-seeker/professionals" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">See all <ArrowRight className="size-3.5" aria-hidden /></Link>}
+              />
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {suggestions.map((p) => (
+                  <li key={p.id} className="flex flex-col gap-3 rounded-xl border border-[hsl(var(--surface-border))] p-3.5">
+                    <Link to={profileUrl('professional', p.id, p.slug)} className="focus-ring flex items-center gap-3 rounded-lg">
+                      <GAvatar name={p.name} userId={p.id} className="size-10 text-xs" />
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold">{p.name}</span>
+                        <span className="block truncate text-[13px] text-muted-foreground">{[p.designation, p.company].filter(Boolean).join(' at ')}</span>
+                      </span>
+                    </Link>
+                    <span className="block min-h-5 truncate text-xs text-muted-foreground">{p.skills.slice(0, 3).join(", ")}</span>
+                    <Button asChild variant="secondary" size="sm" className="mt-auto w-full">
+                      <Link to={`/job-seeker/request-referral/${p.id}`}>Request</Link>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </Surface>
+          )}
 
           {!HIDDEN.jobBoard && <Surface as="section" aria-labelledby="jobs-title">
             <SectionHeading
