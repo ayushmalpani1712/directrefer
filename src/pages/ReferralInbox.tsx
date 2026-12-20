@@ -1,9 +1,11 @@
 import { useBusy } from '@/hooks/useBusy'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { CheckCheck, ChevronDown, FileCheck, FileText, Inbox, MessageSquare, Send, ShieldCheck, Users, XCircle } from 'lucide-react'
+import { ChevronDown, FileCheck, FileText, Inbox, MessageSquare, ShieldCheck, Users } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, EmptyState, FilterBar, Modal, PageHeader, SkeletonRows, StatGrid, StatTile, StatusBadge, Surface } from '@/components/ds'
+import { Button, EmptyState, FilterBar, Modal, SkeletonRows, StatusBadge } from '@/components/ds'
+import { StageTrack } from '@/components/dashboard/parts'
+import { ProfileStats } from '@/components/profile/ProfileShell'
 import { GAvatar, ReportDialog } from '@/components/ui-kit'
 import CandidateCard from '@/components/CandidateCard'
 import ResumePreview from '@/components/ResumePreview'
@@ -107,15 +109,20 @@ export default function ReferralInbox() {
   }, r.id)
 
   return (
-    <div className="space-y-8">
-      <PageHeader title="Referral requests" description="Review candidates, then submit the ones you accept." />
+    <div className="mx-auto w-full max-w-[1200px] space-y-6">
+      <header>
+        <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">Referral requests</h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">Review candidates, then submit the ones you accept.</p>
+      </header>
 
-      <StatGrid>
-        <StatTile label="New" value={count(TABS[0].match)} icon={Inbox} />
-        <StatTile label="To submit" value={count(TABS[1].match)} icon={CheckCheck} />
-        <StatTile label="Submitted" value={count(TABS[2].match)} icon={Send} />
-        <StatTile label="Declined" value={count((s) => s === 'declined')} icon={XCircle} />
-      </StatGrid>
+      <ProfileStats
+        items={[
+          { label: 'New', value: count(TABS[0].match), hint: 'Waiting for your answer' },
+          { label: 'To submit', value: count(TABS[1].match), hint: 'Accepted, referral not sent' },
+          { label: 'Submitted', value: count(TABS[2].match) },
+          { label: 'Declined', value: count((s) => s === 'declined') },
+        ]}
+      />
 
       <FilterBar
         search={q}
@@ -127,28 +134,26 @@ export default function ReferralInbox() {
         onClear={() => { setQ(''); setTab('all') }}
       />
 
-      {loading ? (
-        <Surface><SkeletonRows rows={5} /></Surface>
-      ) : filtered.length === 0 ? (
-        <Surface>
+      <section className="overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+        {loading ? (
+          <div className="p-5"><SkeletonRows rows={5} /></div>
+        ) : filtered.length === 0 ? (
           <EmptyState
             icon={Inbox}
             title={q ? 'No matches' : tab === 'new' ? 'You’re all caught up' : `Nothing in ${current.label.toLowerCase()}`}
             description={q ? 'Try a different name or role.' : 'New requests from candidates show up here.'}
           />
-        </Surface>
-      ) : (
-        <ul className="space-y-3">
-          {filtered.map((r) => {
-            const actions = allowedActions(r.status, 'professional')
-            const expanded = open === r.id
-            const relationship = r.relationshipType ? REFERRAL_RELATIONSHIPS.find((x) => x.value === r.relationshipType)?.label : undefined
-            const scr = screening[r.id]
-            const panelId = `inbox-${r.id}`
-            return (
-              <li key={r.id}>
-                <Surface padding="none" className={cn('overflow-hidden transition-colors', expanded && 'border-primary/30')}>
-                  <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
+        ) : (
+          <ul className="divide-y divide-[hsl(var(--surface-border))]">
+            {filtered.map((r) => {
+              const actions = allowedActions(r.status, 'professional')
+              const expanded = open === r.id
+              const relationship = r.relationshipType ? REFERRAL_RELATIONSHIPS.find((x) => x.value === r.relationshipType)?.label : undefined
+              const scr = screening[r.id]
+              const panelId = `inbox-${r.id}`
+              return (
+                <li key={r.id} className={cn(expanded && 'bg-[hsl(var(--surface-hover))]/40')}>
+                  <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-6">
                     <button
                       type="button"
                       onClick={() => setOpen(expanded ? null : r.id)}
@@ -158,12 +163,13 @@ export default function ReferralInbox() {
                     >
                       <GAvatar name={r.student || '?'} userId={r.requesterId} className="size-10 text-xs" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{r.student || 'Candidate'}</span>
-                        <span className="mt-0.5 block truncate text-xs text-muted-foreground">{r.role || 'Open role'} · {r.date}</span>
-                        <span className="mt-1 block truncate text-xs text-muted-foreground/90">
+                        <span className="block break-words text-sm font-semibold sm:truncate">{r.student || 'Candidate'}</span>
+                        <span className="mt-0.5 block text-[13px] text-muted-foreground sm:truncate">{r.role || 'Open role'} · {r.date}</span>
+                        <span className="mt-1 block text-[13px] text-muted-foreground sm:truncate">
                           {referralNextStep(r.status, 'professional', { name: r.student?.split(' ')[0], company })}
                         </span>
                       </span>
+                      <StageTrack status={r.status} className="hidden w-[280px] shrink-0 xl:block" />
                       <StatusBadge status={r.status} />
                       <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-base', expanded && 'rotate-180')} aria-hidden />
                     </button>
@@ -176,7 +182,7 @@ export default function ReferralInbox() {
                           </>
                         )}
                         {actions.includes('submit') && (
-                          <Button size="sm" className="flex-1 sm:flex-none" loading={busy === `${r.id}:submit`} disabled={!!busy} onClick={() => submit(r)}>
+                          <Button size="sm" variant="secondary" className="flex-1 sm:flex-none" loading={busy === `${r.id}:submit`} disabled={!!busy} onClick={() => submit(r)}>
                             <FileCheck className="size-3.5" aria-hidden /> Mark submitted
                           </Button>
                         )}
@@ -185,30 +191,43 @@ export default function ReferralInbox() {
                   </div>
 
                   {scr && (
-                    <p className={cn('mx-4 mb-4 flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:mx-5', scr === 'loading' ? 'bg-muted text-muted-foreground' : scr.passed ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning')}>
+                    <p className={cn('mx-4 mb-4 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs sm:mx-6', scr === 'loading' ? 'border-[hsl(var(--surface-border))] text-muted-foreground' : scr.passed ? 'border-success/30 text-success' : 'border-warning/40 text-warning')}>
                       <ShieldCheck className="size-3.5 shrink-0" aria-hidden />
                       {scr === 'loading' ? 'Running screening…' : `Screening: ${scr.passed ? 'passed' : 'needs a look'}${scr.summary ? ` · ${scr.summary}` : ''}`}
                     </p>
                   )}
 
                   {expanded && (
-                    <div id={panelId} className="grid gap-6 border-t border-[hsl(var(--surface-border))] p-4 sm:p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+                    <div id={panelId} className="grid gap-6 px-4 pb-5 pt-1 sm:px-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:pl-[76px]">
                       <div className="min-w-0 space-y-4">
-                        <div className="flex flex-wrap gap-1.5">
-                          {relationship && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-                              <Users className="size-3" aria-hidden /> {relationship}
-                            </span>
-                          )}
-                          {(r.status === 'requested' || r.status === 'under_review') && (
-                            <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium', r.policyAcknowledged ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning')}>
-                              <ShieldCheck className="size-3" aria-hidden /> {r.policyAcknowledged ? 'Read your referral policy' : 'Hasn’t confirmed your policy'}
-                            </span>
-                          )}
-                        </div>
-                        {r.relationshipNote && <p className="text-sm text-muted-foreground">“{r.relationshipNote}”</p>}
+                        <StageTrack status={r.status} className="xl:hidden" />
+                        {(relationship || r.status === 'requested' || r.status === 'under_review') && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {relationship && (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-[hsl(var(--surface-border))] px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                                <Users className="size-3" aria-hidden /> {relationship}
+                              </span>
+                            )}
+                            {(r.status === 'requested' || r.status === 'under_review') && (
+                              <span className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium', r.policyAcknowledged ? 'border-success/30 text-success' : 'border-warning/40 text-warning')}>
+                                <ShieldCheck className="size-3" aria-hidden /> {r.policyAcknowledged ? 'Read your referral policy' : 'Hasn’t confirmed your policy'}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                        {r.relationshipNote && (
+                          <div>
+                            <p className="text-xs text-muted-foreground">How they know you</p>
+                            <p className="mt-1 text-sm leading-relaxed">{r.relationshipNote}</p>
+                          </div>
+                        )}
                         <JobLink url={r.jobUrl} />
-                        {r.note && <p className="text-sm">“{r.note}”</p>}
+                        {r.note && (
+                          <div>
+                            <p className="text-xs text-muted-foreground">Their note</p>
+                            <p className="mt-1 text-sm leading-relaxed">{r.note}</p>
+                          </div>
+                        )}
                         <CandidateCard request={r} />
                         <div className="flex flex-wrap gap-2">
                           {actions.includes('review') && (
@@ -229,17 +248,17 @@ export default function ReferralInbox() {
                         </div>
                       </div>
                       <div>
-                        <h3 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Progress</h3>
+                        <h3 className="mb-3 text-[13px] font-semibold">Progress</h3>
                         <ReferralTimeline r={r} actor="professional" otherName={r.student} company={company} />
                       </div>
                     </div>
                   )}
-                </Surface>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
 
       {resume && <ResumePreview url={resume.url} fileName={resume.name} open onOpenChange={(o) => { if (!o) setResume(null) }} />}
 

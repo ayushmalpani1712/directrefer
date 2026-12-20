@@ -1,38 +1,15 @@
-import { GraduationCap, MapPin, ShieldCheck, Sparkles, User } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { Chip } from '@/components/ui-kit'
 import type { ReferralRequest } from '@/data/constants'
-import { cn } from '@/lib/utils'
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1.5">
-      <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
-      <span className="text-right text-sm font-medium text-foreground">{children}</span>
+    <div className="grid gap-1 py-2.5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-4">
+      <dt className="text-[13px] text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-sm">{children}</dd>
     </div>
   )
 }
 
-function AffinityBadge({ candidate }: { candidate: NonNullable<ReferralRequest['candidate']> }) {
-  const bits: { label: string; tone: string }[] = []
-  if (candidate.college) bits.push({ label: candidate.college, tone: 'bg-violet-500/10 text-violet-600 dark:text-violet-400' })
-  if (candidate.workPreference) bits.push({ label: candidate.workPreference, tone: 'bg-sky-500/10 text-sky-600 dark:text-sky-400' })
-
-  if (bits.length === 0) return null
-  return (
-    <div className="mt-3 flex flex-wrap items-center gap-1.5">
-      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Affinity</span>
-      {bits.map((b) => (
-        <Badge key={b.label} variant="outline" className={cn('font-medium', b.tone)}>{b.label}</Badge>
-      ))}
-    </div>
-  )
-}
-
-/**
- * Standardized candidate card for the referrer feed.
- * Order: Target Role → Experience → Skills → Location → Notice Period → Resume → Why Fit → Affinity → Match explanation.
- */
 export default function CandidateCard({ request }: { request: ReferralRequest }) {
   const c = request.candidate
   const experience = c?.experience ?? []
@@ -41,84 +18,59 @@ export default function CandidateCard({ request }: { request: ReferralRequest })
 
   if (!c || !hasBasics) {
     return (
-      <div className="mt-3 rounded-xl border border-border bg-muted/20 p-3.5 text-xs text-muted-foreground">
-        <p className="flex items-center gap-1.5"><User className="h-3.5 w-3.5" /> This candidate hasn't completed a structured profile yet.</p>
-        <p className="mt-1 text-muted-foreground">Their message and resume (if attached) below are the best signal.</p>
+      <div className="rounded-2xl border border-[hsl(var(--surface-border))] p-4 text-[13px] text-muted-foreground">
+        <p className="font-medium text-foreground">This candidate has not filled in their profile yet.</p>
+        <p className="mt-1">Their note and resume, if attached, are the best signal.</p>
       </div>
     )
   }
 
-  const roleLine = c.headline || request.role
-
   return (
-    <div className="mt-3 rounded-xl border border-primary/15 bg-primary/[0.02] p-4">
-      <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
-        <ShieldCheck className="h-3.5 w-3.5" /> Candidate snapshot
-      </div>
-
-      <div className="mt-2 space-y-1">
-        <Row label="Target role">{roleLine}</Row>
+    <section aria-label="About the candidate" className="rounded-2xl border border-[hsl(var(--surface-border))] px-4 py-2">
+      <dl className="divide-y divide-[hsl(var(--surface-border))]">
+        <Row label="Target role">{c.headline || request.role}</Row>
 
         {experience.length > 0 && (
           <Row label="Experience">
-            {experience.slice(0, 2).map((e) => (
-              <div key={`${e.title}-${e.org}`} className="text-right">
-                <div className="font-semibold">{e.title}</div>
-                <div className="text-xs text-muted-foreground">{e.org}</div>
-              </div>
-            ))}
+            <ul className="space-y-1.5">
+              {experience.slice(0, 2).map((e) => (
+                <li key={`${e.title}-${e.org}`}>
+                  <span className="font-medium">{e.title}</span>
+                  <span className="block text-[13px] text-muted-foreground">{e.org}</span>
+                </li>
+              ))}
+            </ul>
           </Row>
         )}
 
         {skills.length > 0 && (
-          <div className="py-1.5">
-            <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Skills</div>
-            <div className="flex flex-wrap justify-end gap-1.5">
+          <Row label="Skills">
+            <span className="flex flex-wrap gap-1.5">
               {skills.slice(0, 8).map((s) => <Chip key={s}>{s}</Chip>)}
               {skills.length > 8 && <Chip>+{skills.length - 8} more</Chip>}
-            </div>
-          </div>
-        )}
-
-        {c.education && c.education.length > 0 && (
-          <Row label="Education">
-            <span className="flex items-center justify-end gap-1">
-              <GraduationCap className="h-3.5 w-3.5 text-muted-foreground" />
-              {c.education[0].degree} · {c.education[0].school}
             </span>
           </Row>
         )}
 
-        {c.noticePeriod && <Row label="Notice period">{c.noticePeriod}</Row>}
-
-        <div className="py-1.5">
-          <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Resume</div>
-          <div className="text-right">
-            {request.studentResumeUrl ? (
-              <span className="text-sm font-medium text-emerald-600 dark:text-emerald-400">Attached — view below</span>
-            ) : (
-              <span className="text-xs text-muted-foreground">Not uploaded</span>
-            )}
-          </div>
-        </div>
-
-        {c.whyFit && (
-          <div className="mt-1 rounded-lg bg-background/60 p-2.5 text-xs leading-relaxed text-muted-foreground">
-            <span className="font-semibold text-foreground">Why they're a fit: </span>{c.whyFit}
-          </div>
+        {c.education && c.education.length > 0 && (
+          <Row label="Education">{c.education[0].degree} · {c.education[0].school}</Row>
         )}
 
-        <AffinityBadge candidate={c} />
-      </div>
+        {c.college && <Row label="College">{c.college}</Row>}
+        {c.workPreference && <Row label="Work preference">{c.workPreference}</Row>}
+        {c.noticePeriod && <Row label="Notice period">{c.noticePeriod}</Row>}
 
-      <div className="mt-3 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <MapPin className="h-3 w-3" /> This snapshot is shown so you can decide quickly — contacts stay private until you accept.
-      </div>
+        <Row label="Resume">
+          {request.studentResumeUrl
+            ? <span className="text-success">Attached. Open it with the Resume button.</span>
+            : <span className="text-muted-foreground">Not uploaded</span>}
+        </Row>
 
-      <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-primary/5 p-2 text-[11px] text-muted-foreground">
-        <Sparkles className="h-3 w-3 shrink-0 text-primary" />
-        <span>Match: request targets <b className="text-foreground">{request.role}</b> — review skills &amp; experience above to gauge fit.</span>
-      </div>
-    </div>
+        {c.whyFit && <Row label="Why they fit">{c.whyFit}</Row>}
+      </dl>
+      <p className="border-t border-[hsl(var(--surface-border))] py-2.5 text-xs text-muted-foreground">
+        Contact details stay private until you accept.
+      </p>
+    </section>
   )
 }
