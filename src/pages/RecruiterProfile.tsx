@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
+import { ProgressiveChips } from '@/components/ProgressiveChips'
 import { cn } from '@/lib/utils'
 import { Button, ExpandableText } from '@/components/ds'
 import { EditField, MetaItem, OwnerColumns, ProfileEditor, ProfileHero, ProfilePage, ProfileSection, ProfileStats, editInputClass } from '@/components/profile/ProfileShell'
@@ -232,6 +233,7 @@ export default function RecruiterProfile() {
 
   return (
     <ProfilePage>
+      <ProgressiveChips />
 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         <ProfileHero
