@@ -11,7 +11,7 @@ import { profileLink } from '@/lib/safeHref'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router'
 import {
-  BadgeCheck, Briefcase, Check, Clock, Github, History, Info, Linkedin, MapPin, Pencil, Plus,
+  BadgeCheck, Briefcase, Check, Github, Info, Linkedin, MapPin, Pencil, Plus,
   Share2, ShieldCheck, Wrench, X, Eye,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -22,7 +22,7 @@ import { EditField, MetaItem, OwnerColumns, ProfileBadge, ProfileEditor, Profile
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
-import { Chip, CompanyChip, GAvatar } from '@/components/ui-kit'
+import { CompanyChip, GAvatar } from '@/components/ui-kit'
 import { mergeSkills } from '@/lib/skills'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ShareSheet } from '@/components/ShareSheet'
@@ -37,7 +37,6 @@ import { supabase } from '@/lib/supabase'
 import { cn, getProfileTheme } from '@/lib/utils'
 import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
-import { formatHistoryDate, historyEntries } from '@/lib/profileHistory'
 import { HIDDEN } from '@/config/features'
 
 export default function ProfessionalProfile() {
@@ -150,7 +149,6 @@ export default function ProfessionalProfile() {
     })
   }, [user?.id, draftReady])
   const [showOnFind, setShowOnFind] = useState(true)
-  const [profileHistory, setProfileHistory] = useState<{ snapshot: Record<string, unknown>; created_at: string }[]>([])
 
   const saveProfileSnapshot = useCallback(async (snapshot: Record<string, unknown>) => {
     if (!user?.id) return
@@ -177,35 +175,6 @@ export default function ProfessionalProfile() {
     }
   }, [user?.id])
 
-  const loadProfileHistory = useCallback(async () => {
-    if (!user?.id) return
-    try {
-      const { data, error } = await supabase
-        .from('profile_history')
-        .select('snapshot, created_at')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(5)
-      if (!error && data && data.length > 0) {
-        setProfileHistory(data as { snapshot: Record<string, unknown>; created_at: string }[])
-      } else {
-        const historyKey = `dr_profile_history_${user.id}`
-        const raw = localStorage.getItem(historyKey)
-        if (raw) {
-          const existing: { snapshot: Record<string, unknown>; created_at: string }[] = JSON.parse(raw)
-          setProfileHistory(existing.slice(0, 5))
-        }
-      }
-    } catch {
-      const historyKey = `dr_profile_history_${user.id}`
-      const raw = localStorage.getItem(historyKey)
-      if (raw) {
-        const existing: { snapshot: Record<string, unknown>; created_at: string }[] = JSON.parse(raw)
-        setProfileHistory(existing.slice(0, 5))
-      }
-    }
-  }, [user?.id])
-
   // Load banner theme and visibility from DB on mount
   useEffect(() => {
     if (!user?.id) return
@@ -213,8 +182,7 @@ export default function ProfessionalProfile() {
       .then(({ data }) => setBannerTheme(data?.banner_theme ?? null))
     supabase.from('profiles_professional').select('show_on_find').eq('user_id', user.id).maybeSingle()
       .then(({ data }) => setShowOnFind(data?.show_on_find ?? true))
-    loadProfileHistory()
-  }, [user?.id, loadProfileHistory])
+  }, [user?.id])
 
   // Sync local state when ME changes (DB data loads)
   useEffect(() => {
@@ -547,29 +515,6 @@ export default function ProfessionalProfile() {
               )}
             </ul>
           </ProfileSection>
-
-          {profileHistory.length > 0 && (
-            <ProfileSection title="Change history" icon={<History className="h-4 w-4 text-primary" />}>
-              <ol className="divide-y divide-border">
-                {profileHistory.map((entry, i) => {
-                  const fields = historyEntries(entry.snapshot)
-                  return (
-                    <li key={i} className="py-3 first:pt-0 last:pb-0">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Clock className="h-3.5 w-3.5" />
-                        <span className="font-mono tabular-nums">{formatHistoryDate(entry.created_at)}</span>
-                      </div>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {fields.map((f) => (
-                          <Chip key={f.key} tone="default">{f.label}: {f.value}</Chip>
-                        ))}
-                      </div>
-                    </li>
-                  )
-                })}
-              </ol>
-            </ProfileSection>
-          )}
         </>}
       />
 
