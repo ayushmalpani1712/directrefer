@@ -4,13 +4,14 @@ import { profileLink } from '@/lib/safeHref'
 import { useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import {
-  Briefcase, Check, Clock, Globe, Heart, Info, Linkedin, MapPin, Pencil, Plus, Trophy, Users, X,
+  Briefcase, Check, Clock, Globe, Heart, Info, Linkedin, MapPin, Pencil, Plus, Trophy, X,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
 import { cn } from '@/lib/utils'
 import { Button, ExpandableText } from '@/components/ds'
-import { EditField, MetaItem, OwnerColumns, ProfileEditor, ProfileHero, ProfilePage, ProfileSection, ProfileStats, editInputClass } from '@/components/profile/ProfileShell'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { EditField, MetaItem, OwnerColumns, ProfileEditor, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileStats, editInputClass } from '@/components/profile/ProfileShell'
 
 import { Chip, CompanyChip, GAvatar } from '@/components/ui-kit'
 import { useApp } from '@/context/AppContext'
@@ -32,6 +33,7 @@ export default function RecruiterProfile() {
   const profileLoadedRef = useRef(false)
   const [companyReady, setCompanyReady] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [profileTab, setProfileTab] = useState('about')
   const [description, setDescription] = useState(c.description)
   const [editName, setEditName] = useState(c.name)
   const [editIndustry, setEditIndustry] = useState(c.industry)
@@ -216,8 +218,15 @@ export default function RecruiterProfile() {
       setSavingHeader(false)
     }
   }
+  const notSet = <span className="font-normal text-muted-foreground">Not added</span>
+  const glance = [
+    { label: 'Company', value: c.name || notSet },
+    { label: 'Hiring department', value: c.industry || notSet },
+    { label: 'Company size', value: c.size ? `${c.size} employees` : notSet },
+    { label: 'Website', value: c.website || notSet },
+  ]
   const editAction = (key: string, onOpen: () => void, label: string) => editingCard !== key && (
-    <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label={label} onClick={() => { onOpen(); setEditingCard(key) }}><Pencil className="h-3.5 w-3.5" /></Button>
+    <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label={label} onClick={() => { onOpen(); setEditingCard(key) }}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>
   )
   const saveRow = (onSave: () => void, saving?: boolean) => (
     <div className="flex justify-end gap-2">
@@ -237,9 +246,8 @@ export default function RecruiterProfile() {
         <ProfileHero
           avatar={<CompanyChip name={c.name} className="size-16 rounded-full text-lg sm:size-[72px] sm:text-xl" />}
           title={<span className="break-words">{c.name || 'Your company'}</span>}
-          meta={(c.industry || c.size || websiteHref) ? <>
+          meta={(c.industry || websiteHref) ? <>
             {c.industry && <MetaItem icon={<Briefcase />}>{c.industry}</MetaItem>}
-            {c.size && <MetaItem icon={<Users />}>{c.size} employees</MetaItem>}
             {websiteHref && <a href={websiteHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1.5 text-primary hover:underline"><Globe className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{c.website}</span></a>}
           </> : undefined}
           actions={!editing ? <>
@@ -300,6 +308,13 @@ export default function RecruiterProfile() {
       <OwnerColumns
         railLabel="Company details and activity"
         main={<>
+          <Tabs id="profile-tabs" value={profileTab} onValueChange={setProfileTab} className="w-full scroll-mt-24">
+            <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-[hsl(var(--surface-border))] bg-transparent px-3 pt-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden">
+              {[{ value: 'about', label: 'About' }, { value: 'jobs', label: 'Jobs' }, { value: 'candidates', label: 'Candidates' }].map(({ value, label }) => (
+                <TabsTrigger key={value} value={value} className="-mb-px h-11 flex-none shrink-0 whitespace-nowrap rounded-none border-0 border-b-2 border-transparent px-3 py-0 dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none sm:text-sm">{label}</TabsTrigger>
+              ))}
+            </TabsList>
+            <TabsContent value="about" className="mt-0">
           <ProfileSection title={`About ${c.name || 'your company'}`} icon={<Info className="h-4 w-4 text-primary" />} action={editAction('about', () => { setEditHighlights(highlights.join(', ')); aboutBefore.current = description }, 'Edit about')}>
             {editingCard === 'about' ? (
               <div className="space-y-4">
@@ -344,31 +359,6 @@ export default function RecruiterProfile() {
             )}
           </ProfileSection>
 
-          <ProfileSection
-            title={<>Open positions <span className="font-mono tabular-nums text-muted-foreground">{activeJobs.length}</span></>}
-            icon={<Briefcase className="h-4 w-4 text-primary" />}
-            action={<Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Post a job" onClick={() => navigate('/recruiter/jobs')}><Plus className="h-3.5 w-3.5" /></Button>}
-          >
-            {activeJobs.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No active jobs. <button type="button" className="text-primary hover:underline" onClick={() => navigate('/recruiter/jobs')}>Post a job</button></p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {activeJobs.map((j) => (
-                  <li key={j.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
-                    <div className="min-w-0">
-                      <div className="break-words text-sm font-medium">{j.title}</div>
-                      <div className="mt-0.5 text-xs text-muted-foreground">{[j.location, j.type, j.salary].filter(Boolean).join(' · ')}</div>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <div className="font-mono text-sm font-semibold tabular-nums">{j.applicants}</div>
-                      <div className="text-[11px] text-muted-foreground">applicants</div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </ProfileSection>
-
           <ProfileSection title="Benefits & perks" icon={<Heart className="h-4 w-4 text-primary" />} action={editAction('benefits', () => setEditBenefits(benefits.join(', ')), 'Edit benefits')}>
             {editingCard === 'benefits' ? (
               <div className="space-y-3">
@@ -394,8 +384,74 @@ export default function RecruiterProfile() {
               <p className="text-sm text-muted-foreground">List what you offer, like health cover or remote days.</p>
             )}
           </ProfileSection>
+            </TabsContent>
+            <TabsContent value="jobs" className="mt-0">
+          <ProfileSection
+            title={<>Open positions <span className="font-mono tabular-nums text-muted-foreground">{activeJobs.length}</span></>}
+            icon={<Briefcase className="h-4 w-4 text-primary" />}
+            action={<Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Post a job" onClick={() => navigate('/recruiter/jobs')}><Plus className="h-3.5 w-3.5" /></Button>}
+          >
+            {activeJobs.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No active jobs. <button type="button" className="text-primary hover:underline" onClick={() => navigate('/recruiter/jobs')}>Post a job</button></p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {activeJobs.map((j) => (
+                  <li key={j.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                    <div className="min-w-0">
+                      <div className="break-words text-sm font-medium">{j.title}</div>
+                      <div className="mt-0.5 text-xs text-muted-foreground">{[j.location, j.type, j.salary].filter(Boolean).join(' · ')}</div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <div className="font-mono text-sm font-semibold tabular-nums">{j.applicants}</div>
+                      <div className="text-[11px] text-muted-foreground">applicants</div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </ProfileSection>
+            </TabsContent>
+            <TabsContent value="candidates" className="mt-0">
+          <ProfileSection title="Screened candidates" icon={<Trophy className="h-4 w-4 text-primary" />}>
+            {screened.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No candidates screened yet.</p>
+            ) : (
+              <ul className="space-y-2.5">
+                {screened.map((x) => (
+                  <li key={x.id} className="flex items-center gap-3">
+                    <GAvatar name={x.name} userId={x.id} className="h-8 w-8 text-xs" />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-medium">{x.name}</div>
+                      <div className="truncate text-xs text-muted-foreground">{x.role}</div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </ProfileSection>
+
+          <ProfileSection title="Recent activity" icon={<Clock className="h-4 w-4 text-primary" />}>
+            {activity.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No recent activity.</p>
+            ) : (
+              <ol className="divide-y divide-border">
+                {activity.slice(0, 5).map((a) => (
+                  <li key={a.id} className="py-2.5 first:pt-0 last:pb-0">
+                    <p className="text-sm leading-snug text-foreground">{a.text}</p>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">{a.time}</p>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </ProfileSection>
+            </TabsContent>
+          </Tabs>
         </>}
         rail={<>
+          <ProfileSection title="At a glance" action={!editing && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit company details" onClick={startEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}>
+            <ProfileFacts items={glance} />
+          </ProfileSection>
+
           <ProfileSection title="Links" action={!editing && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit links" onClick={startEdit}><Pencil className="h-3.5 w-3.5" /></Button>}>
             <ul className="space-y-2 text-sm">
               <li>
@@ -440,39 +496,6 @@ export default function RecruiterProfile() {
               </ul>
             ) : (
               <p className="text-sm text-muted-foreground">Add where your teams work.</p>
-            )}
-          </ProfileSection>
-
-          <ProfileSection title="Screened candidates" icon={<Trophy className="h-4 w-4 text-primary" />}>
-            {screened.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No candidates screened yet.</p>
-            ) : (
-              <ul className="space-y-2.5">
-                {screened.map((x) => (
-                  <li key={x.id} className="flex items-center gap-3">
-                    <GAvatar name={x.name} userId={x.id} className="h-8 w-8 text-xs" />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium">{x.name}</div>
-                      <div className="truncate text-xs text-muted-foreground">{x.role}</div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </ProfileSection>
-
-          <ProfileSection title="Recent activity" icon={<Clock className="h-4 w-4 text-primary" />}>
-            {activity.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No recent activity.</p>
-            ) : (
-              <ol className="divide-y divide-border">
-                {activity.slice(0, 5).map((a) => (
-                  <li key={a.id} className="py-2.5 first:pt-0 last:pb-0">
-                    <p className="text-sm leading-snug text-foreground">{a.text}</p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">{a.time}</p>
-                  </li>
-                ))}
-              </ol>
             )}
           </ProfileSection>
         </>}
