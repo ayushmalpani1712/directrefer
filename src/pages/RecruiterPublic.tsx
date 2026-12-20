@@ -19,6 +19,7 @@ import { useAuth } from '@/context/AuthContext'
 
 interface RecruiterData {
   user: { id: string; slug?: string; full_name: string; avatar_url?: string; linkedin?: string; verified?: boolean }
+  reachable: boolean
   company_name: string
   hiring_department: string
   company_size: string
@@ -68,13 +69,15 @@ export default function RecruiterPublic() {
           .select('id, full_name, slug, banner_theme, verified')
           .eq('id', userId)
           .maybeSingle()
-        if (!userData) {
+        const companyName = (profile.company_name ?? '').trim()
+        if (!userData && !companyName) {
           setLoadingData(false)
           return
         }
         setRecruiter({
-          user: userData as RecruiterData['user'],
-          company_name: profile.company_name ?? 'Company',
+          user: (userData as RecruiterData['user'] | null) ?? { id: userId, full_name: '' },
+          reachable: !!userData,
+          company_name: companyName || 'Company',
           hiring_department: profile.hiring_department ?? '',
           company_size: profile.company_size ?? '',
           company_website: profile.company_website ?? '',
@@ -126,12 +129,14 @@ export default function RecruiterPublic() {
             )}
           </> : undefined}
           actions={<>
-            <Button loading={messaging.busy} onClick={() => messaging.run(async () => {
-              const convId = await startConversation(recruiter?.user.id ?? '')
-              if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
-            })}>
-              <Send className="mr-1.5 h-4 w-4" aria-hidden /> Contact recruiter
-            </Button>
+            {c.reachable && (
+              <Button loading={messaging.busy} onClick={() => messaging.run(async () => {
+                const convId = await startConversation(recruiter?.user.id ?? '')
+                if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
+              })}>
+                <Send className="mr-1.5 h-4 w-4" aria-hidden /> Contact recruiter
+              </Button>
+            )}
             <ReportDialog targetUserId={recruiter?.user.id ?? ''} targetUserName={c.company_name} />
           </>}
         />
