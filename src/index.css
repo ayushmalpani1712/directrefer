@@ -16,8 +16,8 @@
     --card-foreground: 210 38% 95%;
     --popover: 216 29% 10%;
     --popover-foreground: 210 38% 95%;
-    --primary: 158 64% 52%;
-    --primary-foreground: 159 68% 7%;
+    --primary: 233 100% 78%;
+    --primary-foreground: 232 63% 12%;
     --secondary: 216 24% 14%;
     --secondary-foreground: 210 38% 95%;
     --muted: 216 24% 14%;
@@ -28,14 +28,14 @@
     --destructive-foreground: 0 0% 100%;
     --border: 217 14% 16%;
     --input: 217 14% 16%;
-    --ring: 158 64% 52%;
+    --ring: 233 100% 78%;
     --radius: 0.625rem;
     --radius-card: 1rem;
     --radius-field: 0.75rem;
     --radius-surface: var(--radius);
-    --primary-strong: 156 62% 47%;
-    --primary-fill: 158 64% 52%;
-    --primary-ink: 158 64% 52%;
+    --primary-strong: 233 88% 72%;
+    --primary-fill: 233 100% 78%;
+    --primary-ink: 233 100% 78%;
     --info: 213 94% 68%;
     --success: 158 64% 52%;
     --warning: 38 92% 56%;
@@ -60,16 +60,16 @@
     /* ── Sidebar — dark ───────────────────────────────────────────── */
     --sidebar-background: 213 29% 6%;
     --sidebar-foreground: 215 20% 65%;
-    --sidebar-primary: 158 64% 52%;
-    --sidebar-primary-foreground: 159 68% 7%;
+    --sidebar-primary: 233 100% 78%;
+    --sidebar-primary-foreground: 232 63% 12%;
     --sidebar-accent: 216 24% 14%;
     --sidebar-accent-foreground: 210 38% 95%;
     --sidebar-border: 217 14% 16%;
-    --sidebar-ring: 158 64% 52%;
+    --sidebar-ring: 233 100% 78%;
 
     /* ── Semantic tokens ──────────────────────────────────────────── */
-    --card-glow: 158 64% 52%;
-    --card-glow-hover: 158 64% 52%;
+    --card-glow: 233 100% 78%;
+    --card-glow-hover: 233 100% 78%;
 
     /* ── Trust tiers ──────────────────────────────────────────────── */
     --trust-verified: 173 66% 50%;
@@ -102,13 +102,13 @@
     --card-padding: 1.5rem;
 
     /* ── Gradient tokens ──────────────────────────────────────────── */
-    --gradient-primary: linear-gradient(135deg, hsl(158 64% 52%) 0%, hsl(173 66% 50%) 100%);
-    --gradient-subtle: linear-gradient(135deg, hsl(158 64% 52% / 0.06) 0%, hsl(158 64% 52% / 0.02) 100%);
-    --gradient-welcome: linear-gradient(135deg, hsl(158 64% 52% / 0.08) 0%, hsl(213 29% 6%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(233 100% 78%) 0%, hsl(245 60% 72%) 100%);
+    --gradient-subtle: linear-gradient(135deg, hsl(233 100% 78% / 0.06) 0%, hsl(233 100% 78% / 0.02) 100%);
+    --gradient-welcome: linear-gradient(135deg, hsl(233 100% 78% / 0.08) 0%, hsl(213 29% 6%) 100%);
 
     /* ── Button tokens ────────────────────────────────────────────── */
-    --btn-primary-bg: hsl(158 64% 52%);
-    --btn-primary-hover: hsl(156 62% 47%);
+    --btn-primary-bg: hsl(233 100% 78%);
+    --btn-primary-hover: hsl(233 88% 72%);
     --btn-secondary-border: hsl(217 14% 16%);
     --btn-ghost-hover: hsl(216 24% 14%);
 
@@ -121,7 +121,7 @@
     --radius-full: 9999px;
 
     /* ── Status colors ────────────────────────────────────────────── */
-    --status-submitted: 158 64% 52%;
+    --status-submitted: 233 100% 78%;
     --status-screening: 262 83% 58%;
     --status-shortlisted: 152 69% 41%;
     --status-interview: 38 92% 50%;
@@ -153,7 +153,7 @@
     --card-foreground: 160 8% 8%;
     --popover: 0 0% 100%;
     --popover-foreground: 160 8% 8%;
-    --primary: 160 61% 15%;
+    --primary: 232 70% 51%;
     --primary-foreground: 60 11% 96%;
     --secondary: 90 6% 93%;
     --secondary-foreground: 160 8% 8%;
@@ -165,8 +165,8 @@
     --destructive-foreground: 0 0% 100%;
     --border: 150 5% 89%;
     --input: 150 5% 89%;
-    --ring: 160 61% 15%;
-    --primary-strong: 159 61% 11%;
+    --ring: 232 70% 51%;
+    --primary-strong: 233 68% 42%;
     --primary-fill: var(--primary);
     --primary-ink: var(--primary);
     --error: 0 72% 45%;
@@ -180,16 +180,16 @@
     /* ── Sidebar — light ──────────────────────────────────────────── */
     --sidebar-background: 60 11% 96%;
     --sidebar-foreground: 160 5% 34%;
-    --sidebar-primary: 160 61% 15%;
+    --sidebar-primary: 232 70% 51%;
     --sidebar-primary-foreground: 60 11% 96%;
     --sidebar-accent: 90 6% 93%;
     --sidebar-accent-foreground: 160 8% 8%;
     --sidebar-border: 150 5% 89%;
-    --sidebar-ring: 160 61% 15%;
+    --sidebar-ring: 232 70% 51%;
 
     /* ── Semantic — light ─────────────────────────────────────────── */
-    --card-glow: 160 61% 15%;
-    --card-glow-hover: 160 61% 15%;
+    --card-glow: 232 70% 51%;
+    --card-glow-hover: 232 70% 51%;
 
     /* ── Trust tiers — light ──────────────────────────────────────── */
     --trust-verified: 160 56% 28%;
@@ -211,18 +211,18 @@
     --card-padding: 1.5rem;
 
     /* ── Gradient tokens — light ──────────────────────────────────── */
-    --gradient-primary: linear-gradient(135deg, hsl(160 61% 15%) 0%, hsl(160 56% 28%) 100%);
-    --gradient-subtle: linear-gradient(135deg, hsl(160 61% 15% / 0.05) 0%, hsl(0 0% 100% / 0) 100%);
-    --gradient-welcome: linear-gradient(135deg, hsl(160 61% 15% / 0.06) 0%, hsl(0 0% 100%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(232 70% 51%) 0%, hsl(240 45% 68%) 100%);
+    --gradient-subtle: linear-gradient(135deg, hsl(232 70% 51% / 0.05) 0%, hsl(0 0% 100% / 0) 100%);
+    --gradient-welcome: linear-gradient(135deg, hsl(232 70% 51% / 0.06) 0%, hsl(0 0% 100%) 100%);
 
     /* ── Button tokens — light ────────────────────────────────────── */
-    --btn-primary-bg: hsl(160 61% 15%);
-    --btn-primary-hover: hsl(159 61% 11%);
+    --btn-primary-bg: hsl(232 70% 51%);
+    --btn-primary-hover: hsl(233 68% 42%);
     --btn-secondary-border: hsl(150 5% 89%);
     --btn-ghost-hover: hsl(90 6% 93%);
 
     /* ── Status colors — light ────────────────────────────────────── */
-    --status-submitted: 160 61% 15%;
+    --status-submitted: 232 70% 51%;
     --status-screening: 262 83% 58%;
     --status-shortlisted: 160 56% 28%;
     --status-interview: 38 92% 50%;
@@ -847,5 +847,5 @@ html[data-route="login"] {
   transform: none !important;
 }
 
-.logo-mark { filter: hue-rotate(-72deg) saturate(0.75) brightness(0.62); }
-.dark .logo-mark { filter: hue-rotate(-75deg) saturate(0.9) brightness(1.5); }
+.logo-mark { filter: none; }
+.dark .logo-mark { filter: brightness(1.25) saturate(1.05); }
