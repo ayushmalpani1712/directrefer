@@ -35,7 +35,6 @@ vi.mock('@/hooks/useProfileDraft', () => ({
   useProfileDraft: () => ({ loadDraft: async () => null, markSaved: vi.fn(), clearDraft: vi.fn() }),
   draftDiffers: () => false,
 }))
-vi.mock('@/components/ProgressiveChips', () => ({ ProgressiveChips: () => null }))
 vi.mock('@/components/ProfileImportButton', () => ({
   ProfileImportButton: (props: Record<string, unknown>) => {
     mocks.importProps.push(props)
