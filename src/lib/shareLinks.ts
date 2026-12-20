@@ -48,6 +48,40 @@ export async function fetchMyShareLinks(): Promise<ShareLink[]> {
 
 const landedWith = typeof window === 'undefined' ? '' : window.location.search
 
+export function landedShareCode(): string | null {
+  return readShareCode(landedWith)
+}
+
+export interface SharedJobSeeker {
+  id: string
+  full_name: string | null
+  city: string | null
+  state: string | null
+  headline: string | null
+  preferred_role: string | null
+  is_open_to_work: boolean | null
+  experience_years: number | null
+  skills: unknown
+  experience: unknown
+  education: unknown
+  projects: unknown
+  certifications: unknown
+  achievements: unknown
+  about: string | null
+}
+
+export async function fetchSharedJobSeeker(code: string, userId: string): Promise<SharedJobSeeker | null> {
+  const { data, error } = await supabase.rpc('shared_job_seeker', { p_code: code })
+  if (error || !data || typeof data !== 'object') return null
+  const row = data as SharedJobSeeker
+  return row.id === userId ? row : null
+}
+
+export async function deleteShareLink(code: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('delete_share_link', { p_code: code })
+  return !error && data === true
+}
+
 let recorded = false
 
 export function recordShareVisit(): void {

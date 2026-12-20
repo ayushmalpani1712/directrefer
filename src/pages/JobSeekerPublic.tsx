@@ -1,8 +1,10 @@
+import { applyHead } from '@/lib/applyHead'
+import { fetchSharedJobSeeker, landedShareCode, type SharedJobSeeker } from '@/lib/shareLinks'
 import { useBusy } from '@/hooks/useBusy'
 import { CertificationList } from '@/components/profile/ProfileLists'
 import { useState, useEffect } from 'react'
 import { safeHref, profileLink } from '@/lib/safeHref'
-import { useParams, useNavigate } from 'react-router'
+import { Link, useParams, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import {
   Briefcase, Clock, ExternalLink,
@@ -33,6 +35,33 @@ interface PublicJobSeeker {
   noticePeriod?: string; workPreference?: string; whyFit?: string
 }
 
+function list<T>(val: unknown): T[] {
+  if (Array.isArray(val)) return val as T[]
+  if (typeof val === 'string') { try { const parsed: unknown = JSON.parse(val); return Array.isArray(parsed) ? parsed as T[] : [] } catch { return [] } }
+  return []
+}
+
+function fromShared(row: SharedJobSeeker): PublicJobSeeker {
+  return {
+    id: row.id,
+    name: row.full_name || 'Job Seeker',
+    headline: row.headline || row.preferred_role || 'Job Seeker',
+    location: [row.city, row.state].filter(Boolean).join(', '),
+    openToWork: row.is_open_to_work ?? false,
+    gradient: GRADIENTS[row.id.charCodeAt(0) % GRADIENTS.length],
+    skills: list<string>(row.skills).filter((x) => typeof x === 'string'),
+    experienceYears: Number(row.experience_years) || 0,
+    preferredRole: row.preferred_role || '',
+    experience: list(row.experience),
+    education: list(row.education),
+    projects: list(row.projects),
+    certifications: list<string>(row.certifications),
+    achievements: list<string>(row.achievements),
+    links: { linkedin: '', github: '', website: '' },
+    whyFit: row.about || undefined,
+  }
+}
+
 async function resolveUserId(paramId: string): Promise<string | null> {
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
   if (UUID_RE.test(paramId)) return paramId
@@ -52,6 +81,11 @@ export default function JobSeekerPublic() {
   const [seeker, setSeeker] = useState<PublicJobSeeker | null>(null)
   const [bannerTheme, setBannerTheme] = useState<string | null>(null)
   const [loadingData, setLoadingData] = useState(true)
+  const [viaLink, setViaLink] = useState(false)
+
+  useEffect(() => {
+    if (viaLink && seeker) applyHead({ title: `${seeker.name} | DirectRefer`, description: 'A profile shared from DirectRefer.', robots: 'noindex, nofollow', pathname: window.location.pathname })
+  }, [viaLink, seeker])
 
   useEffect(() => {
     if (!paramId) return
@@ -65,7 +99,16 @@ export default function JobSeekerPublic() {
           .select('user_id, headline, preferred_role, is_open_to_work, skills, experience_years, experience, education, projects, certifications, achievements, portfolio_url, github_url, website, notice_period, work_preference, why_me')
           .eq('user_id', userId)
           .maybeSingle()
-        if (!profileData) { setLoadingData(false); return }
+        if (!profileData) {
+          const code = landedShareCode()
+          const shared = code ? await fetchSharedJobSeeker(code, userId) : null
+          if (shared) {
+            setSeeker(fromShared(shared))
+            setViaLink(true)
+          }
+          setLoadingData(false)
+          return
+        }
 
         const { data: userData } = await supabase
           .from('public_profiles')
@@ -163,7 +206,9 @@ export default function JobSeekerPublic() {
             {seeker.noticePeriod && <ProfileBadge><Clock aria-hidden /> {seeker.noticePeriod}</ProfileBadge>}
             {seeker.workPreference && <ProfileBadge>{seeker.workPreference}</ProfileBadge>}
           </> : undefined}
-          actions={!isOwnProfile ? <>
+          actions={!user ? (
+            <Button asChild><Link to="/login">Sign in to message</Link></Button>
+          ) : !isOwnProfile ? <>
             {role === 'professional' && (
               <Button loading={messaging.busyKey === 'offer'} disabled={messaging.busy} onClick={() => {
                 const firstName = seeker.name.split(' ')[0] || 'there'

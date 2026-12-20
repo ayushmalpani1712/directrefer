@@ -68,6 +68,7 @@ const NotificationsPage = lazyWithRetry(() => import('@/pages/Network').then((m)
 const BookmarksPage = lazyWithRetry(() => import('@/pages/Network').then((m) => ({ default: m.BookmarksPage })))
 const ActivityPage = lazyWithRetry(() => import('@/pages/Network').then((m) => ({ default: m.ActivityPage })))
 const JobDetailPage = lazyWithRetry(() => import('@/pages/JobDetail'))
+const PublicJob = lazyWithRetry(() => import('@/pages/PublicJob'))
 const ScreeningSubmit = lazyWithRetry(() => import('@/pages/ScreeningSubmit'))
 const ScreeningResults = lazyWithRetry(() => import('@/pages/ScreeningResults'))
 const RecruiterScreening = lazyWithRetry(() => import('@/pages/RecruiterScreening'))
@@ -226,6 +227,18 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   return <TermsGate>{children}</TermsGate>
 }
 
+function JobRoute() {
+  const { user, loading } = useAuth()
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      </div>
+    )
+  }
+  return user ? <RequireAuth><JobDetailPage /></RequireAuth> : <PublicJob />
+}
+
 function ProfileFrame() {
   const { user, loading, emailVerified } = useAuth()
   const { authed, roleLoaded, roleUnknown } = useApp()
@@ -382,7 +395,7 @@ export default function App() {
                 </Route>
 
                 {/* ── Public job detail page ── */}
-                <Route path="/jobs/:id" element={<RequireAuth><JobDetailPage /></RequireAuth>} />
+                <Route path="/jobs/:id" element={<JobRoute />} />
 
                 {/* ── Programmatic SEO referral pages ── */}
                 <Route path="/referral" element={<CompanyReferral />} />

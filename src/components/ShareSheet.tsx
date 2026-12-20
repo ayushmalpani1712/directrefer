@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Check, Copy, Mail, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, Modal } from '@/components/ds'
-import { createShareLink, fetchMyShareLinks, shareTargets, shareUrl, type ShareKind, type ShareLink } from '@/lib/shareLinks'
+import { createShareLink, deleteShareLink, fetchMyShareLinks, shareTargets, shareUrl, type ShareKind, type ShareLink } from '@/lib/shareLinks'
 
 interface ShareSheetProps {
   open: boolean
@@ -12,6 +12,7 @@ interface ShareSheetProps {
   title: string
   label: string
   text: string
+  notice?: string
 }
 
 const LINK = 'inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-4 text-sm font-medium transition-colors hover:bg-[hsl(var(--surface-hover))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30'
@@ -21,7 +22,8 @@ function opened(n: number): string {
   return n === 1 ? 'Opened 1 time' : `Opened ${n} times`
 }
 
-export function ShareSheet({ open, onOpenChange, kind, path, title, label, text }: ShareSheetProps) {
+export function ShareSheet({ open, onOpenChange, kind, path, title, label, text, notice }: ShareSheetProps) {
+  const [removing, setRemoving] = useState(false)
   const [code, setCode] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
   const [links, setLinks] = useState<ShareLink[]>([])
@@ -61,6 +63,19 @@ export function ShareSheet({ open, onOpenChange, kind, path, title, label, text 
     }
   }
 
+  const turnOff = async () => {
+    if (!code || removing) return
+    setRemoving(true)
+    const ok = await deleteShareLink(code)
+    setRemoving(false)
+    if (ok) {
+      toast.success('Link turned off. It no longer opens for anyone.')
+      onOpenChange(false)
+    } else {
+      toast.error('Couldn’t turn the link off. Try again.')
+    }
+  }
+
   return (
     <Modal
       open={open}
@@ -87,6 +102,12 @@ export function ShareSheet({ open, onOpenChange, kind, path, title, label, text 
             <p className="mt-2 text-[13px] text-muted-foreground" aria-live="polite">
               <span className="font-mono tabular-nums text-foreground">{current.clicks}</span> {current.clicks === 1 ? 'person has' : 'people have'} opened this link.
             </p>
+          )}
+          {notice && <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{notice}</p>}
+          {notice && code && (
+            <button type="button" onClick={() => void turnOff()} disabled={removing} className="mt-2 text-[13px] font-medium text-primary hover:underline disabled:opacity-60">
+              {removing ? 'Turning off' : 'Turn this link off'}
+            </button>
           )}
         </div>
 

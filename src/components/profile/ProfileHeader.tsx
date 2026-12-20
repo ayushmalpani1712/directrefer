@@ -58,7 +58,7 @@ export function ProfileHeader({
   return (
     <div className="space-y-5">
       {sharing && userId && (
-        <ShareSheet open onOpenChange={setSharing} kind="profile" path={`/job-seekers/${userId}`} title="Share your profile" label="Your profile" text={`${s.name} on DirectRefer`} />
+        <ShareSheet open onOpenChange={setSharing} kind="profile" path={`/job-seekers/${userId}`} title="Share your profile" label="Your profile" text={`${s.name} on DirectRefer`} notice="Anyone with this link can see your name, headline, city, skills, work history, education and projects without signing in. Your contact details, links and resume stay private." />
       )}
       <ProfileHero
         id="profile-header"
