@@ -36,6 +36,14 @@ export function coversWholePeriod(firstEvent: string | null | undefined, from: s
   return new Date(firstEvent).getTime() <= new Date(from).getTime()
 }
 
+export function trackedFor(firstEvent: string, now = Date.now()): string {
+  const hours = Math.max(0, (now - new Date(firstEvent).getTime()) / 3_600_000)
+  if (hours < 1) return 'less than an hour'
+  if (hours < 24) return `${Math.floor(hours)} hour${Math.floor(hours) === 1 ? '' : 's'}`
+  const days = Math.floor(hours / 24)
+  return `${days} day${days === 1 ? '' : 's'}`
+}
+
 export function change(now: number, before: number): string {
   if (!before) return now ? 'none in the period before' : 'same as the period before'
   const diff = Math.round(((now - before) / before) * 100)

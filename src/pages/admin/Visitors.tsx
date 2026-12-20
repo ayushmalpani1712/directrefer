@@ -3,7 +3,7 @@ import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ds'
 import { ProfileSection, ProfileSheet, ProfileStats } from '@/components/profile/ProfileShell'
 import { barPercent } from '@/lib/admin/funnel'
-import { change, coversWholePeriod, fetchSiteStats, formatDuration, pageName, share, summary, type SiteStats, type SiteStatsResult } from '@/lib/admin/siteStats'
+import { change, coversWholePeriod, trackedFor, fetchSiteStats, formatDuration, pageName, share, summary, type SiteStats, type SiteStatsResult } from '@/lib/admin/siteStats'
 import { cn } from '@/lib/utils'
 
 const PERIODS = [
@@ -117,6 +117,12 @@ export default function Visitors() {
         </Button>
       </div>
 
+      {stats?.range?.from && (
+        <p className="text-[13px] text-muted-foreground" aria-live="polite">
+          Showing <span className="font-medium text-foreground">{stamp(stats.range.from)}</span> to now{loading ? ', updating' : ''}.
+        </p>
+      )}
+
       {!result && <Empty>Loading</Empty>}
 
       {result?.status === 'missing' && (
@@ -140,10 +146,14 @@ export default function Visitors() {
           <div className="space-y-2">
             <p className="max-w-[75ch] text-[15px] leading-relaxed">{summary(t, period.text)}</p>
             {partial && stats.range?.first_event && (
-              <p className="max-w-[75ch] rounded-2xl border border-warning/40 px-4 py-3 text-[13px] leading-relaxed text-muted-foreground">
-                <span className="font-medium text-foreground">Tracking started on {stamp(stats.range.first_event)}.</span>{' '}
-                That is later than the start of this period, so every period that reaches back past that moment shows the same numbers. They will start to differ as more days are recorded.
-              </p>
+              <div className="max-w-[75ch] rounded-2xl border border-warning/40 px-4 py-3 text-[13px] leading-relaxed text-muted-foreground">
+                <p className="font-medium text-foreground">
+                  Only {trackedFor(stats.range.first_event)} of data exists so far, so this period cannot show more than that.
+                </p>
+                <p className="mt-1">
+                  Tracking started on {stamp(stats.range.first_event)}. Until it has been running longer than the period you pick, 7 days, 30 days and 90 days all contain the same visits and show the same numbers. Nothing is broken: the periods will separate as days pass.
+                </p>
+              </div>
             )}
             {stats.range?.last_event && (
               <p className="text-xs text-muted-foreground">Latest activity recorded {stamp(stats.range.last_event)}.</p>

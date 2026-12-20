@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { change, coversWholePeriod, formatDuration, pageName, share, summary } from '@/lib/admin/siteStats'
+import { change, coversWholePeriod, trackedFor, formatDuration, pageName, share, summary } from '@/lib/admin/siteStats'
 
 describe('formatDuration', () => {
   it('shows seconds under a minute', () => {
@@ -53,5 +53,15 @@ describe('summary', () => {
   it('writes the period in one plain sentence', () => {
     expect(summary({ visits: 3, signed_in: 0, saw_login: 2, page_views: 6, one_page: 1, median_seconds: 0 }, 'the last 7 days'))
       .toBe('In the last 7 days the site had 3 visits, and none of them signed in. People opened 2.0 pages per visit on average.')
+  })
+})
+
+describe('trackedFor', () => {
+  const now = new Date('2026-12-20T12:00:00Z').getTime()
+  it('speaks in hours on the first day', () => {
+    expect(trackedFor('2026-12-20T09:30:00Z', now)).toBe('2 hours')
+  })
+  it('speaks in days after that', () => {
+    expect(trackedFor('2026-12-17T09:30:00Z', now)).toBe('3 days')
   })
 })
