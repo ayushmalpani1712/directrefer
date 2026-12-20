@@ -1,4 +1,4 @@
-import { Button, IconButton } from '@/components/ds'
+import { Button, IconButton, BrandLoader } from '@/components/ds'
 import { useState, useEffect, useCallback } from 'react'
 import { Crown, Shield, UserPlus, Trash2, Loader2, Users } from 'lucide-react'
 import { toast } from 'sonner'
@@ -152,7 +152,7 @@ export function CompanyTeam({ companyId, currentUserId }: CompanyTeamProps) {
 
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <BrandLoader />
         </div>
       ) : members.length === 0 ? (
         <div className="rounded-lg border border-dashed p-8 text-center">

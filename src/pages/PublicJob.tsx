@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Briefcase, Building2, IndianRupee, MapPin } from 'lucide-react'
-import { Button } from '@/components/ds'
+import { Button, BrandLoader } from '@/components/ds'
 import { Logo } from '@/components/Logo'
 import { ProfileSection, ProfileSheet } from '@/components/profile/ProfileShell'
 import { applyHead } from '@/lib/applyHead'
@@ -90,7 +90,7 @@ export default function PublicJob() {
       <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         {loading ? (
           <div className="flex min-h-[40vh] items-center justify-center" role="status" aria-label="Loading">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+            <BrandLoader />
           </div>
         ) : !job ? (
           <div className="flex min-h-[50vh] flex-col items-center justify-center text-center">

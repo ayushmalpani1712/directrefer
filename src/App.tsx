@@ -1,3 +1,4 @@
+import { BrandLoader } from '@/components/ds/BrandLoader'
 import { Suspense, useEffect, useState } from 'react'
 import { Link, Outlet, Route, Routes, Navigate, useNavigate, useLocation } from 'react-router'
 import { Logo } from '@/components/Logo'
@@ -101,7 +102,7 @@ const AdminReviewerScoring = lazyWithRetry(() => import('@/pages/admin/ReviewerS
 function LazyErrorBoundary({ children }: { children: React.ReactNode }) {
   return (
     <ErrorBoundary>
-      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>}>
+      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><BrandLoader /></div>}>
         {children}
       </Suspense>
     </ErrorBoundary>
@@ -180,7 +181,7 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <BrandLoader />
       </div>
     )
   }
@@ -189,7 +190,7 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
     if (!roleLoaded) {
       return (
         <div className="flex h-screen items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <BrandLoader />
         </div>
       )
     }
@@ -213,7 +214,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <BrandLoader />
       </div>
     )
   }
@@ -233,7 +234,7 @@ function JobRoute() {
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <BrandLoader />
       </div>
     )
   }
@@ -246,7 +247,7 @@ function ProfileFrame() {
   const flags = usePlatformFlags()
   const spinner = (
     <div className="flex min-h-screen items-center justify-center">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      <BrandLoader />
     </div>
   )
 
@@ -281,7 +282,7 @@ function RequireRole({ allowed, children }: { allowed: Role[]; children: React.R
   if (!roleLoaded) {
     return (
       <div className="flex h-full items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <BrandLoader />
       </div>
     )
   }
@@ -408,7 +409,7 @@ export default function App() {
                 <Route path="*" element={<NotFound standalone />} />
 
                 {/* ── Protected routes (auth + layout) ── */}
-                <Route element={<RequireAuth><Suspense fallback={<div className="flex min-h-screen items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>}><AppShell /></Suspense></RequireAuth>}>
+                <Route element={<RequireAuth><Suspense fallback={<div className="flex min-h-screen items-center justify-center"><BrandLoader /></div>}><AppShell /></Suspense></RequireAuth>}>
                   <Route path="/dashboard" element={<DashboardRedirect />} />
 
                   {/* ── Job Seeker routes ── */}

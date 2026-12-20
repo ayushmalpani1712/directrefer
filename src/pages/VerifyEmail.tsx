@@ -1,3 +1,4 @@
+import { BrandLoader } from '@/components/ds/BrandLoader'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { motion } from 'framer-motion'
@@ -111,7 +112,7 @@ export default function VerifyEmail() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-primary">
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="rounded-2xl bg-white p-10 text-center shadow-2xl">
-          <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
+          <div className="flex justify-center"><BrandLoader size="lg" label="Verifying your email" /></div>
           <h2 className="mt-6 text-xl font-bold">Verifying your email…</h2>
         </motion.div>
       </div>

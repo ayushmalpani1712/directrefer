@@ -132,6 +132,7 @@ try {
     files['public/favicon-32x32.png'] = await b64(bare(32))
     files['public/favicon-16x16.png'] = await b64(bare(16))
     files['ico48'] = await b64(bare(48))
+    files['public/logo-mark.png'] = await b64(make(512, 385, (c) => drawMark(c, 6, 6, 500, 373)))
     files['public/logo-emblem.webp'] = await b64(make(512, 385, (c) => drawMark(c, 6, 6, 500, 373)), 'image/webp', 0.95)
     for (const [w, h] of SPLASH) {
       files[`public/splash/splash-${w}x${h}.png`] = await b64(make(w, h, (c) => {

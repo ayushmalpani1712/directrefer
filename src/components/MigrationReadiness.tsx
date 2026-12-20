@@ -8,8 +8,9 @@
 // state.
 // ============================================================================
 
+import { BrandLoader } from '@/components/ds/BrandLoader'
 import { useEffect, useState } from 'react'
-import { CheckCircle2, XCircle, Loader2, Database } from 'lucide-react'
+import { CheckCircle2, XCircle, Database } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { REQUIRED_V2_TABLES, checkRequiredTables, type TablePresence } from '@/lib/v2/probes'
@@ -29,7 +30,7 @@ export function MigrationReadiness() {
     return (
       <Card>
         <CardContent className="p-6 flex items-center gap-3">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          <BrandLoader size="sm" label="Checking" />
           <span className="text-sm text-muted-foreground">Checking V2 migration status...</span>
         </CardContent>
       </Card>

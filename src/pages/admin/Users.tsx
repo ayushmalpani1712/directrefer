@@ -1,10 +1,10 @@
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { Button, FilterBar, SegmentedTabs, IconButton } from '@/components/ds'
+import { Button, FilterBar, SegmentedTabs, IconButton, BrandLoader } from '@/components/ds'
 import { Link, useSearchParams } from 'react-router'
 import {
   Ban, CheckCircle2, Trash2, Download, RefreshCw, Pencil, LogOut,
-  Users, Eye, Loader2, BadgeCheck, UserSquare,
+  Users, Eye, BadgeCheck, UserSquare,
 } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { GAvatar } from '@/components/ui-kit'
@@ -495,7 +495,7 @@ export default function AdminUsers() {
         onConfirm={saveMasterEditor}
       >
         {masterEditorLoading ? (
-          <div className="flex items-center justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+          <div className="flex items-center justify-center py-8"><BrandLoader /></div>
         ) : masterEditorUser ? (
           <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
             <div className="flex items-center gap-4">

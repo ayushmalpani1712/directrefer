@@ -852,3 +852,16 @@ img[loading="lazy"]:not([data-src]) {
 .next-panel-btn { display: inline-flex; height: 40px; flex-shrink: 0; align-items: center; gap: 8px; border-radius: 9999px; background: #FFFFFF; padding: 0 16px; font-size: 14px; font-weight: 500; color: #4258B8; transition: transform 150ms; }
 .next-panel-btn:active { transform: scale(0.98); }
 .next-panel h2, .next-panel p { color: inherit; }
+
+@keyframes brand-loader-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.96); }
+}
+
+.brand-loader {
+  animation: brand-loader-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-loader { animation: none; }
+}

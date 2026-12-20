@@ -1,3 +1,4 @@
+import { BrandLoader } from '@/components/ds/BrandLoader'
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { motion } from 'framer-motion'
@@ -160,8 +161,7 @@ export default function ResetPassword() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-4">
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md rounded-2xl border border-border bg-card p-10 text-center shadow-lg">
-          <div className="mb-6 flex justify-center"><Logo /></div>
-          <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
+          <div className="flex justify-center"><BrandLoader size="lg" label="Verifying reset link" /></div>
           <h2 className="mt-6 text-xl font-bold text-foreground">Verifying reset link…</h2>
           <p className="mt-2 text-sm text-muted-foreground">This won't take long.</p>
         </motion.div>

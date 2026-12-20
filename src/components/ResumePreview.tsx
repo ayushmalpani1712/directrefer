@@ -1,6 +1,6 @@
-import { Button, IconButton } from '@/components/ds'
+import { Button, IconButton, BrandLoader } from '@/components/ds'
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { Download, ExternalLink, FileText, Loader2, X } from 'lucide-react'
+import { Download, ExternalLink, FileText, X } from 'lucide-react'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { getViewableFileUrl } from '@/lib/fileUrl'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
@@ -217,7 +217,7 @@ export default function ResumePreview({ url, fileName, open, onOpenChange }: Res
           {isLoading && !hasError && (
             <div className="absolute inset-0 flex items-center justify-center z-10 bg-muted">
               <div className="text-center">
-                <Loader2 className="mx-auto h-8 w-8 text-primary animate-spin" />
+                <BrandLoader label="Loading preview" />
                 <p className="mt-3 text-sm text-muted-foreground">Loading preview...</p>
               </div>
             </div>

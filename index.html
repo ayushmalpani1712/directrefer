@@ -27,7 +27,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
-    <style>.boot-splash{display:none}@media (display-mode: standalone),(display-mode: minimal-ui){html:not([data-prerender]) .boot-splash,html.no-prerender .boot-splash{display:grid;position:fixed;inset:0;place-items:center}.boot-splash img{border-radius:20px}}</style>
+    <style>.boot-splash{display:none}@media (display-mode: standalone),(display-mode: minimal-ui){html:not([data-prerender]) .boot-splash,html.no-prerender .boot-splash{display:grid;position:fixed;inset:0;place-items:center}.boot-splash img{width:64px;height:auto;animation:boot-pulse 1.4s ease-in-out infinite}}@keyframes boot-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.96)}}@media (prefers-reduced-motion: reduce){.boot-splash img{animation:none}}</style>
     <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1290x2796.png" />
     <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1179x2556.png" />
     <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1170x2532.png" />
@@ -96,7 +96,7 @@
   </head>
   <body>
     <noscript>Turn on JavaScript to sign in and send referral requests on DirectRefer.</noscript>
-    <div id="root" style="overflow-x: hidden;"><div class="boot-splash" aria-hidden="true"><img src="/pwa-icon-192.png" alt="" width="88" height="88" /></div></div>
+    <div id="root" style="overflow-x: hidden;"><div class="boot-splash" aria-hidden="true"><img src="/logo-mark.png" alt="" width="64" height="48" /></div></div>
     <script src="/sw-register.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

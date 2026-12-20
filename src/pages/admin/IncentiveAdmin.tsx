@@ -1,4 +1,4 @@
-import { Button } from '@/components/ds'
+import { Button, BrandLoader } from '@/components/ds'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
@@ -308,7 +308,7 @@ export default function IncentiveAdmin() {
 
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <BrandLoader />
         </div>
       ) : (
         <DataTable

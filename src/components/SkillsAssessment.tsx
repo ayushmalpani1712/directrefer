@@ -1,4 +1,4 @@
-import { Button } from '@/components/ds'
+import { Button, BrandLoader } from '@/components/ds'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -201,7 +201,7 @@ export function SkillsAssessment({
   if (questions.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <BrandLoader />
       </div>
     )
   }
