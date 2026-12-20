@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { BadgeCheck, Bookmark, BookmarkCheck, Building2, MapPin, Search, SlidersHorizontal, Users, X } from 'lucide-react'
+import { BadgeCheck, Bookmark, BookmarkCheck, Building2, ChevronDown, MapPin, Search, SlidersHorizontal, Users, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, EmptyState, FilterBar, Modal, NativeSelect, PageHeader, Skeleton, SkillChips, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
@@ -15,6 +15,25 @@ import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { PRO_SORTS, searchProfessionals } from '@/lib/professionalSearch'
 import { findMatchesForJobSeeker, type MatchResult } from '@/lib/v2/matching'
 import { cn } from '@/lib/utils'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+
+function FacetMenu({ title, options, selected, onChange }: { title: string; options: { value: string; count?: number }[]; selected: string[]; onChange: (next: string[]) => void }) {
+  if (options.length === 0) return null
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="secondary" className="hidden md:inline-flex" aria-label={selected.length ? `${title}, ${selected.length} selected` : title}>
+          {title}
+          {selected.length > 0 && <span className="rounded-full bg-primary px-1.5 font-mono text-2xs font-semibold tabular-nums text-primary-foreground">{selected.length}</span>}
+          <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="max-h-[22rem] w-64 overflow-y-auto p-3">
+        <FacetPicker title={title} options={options} selected={selected} onChange={onChange} />
+      </PopoverContent>
+    </Popover>
+  )
+}
 
 const DEFAULTS = { q: '', company: [] as string[], skill: [] as string[], location: [] as string[], sort: 'best_match' }
 
@@ -139,13 +158,7 @@ export default function FindProfessionals() {
         actions={<Button asChild variant="secondary" size="sm"><Link to="../companies" relative="path"><Building2 className="size-4" aria-hidden /> Browse by company</Link></Button>}
       />
 
-      <div className="grid gap-8 xl:grid-cols-[248px_minmax(0,1fr)]">
-        <aside className="hidden xl:block" aria-label="Filters">
-          <div className="sticky top-[calc(var(--header-height)+1.5rem)] max-h-[calc(100dvh-var(--header-height)-3rem)] overflow-y-auto pr-1">
-            {loading ? <div className="space-y-3"><Skeleton className="h-4 w-20" /><Skeleton className="h-8" /><Skeleton className="h-8" /><Skeleton className="h-8" /></div> : facets}
-          </div>
-        </aside>
-
+      <div>
         <div className="min-w-0 space-y-5">
           <FilterBar
             search={f.q}
@@ -157,9 +170,12 @@ export default function FindProfessionals() {
             onClear={resetFilters}
             trailing={
               <div className="flex gap-2">
-                <Button variant="secondary" className="xl:hidden" onClick={() => setSheet(true)} aria-label={facetCount ? `Filters, ${facetCount} selected` : 'Filters'}>
+                <FacetMenu title="Company" options={companies} selected={f.company} onChange={(company) => setFilters({ company })} />
+                <FacetMenu title="Skills" options={skills} selected={f.skill} onChange={(skill) => setFilters({ skill })} />
+                <FacetMenu title="Location" options={locations} selected={f.location} onChange={(location) => setFilters({ location })} />
+                <Button variant="secondary" className="md:hidden" onClick={() => setSheet(true)} aria-label={facetCount ? `Filters, ${facetCount} selected` : 'Filters'}>
                   <SlidersHorizontal className="size-4" aria-hidden /> Filters
-                  {facetCount > 0 && <span className="rounded-full bg-primary px-1.5 font-mono text-2xs font-semibold tabular-nums text-white">{facetCount}</span>}
+                  {facetCount > 0 && <span className="rounded-full bg-primary px-1.5 font-mono text-2xs font-semibold tabular-nums text-primary-foreground">{facetCount}</span>}
                 </Button>
                 <label className="sr-only" htmlFor="pro-sort">Sort by</label>
                 <NativeSelect id="pro-sort" value={f.sort} onChange={(e) => setFilters({ sort: e.target.value })} className="w-auto min-w-[10.5rem]">

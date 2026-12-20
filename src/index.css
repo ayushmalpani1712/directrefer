@@ -846,3 +846,6 @@ html[data-route="login"] {
   opacity: 1 !important;
   transform: none !important;
 }
+
+.logo-mark { filter: grayscale(1) contrast(1.15) brightness(0.55); }
+.dark .logo-mark { filter: grayscale(1) invert(1) contrast(1.1) brightness(1.25); }
