@@ -147,7 +147,7 @@ export default function Growth() {
                 <p className="font-medium text-foreground">How to read this page</p>
                 <p>The numbers come straight from the accounts and profiles in the database, so they are exact, not estimates.</p>
                 <p>Smart fill counting starts on the day this page went live. It does not record what a resume says, only that a step happened.</p>
-                <p>Visits and traffic sources are on the Visitors tab. Links and messages for reaching professionals are on the Outreach page.</p>
+                <p>Visits and traffic sources are on the Visitors page. Links and messages for reaching professionals are on the Outreach page.</p>
               </div>
             </aside>
           </div>

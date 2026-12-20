@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { Download, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ds'
 import { ProfileSection, ProfileSheet, ProfileStats } from '@/components/profile/ProfileShell'
 import { barPercent } from '@/lib/admin/funnel'
-import { change, coversWholePeriod, trackedFor, fetchSiteStats, formatDuration, pageName, share, summary, type SiteStats, type SiteStatsResult } from '@/lib/admin/siteStats'
+import { change, coversWholePeriod, trackedFor, fetchSiteStats, pageName, share, summary, type SiteStats, type SiteStatsResult } from '@/lib/admin/siteStats'
 import { downloadCsv, type CsvRow } from '@/lib/admin/insights'
 import { cn } from '@/lib/utils'
 
@@ -79,13 +80,12 @@ function visitorRows(stats: SiteStats): CsvRow[] {
     ['Opened the sign-in page', t.saw_login],
     ['Pages opened', t.page_views],
     ['Left after one page', t.one_page],
-    ['Typical visit in seconds', t.median_seconds],
     [],
     ['Day', 'Visits', 'Signed in'],
     ...stats.days.map((d): CsvRow => [d.day, d.visits, d.signed_in]),
     [],
-    ['Page', 'Times opened', 'Average seconds'],
-    ...stats.pages.map((p): CsvRow => [p.path, p.views, Math.round(p.avg_seconds)]),
+    ['Page', 'Times opened', 'Visits'],
+    ...stats.pages.map((p): CsvRow => [p.path, p.views, p.visits]),
     [],
     ['Last page before leaving', 'Visits'],
     ...stats.exits.map((e): CsvRow => [e.path, e.visits]),
@@ -182,7 +182,7 @@ export default function Visitors() {
       {stats && t && t.visits > 0 && (
         <>
           <div className="space-y-2">
-            <p className="max-w-[75ch] text-[15px] leading-relaxed">{summary(t, period.text)}</p>
+            <p className="max-w-[75ch] text-[15px] leading-relaxed">{summary({ ...t, median_seconds: 0 }, period.text)} How long people stay is on the <Link to="/admin/time-spent" className="font-medium text-primary hover:underline">Time spent</Link> page.</p>
             {partial && stats.range?.first_event && (
               <div className="max-w-[75ch] rounded-2xl border border-warning/40 px-4 py-3 text-[13px] leading-relaxed text-muted-foreground">
                 <p className="font-medium text-foreground">
@@ -203,7 +203,6 @@ export default function Visitors() {
               { label: 'Visits', value: t.visits, hint: prev ? change(t.visits, prev.visits) : 'Each time someone opens the site' },
               { label: 'Signed in', value: t.signed_in, hint: `${share(t.signed_in, t.visits)} of visits${prev ? `, ${change(t.signed_in, prev.signed_in)}` : ''}` },
               { label: 'Pages opened', value: t.page_views, hint: `${(t.page_views / t.visits).toFixed(1)} per visit` },
-              { label: 'Time on site', value: formatDuration(t.median_seconds), hint: t.timed_visits !== undefined ? `Typical visit, from ${t.timed_visits} timed` : 'Typical visit' },
               { label: 'Left after one page', value: share(t.one_page, t.visits), hint: `${t.one_page} of ${t.visits} visits` },
             ]}
           />
@@ -263,10 +262,8 @@ export default function Visitors() {
 
               <ProfileSheet>
                 <ProfileSection title="Most opened pages">
-                  <Hint>
-                    How many times each page was opened, and the average time people actively spent on it. Time stops counting after a minute without any click, scroll or key press. An address with :id stands for all pages of that kind, such as every professional profile.
-                  </Hint>
-                  <Bars rows={stats.pages.map((p) => ({ label: pageName(p.path), value: p.views, note: formatDuration(p.avg_seconds) }))} />
+                  <Hint>How many times each page was opened. An address with :id stands for all pages of that kind, such as every profile page.</Hint>
+                  <Bars rows={stats.pages.map((p) => ({ label: pageName(p.path), value: p.views, note: `${p.visits} ${p.visits === 1 ? 'visit' : 'visits'}` }))} />
                 </ProfileSection>
               </ProfileSheet>
             </div>

@@ -3,16 +3,15 @@ import { useSearchParams } from 'react-router'
 import { Download, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ds'
 import { ProfileSection, ProfileSheet, ProfileStats } from '@/components/profile/ProfileShell'
-import Visitors, { Bars, Empty, Hint } from '@/pages/admin/Visitors'
+import { Bars, Empty, Hint } from '@/pages/admin/Visitors'
 import Growth from '@/pages/admin/Growth'
 import { barPercent } from '@/lib/admin/funnel'
-import { change, fetchSiteStats, share, type SiteStatsResult } from '@/lib/admin/siteStats'
+import { change, share } from '@/lib/admin/siteStats'
 import { attention, downloadCsv, fetchInsights, professionalSteps, replyTime, seekerSteps, weakestStep, type CsvRow, type Insights as InsightsData, type InsightsResult, type Step } from '@/lib/admin/insights'
 import { cn } from '@/lib/utils'
 
 const TABS = [
   { id: 'summary', label: 'Summary' },
-  { id: 'visitors', label: 'Visitors' },
   { id: 'journey', label: 'Journey' },
   { id: 'people', label: 'People' },
   { id: 'referrals', label: 'Referrals' },
@@ -74,11 +73,9 @@ function weakLine(who: string, steps: Step[]): string | null {
   return `Fewest ${who} reach "${weak.label}": ${weak.value} of ${steps[0].value}.`
 }
 
-function SummaryTab({ data, site, period }: { data: InsightsData; site: SiteStatsResult | null; period: string }) {
+function SummaryTab({ data, period }: { data: InsightsData; period: string }) {
   const now = data.summary.now
   const before = data.summary.before
-  const stats = site?.status === 'ok' ? site.data : null
-  const visits = stats?.totals.visits
   const notes = attention(data)
   const days = data.signup_days.map((d) => ({ label: dayLabel(d.day), value: d.professionals + d.job_seekers + d.recruiters, note: d.professionals ? `${d.professionals} professional${d.professionals === 1 ? '' : 's'}` : undefined }))
   return (
@@ -88,7 +85,6 @@ function SummaryTab({ data, site, period }: { data: InsightsData; site: SiteStat
       </p>
       <ProfileStats
         items={[
-          { label: 'Visits', value: visits ?? '-', hint: stats?.previous ? change(stats.totals.visits, stats.previous.visits) : 'Times the site was opened' },
           { label: 'New sign-ups', value: now.signups, hint: change(now.signups, before.signups) },
           { label: 'Requests sent', value: now.requests, hint: change(now.requests, before.requests) },
           { label: 'Replies', value: now.answered, hint: change(now.answered, before.answered) },
@@ -112,7 +108,6 @@ function SummaryTab({ data, site, period }: { data: InsightsData; site: SiteStat
         </ProfileSheet>
         <aside className="space-y-2 px-1 text-xs leading-relaxed text-muted-foreground">
           <p className="font-medium text-foreground">What each number means</p>
-          <p>Visits: how many times someone opened the site. One person can make many visits.</p>
           <p>New sign-ups: accounts created in the period.</p>
           <p>Requests sent: referral requests job seekers sent to professionals.</p>
           <p>Replies: requests a professional answered in the period, with a yes or a no.</p>
@@ -124,8 +119,7 @@ function SummaryTab({ data, site, period }: { data: InsightsData; site: SiteStat
   )
 }
 
-function JourneyTab({ data, site, period }: { data: InsightsData; site: SiteStatsResult | null; period: string }) {
-  const t = site?.status === 'ok' ? site.data.totals : null
+function JourneyTab({ data }: { data: InsightsData }) {
   const seekers = seekerSteps(data.job_seekers)
   const pros = professionalSteps(data.professionals)
   const lines = [weakLine('job seekers', seekers), weakLine('professionals', pros)].filter((l): l is string => Boolean(l))
@@ -133,12 +127,6 @@ function JourneyTab({ data, site, period }: { data: InsightsData; site: SiteStat
     <div className="space-y-6">
       {lines.length > 0 && <p className="max-w-[75ch] text-[15px] leading-relaxed">{lines.join(' ')}</p>}
       <ProfileSheet>
-        <ProfileSection title="Visitors, from opening the site to signing in">
-          <Hint>Counts visits in {period}. A big drop between two rows shows where people give up.</Hint>
-          {!t || t.visits === 0 ? <Empty>No visits were recorded in this period.</Empty> : (
-            <StepList steps={[{ label: 'Opened the site', value: t.visits }, { label: 'Opened the sign-in page', value: t.saw_login }, { label: 'Signed in', value: t.signed_in }]} />
-          )}
-        </ProfileSection>
         <ProfileSection title="Job seekers, from sign-up to referred">
           <Hint>Counts every job seeker account, whenever they joined. The percentage is the share of all job seekers who signed up.</Hint>
           {data.job_seekers.registered === 0 ? <Empty>No job seekers have signed up yet.</Empty> : <StepList steps={seekers} />}
@@ -261,12 +249,10 @@ function ReferralsTab({ data }: { data: InsightsData }) {
   )
 }
 
-function csvFor(tab: TabId, data: InsightsData, site: SiteStatsResult | null): CsvRow[] {
-  const t = site?.status === 'ok' ? site.data.totals : null
+function csvFor(tab: TabId, data: InsightsData): CsvRow[] {
   if (tab === 'summary') {
     return [
       ['Number', `Last ${data.days} days`, 'The period before'],
-      ['Visits', t?.visits ?? '', site?.status === 'ok' ? site.data.previous?.visits ?? '' : ''],
       ['New sign-ups', data.summary.now.signups, data.summary.before.signups],
       ['Requests sent', data.summary.now.requests, data.summary.before.requests],
       ['Replies', data.summary.now.answered, data.summary.before.answered],
@@ -279,7 +265,6 @@ function csvFor(tab: TabId, data: InsightsData, site: SiteStatsResult | null): C
   if (tab === 'journey') {
     return [
       ['Group', 'Step', 'Count'],
-      ...(t ? [['Visitors', 'Opened the site', t.visits], ['Visitors', 'Opened the sign-in page', t.saw_login], ['Visitors', 'Signed in', t.signed_in]] as CsvRow[] : []),
       ...seekerSteps(data.job_seekers).map((s): CsvRow => ['Job seekers', s.label, s.value]),
       ...professionalSteps(data.professionals).map((s): CsvRow => ['Professionals', s.label, s.value]),
     ]
@@ -317,14 +302,11 @@ export default function Insights() {
   const tab: TabId = TABS.some((t) => t.id === wanted) ? (wanted as TabId) : 'summary'
   const [days, setDays] = useState(7)
   const [result, setResult] = useState<InsightsResult | null>(null)
-  const [site, setSite] = useState<SiteStatsResult | null>(null)
   const [loading, setLoading] = useState(true)
 
   const load = useCallback(async (period: number) => {
     setLoading(true)
-    const [a, b] = await Promise.all([fetchInsights(period), fetchSiteStats(period)])
-    setResult(a)
-    setSite(b)
+    setResult(await fetchInsights(period))
     setLoading(false)
   }, [])
 
@@ -334,11 +316,11 @@ export default function Insights() {
 
   const data = result?.status === 'ok' ? result.data : null
   const period = PERIODS.find((p) => p.days === days) ?? PERIODS[1]
-  const usesPeriod = tab === 'summary' || tab === 'journey'
+  const usesPeriod = tab === 'summary'
 
   return (
     <div className="space-y-6">
-      <div role="tablist" aria-label="Visitors and growth" className="-mx-4 flex gap-1.5 overflow-x-auto border-b border-[hsl(var(--surface-border))] px-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" aria-label="Growth" className="-mx-4 flex gap-1.5 overflow-x-auto border-b border-[hsl(var(--surface-border))] px-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -359,8 +341,7 @@ export default function Insights() {
       </div>
 
       <div id="insights-panel" role="tabpanel" aria-labelledby={`insights-tab-${tab}`} className="space-y-6">
-        {tab === 'visitors' ? <Visitors /> : (
-          <>
+        <>
             <div className="flex flex-wrap items-center justify-between gap-3">
               {usesPeriod ? (
                 <div role="group" aria-label="Period" className="flex flex-wrap gap-1.5">
@@ -372,7 +353,7 @@ export default function Insights() {
                 <p className="max-w-[60ch] text-[13px] leading-relaxed text-muted-foreground">Counts every real account and request so far. Test accounts, deleted accounts and admins are left out.</p>
               )}
               <div className="flex flex-wrap gap-2">
-                {data && <DownloadButton name={tab} rows={csvFor(tab, data, site)} />}
+                {data && <DownloadButton name={`growth-${tab}`} rows={csvFor(tab, data)} />}
                 <Button variant="secondary" size="sm" loading={loading} onClick={() => void load(days)}>
                   <RefreshCw className="h-4 w-4" aria-hidden /> Refresh
                 </Button>
@@ -383,13 +364,12 @@ export default function Insights() {
             {result?.status === 'missing' && <Empty>These numbers are not set up in the database yet. They appear once the database update for this page has been applied.</Empty>}
             {result?.status === 'error' && <Empty>The numbers could not be loaded. Try Refresh.</Empty>}
 
-            {data && tab === 'summary' && <SummaryTab data={data} site={site} period={period.text} />}
-            {data && tab === 'journey' && <JourneyTab data={data} site={site} period={period.text} />}
+            {data && tab === 'summary' && <SummaryTab data={data} period={period.text} />}
+            {data && tab === 'journey' && <JourneyTab data={data} />}
             {data && tab === 'people' && <PeopleTab data={data} />}
             {data && tab === 'referrals' && <ReferralsTab data={data} />}
             {tab === 'people' && <Growth />}
-          </>
-        )}
+        </>
       </div>
     </div>
   )

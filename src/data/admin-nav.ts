@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Users, Send, Coins, ClipboardList, Star, BadgeCheck,
-  Flag, LineChart, TrendingUp, Settings, History, Activity, Megaphone,
+  Flag, LineChart, TrendingUp, Settings, History, Activity, Megaphone, Clock,
   type LucideIcon,
 } from 'lucide-react'
 import { isHiddenPath } from '@/config/features'
@@ -28,7 +28,9 @@ const ALL_ADMIN_GROUPS: AdminNavGroup[] = [
     icon: LayoutDashboard,
     items: [
       { to: '/admin/overview', label: 'Dashboard', icon: LayoutDashboard, summary: 'Platform health and what needs you now.' },
-      { to: '/admin/visitors', label: 'Visitors and growth', icon: Activity, summary: 'Visits, sign-ups, profiles and referrals in one place, with a plain note under each number.' },
+      { to: '/admin/visitors', label: 'Visitors', icon: Activity, summary: 'Who opens the site, which pages they use, how they arrive and where they get stuck.' },
+      { to: '/admin/time-spent', label: 'Time spent', icon: Clock, summary: 'How long people actively use DirectRefer, by day, page, role and device.' },
+      { to: '/admin/growth', label: 'Growth', icon: TrendingUp, summary: 'Sign-ups, profiles, returning people and referrals, with a plain note under each number.' },
       { to: '/admin/outreach', label: 'Outreach', icon: Megaphone, summary: 'Countable links and ready messages for inviting professionals.' },
     ],
   },
