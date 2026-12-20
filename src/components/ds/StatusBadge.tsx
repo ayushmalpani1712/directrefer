@@ -16,8 +16,8 @@ const TONE: Record<StatusTone, string> = {
   danger: 'text-error ring-error/30',
 }
 
-export function StatusBadge({ status, size = 'md', className }: { status: BadgeStatus | string; size?: 'sm' | 'md'; className?: string }) {
-  const meta = { label: statusLabel(status), tone: statusTone(status) }
+export function StatusBadge({ status, size = 'md', className, label }: { status: BadgeStatus | string; size?: 'sm' | 'md'; className?: string; label?: string }) {
+  const meta = { label: label ?? statusLabel(status), tone: statusTone(status) }
   return (
     <span
       className={cn(

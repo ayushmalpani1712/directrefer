@@ -36,6 +36,14 @@ const STAGE_COLORS: Record<string, string> = {
 
 const STAGES = ['Applied', 'Screened', 'Review', 'Offer'] as const
 
+const STATUS_DONE: Record<string, string> = {
+  shortlisted: 'Candidate shortlisted',
+  interview: 'Moved to interview',
+  offered: 'Marked as offered',
+  accepted: 'Marked as hired',
+  rejected: 'Application rejected',
+}
+
 function nextStage(stage: string): string | null {
   const idx = STAGES.indexOf(stage as typeof STAGES[number])
   if (idx < 0 || idx >= STAGES.length - 1) return null
@@ -75,9 +83,9 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
     setUpdatingId(appId)
     try {
       const { updateApplicationStatus } = await import('@/lib/v2/applications')
-      await updateApplicationStatus(appId, newStatus as 'shortlisted' | 'rejected' | 'interview' | 'offered', user.id)
+      await updateApplicationStatus(appId, newStatus as 'shortlisted' | 'rejected' | 'interview' | 'offered' | 'accepted', user.id)
       setApplications((prev) => prev.map((a) => a.id === appId ? { ...a, status: newStatus } : a))
-      toast.success(`Application ${newStatus}`)
+      toast.success(STATUS_DONE[newStatus] ?? 'Application updated')
     } catch {
       toast.error('Failed to update status')
     } finally {
@@ -217,7 +225,7 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-semibold">{app.profiles_job_seeker?.full_name ?? 'Unknown'}</span>
-                      <StatusBadge status={app.status} size="sm" />
+                      <StatusBadge status={app.status} size="sm" label={app.status === 'accepted' ? 'Hired' : undefined} />
                     </div>
                     <div className="mt-0.5 break-all text-xs text-muted-foreground sm:break-normal">
                       {app.profiles_job_seeker?.email} · Applied {new Date(app.submitted_at).toLocaleDateString()}
@@ -225,7 +233,7 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
                     {app.cover_letter && <p className="mt-1.5 text-xs text-muted-foreground line-clamp-2 sm:line-clamp-1">{app.cover_letter}</p>}
                   </div>
                   <div className="flex w-full shrink-0 flex-wrap justify-end gap-1.5 sm:w-auto">
-                    {app.status === 'submitted' && (
+                    {(app.status === 'submitted' || app.status === 'screening') && (
                       <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'shortlisted')}>
                         Shortlist
                       </Button>
@@ -240,7 +248,12 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
                         Offer
                       </Button>
                     )}
-                    {!['rejected', 'withdrawn', 'offered'].includes(app.status) && (
+                    {app.status === 'offered' && (
+                      <Button size="sm" className="h-10 text-[11px] sm:h-7" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'accepted')}>
+                        Mark as hired
+                      </Button>
+                    )}
+                    {!['rejected', 'withdrawn', 'accepted'].includes(app.status) && (
                       <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7 text-rose-600 border-rose-500/30 hover:bg-rose-500/10" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'rejected')}>
                         Reject
                       </Button>
