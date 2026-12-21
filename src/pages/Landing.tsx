@@ -376,20 +376,38 @@ export default function Landing() {
               <p className={LEAD}>LinkedIn is great for networking. But when you need a referral, it has three critical gaps.</p>
             </FadeIn>
             <FadeIn delay={0.08} className="mt-7">
-              <div className={cn(CARD, 'divide-y divide-[hsl(var(--surface-border))] overflow-hidden')}>
-                {GAPS.map((item) => (
-                  <div key={item.title} className="grid gap-4 p-5 sm:p-6 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-8">
-                    <h3 className="flex items-start gap-3 text-[15px] font-semibold text-foreground">
-                      <item.icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden />
+              <div className={cn(CARD, 'overflow-hidden')}>
+                <div className={cn('hidden border-b md:grid md:grid-cols-[minmax(0,0.75fr)_minmax(0,1fr)_minmax(0,1fr)]', LINE)} aria-hidden>
+                  <div />
+                  <p className="px-6 py-4 text-[14px] font-semibold text-muted-foreground">LinkedIn</p>
+                  <p className="bg-primary/[0.06] px-6 py-4 text-[14px] font-semibold text-primary">DirectRefer</p>
+                </div>
+                {GAPS.map((item, i) => (
+                  <div
+                    key={item.title}
+                    className={cn('grid md:grid-cols-[minmax(0,0.75fr)_minmax(0,1fr)_minmax(0,1fr)]', i > 0 && 'border-t border-[hsl(var(--surface-border))]')}
+                  >
+                    <h3 className="flex items-start gap-3 px-5 pb-1 pt-5 text-[15px] font-semibold text-foreground md:p-6">
+                      <item.icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-primary" aria-hidden />
                       {item.title}
                     </h3>
-                    <div>
-                      <p className="text-[12px] font-semibold text-muted-foreground">On LinkedIn</p>
-                      <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{item.problem}</p>
+                    <div className="flex items-start gap-3 px-5 py-4 md:p-6">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground" aria-hidden>
+                        <X className="h-3 w-3" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-semibold text-muted-foreground md:sr-only">LinkedIn</p>
+                        <p className="mt-0.5 text-[14px] leading-relaxed text-muted-foreground md:mt-0">{item.problem}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-[12px] font-semibold text-primary">On DirectRefer</p>
-                      <p className="mt-1 text-[14px] leading-relaxed text-foreground">{item.solution}</p>
+                    <div className="flex items-start gap-3 bg-primary/[0.06] px-5 py-4 md:p-6">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden>
+                        <Check className="h-3 w-3" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-semibold text-primary md:sr-only">DirectRefer</p>
+                        <p className="mt-0.5 text-[14px] leading-relaxed text-foreground md:mt-0">{item.solution}</p>
+                      </div>
                     </div>
                   </div>
                 ))}
