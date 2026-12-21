@@ -1,8 +1,8 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
-import { courtsLine, LEGAL_UPDATED, longDate, operatorLine, SUPPORT_EMAIL } from '@/config/legal'
+import { courtsLine, LEGAL, longDate, operatorLine, PRE_INCORPORATION_NOTE, SUPPORT_EMAIL, TERMS_UPDATED } from '@/config/legal'
 
-const LAST_UPDATED = longDate(LEGAL_UPDATED)
+const LAST_UPDATED = longDate(TERMS_UPDATED)
 
 export default function TermsOfService() {
   return (
@@ -14,7 +14,7 @@ export default function TermsOfService() {
 
         <div className="space-y-2">
           <h1 className="text-3xl font-bold tracking-tight">Terms of Service</h1>
-          <p className="text-sm text-muted-foreground">Last updated: {LAST_UPDATED}</p>
+          <p className="text-sm text-muted-foreground">Effective from December 2026. Last updated: {LAST_UPDATED}</p>
         </div>
 
         <div className="prose prose-neutral dark:prose-invert max-w-none space-y-6 text-sm leading-relaxed text-muted-foreground">
@@ -23,6 +23,11 @@ export default function TermsOfService() {
             <p>
               By accessing or using DirectRefer (the "Service") at directrefer.in, you agree to be bound by these Terms of Service ("Terms"). If you do not agree, do not use the Service.
             </p>
+            {!LEGAL.entityName && (
+              <p>
+                {PRE_INCORPORATION_NOTE} Until then, "DirectRefer", "we", "us" and "our" in these Terms mean the DirectRefer project and its founder.
+              </p>
+            )}
           </section>
 
           <section className="space-y-3">
