@@ -79,7 +79,7 @@ export function pageHtml(html: string, meta: PageMeta): string {
   }
   if (meta.body !== undefined) {
     out = out
-      .replace(/<html lang="en"/, () => `<html lang="en" data-prerender="${esc(meta.match ?? (new URL(meta.url).pathname.replace(/\/+$/, '') || '/'))}"`)
+      .replace(/<html lang="en-IN"/, () => `<html lang="en-IN" data-prerender="${esc(meta.match ?? (new URL(meta.url).pathname.replace(/\/+$/, '') || '/'))}"`)
       .replace(/<div id="root"/, () => `<div id="prerender">${meta.body}</div>\n    <div id="root"`)
   }
   return out

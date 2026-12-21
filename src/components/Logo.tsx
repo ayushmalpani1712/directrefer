@@ -7,9 +7,7 @@ export function Logo({ compact, className }: { compact?: boolean; className?: st
   }
   return (
     <a href="/" onClick={handleClick} className={cn('focus-ring flex items-center gap-3 rounded-lg', className)} aria-label="DirectRefer — Go to homepage">
-      <svg viewBox="0 0 512 385" className="logo-mark h-8 w-auto shrink-0" aria-hidden="true">
-        <image href="/logo-emblem.webp" width="512" height="385" />
-      </svg>
+      <img src="/logo-emblem.webp" alt="DirectRefer" width={512} height={385} decoding="async" className="logo-mark h-8 w-auto shrink-0" />
       {!compact && (
         <span className="font-display text-[19px] font-bold tracking-tight text-foreground">
           DirectRefer

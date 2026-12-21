@@ -34,11 +34,11 @@ describe('pageHtml', () => {
 })
 
 describe('pageHtml with a page body', () => {
-  const SHELL = HTML.replace('<html>', '<html lang="en">').replace('<head>', '<head>\n<meta name="robots" content="index, follow" />\n<script src="/theme-init.js"></script>').replace('<body></body>', '<body><div id="root"></div></body>')
+  const SHELL = HTML.replace('<html>', '<html lang="en-IN">').replace('<head>', '<head>\n<meta name="robots" content="index, follow" />\n<script src="/theme-init.js"></script>').replace('<body></body>', '<body><div id="root"></div></body>')
 
   it('puts the page content before the app root and marks which address it belongs to', () => {
     const out = pageHtml(SHELL, { title: 'T', description: 'D', url: 'https://www.directrefer.in/about', body: '<h1>About $1 us</h1>' })
-    expect(out).toContain('<html lang="en" data-prerender="/about">')
+    expect(out).toContain('<html lang="en-IN" data-prerender="/about">')
     expect(out).toContain('<div id="prerender"><h1>About $1 us</h1></div>')
     expect(out.indexOf('id="prerender"')).toBeLessThan(out.indexOf('id="root"'))
   })

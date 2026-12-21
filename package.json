@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:client": "vite",
+    "check:seo": "node scripts/verify-seo-wiring.mjs",
     "build": "tsc -b && vite build",
     "test": "vitest run",
     "test:watch": "vitest",

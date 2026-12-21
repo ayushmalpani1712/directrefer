@@ -1,23 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Disallow: /settings
-Disallow: /auth
-Disallow: /login
-Disallow: /signup
-Disallow: /verify-email
-Disallow: /forgot-password
-Disallow: /reset-password
-Disallow: /job-seeker/
-Disallow: /professional/
-Disallow: /recruiter/
-Disallow: /dashboard
-Disallow: /messages
-Disallow: /notifications
-Disallow: /analytics
-Disallow: /activity
-Disallow: /bookmarks
-Disallow: /forbidden
-Disallow: /server-error
+Disallow: /api/
 
 Sitemap: https://www.directrefer.in/sitemap.xml

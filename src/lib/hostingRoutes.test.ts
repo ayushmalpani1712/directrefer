@@ -87,10 +87,21 @@ describe('hosting routes', () => {
     expect(all['Content-Security-Policy']).not.toContain("'unsafe-eval'")
   })
 
-  it('keeps the robots.txt disallow list as it was', () => {
+  it('blocks only the admin area and the API in robots.txt', () => {
     const disallowed = robots.split(/\r?\n/).filter((l: string) => l.startsWith('Disallow:')).map((l: string) => l.slice(9).trim())
-    expect(disallowed).toEqual(BASELINE_DISALLOW)
+    expect(disallowed).toEqual(['/admin', '/api/'])
+  })
+
+  it('marks private and sign-in pages noindex in a header that crawlers can read', () => {
+    const rule = config.headers.find((h) => h.headers.some((x) => x.key === 'X-Robots-Tag'))
+    const re = new RegExp(`^${rule?.source}$`)
+    for (const p of ['/login', '/reset-password', '/dashboard', '/settings', '/auth/callback', '/job-seeker/dashboard', '/job-seeker', '/professional/referrals', '/recruiter/jobs', '/admin/users']) expect(re.test(p), p).toBe(true)
+    for (const p of ['/', '/about', '/referral-jobs', '/referral', '/guides', '/professionals/abc', '/job-seekers/abc', '/for/freshers']) expect(re.test(p), p).toBe(false)
+    expect(rule?.headers.find((x) => x.key === 'X-Robots-Tag')?.value).toBe('noindex, nofollow')
+  })
+
+  it('does not send an open cross-origin header on pages', () => {
+    const open = config.headers.filter((h) => h.headers.some((x) => x.key === 'Access-Control-Allow-Origin' && x.value === '*'))
+    expect(open).toEqual([])
   })
 })
-
-const BASELINE_DISALLOW = ['/admin', '/settings', '/auth', '/login', '/signup', '/verify-email', '/forgot-password', '/reset-password', '/job-seeker/', '/professional/', '/recruiter/', '/dashboard', '/messages', '/notifications', '/analytics', '/activity', '/bookmarks', '/forbidden', '/server-error']
