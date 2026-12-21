@@ -1,6 +1,6 @@
 (function () {
   try {
-    var dark = location.pathname === '/login' || localStorage.getItem('theme') !== 'light';
+    var dark = localStorage.getItem('theme') !== 'light';
     var t = dark ? 'dark' : 'light';
     var el = document.documentElement;
     el.classList.add(t);

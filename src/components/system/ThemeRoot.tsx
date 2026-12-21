@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { ThemeProvider, useTheme } from 'next-themes'
 
-export const DARK_ONLY_PATHS = new Set(['/login'])
+export const DARK_ONLY_PATHS = new Set<string>()
 
 const THEME_COLORS: Record<string, string> = { light: '#FAFAFA', dark: '#0A0A0F' }
 
