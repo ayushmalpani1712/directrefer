@@ -9,6 +9,7 @@
     { "source": "/guides/tech-job-referral-guide-2024", "destination": "/guides/tech-job-referral-guide", "permanent": true },
     { "source": "/data-hub", "destination": "/", "permanent": true },
     { "source": "/signup", "destination": "/login", "permanent": true },
+    { "source": "/pricing", "destination": "/", "permanent": false },
     { "source": "/(.*)", "has": [{"type": "host", "value": "directrefer.in"}],"destination": "https://www.directrefer.in/$1", "statusCode": 301 }
   ],
   "rewrites": [

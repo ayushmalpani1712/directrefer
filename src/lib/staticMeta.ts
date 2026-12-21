@@ -2,14 +2,12 @@ import { PUBLIC_ROUTES, routeMeta } from './seo'
 import { COMPANIES } from '../data/referral-seo'
 import { GUIDES } from '../data/guides'
 import { HELP_FAQS, LANDING_FAQS } from '../data/faqs'
-import { LEGAL_UPDATED } from '../config/legal'
 import { companyMeta, companyStats, type CompanyStats, type PublicJobRow, type PublicProRow, type PublicUserRow } from './companyReferral'
 import { article, companyPage, faqPage, jobPostings } from './structuredData'
 import type { InitialData } from './initialData'
 
 const BASE_URL = 'https://www.directrefer.in'
 const SITE_NAME = 'DirectRefer'
-export const CONTENT_UPDATED = '2026-12-18'
 
 export interface LiveData {
   pros: PublicProRow[]
@@ -29,6 +27,7 @@ export interface StaticPage {
   robots?: string
   jsonLd?: object[]
   lastmod?: string
+  sitemap?: boolean
   data?: InitialData
   match?: string
 }
@@ -101,14 +100,13 @@ export function staticPages(live: LiveData = NO_LIVE_DATA): StaticPage[] {
   const fixed = PUBLIC_ROUTES.map((p): StaticPage => {
     const meta = routeMeta(p)
     const guide = guides.get(p)
-    const legal = /^\/(privacy|terms|cookies)$/.test(p)
     return {
       path: p,
       file: p === '/' ? 'index.html' : `${p.slice(1)}/index.html`,
       title: p === '/' ? meta.title : `${meta.title} | ${SITE_NAME}`,
       description: meta.description,
       url: p === '/' ? `${BASE_URL}/` : `${BASE_URL}${p}`,
-      lastmod: guide ? guide.updated : legal ? LEGAL_UPDATED : CONTENT_UPDATED,
+      sitemap: p === '/referral-jobs' ? live.jobs.length > 0 : undefined,
       jsonLd: p === '/' ? [faqPage(LANDING_FAQS)] : p === '/help' ? [faqPage(HELP_FAQS)] : guide ? [article(guide)] : p === '/referral-jobs' ? jobPostings(live.jobs) : undefined,
       data: p === '/referral-jobs' ? { jobsLoaded: live.loaded && live.jobs.length === 0 } : undefined,
     }
@@ -125,7 +123,6 @@ export function staticPages(live: LiveData = NO_LIVE_DATA): StaticPage[] {
       description: meta.description,
       url: `${BASE_URL}/referral/${c.slug}`,
       robots: meta.noindex ? 'noindex, follow' : 'index, follow',
-      lastmod: CONTENT_UPDATED,
       jsonLd: [companyPage(c, title, meta.description)],
       data: { companyStats: s },
     }

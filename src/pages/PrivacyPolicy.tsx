@@ -1,9 +1,9 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
-import { LEGAL, LEGAL_UPDATED, longDate, operatorLine, SUPPORT_EMAIL } from '@/config/legal'
+import { LEGAL, longDate, operatorLine, PRE_INCORPORATION_NOTE, PRIVACY_UPDATED, SUPPORT_EMAIL } from '@/config/legal'
 import { COOKIE_SUMMARY } from '@/data/storage'
 
-const LAST_UPDATED = longDate(LEGAL_UPDATED)
+const LAST_UPDATED = longDate(PRIVACY_UPDATED)
 
 export default function PrivacyPolicy() {
   return (
@@ -15,7 +15,7 @@ export default function PrivacyPolicy() {
 
         <div className="space-y-2">
           <h1 className="text-3xl font-bold tracking-tight">Privacy Policy</h1>
-          <p className="text-sm text-muted-foreground">Last updated: {LAST_UPDATED}</p>
+          <p className="text-sm text-muted-foreground">Effective from December 2026. Last updated: {LAST_UPDATED}</p>
         </div>
 
         <div className="prose prose-neutral dark:prose-invert max-w-none space-y-6 text-sm leading-relaxed text-muted-foreground">
@@ -23,6 +23,10 @@ export default function PrivacyPolicy() {
             <h2 className="text-lg font-semibold text-foreground">1. Introduction</h2>
             <p>
               DirectRefer ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our referral platform at directrefer.in (the "Service").
+            </p>
+            {!LEGAL.entityName && <p>{PRE_INCORPORATION_NOTE}</p>}
+            <p>
+              In short: we collect what you give us to run your account (sign-in details, your profile, and your referral requests and messages). The site is hosted on Vercel and the data is stored with Supabase. We do not sell your data. You can ask to see, correct or delete it at any time, as explained in section 7.
             </p>
             <p>
               By using the Service, you agree to the collection and use of information in accordance with this policy. If you do not agree, please discontinue use of the Service.
@@ -106,9 +110,12 @@ export default function PrivacyPolicy() {
               <li>Have a complaint about your personal data answered by us, and then take it to the Data Protection Board of India.</li>
               <li>Name another person to use your rights if you die or cannot act for yourself.</li>
             </ul>
-            <p>
-              You can manage most of your data directly through the Settings page. For additional requests, contact us at <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">{SUPPORT_EMAIL}</a>.
-            </p>
+            <p><strong>How to make a request.</strong></p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li><strong>Correct:</strong> edit your details on your profile page or in Settings.</li>
+              <li><strong>Delete:</strong> delete your account from Settings. This removes your personal data as described in section 5.</li>
+              <li><strong>Access, or anything you cannot do yourself:</strong> email <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">{SUPPORT_EMAIL}</a> from the address on your account and tell us what you need. We may ask you to confirm that the account is yours before we act.</li>
+            </ul>
           </section>
 
           <section className="space-y-3">

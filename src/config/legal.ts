@@ -22,6 +22,10 @@ export const LEGAL: LegalDetails = {
 
 export const LEGAL_UPDATED = '2026-12-18'
 
+export const PRIVACY_UPDATED = '2026-12-21'
+
+export const PRE_INCORPORATION_NOTE = 'DirectRefer is an early-stage project that has not yet been incorporated as a company. It is run by its founder, Ayush Malpani, from India. Registered entity details will be added here when the company is formally incorporated.'
+
 export function operatorLine(legal: LegalDetails = LEGAL): string {
   if (!legal.entityName) return 'DirectRefer, founded by Ayush Malpani, India'
   return `DirectRefer is operated by ${legal.entityName}${legal.registeredAddress ? `, ${legal.registeredAddress}` : ', India'}`

@@ -34,7 +34,7 @@ export function sitemapEntries(pages: StaticPage[], profiles: ProfileRow[] = [])
     out.push(entry)
   }
   for (const page of pages) {
-    if (page.robots?.includes('noindex')) continue
+    if (page.robots?.includes('noindex') || page.sitemap === false) continue
     add({ path: page.path, ...priorityFor(page.path), lastmod: page.lastmod })
   }
   for (const p of profiles) {

@@ -8,12 +8,19 @@ describe('sitemapEntries', () => {
   const entries = sitemapEntries(staticPages(), [{ slug: 'asha-k', full_name: 'Asha K' }, { slug: null, id: 'u-2', full_name: 'Ravi M' }, { slug: 'e2e-pro', full_name: 'E2E Test Professional' }])
   const paths = entries.map((e) => e.path)
 
-  it('lists the public pages and guides, each with a real date', () => {
+  it('lists the public pages and guides, with no made-up change dates', () => {
     expect(paths).toContain('/')
     expect(paths).toContain('/referral')
     expect(paths).toContain('/guides/how-to-be-a-good-professional')
     expect(paths).not.toContain('/guides/how-to-be-a-good-referrer')
-    for (const e of entries.filter((x) => !x.path.startsWith('/professionals/'))) expect(e.lastmod, e.path).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    for (const e of entries) expect(e.lastmod, e.path).toBeUndefined()
+    expect(buildSitemap(entries, 'https://www.directrefer.in')).not.toContain('<lastmod>')
+  })
+
+  it('lists the jobs page only when there is an open role', () => {
+    expect(paths).not.toContain('/referral-jobs')
+    const live = { ...NO_LIVE_DATA, loaded: true, jobs: [{ id: 'j1' }] } as unknown as typeof NO_LIVE_DATA
+    expect(sitemapEntries(staticPages(live)).map((e) => e.path)).toContain('/referral-jobs')
   })
 
   it('leaves out company pages that have no professionals or roles, and lists the ones that do', () => {

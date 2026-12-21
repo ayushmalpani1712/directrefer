@@ -1,6 +1,7 @@
 import { BackButton } from '@/components/ds'
 import { Mail, Linkedin, MessageSquare, MapPin, Clock } from 'lucide-react'
 import { Link } from 'react-router'
+import { LEGAL, PRE_INCORPORATION_NOTE, SUPPORT_EMAIL } from '@/config/legal'
 
 export default function Contact() {
   return (
@@ -54,7 +55,7 @@ export default function Contact() {
               <MapPin className="h-5 w-5 text-primary" />
             </div>
             <h3 className="font-semibold text-foreground">Location</h3>
-            <p className="text-sm text-muted-foreground">We're a remote-first company, building for professionals everywhere.</p>
+            <p className="text-sm text-muted-foreground">We're a remote-first team, building for professionals everywhere.</p>
             <p className="text-sm text-muted-foreground">India</p>
           </div>
         </div>
@@ -73,10 +74,20 @@ export default function Contact() {
         </section>
 
         <section className="space-y-4">
+          <h2 className="text-xl font-semibold">Privacy and grievances</h2>
+          <div className="rounded-xl border border-border p-4 space-y-2 text-sm text-muted-foreground">
+            <p>
+              To see, correct or delete your personal data, or to raise a complaint, email <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">{SUPPORT_EMAIL}</a> with "Grievance" in the subject line. The <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link> explains what we collect and your rights.
+            </p>
+            {!LEGAL.entityName && <p>{PRE_INCORPORATION_NOTE}</p>}
+          </div>
+        </section>
+
+        <section className="space-y-4">
           <h2 className="text-xl font-semibold">Common Questions</h2>
           <div className="space-y-3">
             <div className="rounded-xl border border-border p-4 space-y-1">
-              <p className="font-medium text-foreground text-sm">I want to verify my account — how?</p>
+              <p className="font-medium text-foreground text-sm">How do I verify my account?</p>
               <p className="text-sm text-muted-foreground">Go to Settings &gt; Workspace and verify your work email with a 6-digit code.</p>
             </div>
             <div className="rounded-xl border border-border p-4 space-y-1">
