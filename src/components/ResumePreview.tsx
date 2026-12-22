@@ -30,6 +30,11 @@ async function fetchPdfData(url: string): Promise<ArrayBuffer> {
   return res.arrayBuffer()
 }
 
+function initialWidth(): number {
+  if (typeof window === 'undefined') return 800
+  return Math.max(120, Math.min(800, window.innerWidth - 32))
+}
+
 function detectMobile(): boolean {
   if (typeof navigator === 'undefined') return false
   return /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
@@ -59,8 +64,8 @@ export default function ResumePreview({ url, fileName, open, onOpenChange }: Res
   const [isLoading, setIsLoading] = useState(true)
   const [hasError, setHasError] = useState(false)
   const [pdfData, setPdfData] = useState<ArrayBuffer | null>(null)
-  const [renderWidth, setRenderWidth] = useState(800)
-  const containerRef = useRef<HTMLDivElement>(null)
+  const [renderWidth, setRenderWidth] = useState(() => initialWidth())
+  const [container, setContainer] = useState<HTMLDivElement | null>(null)
   const canvasContainerRef = useRef<HTMLDivElement>(null)
   const abortRef = useRef(false)
 
@@ -94,15 +99,13 @@ export default function ResumePreview({ url, fileName, open, onOpenChange }: Res
   }, [open, url])
 
   useEffect(() => {
-    const el = containerRef.current
-    if (!el) return
-    const obs = new ResizeObserver(([entry]) => {
-      const w = entry.contentRect.width
-      if (w > 0) setRenderWidth(Math.floor(w) - 32)
-    })
-    obs.observe(el)
+    if (!container) return
+    const fit = (w: number) => { if (w > 0) setRenderWidth(Math.max(120, Math.min(900, Math.floor(w) - 32))) }
+    fit(container.clientWidth)
+    const obs = new ResizeObserver(([entry]) => fit(entry.contentRect.width))
+    obs.observe(container)
     return () => obs.disconnect()
-  }, [])
+  }, [container])
 
   useEffect(() => {
     if (!pdfData || !canvasContainerRef.current) return
@@ -135,7 +138,7 @@ export default function ResumePreview({ url, fileName, open, onOpenChange }: Res
       for (let i = 1; i <= totalPages; i++) {
         if (cancelled) break
         const canvas = document.createElement('canvas')
-        canvas.className = 'block mx-auto mb-2 shadow-md rounded'
+        canvas.className = 'block mx-auto mb-2 max-w-full shadow-md rounded'
         canvas.dataset.pageNum = String(i)
         fragment.appendChild(canvas)
         try {
@@ -168,12 +171,12 @@ export default function ResumePreview({ url, fileName, open, onOpenChange }: Res
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="!rounded-xl overflow-hidden [&>button]:hidden"
-        style={{ maxWidth: 'calc(100vw - 2rem)', width: '100%', height: 'calc(100dvh - 2rem)', padding: 0, gap: 0, display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}
+        className="max-w-none overflow-hidden sm:max-w-[calc(100vw-2rem)] sm:!rounded-xl [&>button]:hidden"
+        style={{ width: '100%', height: 'calc(100dvh - 2rem)', padding: 0, gap: 0, display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}
         showCloseButton={false}
       >
-        <div className="flex items-center justify-between border-b border-border bg-card px-4 py-2 shrink-0">
-          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-3 py-2 sm:px-4">
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-foreground">
             <FileText className="h-4 w-4 text-primary shrink-0" />
             <span className="truncate">{fileName || 'Resume'}</span>
           </div>
@@ -181,18 +184,18 @@ export default function ResumePreview({ url, fileName, open, onOpenChange }: Res
             <Button
               size="sm"
               variant="ghost"
-              className="h-7 gap-1 text-xs"
+              className="h-9 w-9 gap-1 p-0 text-xs sm:h-7 sm:w-auto sm:px-2"
               onClick={async () => {
                 const u = await getSignedUrl()
                 window.open(u, '_blank', 'noopener,noreferrer')
               }}
             >
-              <ExternalLink className="h-3 w-3" /> Open
+              <ExternalLink className="h-3 w-3" aria-hidden /> <span className="sr-only sm:not-sr-only">Open</span>
             </Button>
             <Button
               size="sm"
               variant="ghost"
-              className="h-7 gap-1 text-xs"
+              className="h-9 w-9 gap-1 p-0 text-xs sm:h-7 sm:w-auto sm:px-2"
               onClick={async () => {
                 const u = await getSignedUrl()
                 const a = document.createElement('a')
@@ -205,15 +208,15 @@ export default function ResumePreview({ url, fileName, open, onOpenChange }: Res
                 document.body.removeChild(a)
               }}
             >
-              <Download className="h-3 w-3" /> Download
+              <Download className="h-3 w-3" aria-hidden /> <span className="sr-only sm:not-sr-only">Download</span>
             </Button>
-            <IconButton label="Close preview" size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => onOpenChange(false)}>
+            <IconButton label="Close preview" size="sm" variant="ghost" className="h-9 w-9 p-0 sm:h-7 sm:w-7" onClick={() => onOpenChange(false)}>
               <X className="h-3.5 w-3.5" />
             </IconButton>
           </div>
         </div>
 
-        <div ref={containerRef} className="relative flex-1 min-h-0 overflow-auto bg-muted">
+        <div ref={setContainer} className="relative flex-1 min-h-0 overflow-auto bg-muted">
           {isLoading && !hasError && (
             <div className="absolute inset-0 flex items-center justify-center z-10 bg-muted">
               <div className="text-center">
