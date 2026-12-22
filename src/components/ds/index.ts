@@ -1,6 +1,6 @@
 export { Button, dsButtonVariants, type ButtonProps } from './Button'
 export { Field, TextInput, TextArea, NativeSelect, fieldControlClass } from './Field'
-export { Surface, SectionHeading } from './Surface'
+export { Surface, SectionHeading, LIST_STACK, LIST_CARD } from './Surface'
 export { PageHeader } from './PageHeader'
 export { StatTile, StatGrid } from './StatTile'
 export { StatusBadge, statusLabel, type BadgeStatus } from './StatusBadge'

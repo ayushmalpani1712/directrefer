@@ -1,3 +1,4 @@
+import { isTestAccount } from '@/lib/testAccounts'
 export interface TalentSearchable {
   id: string
   name: string
@@ -23,10 +24,11 @@ export const TALENT_SORTS = [
   { key: 'name', label: 'Name' },
 ] as const
 
-export function searchTalent<T extends TalentSearchable>(list: T[], f: TalentFilters, viewerRole: string): T[] {
+export function searchTalent<T extends TalentSearchable>(list: T[], f: TalentFilters, viewerRole: string, showTestAccounts = false): T[] {
   const needle = f.q.trim().toLowerCase()
   const min = Number(f.min) || 0
   const out = list.filter((c) => {
+    if (!showTestAccounts && isTestAccount(c.name)) return false
     if (viewerRole === 'professional' && c.profileRole !== 'job-seeker') return false
     if (needle && ![c.name, c.role, c.location, ...c.skills].join(' ').toLowerCase().includes(needle)) return false
     if (f.source !== 'all' && c.source !== f.source) return false

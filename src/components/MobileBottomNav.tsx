@@ -20,8 +20,10 @@ export function MobileBottomNav() {
   const items = bottomNavFor(navRole, counts)
 
   return (
+    <>
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[calc(58px+max(0.625rem,env(safe-area-inset-bottom,0px))+1.5rem)] bg-gradient-to-t from-background from-[78%] to-transparent md:hidden" />
     <nav
-      className="fixed inset-x-3 bottom-[max(0.625rem,env(safe-area-inset-bottom,0px))] z-40 rounded-[29px] border border-[hsl(var(--surface-border))] bg-card/95 shadow-[0_8px_24px_-14px_rgba(18,21,20,0.45)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-3 bottom-[max(0.625rem,env(safe-area-inset-bottom,0px))] z-40 rounded-[29px] border border-[hsl(var(--surface-border))] bg-card shadow-[0_8px_24px_-14px_rgba(18,21,20,0.45)] md:hidden"
       aria-label="Main navigation"
     >
       <ul className="flex h-[58px] items-stretch px-1">
@@ -54,5 +56,6 @@ export function MobileBottomNav() {
         })}
       </ul>
     </nav>
+    </>
   )
 }

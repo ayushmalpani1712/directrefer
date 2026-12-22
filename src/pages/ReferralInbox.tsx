@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ChevronDown, FileCheck, FileText, Inbox, MessageSquare, ShieldCheck, Users } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, EmptyState, FilterBar, Modal, SkeletonRows, StatusBadge } from '@/components/ds'
+import { LIST_CARD, LIST_STACK, Button, EmptyState, FilterBar, Modal, SkeletonRows, StatusBadge } from '@/components/ds'
 import { StageTrack } from '@/components/dashboard/parts'
 import { ProfileStats } from '@/components/profile/ProfileShell'
 import { GAvatar, ReportDialog } from '@/components/ui-kit'
@@ -134,7 +134,7 @@ export default function ReferralInbox() {
         onClear={() => { setQ(''); setTab('all') }}
       />
 
-      <section className="overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+      <section className={cn((loading || filtered.length === 0) && 'overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card')}>
         {loading ? (
           <div className="p-5"><SkeletonRows rows={5} /></div>
         ) : filtered.length === 0 ? (
@@ -144,7 +144,7 @@ export default function ReferralInbox() {
             description={q ? 'Try a different name or role.' : 'New requests from candidates show up here.'}
           />
         ) : (
-          <ul className="divide-y divide-[hsl(var(--surface-border))]">
+          <ul className={LIST_STACK}>
             {filtered.map((r) => {
               const actions = allowedActions(r.status, 'professional')
               const expanded = open === r.id
@@ -152,7 +152,7 @@ export default function ReferralInbox() {
               const scr = screening[r.id]
               const panelId = `inbox-${r.id}`
               return (
-                <li key={r.id} className={cn(expanded && 'bg-[hsl(var(--surface-hover))]/40')}>
+                <li key={r.id} className={cn(LIST_CARD, expanded && 'bg-[hsl(var(--surface-hover))]/40')}>
                   <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-6">
                     <button
                       type="button"

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Bookmark, BookmarkCheck, MessageSquare, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, EmptyState, NativeSelect, Surface } from '@/components/ds'
+import { Button, EmptyState, LIST_CARD, LIST_STACK, NativeSelect, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { MatchScore } from '@/components/MatchScore'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
@@ -11,6 +11,7 @@ import { useAuth } from '@/context/AuthContext'
 import { getMessagesPath, profileUrl } from '@/data/constants'
 import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { searchTalent, TALENT_SORTS } from '@/lib/talentSearch'
+import { isTestAccount } from '@/lib/testAccounts'
 import { findMatchesForProfessional, type MatchResult } from '@/lib/v2/matching'
 import { cn } from '@/lib/utils'
 import { Chip, PeopleSearchBar, RowSkeletons, SkillTags } from '@/pages/peopleSearchParts'
@@ -52,7 +53,9 @@ export default function TalentSearch() {
     matchConfidence: matchById.get(c.id)?.confidence,
     matchReasons: matchById.get(c.id)?.match_reasons ?? [],
   })), [candidates, matchById])
-  const results = useMemo(() => searchTalent(scored, f, viewerRole), [scored, f, viewerRole])
+  const viewerIsTest = isTestAccount(String(user?.user_metadata?.full_name ?? '')) || isTestAccount(professionals.find((p) => p.id === user?.id)?.name)
+  const results = useMemo(() => searchTalent(scored, f, viewerRole, viewerIsTest), [scored, f, viewerRole, viewerIsTest])
+  const realCount = useMemo(() => (viewerIsTest ? candidates.length : candidates.filter((c) => !isTestAccount(c.name)).length), [candidates, viewerIsTest])
   const { visible, more, showMore, remaining } = useProgressive(results, 24, JSON.stringify(f))
   const sources = isPro ? ['Referral', 'Open to work'] : ['Referral', 'Open to work', 'Open to referrals']
 
@@ -114,30 +117,30 @@ export default function TalentSearch() {
             <Surface>
               <EmptyState
                 icon={Search}
-                title={candidates.length === 0 ? 'No candidates yet' : 'No one matches these filters'}
-                description={candidates.length === 0 ? 'Job seekers who are open to work will show up here.' : 'Try fewer filters or a broader search.'}
+                title={realCount === 0 ? 'No candidates yet' : 'No one matches these filters'}
+                description={realCount === 0 ? 'Job seekers who are open to work will show up here.' : 'Try fewer filters or a broader search.'}
                 action={activeCount > 0 ? <Button variant="secondary" size="sm" onClick={resetFilters}><X className="size-3.5" aria-hidden /> Clear filters</Button> : undefined}
               />
             </Surface>
           ) : (
             <>
-              <ul className="divide-y divide-[hsl(var(--surface-border))] overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+              <ul className={LIST_STACK}>
                 {visible.map((c) => {
                   const saved = savedCandidates.includes(c.id)
                   const self = c.id === user?.id
                   const sub = [c.role, c.exp ? `${c.exp} yrs` : ''].filter(Boolean).join(' · ')
                   return (
-                    <li key={c.id}>
-                      <article className="relative flex flex-wrap items-center gap-x-3.5 gap-y-2.5 px-4 py-3.5 transition-colors duration-150 hover:bg-[hsl(var(--surface-hover))] lg:flex-nowrap lg:gap-x-4">
+                    <li key={c.id} className={LIST_CARD}>
+                      <article className="relative flex flex-wrap items-center gap-x-3.5 gap-y-3 px-4 py-4 transition-colors duration-150 hover:bg-[hsl(var(--surface-hover))] lg:flex-nowrap lg:gap-x-4">
                         <GAvatar name={c.name} userId={c.id} className="size-10 self-start text-xs lg:self-center" />
                         <div className="min-w-0 flex-1">
-                          <h3 className="truncate text-[14.5px] font-semibold leading-snug tracking-tight">
+                          <h3 className="line-clamp-2 break-words text-[14.5px] font-semibold leading-snug tracking-tight lg:line-clamp-1">
                             <Link to={profileUrl(c.profileRole || 'job-seeker', c.id, c.slug)} className="after:absolute after:inset-0 focus-visible:underline focus-visible:outline-none">{c.name}</Link>
                           </h3>
-                          {sub && <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{sub}</p>}
-                          <p className="mt-1 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                          {sub && <p className="mt-0.5 line-clamp-2 break-words text-[13px] text-muted-foreground lg:line-clamp-1">{sub}</p>}
+                          <p className="mt-1 flex min-w-0 items-center gap-2 text-xs text-muted-foreground empty:hidden">
                             {c.location && <span className="truncate">{c.location}</span>}
-                            <span className={cn('inline-flex h-[21px] shrink-0 items-center rounded-full border px-2 text-[11px]', c.source === 'Referral' ? 'border-primary/40 text-primary' : 'border-[hsl(var(--surface-border))]')}>{c.source}</span>
+                            {f.source === 'all' && <span className={cn('inline-flex h-[21px] shrink-0 items-center rounded-full border px-2 text-[11px]', c.source === 'Referral' ? 'border-primary/40 text-primary' : 'border-[hsl(var(--surface-border))]')}>{c.source}</span>}
                           </p>
                           {c.matchReasons.length > 0 && (
                             <p className="mt-1 line-clamp-2 text-xs text-muted-foreground lg:line-clamp-1">{c.matchReasons.slice(0, 2).join(' · ')}</p>
@@ -152,17 +155,19 @@ export default function TalentSearch() {
                         >
                           {saved ? <BookmarkCheck className="size-4 text-primary" /> : <Bookmark className="size-4" />}
                         </button>
-                        <SkillTags skills={c.skills} max={3} highlight={mySkills} className="basis-full pl-[54px] lg:order-1 lg:w-[220px] lg:shrink-0 lg:basis-auto lg:flex-nowrap lg:overflow-hidden lg:pl-0" />
+                        <SkillTags skills={c.skills} max={3} oneRow highlight={mySkills} className="basis-full lg:order-1 lg:w-[220px] lg:shrink-0 lg:basis-auto" />
                         {(matches.length > 0 || !self) && (
-                          <div className="flex basis-full items-center justify-between gap-3 pl-[54px] lg:order-3 lg:basis-auto lg:justify-end lg:pl-0">
-                            <div className={cn('flex min-w-0 items-center', matches.length > 0 && 'lg:w-[108px] lg:justify-end')}>
-                              {c.matchScore > 0 && <MatchScore score={c.matchScore} confidence={c.matchConfidence} />}
-                            </div>
+                          <div className="flex basis-full items-center gap-3 lg:order-3 lg:basis-auto lg:justify-end">
+                            {(c.matchScore > 0 || matches.length > 0) && (
+                              <div className={cn('min-w-0 shrink-0 items-center', c.matchScore > 0 ? 'flex' : 'hidden lg:flex', matches.length > 0 && 'lg:w-[108px] lg:justify-end')}>
+                                {c.matchScore > 0 && <MatchScore score={c.matchScore} confidence={c.matchConfidence} />}
+                              </div>
+                            )}
                             {!self && (
                               <Button
                                 variant="secondary"
                                 size="sm"
-                                className="relative z-10 h-10 shrink-0 px-3.5 lg:h-8 lg:w-[132px] lg:px-3"
+                                className="relative z-10 h-10 min-w-0 flex-1 px-3.5 lg:h-8 lg:w-[132px] lg:flex-none lg:px-3"
                                 loading={busy === c.id}
                                 onClick={() => contact(c.id, c.name)}
                               >

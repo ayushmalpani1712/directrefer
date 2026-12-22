@@ -11,6 +11,13 @@ describe('searchTalent', () => {
     expect(searchTalent(list, base, 'recruiter').map((x) => x.id)).toEqual(['a', 'b'])
   })
 
+  it('leaves test accounts out for real viewers and keeps them for a test viewer', () => {
+    const list = [c('a', { name: 'Asha Rao' }), c('b', { name: 'E2E Test Student' }), c('d', { name: 'QA Bot' })]
+    expect(searchTalent(list, base, 'professional').map((x) => x.id)).toEqual(['a'])
+    expect(searchTalent(list, base, 'recruiter').map((x) => x.id)).toEqual(['a'])
+    expect(searchTalent(list, base, 'professional', true).map((x) => x.id)).toEqual(['a', 'b', 'd'])
+  })
+
   it('applies source, minimum match and text filters', () => {
     const list = [c('a', { source: 'Referral', matchScore: 70, skills: ['Go'] }), c('b', { matchScore: 30 }), c('c', { source: 'Referral', matchScore: 10 })]
     expect(searchTalent(list, { ...base, source: 'Referral', min: '40' }, 'recruiter').map((x) => x.id)).toEqual(['a'])

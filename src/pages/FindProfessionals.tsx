@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ArrowRight, BadgeCheck, Bookmark, BookmarkCheck, Building2, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, EmptyState, Modal, NativeSelect, Surface } from '@/components/ds'
+import { LIST_CARD, LIST_STACK, Button, EmptyState, Modal, NativeSelect, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { MatchScore } from '@/components/MatchScore'
 import { canTakeRequest, showMatchPill } from '@/lib/professionalRules'
@@ -110,7 +110,7 @@ function ProfessionalRow({
       onFocus={selectable ? () => onSelect(p.id) : undefined}
       aria-current={selectable && selected ? 'true' : undefined}
       className={cn(
-        'group relative flex flex-wrap items-center gap-x-3.5 gap-y-2.5 px-4 py-3.5 transition-colors duration-150 hover:bg-[hsl(var(--surface-hover))]',
+        'group relative flex flex-wrap items-center gap-x-3.5 gap-y-3 px-4 py-4 transition-colors duration-150 hover:bg-[hsl(var(--surface-hover))]',
         wide && 'lg:flex-nowrap lg:gap-x-4',
         selectable && 'xl:cursor-pointer',
         selectable && selected && 'xl:bg-primary/[0.05] xl:shadow-[inset_2px_0_0_hsl(var(--primary))] xl:hover:bg-primary/[0.05]',
@@ -140,7 +140,7 @@ function ProfessionalRow({
       </div>
       <TrustCell score={p.trustScore} className={cn('w-11 self-start pt-0.5', wide && 'lg:order-2 lg:self-center lg:pt-0')} />
       <SaveButton p={p} className={cn('-my-1 -mr-2 self-start', wide && 'lg:order-3 lg:my-0 lg:mr-0 lg:self-center')} />
-      <SkillTags skills={p.skills} max={3} className={cn('basis-full pl-[54px]', wide && 'lg:order-1 lg:w-[190px] lg:shrink-0 lg:basis-auto lg:flex-nowrap lg:overflow-hidden lg:pl-0 xl:w-[150px] 2xl:w-[200px]')} />
+      <SkillTags skills={p.skills} max={3} oneRow className={cn('basis-full', wide && 'lg:order-1 lg:w-[190px] lg:shrink-0 lg:basis-auto xl:w-[150px] 2xl:w-[200px]')} />
       {hasActions && (
         <div className={cn('flex basis-full items-center justify-between gap-3 pl-[54px]', wide && 'lg:order-4 lg:basis-auto lg:justify-end lg:pl-0')}>
           <span className={cn('flex min-w-0 items-center', wide && matchColumn && 'lg:w-[108px] lg:justify-end')}>{pill && <MatchScore score={matchResult.match_score} confidence={matchResult.confidence} />}</span>
@@ -335,9 +335,9 @@ export default function FindProfessionals() {
           ) : (
             <div className="flex items-start gap-5">
               <div className="min-w-0 flex-1 space-y-4">
-                <ul className="divide-y divide-[hsl(var(--surface-border))] overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+                <ul className={LIST_STACK}>
                   {visible.map((p) => (
-                    <li key={p.id}>
+                    <li key={p.id} className={LIST_CARD}>
                       <ProfessionalRow p={p} matchResult={matchById.get(p.id)} wide matchColumn={matches.length > 0} selected={selected?.id === p.id} onSelect={setSelectedId} />
                     </li>
                   ))}

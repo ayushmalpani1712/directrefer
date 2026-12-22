@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Search, X } from 'lucide-react'
-import { Skeleton } from '@/components/ds'
+import { LIST_CARD, LIST_STACK, Skeleton } from '@/components/ds'
 import { normalizeSkills } from '@/lib/skills'
 import { cn } from '@/lib/utils'
 
@@ -83,14 +83,14 @@ export function PeopleSearchBar({
 }
 
 export function SkillTags({
-  skills, max = 3, highlight, wrap = false, label = 'Skills', className,
-}: { skills: string[]; max?: number; highlight?: Set<string>; wrap?: boolean; label?: string; className?: string }) {
+  skills, max = 3, highlight, wrap = false, oneRow = false, label = 'Skills', className,
+}: { skills: string[]; max?: number; highlight?: Set<string>; wrap?: boolean; oneRow?: boolean; label?: string; className?: string }) {
   const list = React.useMemo(() => normalizeSkills(skills), [skills])
   if (list.length === 0) return null
   const shown = list.slice(0, max)
   const hidden = list.slice(max)
   return (
-    <ul className={cn('flex min-w-0 flex-wrap gap-1.5', className)} aria-label={label}>
+    <ul className={cn('flex min-w-0 gap-1.5', oneRow ? 'flex-nowrap overflow-hidden' : 'flex-wrap', className)} aria-label={label}>
       {shown.map((s) => (
         <li
           key={s}
@@ -98,6 +98,7 @@ export function SkillTags({
           className={cn(
             'inline-flex h-[22px] max-w-[9rem] items-center rounded-md border px-2 text-xs',
             wrap && 'max-w-full',
+            oneRow && 'min-w-[3rem] shrink',
             highlight?.has(s.toLowerCase()) ? 'border-primary/40 text-primary' : 'border-[hsl(var(--surface-border))] text-muted-foreground',
           )}
         >
@@ -115,9 +116,9 @@ export function SkillTags({
 
 export function RowSkeletons({ rows = 6 }: { rows?: number }) {
   return (
-    <div className="divide-y divide-[hsl(var(--surface-border))] overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card" aria-hidden>
+    <div className={LIST_STACK} aria-hidden>
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-3.5 px-4 py-4">
+        <div key={i} className={cn(LIST_CARD, 'flex items-center gap-3.5 px-4 py-4')}>
           <Skeleton className="size-10 rounded-full" />
           <div className="min-w-0 flex-1 space-y-2"><Skeleton className="h-4 w-40 max-w-[60%]" /><Skeleton className="h-3 w-64 max-w-[85%]" /></div>
           <Skeleton className="hidden h-5 w-40 lg:block" />

@@ -1,3 +1,4 @@
+import { isTestAccount } from './testAccounts'
 import type { StaticPage } from './staticMeta'
 
 export interface SitemapEntry {
@@ -13,9 +14,7 @@ export interface ProfileRow {
   full_name: string | null
 }
 
-export function isTestAccount(name: string | null | undefined): boolean {
-  return /^(e2e|qa|test)\b/i.test((name ?? '').trim())
-}
+export { isTestAccount }
 
 function priorityFor(path: string): Pick<SitemapEntry, 'priority' | 'changefreq'> {
   if (path === '/') return { priority: '1.0', changefreq: 'weekly' }

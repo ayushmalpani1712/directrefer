@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Bookmark, BookmarkCheck, Briefcase, CalendarClock, ChevronRight, Share2, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, EmptyState, FilterBar, NativeSelect, SkeletonRows } from '@/components/ds'
+import { LIST_CARD, LIST_STACK, Button, EmptyState, FilterBar, NativeSelect, SkeletonRows } from '@/components/ds'
+import { cn } from '@/lib/utils'
 import { GAvatar } from '@/components/ui-kit'
 import { ShareSheet } from '@/components/ShareSheet'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
@@ -123,7 +124,7 @@ export default function BrowseJobs() {
         }
       />
 
-      <section className="overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+      <section className={cn((loading || results.length === 0) && 'overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card')}>
         {loading ? (
           <div className="p-5"><SkeletonRows rows={6} /></div>
         ) : results.length === 0 ? (
@@ -138,14 +139,14 @@ export default function BrowseJobs() {
             }
           />
         ) : (
-          <ul className="divide-y divide-[hsl(var(--surface-border))]">
+          <ul className={LIST_STACK}>
             {visible.map((j) => {
               const company = j.recruiterId ? companies[j.recruiterId] : undefined
               const left = daysLeft(j.expires_at)
               const isSaved = saved.has(j.id)
               const facts = [company, j.location, j.type, j.salary].filter(Boolean)
               return (
-                <li key={j.id}>
+                <li key={j.id} className={LIST_CARD}>
                   <article className="relative flex items-start gap-3 px-4 py-4 transition-colors hover:bg-[hsl(var(--surface-hover))] sm:items-center sm:px-6">
                     {j.recruiterId && company ? (
                       <Link to={profileUrl('recruiter', j.recruiterId, j.recruiterSlug)} className="focus-ring relative z-10 shrink-0 rounded-full" aria-label={`${company} company page`}>

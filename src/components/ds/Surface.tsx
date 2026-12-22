@@ -2,6 +2,9 @@ import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
+export const LIST_STACK = 'space-y-3'
+export const LIST_CARD = 'overflow-hidden rounded-[20px] border border-[hsl(var(--surface-border))] bg-card'
+
 const surfaceVariants = cva('rounded-card', {
   variants: {
     tone: {

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Ban, ChevronDown, Download, MessageSquare, Send, ShieldCheck, Users } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, EmptyState, SkeletonRows, StatusBadge, SegmentedTabs } from '@/components/ds'
+import { LIST_CARD, LIST_STACK, Button, EmptyState, SkeletonRows, StatusBadge, SegmentedTabs } from '@/components/ds'
 import { StageTrack } from '@/components/dashboard/parts'
 import { ProfileStats } from '@/components/profile/ProfileShell'
 import { GAvatar } from '@/components/ui-kit'
@@ -98,7 +98,7 @@ export default function MyReferrals() {
         onChange={setTab}
       />
 
-      <section className="overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+      <section className={cn((loading || filtered.length === 0) && 'overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card')}>
         {loading ? (
           <div className="p-5"><SkeletonRows rows={5} /></div>
         ) : filtered.length === 0 ? (
@@ -109,7 +109,7 @@ export default function MyReferrals() {
             action={tab === 'all' ? <Button asChild size="sm"><Link to="/job-seeker/professionals">Find professionals</Link></Button> : undefined}
           />
         ) : (
-          <ul className="divide-y divide-[hsl(var(--surface-border))]">
+          <ul className={LIST_STACK}>
             {filtered.map((r) => {
               const p = professionals.find((x) => x.id === r.professionalId)
               const proName = p?.name || r.professionalName || 'Professional'
@@ -119,7 +119,7 @@ export default function MyReferrals() {
               const relationship = r.relationshipType ? REFERRAL_RELATIONSHIPS.find((x) => x.value === r.relationshipType)?.label : undefined
               const panelId = `ref-${r.id}`
               return (
-                <li key={r.id} className={cn(expanded && 'bg-[hsl(var(--surface-hover))]/40')}>
+                <li key={r.id} className={cn(LIST_CARD, expanded && 'bg-[hsl(var(--surface-hover))]/40')}>
                   <button
                     type="button"
                     onClick={() => setOpen(expanded ? null : r.id)}
