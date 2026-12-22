@@ -92,11 +92,28 @@ describe('hosting routes', () => {
     expect(disallowed).toEqual(['/admin', '/api/'])
   })
 
+  it('serves private pages and people profiles a shell whose own robots tag says noindex, matching the header', () => {
+    const rule = config.headers.find((h) => h.headers.some((x) => x.key === 'X-Robots-Tag'))
+    const re = new RegExp(`^${rule?.source}$`)
+    for (const p of ['/login', '/forgot-password', '/dashboard', '/auth/callback', '/job-seeker/dashboard', '/professional/profile', '/recruiter/jobs', '/admin/users', '/settings', '/professionals/abc-123', '/job-seekers/abc-123']) {
+      expect(re.test(p), p).toBe(true)
+      expect(target(p), p).toBe('/app-private.html')
+    }
+    for (const p of ['/jobs/abc-123', '/company/abc-123']) {
+      expect(re.test(p), p).toBe(false)
+      expect(target(p), p).toBe('/app.html')
+    }
+    for (const r of config.rewrites.filter((x) => x.destination === '/app-private.html' || x.destination === '/app.html')) {
+      const first = sample(r.source.replace(/\((?:\[\^\/\]\+|[^)]*)\)/g, (m) => (m.startsWith('([^') ? 'abc-123' : m.slice(1, -1).split('|')[0])))
+      expect(re.test(first) ? '/app-private.html' : '/app.html', r.source.slice(0, 60)).toBe(r.destination)
+    }
+  })
+
   it('marks private and sign-in pages noindex in a header that crawlers can read', () => {
     const rule = config.headers.find((h) => h.headers.some((x) => x.key === 'X-Robots-Tag'))
     const re = new RegExp(`^${rule?.source}$`)
-    for (const p of ['/login', '/reset-password', '/dashboard', '/settings', '/auth/callback', '/job-seeker/dashboard', '/job-seeker', '/professional/referrals', '/recruiter/jobs', '/admin/users']) expect(re.test(p), p).toBe(true)
-    for (const p of ['/', '/about', '/referral-jobs', '/referral', '/guides', '/professionals/abc', '/job-seekers/abc', '/for/freshers']) expect(re.test(p), p).toBe(false)
+    for (const p of ['/login', '/reset-password', '/dashboard', '/settings', '/auth/callback', '/job-seeker/dashboard', '/job-seeker', '/professional/referrals', '/recruiter/jobs', '/admin/users', '/professionals/abc', '/job-seekers/abc']) expect(re.test(p), p).toBe(true)
+    for (const p of ['/', '/about', '/referral-jobs', '/referral', '/guides', '/jobs/abc', '/company/abc', '/for/freshers']) expect(re.test(p), p).toBe(false)
     expect(rule?.headers.find((x) => x.key === 'X-Robots-Tag')?.value).toBe('noindex, nofollow')
   })
 

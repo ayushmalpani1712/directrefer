@@ -42,6 +42,15 @@ if (!existsSync(path.join(root, 'dist/index.html'))) {
   check(!/https?:\/\/directrefer\.in/.test(html), 'dist/index.html has no https://directrefer.in without www')
 }
 
+if (existsSync(path.join(root, 'dist/app-private.html'))) {
+  check(/<meta name="robots" content="noindex, nofollow"/.test(read('dist/app-private.html')), 'dist/app-private.html says noindex, nofollow, matching the X-Robots-Tag header')
+  const rewrites = vercel.rewrites ?? []
+  const wrong = rewrites.filter((r) => r.destination === '/app.html' && privateRe?.test(r.source.replace(/\(([^)|]*)[^)]*\)/g, '$1').replace('[^/]+', 'x')))
+  check(wrong.length === 0, 'no noindex route is served the indexable shell')
+} else {
+  failures.push('dist/app-private.html exists (run npm run build first)')
+}
+
 for (const label of passes) console.log(`PASS  ${label}`)
 for (const label of failures) console.log(`FAIL  ${label}`)
 console.log(`\n${passes.length} passed, ${failures.length} failed`)

@@ -132,6 +132,7 @@ function staticSite(mode: string): Plugin {
       }
       const bare = appShellHtml(shell)
       writeFileSync(path.join(outDir, "app.html"), bare)
+      writeFileSync(path.join(outDir, "app-private.html"), bare.replace(/<meta name="robots" content="[^"]*" \/>/, '<meta name="robots" content="noindex, nofollow" />'))
       writeFileSync(path.join(outDir, "404.html"), pageHtml(bare, { ...NOT_FOUND_PAGE, fonts, body: entry.render("/page-not-found") }))
 
       const entries = sitemapEntries(pages)

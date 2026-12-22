@@ -22,19 +22,20 @@
     { "source": "/pwa-icon.png", "destination": "/pwa-icon.png" },
     { "source": "/forbidden", "destination": "/api/status?code=403" },
     { "source": "/server-error", "destination": "/api/status?code=500" },
-    { "source": "/(login|forgot-password|reset-password|verify-email|dashboard|messages|notifications|bookmarks|activity|analytics|settings)", "destination": "/app.html" },
-    { "source": "/auth/callback", "destination": "/app.html" },
-    { "source": "/(job-seekers|professionals|company|jobs)/([^/]+)", "destination": "/app.html" },
-    { "source": "/job-seeker", "destination": "/app.html" },
-    { "source": "/job-seeker/(dashboard|profile|applications|professionals|companies|browse-jobs|request-referral|job-alerts|referrals|bookmarks|activity|analytics|help|messages|notifications|settings)", "destination": "/app.html" },
-    { "source": "/job-seeker/(request-referral|screening|screening-results)/([^/]+)", "destination": "/app.html" },
-    { "source": "/professional", "destination": "/app.html" },
-    { "source": "/professional/(dashboard|profile|referrals|talent|professionals|companies|browse-jobs|activity|analytics|help|messages|notifications|settings)", "destination": "/app.html" },
-    { "source": "/recruiter", "destination": "/app.html" },
-    { "source": "/recruiter/(dashboard|profile|jobs|talent|screening|activity|analytics|help|messages|notifications|settings)", "destination": "/app.html" },
-    { "source": "/recruiter/screening/([^/]+)", "destination": "/app.html" },
-    { "source": "/admin", "destination": "/app.html" },
-    { "source": "/admin/(overview|users|approvals|moderation|acquisition|audit-log|referrals|incentives|screening|scoring|profile|activity|analytics|help|messages|notifications|settings|visitors|growth|time-spent|outreach)", "destination": "/app.html" },
+    { "source": "/(login|forgot-password|reset-password|verify-email|dashboard|messages|notifications|bookmarks|activity|analytics|settings)", "destination": "/app-private.html" },
+    { "source": "/auth/callback", "destination": "/app-private.html" },
+    { "source": "/(job-seekers|professionals)/([^/]+)", "destination": "/app-private.html" },
+    { "source": "/(company|jobs)/([^/]+)", "destination": "/app.html" },
+    { "source": "/job-seeker", "destination": "/app-private.html" },
+    { "source": "/job-seeker/(dashboard|profile|applications|professionals|companies|browse-jobs|request-referral|job-alerts|referrals|bookmarks|activity|analytics|help|messages|notifications|settings)", "destination": "/app-private.html" },
+    { "source": "/job-seeker/(request-referral|screening|screening-results)/([^/]+)", "destination": "/app-private.html" },
+    { "source": "/professional", "destination": "/app-private.html" },
+    { "source": "/professional/(dashboard|profile|referrals|talent|professionals|companies|browse-jobs|activity|analytics|help|messages|notifications|settings)", "destination": "/app-private.html" },
+    { "source": "/recruiter", "destination": "/app-private.html" },
+    { "source": "/recruiter/(dashboard|profile|jobs|talent|screening|activity|analytics|help|messages|notifications|settings)", "destination": "/app-private.html" },
+    { "source": "/recruiter/screening/([^/]+)", "destination": "/app-private.html" },
+    { "source": "/admin", "destination": "/app-private.html" },
+    { "source": "/admin/(overview|users|approvals|moderation|acquisition|audit-log|referrals|incentives|screening|scoring|profile|activity|analytics|help|messages|notifications|settings|visitors|growth|time-spent|outreach)", "destination": "/app-private.html" },
     { "source": "/referral/(google-india|microsoft-india|amazon-india|flipkart|infosys|tcs|wipro|hcltech|tech-mahindra|reliance-jio|zomato|swiggy|razorpay|phonepe|paytm|freshworks|zoho|mindtree|persistent-systems|cognizant-india|accenture-india|goldman-sachs-india|jp-morgan-india|morgan-stanley-india|uber-india|walmart-india|atlassian-india|salesforce-india|adobe-india|nvidia-india|cisco-india|ibm-india|oracle-india|sap-india|vmware-india|databricks-india|snowflake-india|palantir-india|crowdstrike-india|mongodb-india|hashicorp-india|elastic-india|servicenow-india|workday-india|linkedin-india|bytedance-india|snap-india|spotify-india)/(software-engineer|frontend-engineer|backend-engineer|full-stack-engineer|data-engineer|data-scientist|machine-learning-engineer|devops-engineer|product-manager|product-designer|ux-designer|qa-engineer|security-engineer|cloud-engineer|solutions-architect|engineering-manager|site-reliability-engineer|mobile-engineer)", "destination": "/app.html" },
     { "source": "/referral/(google-india|microsoft-india|amazon-india|flipkart|infosys|tcs|wipro|hcltech|tech-mahindra|reliance-jio|zomato|swiggy|razorpay|phonepe|paytm|freshworks|zoho|mindtree|persistent-systems|cognizant-india|accenture-india|goldman-sachs-india|jp-morgan-india|morgan-stanley-india|uber-india|walmart-india|atlassian-india|salesforce-india|adobe-india|nvidia-india|cisco-india|ibm-india|oracle-india|sap-india|vmware-india|databricks-india|snowflake-india|palantir-india|crowdstrike-india|mongodb-india|hashicorp-india|elastic-india|servicenow-india|workday-india|linkedin-india|bytedance-india|snap-india|spotify-india)/(software-engineer|frontend-engineer|backend-engineer|full-stack-engineer|data-engineer|data-scientist|machine-learning-engineer|devops-engineer|product-manager|product-designer|ux-designer|qa-engineer|security-engineer|cloud-engineer|solutions-architect|engineering-manager|site-reliability-engineer|mobile-engineer)/(bangalore|hyderabad|pune|chennai|mumbai|delhi-ncr|gurgaon|noida|kolkata|ahmedabad|jaipur|kochi|thiruvananthapuram|mysore|coimbatore|chandigarh|indore|nagpur|vadodara|lucknow)", "destination": "/app.html" }
   ],
@@ -49,7 +50,7 @@
       ]
     },
     {
-      "source": "/app.html",
+      "source": "/(app|app-private).html",
       "headers": [
         {
           "key": "Cache-Control",
@@ -85,7 +86,7 @@
       ]
     },
     {
-      "source": "/(login|forgot-password|reset-password|verify-email|dashboard|messages|notifications|bookmarks|activity|analytics|settings|forbidden|server-error|auth|job-seeker|professional|recruiter|admin)(/.*)?",
+      "source": "/(login|forgot-password|reset-password|verify-email|dashboard|messages|notifications|bookmarks|activity|analytics|settings|forbidden|server-error|auth|job-seeker|job-seekers|professional|professionals|recruiter|admin)(/.*)?",
       "headers": [
         {
           "key": "X-Robots-Tag",
