@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { signupMeta, userRowPayloads } from '@/lib/userRow'
+import { afterAuthLock } from '@/lib/authListener'
 import { supabase } from '@/lib/supabase'
 import { isPwnedPassword } from '@/lib/hibp'
 import { checkSessionInvalidation } from '@/lib/sessionInvalidation'
@@ -152,7 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       initializedRef.current = true
     })
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, s) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
       // Skip INITIAL_SESSION — already handled by getSession() above
       if (!initializedRef.current && event === 'INITIAL_SESSION') return
 
@@ -163,40 +164,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(s?.user ?? null)
       }
 
-      // Only run full auth state sync on sign-in/sign-out events, not on token refresh
-      if (s?.user && event !== 'TOKEN_REFRESHED') {
-        await syncAuthState(s.user)
-      } else if (!s?.user) {
-        setEmailVerified(true)
-        setProfessionalVerified(false)
-        setRecruiterVerified(false)
-        setActiveWorkspace('job_seeker')
-      }
-
-      // Only transition loading→false on state-changing events.
-      // TOKEN_REFRESHED must NOT call setLoading(false) because it can fire
-      // before getSession() resolves, causing user=null + loading=false → redirect to /login.
-      if (event !== 'TOKEN_REFRESHED' && event !== 'INITIAL_SESSION') {
-        setLoading(false)
-      }
-
-      if (event === 'SIGNED_IN') {
-        const h = window.location.hash
-        const hasOAuthTokens = h.includes('access_token') || h.includes('code=')
-        const hasCodeInSearch = window.location.search.includes('code=')
-        if (hasOAuthTokens || hasCodeInSearch) {
-          window.history.replaceState({}, '', window.location.pathname + window.location.hash.split('?')[0])
+      afterAuthLock(async () => {
+        // Only run full auth state sync on sign-in/sign-out events, not on token refresh
+        if (s?.user && event !== 'TOKEN_REFRESHED') {
+          await syncAuthState(s.user)
+        } else if (!s?.user) {
+          setEmailVerified(true)
+          setProfessionalVerified(false)
+          setRecruiterVerified(false)
+          setActiveWorkspace('job_seeker')
         }
-        // Refresh last_login_at on every real sign-in (password signIn already
-        // does this; OAuth did not). Without it, an OAuth user re-logging in
-        // after an admin kick would stay "invalidated" on every app load until
-        // the invalidation expires.
-        if (s?.user) ensureUserRow(s.user).catch(() => {})
-        void logAndCheckActivity('bulk_login', { event: 'SIGNED_IN' })
-          .then(({ blocked }) => {
-            if (blocked) toast.warning('Unusual sign-in volume detected. Please wait a few minutes before trying again.')
-          })
-      }
+
+        // Only transition loading→false on state-changing events.
+        // TOKEN_REFRESHED must NOT call setLoading(false) because it can fire
+        // before getSession() resolves, causing user=null + loading=false → redirect to /login.
+        if (event !== 'TOKEN_REFRESHED' && event !== 'INITIAL_SESSION') {
+          setLoading(false)
+        }
+
+        if (event === 'SIGNED_IN') {
+          const h = window.location.hash
+          const hasOAuthTokens = h.includes('access_token') || h.includes('code=')
+          const hasCodeInSearch = window.location.search.includes('code=')
+          if (hasOAuthTokens || hasCodeInSearch) {
+            window.history.replaceState({}, '', window.location.pathname + window.location.hash.split('?')[0])
+          }
+          // Refresh last_login_at on every real sign-in (password signIn already
+          // does this; OAuth did not). Without it, an OAuth user re-logging in
+          // after an admin kick would stay "invalidated" on every app load until
+          // the invalidation expires.
+          if (s?.user) ensureUserRow(s.user).catch(() => {})
+          void logAndCheckActivity('bulk_login', { event: 'SIGNED_IN' })
+            .then(({ blocked }) => {
+              if (blocked) toast.warning('Unusual sign-in volume detected. Please wait a few minutes before trying again.')
+            })
+        }
+      })
     })
 
     return () => subscription.unsubscribe()

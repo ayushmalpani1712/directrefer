@@ -4,6 +4,14 @@ const ASSET_CACHE = `dr-assets-${BUILD}`
 const MEDIA_CACHE = 'dr-media-v5'
 const OFFLINE_URL = '/offline.html'
 const SHELL = [OFFLINE_URL, '/pwa-icon-192.png']
+const PAGE_TIMEOUT_MS = 12000
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms)
+    promise.then((value) => { clearTimeout(timer); resolve(value) }, (error) => { clearTimeout(timer); reject(error) })
+  })
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL)))
@@ -65,9 +73,11 @@ async function staleWhileRevalidate(event, request, cacheName) {
 
 async function networkFirstPage(event) {
   try {
-    const preloaded = await event.preloadResponse
-    if (preloaded) return preloaded
-    return await fetch(event.request)
+    return await withTimeout((async () => {
+      const preloaded = await event.preloadResponse
+      if (preloaded) return preloaded
+      return fetch(event.request)
+    })(), PAGE_TIMEOUT_MS)
   } catch {
     const offline = await caches.match(OFFLINE_URL)
     return offline || new Response('You’re offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })

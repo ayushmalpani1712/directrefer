@@ -2,6 +2,7 @@ import { lazy } from 'react'
 
 export const CHUNK_RELOAD_KEY = 'dr_chunk_reload'
 export const CHUNK_RELOAD_GAP_MS = 60_000
+export const CHUNK_LOAD_TIMEOUT_MS = 20_000
 
 type LazyModule = { default: React.ComponentType<any> }
 type LazyComponent = React.LazyExoticComponent<React.ComponentType<any>>
@@ -28,13 +29,24 @@ function reloadedRecently(now: number): boolean {
   }
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Loading chunk timed out')), ms)
+    promise.then(
+      (value) => { clearTimeout(timer); resolve(value) },
+      (error) => { clearTimeout(timer); reject(error) },
+    )
+  })
+}
+
 export async function loadWithRetry(
   factory: () => Promise<LazyModule>,
   reload: () => void = () => window.location.reload(),
   now: () => number = Date.now,
+  timeoutMs: number = CHUNK_LOAD_TIMEOUT_MS,
 ): Promise<LazyModule> {
   try {
-    return await factory()
+    return await withTimeout(factory(), timeoutMs)
   } catch (error) {
     if (isChunkLoadError(error) && !reloadedRecently(now())) {
       try {

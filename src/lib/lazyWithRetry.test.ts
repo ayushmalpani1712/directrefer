@@ -36,6 +36,19 @@ describe('loadWithRetry', () => {
     expect(reload).toHaveBeenCalledTimes(2)
   })
 
+  it('reloads once when a file never finishes loading, instead of waiting forever', async () => {
+    const reload = vi.fn()
+    await loadWithRetry(() => new Promise(() => {}), reload, () => NOW, 20)
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('gives up with an error when a file hangs again right after a reload', async () => {
+    const reload = vi.fn()
+    await loadWithRetry(() => new Promise(() => {}), reload, () => NOW, 20)
+    await expect(loadWithRetry(() => new Promise(() => {}), reload, () => NOW + 1000, 20)).rejects.toThrow('Loading chunk timed out')
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
   it('passes other errors through without reloading', async () => {
     const reload = vi.fn()
     await expect(loadWithRetry(() => Promise.reject(new Error('boom')), reload, () => NOW)).rejects.toThrow('boom')
