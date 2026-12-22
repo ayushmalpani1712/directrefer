@@ -234,8 +234,8 @@ export default function Messages() {
   const urlRole: Role = getRoleFromPath(pathname) ?? role
   const isMobile = useIsMobile()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [activeId, setActiveId] = useState('')
-  const [draft, setDraft] = useState('')
+  const [activeId, setActiveId] = useState(() => searchParams.get('conversation') ?? '')
+  const [draft, setDraft] = useState(() => (searchParams.get('conversation') ? (searchParams.get('draft') ?? '').slice(0, 2000) : ''))
   const [q, setQ] = useState('')
   const bottomRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -272,9 +272,9 @@ export default function Messages() {
   }, [searchParams, setSearchParams])
 
   useEffect(() => {
-    const next = conversationToAutoOpen(activeId, conversations, window.matchMedia(TWO_PANE_QUERY).matches)
+    const next = conversationToAutoOpen(activeId, conversations, window.matchMedia(TWO_PANE_QUERY).matches, searchParams.get('conversation'))
     if (next) setActiveId(next)
-  }, [conversations, activeId])
+  }, [conversations, activeId, searchParams])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })

@@ -16,4 +16,9 @@ describe('conversationToAutoOpen', () => {
   it('does nothing when there are no conversations', () => {
     expect(conversationToAutoOpen('', [], true)).toBeNull()
   })
+
+  it('never picks the first chat while the link asks for a specific chat', () => {
+    expect(conversationToAutoOpen('', convs, true, 'b')).toBeNull()
+    expect(conversationToAutoOpen('', convs, true, null)).toBe('a')
+  })
 })
