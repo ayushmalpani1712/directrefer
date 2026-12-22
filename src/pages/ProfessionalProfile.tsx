@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
-import { Button, ExpandableText, IconButton } from '@/components/ds'
+import { Button, ChipCapToggle, ExpandableText, IconButton, useChipCap } from '@/components/ds'
 import { EditField, MetaItem, OwnerColumns, ProfileBadge, ProfileEditor, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileStats, SettingRow, editInputClass, yearsLabel } from '@/components/profile/ProfileShell'
 
 import { Slider } from '@/components/ui/slider'
@@ -90,6 +90,7 @@ export default function ProfessionalProfile() {
   const [editingHeader, setEditingHeader] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [profileTab, setProfileTab] = useState('about')
+  const skillCap = useChipCap(ME.skills)
   const [editingAbout, setEditingAbout] = useState(false)
   const [bio, setBio] = useState(ME.bio)
   const [referralPolicy, setReferralPolicy] = useState(ME.referralPolicy)
@@ -364,7 +365,7 @@ export default function ProfessionalProfile() {
           <ProfileSection title="Skills" icon={<Wrench className="h-4 w-4 text-primary" />}>
             {p.skills.length > 0 ? (
               <ul className="flex flex-wrap gap-2">
-                {p.skills.map((s) => (
+                {skillCap.shown.map((s) => (
                   <li key={s} className="inline-flex max-w-full items-center gap-1 rounded-full border border-border bg-muted py-1 pl-3 pr-1.5 text-xs font-medium text-muted-foreground">
                     <span className="break-words">{s}</span>
                     <button type="button" aria-label={`Remove ${s}`} className="tap-target relative inline-flex h-5 w-5 items-center justify-center rounded-full hover:bg-foreground/10 hover:text-foreground" onClick={() => setDeleteConfirm({ open: true, type: 'skill', value: s })}>
@@ -372,6 +373,7 @@ export default function ProfessionalProfile() {
                     </button>
                   </li>
                 ))}
+              <li className="inline-flex items-center"><ChipCapToggle hidden={skillCap.hidden} open={skillCap.open} onToggle={skillCap.toggle} /></li>
               </ul>
             ) : (
               <p className="text-sm text-muted-foreground">No skills yet. Job seekers are matched to you by skills.</p>

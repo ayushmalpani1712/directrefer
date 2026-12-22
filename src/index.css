@@ -855,6 +855,11 @@ img[loading="lazy"]:not([data-src]) {
 .next-panel-btn:active { transform: scale(0.98); }
 .next-panel h2, .next-panel p { color: inherit; }
 
+.pb-nav-safe { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 768px) {
+  .pb-nav-safe { padding-bottom: 4rem; }
+}
+
 @keyframes brand-loader-pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.45; transform: scale(0.96); }

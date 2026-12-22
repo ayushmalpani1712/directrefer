@@ -10,9 +10,9 @@ import {
   Globe, Linkedin, Lock, Mail, MapPin, MessageSquare, Phone, Send, TrendingUp,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button, ExpandableText, SkillChips, BackButton, IconButton } from '@/components/ds'
+import { Button, ExpandableText, BackButton, IconButton } from '@/components/ds'
 import { normalizeExperience, type ExperienceEntry } from '@/lib/proExperience'
-import { MetaItem, ProfileColumns, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileSheet, ProfileSkeleton, ProfileStats, ProfileTimeline, yearsLabel } from '@/components/profile/ProfileShell'
+import { ProfileSkills, MetaItem, ProfileColumns, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileSheet, ProfileSkeleton, ProfileStats, ProfileTimeline, yearsLabel } from '@/components/profile/ProfileShell'
 import { Progress } from '@/components/ui/progress'
 
 import { CompanyChip, GAvatar, ReportDialog } from '@/components/ui-kit'
@@ -293,7 +293,7 @@ export default function ProfessionalPublic() {
             </ProfileSection>
 
             <ProfileSection title="Skills and technologies" empty={pro.skills.length === 0}>
-              <SkillChips skills={pro.skills} max={12} expandable wrap />
+              <ProfileSkills skills={pro.skills} />
             </ProfileSection>
 
             <ProfileSection title="Current openings" empty={pro.openPositions.length === 0}>

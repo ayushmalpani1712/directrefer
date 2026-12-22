@@ -1,5 +1,19 @@
 import { createContext, useContext, type ReactNode } from 'react'
+import { SkillChips, PROFILE_SKILL_CAP } from '@/components/ds/SkillChips'
+import { displayCase } from '@/lib/displayCase'
 import { cn } from '@/lib/utils'
+
+export { PROFILE_SKILL_CAP }
+export const PROFILE_GAP = 'gap-3'
+export const PROFILE_LIST = 'space-y-3'
+
+function shown(value: ReactNode): ReactNode {
+  return typeof value === 'string' ? displayCase(value) : value
+}
+
+export function ProfileSkills({ skills, highlight, className }: { skills: string[]; highlight?: Set<string>; className?: string }) {
+  return <SkillChips skills={skills} max={PROFILE_SKILL_CAP} expandable wrap highlight={highlight} className={className} />
+}
 
 export function tidyDescription(text: string): string {
   return text.replace(/\s+•\s+/g, '\n• ').trim()
@@ -66,9 +80,9 @@ export function ProfileStats({ items }: { items: { label: string; value: ReactNo
 
 export function ProfileColumns({ main, aside }: { main: ReactNode; aside?: ReactNode }) {
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="flex min-w-0 flex-col gap-6">{main}</div>
-      {aside && <aside className="flex min-w-0 flex-col gap-6">{aside}</aside>}
+    <div className={cn('grid items-start lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-5', PROFILE_GAP)}>
+      <div className={cn('flex min-w-0 flex-col', PROFILE_GAP)}>{main}</div>
+      {aside && <aside className={cn('flex min-w-0 flex-col', PROFILE_GAP)}>{aside}</aside>}
     </div>
   )
 }
@@ -132,7 +146,7 @@ export function ProfileFacts({ items }: { items: { label: string; value: ReactNo
       {items.map((item) => (
         <div key={item.label} className={cn(typeof item.value === 'string' && item.value.length > 32 ? 'space-y-0.5' : 'flex items-baseline justify-between gap-4')}>
           <dt className="shrink-0 text-muted-foreground">{item.label}</dt>
-          <dd className={cn('min-w-0 break-words font-medium leading-relaxed text-foreground', !(typeof item.value === 'string' && item.value.length > 32) && 'text-right')}>{item.value}</dd>
+          <dd className={cn('min-w-0 break-words font-medium leading-relaxed text-foreground', !(typeof item.value === 'string' && item.value.length > 32) && 'text-right')}>{shown(item.value)}</dd>
         </div>
       ))}
     </dl>
@@ -149,7 +163,7 @@ export function ProfileSkeleton() {
           <div className="h-4 w-72 max-w-full animate-pulse rounded-full bg-muted" />
         </div>
       </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]" aria-hidden>
+      <div className={cn('grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-5', PROFILE_GAP)} aria-hidden>
         <div className="h-72 animate-pulse rounded-[24px] bg-muted" />
         <div className="h-48 animate-pulse rounded-[24px] bg-muted" />
       </div>
@@ -159,7 +173,7 @@ export function ProfileSkeleton() {
 }
 
 export function MetaItem({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
-  return <span className="inline-flex min-w-0 items-center gap-1.5 [&>svg]:size-3.5 [&>svg]:shrink-0">{icon}<span className="truncate">{children}</span></span>
+  return <span className="inline-flex min-w-0 items-center gap-1.5 [&>svg]:size-3.5 [&>svg]:shrink-0">{icon}<span className="truncate">{shown(children)}</span></span>
 }
 
 export function ProfileBadge({ tone = 'muted', children }: { tone?: 'muted' | 'success'; children: ReactNode }) {
@@ -182,12 +196,13 @@ export function ProfileEditor({ children }: { children: ReactNode }) {
 
 export function OwnerColumns({ main, rail, railAfter, railLabel, stickyRail = true }: { main: ReactNode; rail: ReactNode; railAfter?: ReactNode; railLabel: string; stickyRail?: boolean }) {
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className={cn('grid items-start lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-x-5', PROFILE_GAP)}>
       <div className="min-w-0"><ProfileSheet>{main}</ProfileSheet></div>
       <aside
         aria-label={railLabel}
         className={cn(
-          'flex min-w-0 flex-col gap-6',
+          'flex min-w-0 flex-col',
+          PROFILE_GAP,
           stickyRail && 'lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:max-h-[calc(100dvh-var(--header-height)-3rem)] lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]',
         )}
       >

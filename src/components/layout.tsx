@@ -236,7 +236,7 @@ function AppShellInner() {
       <div className="flex flex-col min-h-dvh bg-background">
         <SkipToContent />
         <MobileHeader />
-        <main id="main-content" className={cn('mx-auto w-full min-w-0 flex-1 overflow-x-clip pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-4', keyboard.open ? 'pb-[calc(var(--keyboard-inset,0px)+1rem)]' : 'pb-[calc(104px+env(safe-area-inset-bottom,0px))]')}>
+        <main id="main-content" className={cn('mx-auto w-full min-w-0 flex-1 overflow-x-clip pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-4', keyboard.open ? 'pb-[calc(var(--keyboard-inset,0px)+1rem)]' : 'pb-nav-safe')}>
           <IsThisYouCard />
           <WelcomePanel />
           <AnimatedOutlet />
@@ -252,7 +252,7 @@ function AppShellInner() {
       <div className="flex min-h-dvh w-full min-w-0 flex-col bg-background">
         <AnnouncementBanner />
         <Topbar />
-        <main id="main-content" className="mx-auto w-full min-w-0 max-w-[1320px] overflow-x-clip px-5 pb-28 pt-6 md:pb-16 lg:px-7 lg:pt-7">
+        <main id="main-content" className="mx-auto w-full min-w-0 max-w-[1320px] overflow-x-clip px-5 pb-nav-safe pt-6 lg:px-7 lg:pt-7">
           <IsThisYouCard />
           <WelcomePanel />
           <AnimatedOutlet />
