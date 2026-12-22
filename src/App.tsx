@@ -1,4 +1,4 @@
-import { BrandLoader } from '@/components/ds/BrandLoader'
+import { BrandLoader, BootScreen } from '@/components/ds/BrandLoader'
 import { Suspense, useEffect, useState } from 'react'
 import { Link, Outlet, Route, Routes, Navigate, useNavigate, useLocation } from 'react-router'
 import { Logo } from '@/components/Logo'
@@ -180,18 +180,14 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <BrandLoader />
-      </div>
+      <BootScreen />
     )
   }
 
   if (user && authed) {
     if (!roleLoaded) {
       return (
-        <div className="flex h-screen items-center justify-center">
-          <BrandLoader />
-        </div>
+        <BootScreen />
       )
     }
     if (roleUnknown) return <RoleUnavailable />
@@ -213,9 +209,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <BrandLoader />
-      </div>
+      <BootScreen />
     )
   }
 
@@ -233,9 +227,7 @@ function JobRoute() {
   const { user, loading } = useAuth()
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <BrandLoader />
-      </div>
+      <BootScreen />
     )
   }
   return user ? <RequireAuth><JobDetailPage /></RequireAuth> : <PublicJob />
@@ -246,9 +238,7 @@ function ProfileFrame() {
   const { authed, roleLoaded, roleUnknown } = useApp()
   const flags = usePlatformFlags()
   const spinner = (
-    <div className="flex min-h-screen items-center justify-center">
-      <BrandLoader />
-    </div>
+    <BootScreen />
   )
 
   if (loading || (user && authed && !roleLoaded)) return spinner
@@ -409,7 +399,7 @@ export default function App() {
                 <Route path="*" element={<NotFound standalone />} />
 
                 {/* ── Protected routes (auth + layout) ── */}
-                <Route element={<RequireAuth><Suspense fallback={<div className="flex min-h-screen items-center justify-center"><BrandLoader /></div>}><AppShell /></Suspense></RequireAuth>}>
+                <Route element={<RequireAuth><Suspense fallback={<BootScreen />}><AppShell /></Suspense></RequireAuth>}>
                   <Route path="/dashboard" element={<DashboardRedirect />} />
 
                   {/* ── Job Seeker routes ── */}
