@@ -44,7 +44,7 @@ export const PUBLIC_ROUTES = [
 ]
 
 const NOINDEX = [
-  /^\/(dashboard|admin|settings|job-seeker|professional|recruiter|auth|messages|notifications|analytics|jobs)(\/|$)/,
+  /^\/(login|dashboard|admin|settings|job-seeker|professional|recruiter|auth|messages|notifications|bookmarks|activity|analytics|jobs)(\/|$)/,
   /^\/(forgot-password|reset-password|verify-email|forbidden|server-error)(\/|$)/,
 ]
 
@@ -73,7 +73,7 @@ export function routeMeta(pathname: string): RouteMeta {
     return { title, description: `Looking for a referral at ${company}${role ? ` as ${role}` : ''}? Find professionals there on DirectRefer and send a short request.`.slice(0, 160), noindex: true }
   }
 
-  if (/^\/professionals\/[^/]+$/.test(path)) return { title: 'Professional Profile', description: 'A professional on DirectRefer. See their role, skills and whether they are open to referral requests.', noindex: false }
+  if (/^\/professionals\/[^/]+$/.test(path)) return { title: 'Professional Profile', description: 'A professional on DirectRefer. See their role, skills and whether they are open to referral requests.', noindex: true }
   if (/^\/job-seekers\/[^/]+$/.test(path)) return { title: 'Job Seeker Profile', description: 'A job seeker on DirectRefer. See their headline, skills and experience.', noindex: true }
   if (/^\/company\/[^/]+$/.test(path)) return { title: 'Company Profile', description: 'A hiring team on DirectRefer. See their open roles and how to ask for a referral.', noindex: false }
 

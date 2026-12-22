@@ -22,8 +22,8 @@ describe('routeMeta', () => {
     expect(routeMeta('/referral/google/software-engineer').title).toMatch(/software engineer/i)
   })
 
-  it('keeps professional and company profiles indexable', () => {
-    expect(routeMeta('/professionals/asha-k').noindex).toBe(false)
+  it('keeps company profiles indexable and people profiles out of search', () => {
+    expect(routeMeta('/professionals/asha-k').noindex).toBe(true)
     expect(routeMeta('/company/acme').noindex).toBe(false)
   })
 
@@ -32,12 +32,12 @@ describe('routeMeta', () => {
   })
 
   it('keeps app, auth and admin pages out of search', () => {
-    for (const p of ['/dashboard', '/job-seeker/referrals', '/professional/referrals', '/recruiter/jobs', '/admin/users', '/settings', '/messages', '/notifications', '/forgot-password', '/reset-password', '/verify-email', '/auth/callback', '/jobs/123', '/forbidden', '/server-error']) {
+    for (const p of ['/dashboard', '/job-seeker/referrals', '/professional/referrals', '/recruiter/jobs', '/admin/users', '/settings', '/messages', '/notifications', '/login', '/bookmarks', '/activity', '/forgot-password', '/reset-password', '/verify-email', '/auth/callback', '/jobs/123', '/forbidden', '/server-error']) {
       expect(routeMeta(p).noindex, p).toBe(true)
     }
   })
 
   it('leaves the sign-in page text as it is', () => {
-    expect(routeMeta('/login')).toEqual({ title: 'Sign In', description: 'Sign in to your DirectRefer account. Access referrals, messaging, and analytics.', noindex: false })
+    expect(routeMeta('/login')).toEqual({ title: 'Sign In', description: 'Sign in to your DirectRefer account. Access referrals, messaging, and analytics.', noindex: true })
   })
 })

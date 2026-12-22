@@ -112,7 +112,7 @@ export function HeadManager() {
   const fullTitle = pathname === '/' ? meta.title : `${meta.title} | ${SITE_NAME}`
   const robotsValue = !base.noindex ? 'index, follow' : /^\/referral\//.test(pathname) ? 'noindex, follow' : 'noindex, nofollow'
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     applyHead({ title: fullTitle, description: meta.description, robots: robotsValue, pathname })
   }, [pathname, fullTitle, meta.description, robotsValue])
 

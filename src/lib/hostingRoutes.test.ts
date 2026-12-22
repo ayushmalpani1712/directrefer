@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { staticPages } from './staticMeta'
+import { routeMeta } from './seo'
 import { COMPANIES, LOCATIONS, ROLES } from '../data/referral-seo'
 import rawConfig from '../../vercel.json?raw'
 import app from '../App.tsx?raw'
@@ -107,6 +108,13 @@ describe('hosting routes', () => {
       const first = sample(r.source.replace(/\((?:\[\^\/\]\+|[^)]*)\)/g, (m) => (m.startsWith('([^') ? 'abc-123' : m.slice(1, -1).split('|')[0])))
       expect(re.test(first) ? '/app-private.html' : '/app.html', r.source.slice(0, 60)).toBe(r.destination)
     }
+  })
+
+  it('gives every app route the same answer in the noindex header and in the tag the app sets after load', () => {
+    const rule = config.headers.find((h) => h.headers.some((x) => x.key === 'X-Robots-Tag'))
+    const re = new RegExp(`^${rule?.source}$`)
+    const disagree = routes.map(sample).filter((p) => re.test(p) && !routeMeta(p).noindex)
+    expect(disagree).toEqual([])
   })
 
   it('marks private and sign-in pages noindex in a header that crawlers can read', () => {
