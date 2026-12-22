@@ -1,4 +1,4 @@
-import { Button, ChipCapToggle, useChipCap } from '@/components/ds'
+import { Button } from '@/components/ds'
 import { useState } from 'react'
 import { ProfilePanel } from '@/components/profile/ProfileShell'
 import { cn } from '@/lib/utils'
@@ -12,7 +12,6 @@ interface SkillsTabProps {
 
 export function SkillsTab({ skills, onAdd, onRemove }: SkillsTabProps) {
   const [showInput, setShowInput] = useState(false)
-  const skillCap = useChipCap(skills)
   const [skillName, setSkillName] = useState('')
 
   function handleAdd() {
@@ -66,7 +65,7 @@ export function SkillsTab({ skills, onAdd, onRemove }: SkillsTabProps) {
         )}
 
         <div className="flex flex-wrap gap-2">
-          {skillCap.shown.map((sk) => (
+          {skills.map((sk) => (
             <div key={sk} className="group relative inline-flex">
               <span className={cn(
                 'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border transition-colors',
@@ -89,7 +88,6 @@ export function SkillsTab({ skills, onAdd, onRemove }: SkillsTabProps) {
               </span>
             </div>
           ))}
-          <ChipCapToggle hidden={skillCap.hidden} open={skillCap.open} onToggle={skillCap.toggle} />
         </div>
       </ProfilePanel>
   )

@@ -1,4 +1,3 @@
-import { displayCase } from '@/lib/displayCase'
 import { Button, IconButton } from '@/components/ds'
 import { useState, type ReactNode } from 'react'
 import { Pencil, Plus, X } from 'lucide-react'
@@ -96,9 +95,9 @@ export function TextListCard({
       ) : renderItems ? (
         renderItems(items)
       ) : (
-        <ul className="space-y-3 text-sm">
+        <ul className="space-y-2 text-sm">
           {items.map((a, i) => (
-            <li key={`${a}-${i}`} className="break-words">{displayCase(a)}</li>
+            <li key={`${a}-${i}`} className="break-words">{a}</li>
           ))}
         </ul>
       )}

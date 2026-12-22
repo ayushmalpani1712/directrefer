@@ -1,4 +1,3 @@
-import { cn } from '@/lib/utils'
 import { profileIntro } from '@/lib/profileIntro'
 import { applyHead } from '@/lib/applyHead'
 import { fetchSharedJobSeeker, landedShareCode, type SharedJobSeeker } from '@/lib/shareLinks'
@@ -15,7 +14,7 @@ import {
 
 import { GAvatar } from '@/components/ui-kit'
 import { Button, ExpandableText, SkillChips, BackButton } from '@/components/ds'
-import { PROFILE_LIST, ProfileSkills, MetaItem, ProfileBadge, ProfileColumns, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileSheet, ProfileSkeleton, ProfileTimeline, tidyDescription, yearsLabel } from '@/components/profile/ProfileShell'
+import { MetaItem, ProfileBadge, ProfileColumns, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileSheet, ProfileSkeleton, ProfileTimeline, tidyDescription, yearsLabel } from '@/components/profile/ProfileShell'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
@@ -255,11 +254,11 @@ export default function JobSeekerPublic() {
             </ProfileSection>
 
             <ProfileSection title="Skills" empty={seeker.skills.length === 0}>
-              <ProfileSkills skills={seeker.skills} />
+              <SkillChips skills={seeker.skills} max={12} expandable wrap />
             </ProfileSection>
 
             <ProfileSection title="Projects" empty={seeker.projects.length === 0}>
-              <ul className={PROFILE_LIST}>
+              <ul className="space-y-5">
                 {seeker.projects.map((p, i) => (
                   <li key={i} className="min-w-0">
                     <h3 className="break-words text-sm font-semibold text-foreground">{p.name}</h3>
@@ -271,7 +270,7 @@ export default function JobSeekerPublic() {
             </ProfileSection>
 
             <ProfileSection title="Education" empty={seeker.education.length === 0}>
-              <ul className={PROFILE_LIST}>
+              <ul className="space-y-3.5">
                 {seeker.education.map((e, i) => (
                   <li key={i}>
                     <div className="break-words text-sm font-semibold">{e.school}</div>
@@ -287,7 +286,7 @@ export default function JobSeekerPublic() {
             </ProfileSection>
 
             <ProfileSection title="Achievements" empty={seeker.achievements.length === 0}>
-              <ul className={cn(PROFILE_LIST, 'text-[13px] leading-relaxed text-muted-foreground')}>
+              <ul className="space-y-2 text-[13px] leading-relaxed text-muted-foreground">
                 {seeker.achievements.map((a, i) => <li key={i} className="break-words">{a}</li>)}
               </ul>
             </ProfileSection>

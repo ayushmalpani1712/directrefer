@@ -2,29 +2,6 @@ import { useMemo, useState } from 'react'
 import { normalizeSkills } from '@/lib/skills'
 import { cn } from '@/lib/utils'
 
-export const PROFILE_SKILL_CAP = 12
-
-export function useChipCap<T>(items: T[], cap: number = PROFILE_SKILL_CAP) {
-  const [open, setOpen] = useState(false)
-  const hidden = Math.max(0, items.length - cap)
-  return { shown: open ? items : items.slice(0, cap), hidden, open, toggle: () => setOpen((v) => !v) }
-}
-
-export function ChipCapToggle({ hidden, open, onToggle, noun = 'skills' }: { hidden: number; open: boolean; onToggle: () => void; noun?: string }) {
-  if (hidden <= 0) return null
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-expanded={open}
-      aria-label={open ? `Show fewer ${noun}` : `Show ${hidden} more ${noun}`}
-      className="focus-ring relative z-10 rounded-md px-1.5 py-0.5 text-xs font-medium leading-5 text-primary hover:underline"
-    >
-      {open ? 'Show less' : `+${hidden} more`}
-    </button>
-  )
-}
-
 const CHIP = 'inline-block rounded-full border px-2.5 py-0.5 text-xs leading-5'
 const COMPACT = 'max-w-[11rem] truncate'
 const FULL = 'max-w-full break-words'
