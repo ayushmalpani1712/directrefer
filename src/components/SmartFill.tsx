@@ -601,6 +601,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                     setError(null)
                     setPasteFallback(false)
                     setScannedFile(null)
+                    if (m === 'pdf' && !busy) fileRef.current?.click()
                   }}
                 >
                   <Icon className="mr-1.5 h-4 w-4" /> {label}

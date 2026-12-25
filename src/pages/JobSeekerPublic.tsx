@@ -9,11 +9,11 @@ import { Link, useParams, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import {
   Briefcase, Clock, ExternalLink,
-  Globe, Github, MapPin, MessageSquare, Send,
+  Globe, Github, Lock, MapPin, MessageSquare, Send,
 } from 'lucide-react'
 
 import { GAvatar } from '@/components/ui-kit'
-import { Button, ExpandableText, SkillChips, BackButton } from '@/components/ds'
+import { Button, ExpandableText, SkillChips, BackButton, EmptyState } from '@/components/ds'
 import { MetaItem, ProfileBadge, ProfileColumns, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileSheet, ProfileSkeleton, ProfileTimeline, tidyDescription, yearsLabel } from '@/components/profile/ProfileShell'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -81,6 +81,7 @@ export default function JobSeekerPublic() {
   const [seeker, setSeeker] = useState<PublicJobSeeker | null>(null)
   const [loadingData, setLoadingData] = useState(true)
   const [viaLink, setViaLink] = useState(false)
+  const [limited, setLimited] = useState<{ name: string; location: string } | null>(null)
 
   useEffect(() => {
     if (viaLink && seeker) applyHead({ title: `${seeker.name} | DirectRefer`, description: 'A profile shared from DirectRefer.', robots: 'noindex, nofollow', pathname: window.location.pathname })
@@ -90,6 +91,7 @@ export default function JobSeekerPublic() {
     if (!paramId) return
     const fetchSeeker = async () => {
       setLoadingData(true)
+      setLimited(null)
       try {
         const userId = await resolveUserId(paramId)
         if (!userId) { setLoadingData(false); return }
@@ -104,6 +106,9 @@ export default function JobSeekerPublic() {
           if (shared) {
             setSeeker(fromShared(shared))
             setViaLink(true)
+          } else {
+            const { data: basic } = await supabase.from('public_profiles').select('full_name, city, state').eq('id', userId).maybeSingle()
+            if (basic?.full_name) setLimited({ name: basic.full_name, location: [basic.city, basic.state].filter(Boolean).join(', ') })
           }
           setLoadingData(false)
           return
@@ -160,6 +165,19 @@ export default function JobSeekerPublic() {
   }, [paramId])
 
   if (loading || loadingData) return <ProfileSkeleton />
+
+  if (!seeker && limited && user) {
+    return (
+      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6">
+        <BackButton label="Back" />
+        <EmptyState
+          icon={Lock}
+          title={limited.name}
+          description={`${limited.location ? `${limited.location}. ` : ''}This job seeker's full profile is not open to you yet. You can see it once they turn on Open to work or send you a referral request.`}
+        />
+      </div>
+    )
+  }
 
   if (!seeker) return !user && !authLoading ? <SignInToView /> : <NotFound />
 

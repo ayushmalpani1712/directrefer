@@ -162,9 +162,11 @@ export default function RecruiterPublic() {
                         <div className="break-words text-sm font-semibold">{j.title}</div>
                         <div className="mt-0.5 text-xs text-muted-foreground">{[j.location, j.type, j.salary].filter(Boolean).join(' · ')}</div>
                       </div>
-                      <Button size="sm" variant="secondary" className="shrink-0 self-start sm:self-auto" asChild>
-                        <Link to={`/job-seeker/request-referral/${recruiter?.user.id}`}><Send className="mr-1 h-3 w-3" aria-hidden /> Get referral</Link>
-                      </Button>
+                      {(!user || role === 'student') && (
+                        <Button size="sm" variant="secondary" className="shrink-0 self-start sm:self-auto" asChild>
+                          <Link to={`/job-seeker/request-referral/${recruiter?.user.id}`}><Send className="mr-1 h-3 w-3" aria-hidden /> Get referral</Link>
+                        </Button>
+                      )}
                     </li>
                   ))}
                 </ul>

@@ -81,6 +81,7 @@ export default function ProfessionalPublic() {
   const app = useApp()
   const messaging = useBusy()
   const { user, loading: authLoading } = useAuth()
+  const canRequest = !user || app?.role === 'student'
   const { bookmarks, toggleBookmark, requests } = app ?? {}
   const loading = usePageLoading(400)
   const [pro, setPro] = useState<PublicProfessional | null>(null)
@@ -344,11 +345,15 @@ export default function ProfessionalPublic() {
                   ]}
                 />
                 <div className="space-y-2">
-                  <Button size="lg" block className="h-11" disabled={!open} asChild={open}>
-                    {open
-                      ? <Link to={`/job-seeker/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" aria-hidden /> Request referral</Link>
-                      : <span>At capacity</span>}
-                  </Button>
+                  {canRequest ? (
+                    <Button size="lg" block className="h-11" disabled={!open} asChild={open}>
+                      {open
+                        ? <Link to={`/job-seeker/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" aria-hidden /> Request referral</Link>
+                        : <span>At capacity</span>}
+                    </Button>
+                  ) : (
+                    <p className="text-xs leading-relaxed text-muted-foreground">Only job seekers can send a referral request. You can still send a message.</p>
+                  )}
                   <Button variant="secondary" size="lg" block className="h-11" loading={messaging.busy} onClick={() => messaging.run(async () => {
                     const convId = await app.startConversation(pro.id)
                     if (convId) navigate(`${getMessagesPath(app.role)}?conversation=${convId}`)

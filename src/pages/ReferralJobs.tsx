@@ -146,7 +146,7 @@ function MatchExplanation({ job, skillsList, studentSkills }: {
 }
 
 export default function ReferralJobs() {
-  const { student, requests } = useApp()
+  const { student, requests, role } = useApp()
   const { user } = useAuth()
   const navigate = useNavigate()
 
@@ -410,7 +410,7 @@ export default function ReferralJobs() {
                         <Button size="sm" variant="secondary" asChild>
                           <Link to="/job-seeker/referrals">Track your request <ArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden /></Link>
                         </Button>
-                      ) : requestHref ? (
+                      ) : requestHref && (!user || role === 'student') ? (
                         <Button size="sm" asChild>
                           <Link to={user ? requestHref : "/login"}>
                             <Users className="mr-1.5 h-3.5 w-3.5" aria-hidden /> Request referral
