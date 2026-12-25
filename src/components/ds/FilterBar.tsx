@@ -49,7 +49,7 @@ export function FilterBar({ search, onSearch, placeholder = 'Search', chips = []
       </div>
       {(chips.length > 0 || count !== undefined) && (
         <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 md:flex-nowrap">
-          <div className="-mx-1 flex min-w-0 basis-full gap-2 overflow-x-auto px-1 pb-0.5 scrollbar-none md:basis-auto md:flex-1" role="group" aria-label="Filters">
+          <div className="flex min-w-0 basis-full flex-wrap gap-2 md:basis-auto md:flex-1" role="group" aria-label="Filters">
             {chips.map((chip) => (
               <button
                 key={chip.key}

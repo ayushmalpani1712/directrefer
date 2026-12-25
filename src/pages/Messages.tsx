@@ -28,6 +28,7 @@ import { useViewableFileUrl } from '@/hooks/useViewableFileUrl'
 import { getRoleFromPath, profileUrl, type Role } from '@/data/constants'
 import { HIDDEN } from '@/config/features'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { formatRelativeTime } from '@/lib/relativeTime'
 
 interface FileInfo {
   type: string
@@ -226,6 +227,15 @@ function FileAttachment({ fileInfo, isMe }: { fileInfo: FileInfo; isMe: boolean 
   )
 }
 
+function messageTime(m: { time: string; createdAt?: string }): string {
+  return (m.createdAt && formatRelativeTime(m.createdAt)) || m.time
+}
+
+function conversationTime(c: { time: string; messages: { time: string; createdAt?: string }[] }): string {
+  const last = c.messages[c.messages.length - 1]
+  return last ? messageTime(last) : c.time
+}
+
 export default function Messages() {
   const loading = usePageLoading(400)
   const { sendMessage, markConversationRead, loadThread, student, conversations, role } = useApp()
@@ -402,9 +412,8 @@ export default function Messages() {
         {!active ? (
           /* Mobile conversation list */
           <div className="flex flex-col">
-            <div className="sticky top-0 z-20 -mx-4 border-b border-[hsl(var(--surface-border))] bg-background px-4 pb-3 pt-1">
-              <p className="text-[22px] font-semibold tracking-[-0.01em]" aria-hidden>Messages</p>
-              <div className="relative mt-3">
+            <div className="sticky top-[calc(var(--header-height)+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-[hsl(var(--surface-border))] bg-background px-4 pb-3 pt-1">
+              <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations..." aria-label="Search conversations" className="w-full h-11 rounded-full border border-[hsl(var(--surface-border))] bg-transparent pl-9 pr-4 text-sm outline-none" />
               </div>
@@ -427,7 +436,7 @@ export default function Messages() {
                       <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
                         {c.pinned && <Pin className="h-3 w-3 rotate-45 text-muted-foreground" />}{c.name}
                       </span>
-                      <span className="shrink-0 text-[11px] text-muted-foreground">{c.time}</span>
+                      <span className="shrink-0 text-[11px] text-muted-foreground">{conversationTime(c)}</span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <p className="truncate text-xs text-muted-foreground">{c.lastMessage}</p>
@@ -440,8 +449,8 @@ export default function Messages() {
           </div>
         ) : (
           /* Mobile chat thread */
-          <div className="flex flex-col h-[calc(100dvh-48px-var(--dock-space,calc(64px+env(safe-area-inset-bottom,0px))))]">
-            <div className="sticky top-0 z-20 -mx-4 flex items-center gap-3 bg-background/95 px-4 backdrop-blur border-b border-border py-2">
+          <div className="fixed inset-x-0 top-0 z-[35] flex flex-col bg-background px-4 pt-[env(safe-area-inset-top,0px)] bottom-[var(--dock-space,calc(58px+max(0.625rem,env(safe-area-inset-bottom,0px))+0.625rem))]">
+            <div className="-mx-4 flex shrink-0 items-center gap-3 border-b border-border bg-background px-4 py-2">
               <button type="button" onClick={() => setActiveId('')} className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground active:bg-muted" aria-label="Back">
                 <ArrowLeft className="h-5 w-5" />
               </button>
@@ -464,7 +473,7 @@ export default function Messages() {
               )}
             </div>
 
-            <div className="flex-1 overflow-y-auto py-4">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4">
               <div className="space-y-3">
                 {olderButton}
                 {active!.messages.map((m) => {
@@ -482,7 +491,7 @@ export default function Messages() {
                             </div>
                           )}
                           <div className={cn('mt-0.5 flex items-center gap-1 text-xs text-muted-foreground', m.from === 'me' && 'justify-end')}>
-                            {m.time} {m.from === 'me' && <CheckCheck className={cn('h-2.5 w-2.5', m.is_read ? 'text-primary' : 'text-muted-foreground')} />}
+                            {messageTime(m)} {m.from === 'me' && <CheckCheck className={cn('h-2.5 w-2.5', m.is_read ? 'text-primary' : 'text-muted-foreground')} />}
                           </div>
                         </div>
                       </div>
@@ -493,7 +502,7 @@ export default function Messages() {
               </div>
             </div>
 
-            <div className="border-t border-border bg-background p-3">
+            <div className="-mx-4 shrink-0 border-t border-border bg-background p-3">
               {messagingPaused && <PausedNotice action="messaging" className="mb-2" />}
               <fieldset disabled={messagingPaused} className="m-0 min-w-0 border-0 p-0"><div className="flex items-center gap-2">
                 <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept={CHAT_FILE_ACCEPT} />
@@ -565,7 +574,7 @@ export default function Messages() {
                   <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
                     {c.pinned && <Pin className="h-3 w-3 rotate-45 text-muted-foreground" />}{c.name}
                   </span>
-                  <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{c.time}</span>
+                  <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{conversationTime(c)}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-xs text-muted-foreground">{c.lastMessage}</p>
@@ -642,7 +651,7 @@ export default function Messages() {
                           </div>
                         )}
                         <div className={cn('mt-1 flex items-center gap-1 text-[11px] tabular-nums text-muted-foreground', m.from === 'me' && 'justify-end')}>
-                          {m.time} {m.from === 'me' && (
+                          {messageTime(m)} {m.from === 'me' && (
                             <CheckCheck className={cn('h-3 w-3', m.is_read ? 'text-primary' : 'text-muted-foreground')} />
                           )}
                         </div>

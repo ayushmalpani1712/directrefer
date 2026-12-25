@@ -17,7 +17,7 @@ describe('welcomePanel', () => {
   it('returns after snooze ends', () => expect(shouldShowWelcome({ ...base, now: 1_000 + SNOOZE_MS + 1, data: incomplete, state: { snoozedUntil: 1_000 + SNOOZE_MS, shownCount: 1 } })).toBe(true))
   it('stops after MAX_SHOWS', () => expect(shouldShowWelcome({ ...base, data: incomplete, state: { snoozedUntil: 0, shownCount: 2 } })).toBe(false))
   it('professional with openForReferrals off but essentials done is complete', () =>
-    expect(essentialsMissing('professional', { company: 'X', bio: 'b'.repeat(50), skills: ['a', 'b', 'c'], openPositions: ['SWE'], referralPolicy: 'p', openForReferrals: false })).toEqual([]))
+    expect(essentialsMissing('professional', { company: 'X', jobTitle: 'Engineer', bio: 'b'.repeat(50), skills: ['a', 'b', 'c'], openPositions: ['SWE'], referralPolicy: 'p', openForReferrals: false })).toEqual([]))
   it('storage failures fall back safely', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('denied') })
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('denied') })

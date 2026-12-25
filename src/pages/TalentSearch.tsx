@@ -18,13 +18,14 @@ import { Chip, PeopleSearchBar, RowSkeletons, SkillTags } from '@/pages/peopleSe
 
 const DEFAULTS = { q: '', source: 'all', min: '0', sort: 'match' }
 const MINS = ['0', '20', '40', '60']
+const matchesByViewer = new Map<string, MatchResult[]>()
 
 export default function TalentSearch() {
   const { candidates, savedCandidates, toggleCandidate, startConversation, role, refreshCandidates, student, professionals, loading } = useApp()
   const { user } = useAuth()
   const navigate = useNavigate()
   const { filters: f, setFilters, resetFilters, activeCount } = useUrlFilters(DEFAULTS)
-  const [matches, setMatches] = useState<MatchResult[]>([])
+  const [matches, setMatches] = useState<MatchResult[]>(() => (user?.id ? matchesByViewer.get(user.id) ?? [] : []))
   const [busy, setBusy] = useState<string | null>(null)
   const { pathname } = useLocation()
   const isPro = role === 'professional' || pathname.startsWith('/professional/')
@@ -36,7 +37,7 @@ export default function TalentSearch() {
     if (!isPro || !user?.id) return
     let cancelled = false
     findMatchesForProfessional(user.id, 50)
-      .then((r) => { if (!cancelled) setMatches(r) })
+      .then((r) => { matchesByViewer.set(user.id, r); if (!cancelled) setMatches(r) })
       .catch(() => {})
     return () => { cancelled = true }
   }, [isPro, user?.id])

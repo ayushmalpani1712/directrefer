@@ -609,6 +609,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             from: 'them',
             text: msg.content ?? '',
             time: formatRelativeTime(msg.created_at),
+            createdAt: msg.created_at,
             is_read: false,
             kind: (msg.kind === 'file' ? 'file' : 'text') as 'text' | 'file',
           }
@@ -1438,14 +1439,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     )
     // Persist to DB - update messages read status
     if (user) {
-      supabase.from('messages')
-        .update({ is_read: true, read_at: new Date().toISOString() })
-        .eq('conversation_id', id)
-        .neq('sender_id', user.id)
-        .eq('is_read', false)
-        .then(() => {}, () => {
-          toast.error('Something went wrong. Please try again.')
-        })
+      const userId = user.id
+      void (async () => {
+        try {
+          const { error } = await supabase.rpc('mark_conversation_read', { p_conversation_id: id })
+          if (!error) return
+          await supabase.from('messages')
+            .update({ is_read: true, read_at: new Date().toISOString() })
+            .eq('conversation_id', id)
+            .neq('sender_id', userId)
+            .eq('is_read', false)
+        } catch {
+          return
+        }
+      })()
     }
   }, [user])
 

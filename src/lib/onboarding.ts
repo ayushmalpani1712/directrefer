@@ -16,6 +16,7 @@ export interface OnboardingData {
   hasResume?: boolean
   requestCount?: number
   company?: string
+  jobTitle?: string
   bio?: string
   openPositions?: string[]
   referralPolicy?: string
@@ -42,7 +43,7 @@ function seeker(d: OnboardingData): OnboardingItem[] {
 
 function professional(d: OnboardingData): OnboardingItem[] {
   return [
-    { id: 'company', label: 'Add your company and role', hint: 'Candidates search by company.', href: '/professional/profile', done: !!d.company?.trim() },
+    { id: 'company', label: 'Add your company and role', hint: 'Candidates search by company.', href: '/professional/profile', done: !!d.company?.trim() && !!d.jobTitle?.trim() },
     { id: 'bio', label: 'Write a short bio', hint: 'What you do and how you can help.', href: '/professional/profile', done: (d.bio?.trim().length ?? 0) >= 50 },
     { id: 'skills', label: 'Add at least 3 skills', hint: 'Helps the right candidates find you.', href: '/professional/profile', done: (d.skills?.length ?? 0) >= 3 },
     { id: 'positions', label: 'List roles you can refer for', hint: 'Candidates ask for these roles.', href: '/professional/profile', done: (d.openPositions?.length ?? 0) > 0 },

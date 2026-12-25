@@ -33,4 +33,10 @@ describe('onboardingFor', () => {
   it('has no steps for admins', () => {
     expect(onboardingFor('admin', {}).items).toEqual([])
   })
+  it('counts company and role as done only when both the company and the job title are filled', () => {
+    const item = (d: Parameters<typeof onboardingFor>[1]) => onboardingFor('professional', d).items.find((x) => x.id === 'company')?.done
+    expect(item({ company: 'Acme' })).toBe(false)
+    expect(item({ jobTitle: 'Engineer' })).toBe(false)
+    expect(item({ company: 'Acme', jobTitle: 'Engineer' })).toBe(true)
+  })
 })

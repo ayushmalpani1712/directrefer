@@ -43,7 +43,7 @@ export function PeopleSearchBar({
   onClear: () => void
 }) {
   return (
-    <div className="sticky top-[calc(var(--header-height)+env(safe-area-inset-top))] z-20 -mx-5 bg-background px-5 py-3 md:top-[var(--header-height)] lg:-mx-7 lg:px-7">
+    <div className="sticky top-[calc(var(--header-height)+env(safe-area-inset-top))] z-20 -mx-4 bg-background px-4 py-3 md:-mx-5 md:px-5 md:top-[var(--header-height)] lg:-mx-7 lg:px-7">
       <div className="flex items-center gap-2.5">
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" aria-hidden />

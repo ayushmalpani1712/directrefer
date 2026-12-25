@@ -27,7 +27,10 @@ export const TALENT_SORTS = [
 export function searchTalent<T extends TalentSearchable>(list: T[], f: TalentFilters, viewerRole: string, showTestAccounts = false): T[] {
   const needle = f.q.trim().toLowerCase()
   const min = Number(f.min) || 0
+  const seen = new Set<string>()
   const out = list.filter((c) => {
+    if (seen.has(c.id)) return false
+    seen.add(c.id)
     if (!showTestAccounts && isTestAccount(c.name)) return false
     if (viewerRole === 'professional' && c.profileRole !== 'job-seeker') return false
     if (needle && ![c.name, c.role, c.location, ...c.skills].join(' ').toLowerCase().includes(needle)) return false

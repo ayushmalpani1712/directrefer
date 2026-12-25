@@ -34,7 +34,7 @@ export default function ReferralInbox() {
   const { requests, setRequestStatus, submitReferral, referralAction, professionals, startConversation, role, loading } = useApp()
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [tab, setTab] = useState<Tab>('new')
+  const [picked, setTab] = useState<Tab | null>(null)
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -46,6 +46,7 @@ export default function ReferralInbox() {
   const me = professionals.find((p) => p.id === user?.id)
   const company = me?.company ?? ''
   const inbox = useMemo(() => requests.filter((r) => r.professionalId === user?.id), [requests, user?.id])
+  const tab: Tab = picked ?? TABS.find((t) => inbox.some((r) => t.match(r.status)))?.key ?? 'new'
   const current = TABS.find((t) => t.key === tab)!
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase()
@@ -120,7 +121,7 @@ export default function ReferralInbox() {
           { label: 'New', value: count(TABS[0].match), hint: 'Waiting for your answer' },
           { label: 'To submit', value: count(TABS[1].match), hint: 'Accepted, referral not sent' },
           { label: 'Submitted', value: count(TABS[2].match) },
-          { label: 'Declined', value: count((s) => s === 'declined') },
+          { label: 'Closed', value: count(TABS[3].match), hint: 'Declined, withdrawn or expired' },
         ]}
       />
 

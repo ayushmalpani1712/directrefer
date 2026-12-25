@@ -15,6 +15,7 @@ export function useOnboardingData(): { role: Role; realRole: Role; loaded: boole
     role === 'professional'
       ? {
           company: me?.company,
+          jobTitle: me?.designation,
           bio: me?.bio,
           skills: me?.skills,
           openPositions: me?.openPositions,

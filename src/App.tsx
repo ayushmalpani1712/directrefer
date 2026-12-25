@@ -14,6 +14,7 @@ import { useVersionCheck } from '@/lib/useVersionCheck'
 import { ROLE_ROUTE, ROLE_MESSAGES_ROUTE, getRoleFromPath, type Role } from '@/data/constants'
 import { SessionTimeout } from '@/components/SessionTimeout'
 import { ScrollToTop } from '@/components/ScrollToTop'
+import { ScrollManager } from '@/components/ScrollManager'
 import { WelcomeEmailTrigger } from '@/components/WelcomeEmailTrigger'
 import { SiteTracker } from '@/components/SiteTracker'
 import { ImpersonationBanner } from '@/components/ImpersonationBanner'
@@ -499,6 +500,7 @@ export default function App() {
             <UpdatePrompt />
             <NPSModal />
             <SessionTimeout />
+            <ScrollManager />
             <ScrollToTop />
             <SiteTracker />
             <WelcomeEmailTrigger />

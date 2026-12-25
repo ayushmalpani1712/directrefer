@@ -7,7 +7,7 @@ import { GAvatar } from '@/components/ui-kit'
 import { MobileSheet } from '@/components/mobile/MobileSheet'
 import { UserMenuHeader, UserMenuList } from '@/components/UserMenuItems'
 import { ROLE_ROUTE } from '@/data/constants'
-import { navFor, isNavActive } from '@/data/nav'
+import { navFor, bottomNavFor, isNavActive } from '@/data/nav'
 import { shellRole } from '@/lib/shellRole'
 import { LogoMark } from '@/components/Logo'
 
@@ -99,6 +99,7 @@ export function MobileHeader() {
   const isDashboard = pathname.endsWith('/dashboard')
   const isBranded = isRoot || isDashboard
   const navRole = shellRole(role, viewingAs, pathname)
+  const tabRoot = bottomNavFor(navRole, { pendingRequests: 0, unreadMessages: 0 }).find((item) => item.href === pathname)
   const moreItems = navFor(navRole, { pendingRequests: 0, unreadMessages: 0 }).more
 
   return (
@@ -117,15 +118,17 @@ export function MobileHeader() {
             </Link>
           ) : (
             <>
-              <button
-                onClick={() => navigate(-1)}
-                className="tap-target relative flex size-9 shrink-0 items-center justify-center rounded-lg text-foreground transition-colors active:bg-muted"
-                aria-label="Go back"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <span className="truncate text-[15px] font-semibold tracking-tight text-foreground">
-                {titleFor(pathname)}
+              {!tabRoot && (
+                <button
+                  onClick={() => navigate(-1)}
+                  className="tap-target relative flex size-9 shrink-0 items-center justify-center rounded-lg text-foreground transition-colors active:bg-muted"
+                  aria-label="Go back"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+              )}
+              <span className={cn('truncate text-[15px] font-semibold tracking-tight text-foreground', tabRoot && 'pl-2')}>
+                {tabRoot ? tabRoot.label : titleFor(pathname)}
               </span>
             </>
           )}

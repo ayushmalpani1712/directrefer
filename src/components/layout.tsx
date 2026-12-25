@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { BrandLoader } from '@/components/ds/BrandLoader'
 import { MotionConfig } from 'framer-motion'
 
 import {
@@ -207,7 +208,9 @@ function AnimatedOutlet() {
   return (
     <div key={fade ? pathname : undefined} className={cn('flex flex-col min-w-0 min-h-0', fade && 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200')}>
       <ErrorBoundary key={pathname}>
-        <Outlet />
+        <Suspense fallback={<div className="flex min-h-[50vh] items-center justify-center"><BrandLoader /></div>}>
+          <Outlet />
+        </Suspense>
       </ErrorBoundary>
     </div>
   )
