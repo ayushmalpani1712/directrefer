@@ -9,6 +9,8 @@ import { useAuth } from '@/context/AuthContext'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
 import { useConfirmCard } from '@/hooks/useConfirmCard'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { FIND_ME_DETAIL, FIND_ME_LABEL, useFindMe } from '@/hooks/useFindMe'
+import { Switch } from '@/components/ui/switch'
 import { onboardingFor } from '@/lib/onboarding'
 import type { ImportMode } from '@/lib/importDraft'
 import { essentialsMissing, readWelcomeState, shouldShowWelcome, snooze, writeWelcomeState } from '@/lib/welcomePanel'
@@ -51,6 +53,9 @@ export function WelcomePanel() {
   const [smartMode, setSmartMode] = useState<ImportMode>('pdf')
   const contentRef = useRef<HTMLDivElement>(null)
   const userId = user?.id ?? null
+  const findMe = useFindMe()
+  const [findOn, setFindOn] = useState(true)
+  const [askFind, setAskFind] = useState(false)
 
   const panelRole = role === realRole && (role === 'student' || role === 'professional') ? role : null
   const missing = panelRole ? essentialsMissing(panelRole, data).length > 0 : false
@@ -61,6 +66,8 @@ export function WelcomePanel() {
 
   const latest = useRef({ realRole, role, loaded, data })
   latest.current = { realRole, role, loaded, data }
+  const findMeRef = useRef(false)
+  findMeRef.current = findMe.needsAnswer
 
   useEffect(() => {
     if (!eligible || !userId) return
@@ -74,6 +81,7 @@ export function WelcomePanel() {
       writeWelcomeState(userId, { ...state, shownCount: state.shownCount + 1 })
       setMounted(true)
       setOpen(true)
+      setAskFind(findMeRef.current)
     }, SHOW_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [eligible, userId])
@@ -94,19 +102,29 @@ export function WelcomePanel() {
 
   const { pct } = onboardingFor(panelRole, data)
 
+  const settleFindMe = () => {
+    if (!askFind) return
+    setAskFind(false)
+    if (findOn) void findMe.turnOn()
+    else findMe.decline()
+  }
+
   const close = () => {
+    settleFindMe()
     setOpen(false)
     writeWelcomeState(userId, snooze(readWelcomeState(userId), Date.now()))
   }
 
   const choose = (mode: ImportMode) => {
     if (!loaded) return
+    settleFindMe()
     setSmartMode(mode)
     setOpen(false)
     setSmartOpen(true)
   }
 
   const fillMyself = () => {
+    settleFindMe()
     setOpen(false)
     writeWelcomeState(userId, snooze(readWelcomeState(userId), Date.now()))
     navigate(panelRole === 'professional' ? '/professional/profile' : '/job-seeker/profile')
@@ -192,6 +210,16 @@ export function WelcomePanel() {
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
               </button>
             </div>
+
+            {askFind && panelRole === 'student' && (
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[hsl(var(--surface-border))] p-3">
+                <Switch checked={findOn} onCheckedChange={setFindOn} aria-label={FIND_ME_LABEL} className="mt-0.5 shrink-0" />
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium">{FIND_ME_LABEL}</span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{FIND_ME_DETAIL}</span>
+                </span>
+              </label>
+            )}
 
             <Button type="button" variant="ghost" block onClick={close}>
               Maybe later

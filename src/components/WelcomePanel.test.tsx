@@ -16,12 +16,14 @@ const mocks = vi.hoisted(() => ({
   confirm: { pending: false, name: 'Ada Lovelace', companyGuess: null as string | null, confirm: vi.fn(), dismiss: vi.fn() },
   smartFill: vi.fn(),
   mobile: false,
+  findMe: { needsAnswer: false, turnOn: vi.fn(async () => true), decline: vi.fn() },
 }))
 
 vi.mock('@/hooks/useOnboardingData', () => ({ useOnboardingData: () => mocks.onboarding }))
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: mocks.user }) }))
 vi.mock('@/hooks/useConfirmCard', () => ({ useConfirmCard: () => mocks.confirm }))
 vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => mocks.mobile }))
+vi.mock('@/hooks/useFindMe', () => ({ FIND_ME_LABEL: 'Let professionals find me', FIND_ME_DETAIL: '', useFindMe: () => mocks.findMe }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('@/components/SmartFill', () => ({
   SmartFill: (props: { open: boolean; initialMode?: string }) => {
@@ -76,6 +78,9 @@ beforeEach(() => {
   mocks.mobile = false
   vi.mocked(toast.success).mockClear()
   mocks.smartFill.mockClear()
+  mocks.findMe.needsAnswer = false
+  mocks.findMe.turnOn.mockClear()
+  mocks.findMe.decline.mockClear()
 })
 
 afterEach(() => {
@@ -308,5 +313,33 @@ describe('WelcomePanel', () => {
     const confirm = screen.getByRole('button', { name: 'Confirm' })
     expect(document.activeElement).not.toBe(confirm)
     expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
+  })
+it('offers a job seeker who is hidden the find-me switch, on by default, and turns it on when the panel is left', () => {
+    freshUser()
+    mocks.findMe.needsAnswer = true
+    render(ui())
+    advance(1500)
+    expect(screen.getByRole('switch', { name: 'Let professionals find me' })).toBeChecked()
+    fireEvent.click(screen.getByRole('button', { name: 'Maybe later' }))
+    expect(mocks.findMe.turnOn).toHaveBeenCalledTimes(1)
+    expect(mocks.findMe.decline).not.toHaveBeenCalled()
+  })
+
+  it('records a no when the job seeker switches find-me off before leaving', () => {
+    freshUser()
+    mocks.findMe.needsAnswer = true
+    render(ui())
+    advance(1500)
+    fireEvent.click(screen.getByRole('switch', { name: 'Let professionals find me' }))
+    fireEvent.click(screen.getByRole('button', { name: /Upload resume/ }))
+    expect(mocks.findMe.decline).toHaveBeenCalledTimes(1)
+    expect(mocks.findMe.turnOn).not.toHaveBeenCalled()
+  })
+
+  it('shows no find-me switch to a job seeker who is already visible or to a professional', () => {
+    freshUser()
+    render(ui())
+    advance(1500)
+    expect(screen.queryByRole('switch', { name: 'Let professionals find me' })).not.toBeInTheDocument()
   })
 })

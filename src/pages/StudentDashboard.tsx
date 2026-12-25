@@ -8,6 +8,8 @@ import { ActivityList, ReferralRow, firstName, greeting } from '@/components/das
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
+import { useBusy } from '@/hooks/useBusy'
+import { useFindMe } from '@/hooks/useFindMe'
 import { profileUrl } from '@/data/constants'
 import { recommendJobsForCandidate, type JobRecommendation } from '@/lib/v2/matching'
 import { HIDDEN } from '@/config/features'
@@ -19,6 +21,8 @@ export default function StudentDashboard() {
   const { visibleProfessionals: professionals, student, bookmarks, requests, activity, loading } = useApp()
   const { user } = useAuth()
   const onboarding = useOnboardingData()
+  const findMe = useFindMe()
+  const findBusy = useBusy()
   const [jobRecs, setJobRecs] = useState<JobRecommendation[] | null>(null)
 
   useEffect(() => {
@@ -78,6 +82,19 @@ export default function StudentDashboard() {
           </dl>
         )}
       </header>
+
+      {findMe.needsAnswer && (
+        <Surface className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="font-display text-base font-semibold">Professionals cannot find you yet</h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Your profile is hidden from them. Turn this on so professionals and recruiters can see it and offer you a referral. You can turn it off any time in My Profile.</p>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <Button loading={findBusy.busy} onClick={() => findBusy.run(async () => { await findMe.turnOn() })}>Let them find me</Button>
+            <Button variant="ghost" onClick={findMe.decline}>Not now</Button>
+          </div>
+        </Surface>
+      )}
 
       <section className="next-panel" aria-labelledby="next-title">
         <div className="min-w-0">
