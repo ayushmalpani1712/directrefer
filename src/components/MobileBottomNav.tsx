@@ -4,17 +4,19 @@ import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { bottomNavFor, navCounts, isNavActive } from '@/data/nav'
 import { shellRole } from '@/lib/shellRole'
+import { useCapabilities } from '@/hooks/useCapabilities'
 
 export function MobileBottomNav() {
   const { pathname } = useLocation()
   const { role, viewingAs, requests, conversations } = useApp()
   const { user } = useAuth()
+  const caps = useCapabilities()
 
   if (!user) return null
 
   const navRole = shellRole(role, viewingAs, pathname)
   const counts = navCounts(requests, conversations, user.id)
-  const items = bottomNavFor(navRole, counts)
+  const items = bottomNavFor(navRole, counts, { candidates: navRole === 'individual' && caps.canViewCandidates })
 
   return (
     <>

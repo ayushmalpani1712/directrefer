@@ -1,5 +1,8 @@
 import { createContext, useContext, type ReactNode } from 'react'
+import { Lock } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Switch } from '@/components/ui/switch'
+import type { SaveState } from '@/hooks/useToggleSave'
 
 export function tidyDescription(text: string): string {
   return text.replace(/\s+•\s+/g, '\n• ').trim()
@@ -56,7 +59,7 @@ export function ProfileStats({ items, loading = false }: { items: { label: strin
       {items.map((item) => (
         <div key={item.label} className="min-w-0">
           <dt className="text-xs text-muted-foreground">{item.label}</dt>
-          <dd className="mt-1 font-mono text-lg font-semibold leading-none tabular-nums" aria-busy={loading || undefined}>{loading ? <span className="text-muted-foreground">–</span> : item.value}</dd>
+          <dd className="mt-1 font-mono text-lg font-semibold leading-none tabular-nums" aria-busy={loading || undefined}>{loading ? <span className="text-muted-foreground">—</span> : item.value}</dd>
           {item.hint && <dd className="mt-1.5 text-[11px] text-muted-foreground">{item.hint}</dd>}
         </div>
       ))}
@@ -206,6 +209,48 @@ export function SettingRow({ id, title, description, children }: { id: string; t
         {description && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{description}</p>}
       </div>
       <div className="shrink-0 pt-0.5">{children}</div>
+    </div>
+  )
+}
+
+export function SaveNote({ state, className }: { state: SaveState; className?: string }) {
+  return (
+    <span
+      role="status"
+      aria-live="polite"
+      className={cn(
+        'inline-block min-w-[58px] whitespace-nowrap text-right text-xs font-medium',
+        state === 'saved' ? 'text-success' : state === 'failed' ? 'text-error' : 'text-muted-foreground',
+        className,
+      )}
+    >
+      {state === 'saved' ? 'Saved' : state === 'failed' ? 'Not saved' : state === 'saving' ? 'Saving…' : ''}
+    </span>
+  )
+}
+
+export function ToggleRow({ id, title, description, checked, onChange, state = 'idle', locked }: {
+  id: string
+  title: ReactNode
+  description?: ReactNode
+  checked: boolean
+  onChange: (value: boolean) => void
+  state?: SaveState
+  locked?: ReactNode
+}) {
+  const noteId = `${id}-note`
+  return (
+    <div className="flex min-h-[64px] items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+      <div className="min-w-0">
+        <label htmlFor={id} className={cn('block text-sm font-medium text-foreground', locked ? 'cursor-default' : 'cursor-pointer')}>{title}</label>
+        <p id={noteId} className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+          {locked ? <><Lock className="mr-1 inline size-3 -translate-y-px" aria-hidden />{locked}</> : description}
+        </p>
+      </div>
+      <div className="flex shrink-0 items-center gap-2 pt-0.5">
+        <SaveNote state={state} />
+        <Switch id={id} checked={checked} disabled={!!locked || state === 'saving'} onCheckedChange={onChange} aria-describedby={noteId} />
+      </div>
     </div>
   )
 }

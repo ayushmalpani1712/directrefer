@@ -19,6 +19,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/AppContext'
 import { sentCounts } from '@/lib/referralCounts'
+import { useToggleSave } from '@/hooks/useToggleSave'
 import { useAuth } from '@/context/AuthContext'
 import { ProfileImportButton } from '@/components/ProfileImportButton'
 import { TextListCard } from '@/components/profile/TextListCard'
@@ -66,6 +67,7 @@ export default function StudentProfile() {
   const s = student
 
   const [openToWork, setOpenToWork] = useState(s.openToWork)
+  const openSave = useToggleSave((v) => toggleStudentOpenToWork(v), setOpenToWork)
 
   useEffect(() => {
     setOpenToWork((prev) => (prev === s.openToWork ? prev : s.openToWork))
@@ -383,11 +385,8 @@ export default function StudentProfile() {
           saving={saving.busyKey === 'header'}
           handleCancelEdit={handleCancelEdit}
           openToWork={openToWork}
-          onToggleOpenToWork={async (v) => {
-            setOpenToWork(v)
-            const ok = await toggleStudentOpenToWork(v)
-            if (ok) toast.success(v ? 'You are now visible in search' : 'Profile hidden from search')
-          }}
+          onToggleOpenToWork={openSave.run}
+          openToWorkState={openSave.state}
           onResumeDownload={handleDownloadResume}
           importAction={<ProfileImportButton role="student" loaded={ownProfileReady} />}
         />

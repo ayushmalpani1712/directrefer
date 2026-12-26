@@ -17,10 +17,9 @@ import {
 import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
 import { Button, ExpandableText, IconButton } from '@/components/ds'
-import { EditField, MetaItem, OwnerColumns, ProfileBadge, ProfileEditor, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileStats, SettingRow, editInputClass, yearsLabel } from '@/components/profile/ProfileShell'
+import { EditField, MetaItem, OwnerColumns, ProfileBadge, ProfileEditor, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileStats, ToggleRow, editInputClass, yearsLabel } from '@/components/profile/ProfileShell'
 
 import { Slider } from '@/components/ui/slider'
-import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { CompanyChip, GAvatar } from '@/components/ui-kit'
@@ -29,6 +28,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ShareSheet } from '@/components/ShareSheet'
 import { useApp } from '@/context/AppContext'
 import { receivedCounts } from '@/lib/referralCounts'
+import { useToggleSave } from '@/hooks/useToggleSave'
 import { useCapabilities } from '@/hooks/useCapabilities'
 import { PROFESSIONAL_GRACE_LAST_DAY } from '@/lib/capabilities'
 import { useAuth } from '@/context/AuthContext'
@@ -155,6 +155,8 @@ export default function ProfessionalProfile() {
     })
   }, [user?.id, draftReady])
   const [showOnFind, setShowOnFind] = useState(true)
+  const openSave = useToggleSave((v) => toggleProfessionalOpenForReferrals(v), setOpen)
+  const findSave = useToggleSave(async (v) => (user?.id ? saveShowOnFind(user.id, v) : false), setShowOnFind)
 
   const saveProfileSnapshot = useCallback(async (snapshot: Record<string, unknown>) => {
     if (!user?.id) return
@@ -236,13 +238,6 @@ export default function ProfessionalProfile() {
     setEditingHeader(false)
     markSaved()
     profileSavedToast('Profile saved')
-  }
-  const toggleOpen = async (v: boolean) => { setOpen(v); const ok = await toggleProfessionalOpenForReferrals(v); if (ok) toast.success(v ? 'Now accepting referral requests' : 'Referral requests paused') }
-  const toggleShowOnFind = async (v: boolean) => {
-    if (!user?.id) return
-    setShowOnFind(v)
-    if (!(await saveShowOnFind(user.id, v))) { setShowOnFind(!v); toast.error('Failed to update visibility') }
-    else toast.success(v ? 'You are now visible in search' : 'Hidden from search results')
   }
   const years = yearsLabel(p.yearsExp)
   const slotsLeft = Math.max(0, p.maxPerMonth - p.usedThisMonth)
@@ -343,7 +338,7 @@ export default function ProfessionalProfile() {
       {approved && (
         <ProfileStats
           items={[
-            { label: 'Referred', value: requestsLoaded ? receivedCounts(requests, user?.id).referred : <span className="text-muted-foreground">–</span>, hint: 'All time' },
+            { label: 'Referred', value: requestsLoaded ? receivedCounts(requests, user?.id).referred : <span className="text-muted-foreground">—</span>, hint: 'All time' },
             { label: 'Slots this month', value: <>{p.usedThisMonth}<span className="text-sm text-muted-foreground">/{p.maxPerMonth}</span></>, hint: `${slotsLeft} left` },
           ]}
         />
@@ -434,12 +429,24 @@ export default function ProfessionalProfile() {
                 </div>
               )}
               <div className="divide-y divide-border">
-                <SettingRow id="pro-open-referrals" title="Open to referrals" description="People can send you referral requests.">
-                  <Switch id="pro-open-referrals" checked={approved && open} disabled={!approved} onCheckedChange={toggleOpen} />
-                </SettingRow>
-                <SettingRow id="pro-show-find" title="Show in search results" description={approved && showOnFind ? 'People can find and contact you.' : 'Hidden. New people cannot find you or send you requests.'}>
-                  <Switch id="pro-show-find" checked={approved && showOnFind} disabled={!approved} onCheckedChange={toggleShowOnFind} />
-                </SettingRow>
+                <ToggleRow
+                  id="pro-open-referrals"
+                  title="Open to referrals"
+                  description={open ? 'People can send you referral requests.' : 'Paused. Nobody can send you a new request.'}
+                  checked={approved && open}
+                  onChange={openSave.run}
+                  state={openSave.state}
+                  locked={approved ? undefined : 'Locked until your work is verified.'}
+                />
+                <ToggleRow
+                  id="pro-show-find"
+                  title="Show in search results"
+                  description={showOnFind ? 'People can find and contact you.' : 'Hidden. New people cannot find you or send you requests.'}
+                  checked={approved && showOnFind}
+                  onChange={findSave.run}
+                  state={findSave.state}
+                  locked={approved ? undefined : 'Locked until your work is verified.'}
+                />
               </div>
               {approved && <div>
                 <div className="flex items-center justify-between text-sm">

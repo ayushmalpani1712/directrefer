@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
-import { BrandLoader, SegmentedTabs, type SegmentedTab } from '@/components/ds'
+import { BrandLoader, SegmentedTabs, Skeleton, type SegmentedTab } from '@/components/ds'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { useCapabilities } from '@/hooks/useCapabilities'
@@ -21,7 +21,7 @@ function readView(): View | null {
 }
 
 export default function IndividualDashboard() {
-  const { requests } = useApp()
+  const { requests, requestsLoaded, roleLoaded } = useApp()
   const { user } = useAuth()
   const caps = useCapabilities()
   const [picked, setPicked] = useState<View | null>(readView)
@@ -45,6 +45,18 @@ export default function IndividualDashboard() {
     } catch {
       return
     }
+  }
+
+  if (!roleLoaded || !requestsLoaded) {
+    return (
+      <div className="min-h-[70vh] space-y-6" role="status" aria-label="Loading dashboard">
+        {caps.approvedProfessional && <Skeleton className="h-[46px] w-full rounded-lg sm:max-w-md" />}
+        <div className="space-y-2.5"><Skeleton className="h-7 w-56 max-w-[70%]" /><Skeleton className="h-4 w-72 max-w-[90%]" /></div>
+        <Skeleton className="h-[74px] w-full rounded-card sm:hidden" />
+        <Skeleton className="h-[112px] w-full rounded-[24px]" />
+        <Skeleton className="h-[280px] w-full rounded-card" />
+      </div>
+    )
   }
 
   return (

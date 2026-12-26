@@ -71,7 +71,6 @@ export default function StudentDashboard() {
               : 'Find someone at a company you want to join and ask for a referral.'}
           </p>
         </div>
-        {!loading && (
           <dl className="flex w-full justify-between gap-7 rounded-card border border-[hsl(var(--surface-border))] bg-card px-5 py-3 sm:w-auto sm:justify-start sm:border-0 sm:bg-transparent sm:p-0">
             {statItems.map(([label, value]) => (
               <div key={label} className="flex flex-col-reverse text-center">
@@ -80,7 +79,6 @@ export default function StudentDashboard() {
               </div>
             ))}
           </dl>
-        )}
       </header>
 
       {findMe.needsAnswer && (

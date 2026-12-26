@@ -114,8 +114,29 @@ export function useUserMenu() {
   return { items, handleLogout, urlRole, student, isAdmin, isViewingOther, viewingAs }
 }
 
-export function UserMenuHeader() {
+export function UserMenuShortcuts({ onAction }: { onAction?: () => void }) {
+  const { items } = useUserMenu()
+  const shortcuts = items.filter((i) => i.key === 'profile' || i.key === 'settings')
+  return (
+    <div className="grid grid-cols-2 gap-2 pb-1 pt-2">
+      {shortcuts.map((item) => (
+        <button
+          key={item.key}
+          type="button"
+          onClick={() => { item.onClick(); onAction?.() }}
+          className="focus-ring flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[hsl(var(--surface-border))] bg-card px-2 text-[13px] font-semibold leading-tight text-foreground transition-colors active:bg-muted"
+        >
+          <item.icon className="size-4 shrink-0 text-primary" aria-hidden />
+          <span className="min-w-0 break-words text-left">{item.label}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function UserMenuHeader({ onAction }: { onAction?: () => void } = {}) {
   const { student, urlRole, isViewingOther, viewingAs } = useUserMenu()
+  void onAction
   return (
     <div className="flex items-center gap-3 px-1 py-2">
       <GAvatar name={student?.name ?? 'U'} tint={student?.gradient} className="h-10 w-10 text-sm" />
@@ -132,8 +153,10 @@ export function UserMenuHeader() {
   )
 }
 
-export function UserMenuList({ onAction }: { onAction?: () => void }) {
-  const { items, handleLogout } = useUserMenu()
+export function UserMenuList({ onAction, skip }: { onAction?: () => void; skip?: string[] }) {
+  const menu = useUserMenu()
+  const { handleLogout } = menu
+  const items = skip ? menu.items.filter((i) => !skip.includes(i.key)) : menu.items
 
   return (
     <div className="space-y-0.5">
@@ -144,7 +167,7 @@ export function UserMenuList({ onAction }: { onAction?: () => void }) {
           className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-foreground transition-colors active:bg-muted hover:bg-muted"
         >
           <item.icon className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
-          <span className="flex-1">{item.label}</span>
+          <span className="min-w-0 flex-1 break-words">{item.label}</span>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </button>
       ))}

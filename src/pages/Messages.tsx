@@ -1,5 +1,5 @@
 import { IconButton } from '@/components/ds'
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { memo, useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { validateChatFile, CHAT_FILE_ACCEPT } from '@/lib/chatFile'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -25,9 +25,10 @@ import ResumePreview from '@/components/ResumePreview'
 import { supabase } from '@/lib/supabase'
 import { openStoredFile, storedFileLink } from '@/lib/fileUrl'
 import { useViewableFileUrl } from '@/hooks/useViewableFileUrl'
-import { getRoleFromPath, profileUrl, type Role } from '@/data/constants'
+import { getRoleFromPath, profileUrl, type Conversation, type Role } from '@/data/constants'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { formatRelativeTime } from '@/lib/relativeTime'
+import { displayName, previewText } from '@/lib/displayName'
 
 interface FileInfo {
   type: string
@@ -226,6 +227,43 @@ function FileAttachment({ fileInfo, isMe }: { fileInfo: FileInfo; isMe: boolean 
   )
 }
 
+const ConversationRow = memo(function ConversationRow({ c, onOpen, selected = false, wide = false }: { c: Conversation; onOpen: (id: string) => void; selected?: boolean; wide?: boolean }) {
+  const name = displayName(c.name)
+  const preview = previewText(c.lastMessage)
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(c.id)}
+      aria-current={selected ? 'true' : undefined}
+      className={cn(
+        'flex min-h-[68px] w-full items-center gap-3 border-b text-left transition-colors [contain-intrinsic-size:auto_68px] [content-visibility:auto]',
+        wide
+          ? 'border-[hsl(var(--surface-border))] px-5 py-3.5 hover:bg-[hsl(var(--surface-hover))] focus-visible:bg-[hsl(var(--surface-hover))] focus-visible:outline-none'
+          : 'border-border/60 py-3.5 active:bg-muted/50',
+        selected && 'bg-[hsl(var(--surface-hover))]',
+      )}
+    >
+      <span className="relative shrink-0">
+        <GAvatar name={name} tint={c.gradient} className={wide ? 'h-10 w-10 text-xs' : 'h-11 w-11 text-xs'} />
+        {c.online && <span className={cn('absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 bg-success', wide ? 'border-card' : 'border-background')} />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center justify-between gap-2">
+          <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold">
+            {c.pinned && <Pin className="h-3 w-3 shrink-0 rotate-45 text-muted-foreground" aria-label="Pinned" />}
+            <span className="truncate">{name}</span>
+          </span>
+          <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{conversationTime(c)}</span>
+        </span>
+        <span className="mt-0.5 flex min-h-5 items-center justify-between gap-2">
+          <span className="truncate text-xs text-muted-foreground">{preview || 'No messages yet'}</span>
+          {c.unread > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-[11px] font-semibold tabular-nums text-white" aria-label={`${c.unread} unread`}>{c.unread > 99 ? '99+' : c.unread}</span>}
+        </span>
+      </span>
+    </button>
+  )
+})
+
 function messageTime(m: { time: string; createdAt?: string }): string {
   return (m.createdAt && formatRelativeTime(m.createdAt)) || m.time
 }
@@ -252,9 +290,12 @@ export default function Messages() {
   const sendingRef = useRef(false)
 
   const active = conversations.find((c) => c.id === activeId)
-  const sorted = [...conversations]
-    .filter((c) => c.name.toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned))
+  const sorted = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    return conversations
+      .filter((c) => c.name.toLowerCase().includes(needle))
+      .sort((a, b) => Number(b.pinned) - Number(a.pinned))
+  }, [conversations, q])
 
   const copyChat = async () => {
     if (!active) return
@@ -425,24 +466,7 @@ export default function Messages() {
                   <p className="mt-1 text-sm text-muted-foreground">Start a conversation from a professional's profile.</p>
                 </div>
               ) : sorted.map((c) => (
-                <button key={c.id} type="button" onClick={() => setActiveId(c.id)} className="flex w-full items-center gap-3 border-b border-border/60 py-3.5 text-left active:bg-muted/50">
-                  <div className="relative shrink-0">
-                    <GAvatar name={c.name} tint={c.gradient} className="h-11 w-11 text-xs" />
-                    {c.online && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-success" />}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
-                        {c.pinned && <Pin className="h-3 w-3 rotate-45 text-muted-foreground" />}{c.name}
-                      </span>
-                      <span className="shrink-0 text-[11px] text-muted-foreground">{conversationTime(c)}</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-xs text-muted-foreground">{c.lastMessage}</p>
-                      {c.unread > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-[11px] font-semibold text-white">{c.unread}</span>}
-                    </div>
-                  </div>
-                </button>
+                <ConversationRow key={c.id} c={c} onOpen={setActiveId} />
               ))}
             </div>
           </div>
@@ -558,29 +582,7 @@ export default function Messages() {
         </div>
         <ScrollArea className="[&>[data-radix-scroll-area-viewport]>div]:!block flex-1">
           {sorted.map((c) => (
-            <button
-              type="button"
-              key={c.id}
-              onClick={() => setActiveId(c.id)}
-              className={cn('flex w-full items-center gap-3 border-b border-[hsl(var(--surface-border))] px-5 py-3.5 text-left transition-colors hover:bg-[hsl(var(--surface-hover))] focus-visible:outline-none focus-visible:bg-[hsl(var(--surface-hover))]', activeId === c.id && 'bg-[hsl(var(--surface-hover))]')}
-            >
-              <div className="relative shrink-0">
-                <GAvatar name={c.name} tint={c.gradient} className="h-10 w-10 text-xs" />
-                {c.online && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-card bg-success" />}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
-                    {c.pinned && <Pin className="h-3 w-3 rotate-45 text-muted-foreground" />}{c.name}
-                  </span>
-                  <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{conversationTime(c)}</span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-xs text-muted-foreground">{c.lastMessage}</p>
-                  {c.unread > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-[11px] font-semibold text-white">{c.unread}</span>}
-                </div>
-              </div>
-            </button>
+            <ConversationRow key={c.id} c={c} onOpen={setActiveId} selected={activeId === c.id} wide />
           ))}
         </ScrollArea>
       </aside>

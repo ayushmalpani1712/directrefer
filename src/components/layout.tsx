@@ -21,6 +21,7 @@ import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { ROLE_ROUTE, getMessagesPath } from '@/data/constants'
 import { navFor, navCounts, isNavActive, type NavItem } from '@/data/nav'
+import { useCapabilities } from '@/hooks/useCapabilities'
 import { shellRole } from '@/lib/shellRole'
 import { Logo } from '@/components/Logo'
 import { cn } from '@/lib/utils'
@@ -75,7 +76,9 @@ function useShellNav() {
   const navRole = shellRole(role, viewingAs, pathname)
   const { user } = useAuth()
   const counts = navCounts(requests, conversations, user?.id)
-  return { navRole, counts, pathname, role, viewingAs }
+  const caps = useCapabilities()
+  const candidates = navRole === 'individual' && caps.canViewCandidates
+  return { navRole, counts, pathname, role, viewingAs, candidates }
 }
 
 function NavTab({ item, active }: { item: NavItem; active: boolean }) {
@@ -140,9 +143,9 @@ function openCommandPalette() {
 
 function Topbar() {
   const { notifications } = useApp()
-  const { navRole, counts, pathname, role, viewingAs } = useShellNav()
+  const { navRole, counts, pathname, role, viewingAs, candidates } = useShellNav()
   const prefix = ROLE_ROUTE[navRole]
-  const { primary, more, groups } = navFor(navRole, counts)
+  const { primary, more, groups } = navFor(navRole, counts, { candidates })
   const unreadNotifs = notifications.filter((n) => !n.read).length
   const navigate = useNavigate()
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)

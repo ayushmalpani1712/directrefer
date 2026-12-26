@@ -1,4 +1,4 @@
-import { Button, IconButton } from '@/components/ds'
+import { Button, IconButton, Skeleton } from '@/components/ds'
 import { useState } from 'react'
 import { Languages, Pencil, Plus, X } from 'lucide-react'
 import { ProfileSection, editInputClass } from '@/components/profile/ProfileShell'
@@ -122,7 +122,14 @@ export function LanguagesCard({
 }
 
 export function OtherRoleLanguagesCard({ role, userId }: { role: 'professional' | 'recruiter'; userId: string | undefined }) {
-  const { available, items, save } = useOtherRoleLanguages(role, userId)
+  const { available, checked, items, save } = useOtherRoleLanguages(role, userId)
+  if (!checked) {
+    return (
+      <ProfileSection title="Languages">
+        <div className="h-[44px]" role="status" aria-label="Loading languages"><Skeleton className="h-4 w-40" /></div>
+      </ProfileSection>
+    )
+  }
   if (!available) return null
   return (
     <LanguagesCard

@@ -36,13 +36,17 @@ export function navCounts(requests: { status: string; professionalId: string }[]
   }
 }
 
-export function navFor(role: Role, counts: NavCounts): { primary: NavItem[]; more: NavItem[]; groups?: NavGroup[] } {
-  const nav = fullNavFor(role, counts)
+export interface NavOptions {
+  candidates?: boolean
+}
+
+export function navFor(role: Role, counts: NavCounts, options: NavOptions = {}): { primary: NavItem[]; more: NavItem[]; groups?: NavGroup[] } {
+  const nav = fullNavFor(role, counts, options)
   const keep = (i: NavItem) => !isHiddenPath(i.href, role)
   return { ...nav, primary: nav.primary.filter(keep), more: nav.more.filter(keep) }
 }
 
-function fullNavFor(role: Role, counts: NavCounts): { primary: NavItem[]; more: NavItem[]; groups?: NavGroup[] } {
+function fullNavFor(role: Role, counts: NavCounts, options: NavOptions): { primary: NavItem[]; more: NavItem[]; groups?: NavGroup[] } {
   const prefix = ROLE_ROUTE[role]
   const messages: NavItem = { label: 'Messages', href: getMessagesPath(role), icon: MessageSquare, badge: counts.unreadMessages || undefined }
 
@@ -61,11 +65,12 @@ function fullNavFor(role: Role, counts: NavCounts): { primary: NavItem[]; more: 
         { label: 'Find professionals', short: 'Find', href: '/app/professionals', icon: Search, match: ['/app/request-referral'] },
         { label: 'Referrals', href: '/app/referrals', icon: Send, badge: counts.receivedWaiting || undefined, match: ['/app/requests'] },
         messages,
+        ...(options.candidates ? [{ label: 'Candidates', href: '/app/talent', icon: Users }] : []),
         { label: 'Profile', href: '/app/profile', icon: User },
       ],
       more: [
         { label: 'Requests to me', href: '/app/requests', icon: Inbox, badge: counts.receivedWaiting || undefined },
-        { label: 'Find candidates', href: '/app/talent', icon: Users },
+        ...(options.candidates ? [] : [{ label: 'Candidates', href: '/app/talent', icon: Users }]),
         { label: 'Jobs', href: '/app/browse-jobs', icon: Briefcase, match: ['/jobs'] },
         { label: 'Companies', href: '/app/companies', icon: Building2 },
         { label: 'Applications', href: '/app/applications', icon: FileText, match: ['/app/screening', '/app/screening-results'] },
@@ -97,7 +102,7 @@ function fullNavFor(role: Role, counts: NavCounts): { primary: NavItem[]; more: 
   return { primary: [], more: [] }
 }
 
-export function bottomNavFor(role: Role, counts: NavCounts): NavItem[] {
+export function bottomNavFor(role: Role, counts: NavCounts, options: NavOptions = {}): NavItem[] {
   if (role === 'admin') {
     return [
       { label: 'Overview', href: '/admin/overview', icon: LayoutDashboard },
@@ -107,8 +112,9 @@ export function bottomNavFor(role: Role, counts: NavCounts): NavItem[] {
       { label: 'Trust', href: '/admin/screening', icon: Shield },
     ].filter((i) => !isHiddenPath(i.href, 'admin'))
   }
-  const { primary } = navFor(role, counts)
-  return primary.slice(0, 5)
+  const { primary } = navFor(role, counts, options)
+  const items = options.candidates && primary.length > 5 ? primary.filter((i) => i.href !== '/app/profile') : primary
+  return items.slice(0, 5)
 }
 
 export function isNavActive(item: NavItem, pathname: string): boolean {

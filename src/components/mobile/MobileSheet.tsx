@@ -47,6 +47,13 @@ export function MobileSheet({ open, onClose, children, title }: MobileSheetProps
   }, [dragY, onClose])
 
   useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  useEffect(() => {
     if (open) {
       document.body.style.overflow = 'hidden'
     } else {
@@ -70,6 +77,9 @@ export function MobileSheet({ open, onClose, children, title }: MobileSheetProps
       />
       <div
         ref={sheetRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title ?? 'Menu'}
         className={cn(
           'absolute bottom-0 left-0 right-0 rounded-t-2xl bg-background transition-transform duration-300 ease-out',
           isVisible ? 'translate-y-0' : 'translate-y-full'

@@ -6,7 +6,8 @@ import { Switch } from '@/components/ui/switch'
 import { GAvatar } from '@/components/ui-kit'
 import { TrustBadge } from '@/components/TrustBadge'
 import { WritingAssist } from '@/components/WritingAssist'
-import { EditField, ProfileEditor, ProfileHero, editInputClass } from '@/components/profile/ProfileShell'
+import { EditField, ProfileEditor, ProfileHero, SaveNote, editInputClass } from '@/components/profile/ProfileShell'
+import type { SaveState } from '@/hooks/useToggleSave'
 import type { StudentProfile } from '@/context/AppContext'
 
 interface ProfileHeaderProps {
@@ -28,6 +29,7 @@ interface ProfileHeaderProps {
   handleCancelEdit: () => void
   openToWork: boolean
   onToggleOpenToWork: (v: boolean) => void
+  openToWorkState?: SaveState
   resumeFile?: StudentProfile['resumeFile']
   onResumeDownload: () => void
   importAction?: ReactNode
@@ -44,7 +46,7 @@ export function ProfileHeader({
   editName, editHeadline, editLocation, editLinkedin, editGithub,
   setEditName, setEditHeadline, setEditLocation, setEditLinkedin, setEditGithub,
   handleSaveProfile, handleCancelEdit, saving = false,
-  openToWork, onToggleOpenToWork,
+  openToWork, onToggleOpenToWork, openToWorkState = 'idle',
   onResumeDownload,
   importAction,
 }: ProfileHeaderProps) {
@@ -72,9 +74,10 @@ export function ProfileHeader({
           </a>
         ) : undefined}
         actions={!editing ? <>
-          <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3 text-xs font-medium">
-            <Switch checked={openToWork} onCheckedChange={onToggleOpenToWork} aria-label="Open to work" />
+          <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3 text-xs font-medium" title={openToWork ? 'Professionals and recruiters can find you.' : 'Hidden. Nobody can find you in search.'}>
+            <Switch checked={openToWork} disabled={openToWorkState === 'saving'} onCheckedChange={onToggleOpenToWork} aria-label="Open to work" />
             <span className={openToWork ? 'text-success' : 'text-muted-foreground'}>Open to work</span>
+            {openToWorkState !== 'idle' && <SaveNote state={openToWorkState} className="min-w-0" />}
           </label>
           <IconButton label="Share profile" variant="ghost" size="sm" className="h-9 w-9 rounded-full p-0 text-muted-foreground" onClick={() => setSharing(true)}>
             <Share2 className="h-4 w-4" />

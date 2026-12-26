@@ -23,6 +23,7 @@ import { captureInstallPrompt } from '@/lib/install'
 import { markRoute } from '@/lib/routeAttr'
 import { createGlobalErrorReporter } from '@/lib/globalErrors'
 import { releasePrerender } from '@/lib/prerenderSwap'
+import { warmFonts } from '@/lib/warmFonts'
 
 captureInstallPrompt()
 
@@ -61,6 +62,8 @@ const queryClient = new QueryClient({
 // ── Render ──────────────────────────────────────────────────
 markRoute(window.location.pathname)
 releasePrerender()
+
+warmFonts()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

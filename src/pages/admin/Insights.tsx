@@ -5,6 +5,7 @@ import { Button } from '@/components/ds'
 import { ProfileSection, ProfileSheet, ProfileStats } from '@/components/profile/ProfileShell'
 import { Bars, Empty, Hint } from '@/pages/admin/Visitors'
 import Growth from '@/pages/admin/Growth'
+import { CompanyDemand } from '@/pages/admin/CompanyDemand'
 import { barPercent } from '@/lib/admin/funnel'
 import { change, share } from '@/lib/admin/siteStats'
 import { attention, downloadCsv, fetchInsights, professionalSteps, replyTime, seekerSteps, weakestStep, type CsvRow, type Insights as InsightsData, type InsightsResult, type Step } from '@/lib/admin/insights'
@@ -364,6 +365,7 @@ export default function Insights() {
             {result?.status === 'missing' && <Empty>These numbers are not set up in the database yet. They appear once the database update for this page has been applied.</Empty>}
             {result?.status === 'error' && <Empty>The numbers could not be loaded. Try Refresh.</Empty>}
 
+            {tab === 'summary' && <CompanyDemand />}
             {data && tab === 'summary' && <SummaryTab data={data} period={period.text} />}
             {data && tab === 'journey' && <JourneyTab data={data} />}
             {data && tab === 'people' && <PeopleTab data={data} />}

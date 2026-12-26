@@ -5,9 +5,10 @@ import { cn } from '@/lib/utils'
 import { useApp } from '@/context/AppContext'
 import { GAvatar } from '@/components/ui-kit'
 import { MobileSheet } from '@/components/mobile/MobileSheet'
-import { UserMenuHeader, UserMenuList } from '@/components/UserMenuItems'
+import { UserMenuHeader, UserMenuList, UserMenuShortcuts } from '@/components/UserMenuItems'
 import { ROLE_ROUTE } from '@/data/constants'
 import { navFor, bottomNavFor, isNavActive } from '@/data/nav'
+import { useCapabilities } from '@/hooks/useCapabilities'
 import { shellRole } from '@/lib/shellRole'
 import { LogoMark } from '@/components/Logo'
 
@@ -90,8 +91,10 @@ export function MobileHeader() {
   const isDashboard = pathname.endsWith('/dashboard')
   const isBranded = isRoot || isDashboard
   const navRole = shellRole(role, viewingAs, pathname)
-  const tabRoot = bottomNavFor(navRole, { pendingRequests: 0, unreadMessages: 0 }).find((item) => item.href === pathname)
-  const moreItems = navFor(navRole, { pendingRequests: 0, unreadMessages: 0 }).more
+  const caps = useCapabilities()
+  const navOptions = { candidates: navRole === 'individual' && caps.canViewCandidates }
+  const tabRoot = bottomNavFor(navRole, { pendingRequests: 0, unreadMessages: 0 }, navOptions).find((item) => item.href === pathname)
+  const moreItems = navFor(navRole, { pendingRequests: 0, unreadMessages: 0 }, navOptions).more
 
   return (
     <>
@@ -150,7 +153,8 @@ export function MobileHeader() {
 
       <MobileSheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Account">
         <div className="px-4 pb-4">
-          <UserMenuHeader />
+          <UserMenuHeader onAction={() => setMenuOpen(false)} />
+          <UserMenuShortcuts onAction={() => setMenuOpen(false)} />
           <div className="my-2 border-t border-border/50" />
           {moreItems.length > 0 && (
             <nav aria-label="More pages" className="grid grid-cols-2 gap-2 py-2">
@@ -160,16 +164,16 @@ export function MobileHeader() {
                   to={item.href}
                   onClick={() => setMenuOpen(false)}
                   aria-current={isNavActive(item, pathname) ? 'page' : undefined}
-                  className="surface surface-interactive focus-ring flex min-h-[52px] items-center gap-2.5 px-3 text-sm font-medium"
+                  className="surface surface-interactive focus-ring flex min-h-[52px] items-center gap-2.5 px-3 py-2 text-[13px] font-medium leading-tight"
                 >
-                  <item.icon className="size-4 text-muted-foreground" aria-hidden />
-                  <span className="truncate">{item.label}</span>
+                  <item.icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <span className="min-w-0 break-words">{item.label}</span>
                 </Link>
               ))}
             </nav>
           )}
           <div className="my-2 border-t border-border/50" />
-          <UserMenuList onAction={() => setMenuOpen(false)} />
+          <UserMenuList onAction={() => setMenuOpen(false)} skip={['profile', 'settings']} />
         </div>
       </MobileSheet>
     </>

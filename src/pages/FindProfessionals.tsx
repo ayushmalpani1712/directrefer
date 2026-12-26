@@ -95,7 +95,7 @@ function RequestAction({ p, allowed }: { p: Professional; allowed: boolean }) {
   )
 }
 
-function ProfessionalRow({
+const ProfessionalRow = memo(function ProfessionalRow({
   p, matchResult, wide, matchColumn, selected, onSelect,
 }: { p: Professional; matchResult?: MatchResult; wide: boolean; matchColumn?: boolean; selected?: boolean; onSelect?: (id: string) => void }) {
   const canRequest = useCanRequest()(p)
@@ -150,7 +150,7 @@ function ProfessionalRow({
       )}
     </article>
   )
-}
+})
 
 export const ProfessionalCard = memo(function ProfessionalCard({ p, matchResult }: { p: Professional; index?: number; matchResult?: MatchResult }) {
   return (
@@ -239,15 +239,18 @@ export default function FindProfessionals() {
   const { filters: f, setFilters, resetFilters, activeCount } = useUrlFilters(DEFAULTS)
   const [sheet, setSheet] = useState(false)
   const [matches, setMatches] = useState<MatchResult[]>([])
+  const [matchesReady, setMatchesReady] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!user?.id) return
+    if (!user?.id) { setMatchesReady(true); return }
     let cancelled = false
+    const giveUp = window.setTimeout(() => { if (!cancelled) setMatchesReady(true) }, 4000)
     findMatchesForJobSeeker(user.id, '00000000-0000-0000-0000-000000000000', 50)
       .then((r) => { if (!cancelled) setMatches(r) })
       .catch(() => {})
-    return () => { cancelled = true }
+      .finally(() => { window.clearTimeout(giveUp); if (!cancelled) setMatchesReady(true) })
+    return () => { cancelled = true; window.clearTimeout(giveUp) }
   }, [user?.id])
 
   const open = useMemo(() => visibleProfessionals.filter((p) => p.openForReferrals), [visibleProfessionals])
@@ -317,7 +320,7 @@ export default function FindProfessionals() {
           search={f.q}
           onSearch={(q) => setFilters({ q })}
           placeholder="Search by name, company or skill"
-          count={loading ? undefined : results.length}
+          count={loading || !matchesReady ? undefined : results.length}
           noun={['professional', 'professionals']}
           anyActive={f.q.trim().length > 0 || activeChips.length > 0}
           onClear={resetFilters}
@@ -346,7 +349,7 @@ export default function FindProfessionals() {
         </PeopleSearchBar>
 
         <div className="mt-2">
-          {loading ? (
+          {loading || !matchesReady ? (
             <RowSkeletons />
           ) : wanted ? (
             <Surface>

@@ -19,7 +19,7 @@ interface SegmentedTabsProps<K extends string> {
 }
 
 const listClass = {
-  segmented: 'flex items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted/50 p-1',
+  segmented: 'flex min-h-[46px] items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted/50 p-1',
   pill: '-mx-1 flex gap-1 overflow-x-auto px-1 pb-1',
 }
 

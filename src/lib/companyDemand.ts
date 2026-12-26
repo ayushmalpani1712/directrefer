@@ -39,8 +39,22 @@ export interface CompanyDemandRow {
   last_asked: string
 }
 
-export async function fetchCompanyDemand(): Promise<CompanyDemandRow[] | null> {
-  const { data, error } = await supabase.rpc('admin_company_demand')
-  if (error || !Array.isArray(data)) return null
-  return data as CompanyDemandRow[]
+export type CompanyDemandResult =
+  | { status: 'ok'; rows: CompanyDemandRow[] }
+  | { status: 'missing' }
+  | { status: 'denied' }
+  | { status: 'error' }
+
+export async function fetchCompanyDemand(): Promise<CompanyDemandResult> {
+  try {
+    const { data, error } = await supabase.rpc('admin_company_demand')
+    if (error) {
+      if (error.code === 'PGRST202' || error.code === '42883') return { status: 'missing' }
+      if (error.code === '42501') return { status: 'denied' }
+      return { status: 'error' }
+    }
+    return Array.isArray(data) ? { status: 'ok', rows: data as CompanyDemandRow[] } : { status: 'error' }
+  } catch {
+    return { status: 'error' }
+  }
 }

@@ -4,6 +4,8 @@ import { BrandLoader, SegmentedTabs, type SegmentedTab } from '@/components/ds'
 import { useCapabilities } from '@/hooks/useCapabilities'
 import { indicatorsFor } from '@/lib/capabilities'
 import { cn } from '@/lib/utils'
+import { useApp } from '@/context/AppContext'
+import { Skeleton } from '@/components/ds'
 
 const StudentProfile = lazy(() => import('@/pages/StudentProfile'))
 const ProfessionalProfile = lazy(() => import('@/pages/ProfessionalProfile'))
@@ -15,9 +17,23 @@ const SECTIONS: SegmentedTab<Section>[] = [
   { key: 'work', label: 'My Work' },
 ]
 
+function ProfileLoading() {
+  return (
+    <div className="min-h-[70vh] space-y-6" role="status" aria-label="Loading profile">
+      <div className="flex items-center gap-4">
+        <Skeleton className="size-16 shrink-0 rounded-full sm:size-[72px]" />
+        <div className="min-w-0 flex-1 space-y-2.5"><Skeleton className="h-5 w-48 max-w-[70%]" /><Skeleton className="h-4 w-64 max-w-[90%]" /></div>
+      </div>
+      <Skeleton className="h-[72px] w-full rounded-2xl" />
+      <Skeleton className="h-[320px] w-full rounded-[24px]" />
+    </div>
+  )
+}
+
 export default function IndividualProfile() {
   const [params, setParams] = useSearchParams()
   const caps = useCapabilities()
+  const { ownProfileLoaded } = useApp()
   const { kind } = caps
   const indicators = indicatorsFor(caps)
   const asked = params.get('section')
@@ -31,9 +47,11 @@ export default function IndividualProfile() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-h-[46px] flex-wrap items-center justify-between gap-3">
         <SegmentedTabs label="Profile sections" tabs={SECTIONS} value={section} onChange={choose} stretch className="w-full sm:w-auto sm:min-w-[380px]" />
-        {indicators.length > 0 ? (
+        {!ownProfileLoaded ? (
+          <Skeleton className="h-6 w-44 rounded-full" />
+        ) : indicators.length > 0 ? (
           <ul aria-label="What is switched on" className="flex flex-wrap gap-1.5">
             {indicators.map((i) => (
               <li
@@ -53,7 +71,7 @@ export default function IndividualProfile() {
       </div>
       <div role="tabpanel" aria-label={section === 'work' ? 'My Work' : 'What I\'m Looking For'}>
         <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center"><BrandLoader /></div>}>
-          {section === 'work' ? <ProfessionalProfile /> : <StudentProfile />}
+          {!ownProfileLoaded ? <ProfileLoading /> : section === 'work' ? <ProfessionalProfile /> : <StudentProfile />}
         </Suspense>
       </div>
     </div>
