@@ -7,6 +7,7 @@ export function visibleAnnouncements(list: Announcement[], role: string | undefi
     if (dismissed.has(a.id)) return false
     if (a.expires_at && new Date(a.expires_at) < now) return false
     const target = a.target_role ?? 'all'
+    if (role === 'individual') return target === 'all' || target === 'individual' || target === 'student' || target === 'professional'
     return target === 'all' || role === 'admin' || target === role
   })
 }

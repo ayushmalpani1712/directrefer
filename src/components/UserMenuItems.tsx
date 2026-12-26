@@ -82,7 +82,7 @@ export function useUserMenu() {
         }]
       : []),
     ...(isAdmin
-      ? (['student', 'professional', 'recruiter'] as Role[])
+      ? (['individual', 'recruiter'] satisfies Role[])
           .filter((r) => r !== viewingAs)
           .map((r) => ({
             key: `view-as-${r}`,
