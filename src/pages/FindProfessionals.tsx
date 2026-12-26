@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ArrowRight, BadgeCheck, Bookmark, BookmarkCheck, Building2, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { LIST_CARD, LIST_STACK, Button, EmptyState, Modal, NativeSelect, Surface } from '@/components/ds'
+import { LIST_CARD, LIST_STACK, Button, EmptyState, Modal, NativeSelect, Surface, TextInput } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { MatchScore } from '@/components/MatchScore'
 import { canTakeRequest, showMatchPill } from '@/lib/professionalRules'
@@ -15,7 +15,7 @@ import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { PRO_SORTS, searchProfessionals } from '@/lib/professionalSearch'
 import { findMatchesForJobSeeker, type MatchResult } from '@/lib/v2/matching'
 import { cn } from '@/lib/utils'
-import { demandCompanyName, requestCompanyReferrer } from '@/lib/companyDemand'
+import { companyFromSearch, demandCompanyName, requestCompanyReferrer } from '@/lib/companyDemand'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Chip, ChipCount, PeopleSearchBar, RowSkeletons, SkillTags } from '@/pages/peopleSearchParts'
 
@@ -261,17 +261,22 @@ export default function FindProfessionals() {
   const facetCount = f.company.length + f.skill.length + f.location.length
   const [asked, setAsked] = useState<Record<string, boolean>>({})
   const [asking, setAsking] = useState(false)
-  const wanted = user?.id && results.length === 0 ? demandCompanyName(f.q) : null
+  const [companyBox, setCompanyBox] = useState<string | null>(null)
+  const knownCompanies = useMemo(() => visibleProfessionals.map((p) => p.company).filter(Boolean), [visibleProfessionals])
+  const canAsk = !!user?.id && results.length === 0
+  const wanted = canAsk ? companyFromSearch(f.q, knownCompanies) : null
   const wantedKey = wanted?.toLowerCase() ?? ''
+  const typedCompany = companyBox === null ? null : demandCompanyName(companyBox)
 
-  const askForCompany = async () => {
-    if (!wanted || asking) return
+  const askForCompany = async (name: string | null) => {
+    if (!name || asking) return
     setAsking(true)
-    const outcome = await requestCompanyReferrer(wanted)
+    const outcome = await requestCompanyReferrer(name)
     setAsking(false)
     if (outcome === 'saved' || outcome === 'already') {
-      setAsked((prev) => ({ ...prev, [wantedKey]: true }))
-      toast.success(outcome === 'saved' ? `Request saved for ${wanted}` : `You already asked for ${wanted}`)
+      setAsked((prev) => ({ ...prev, [name.toLowerCase()]: true }))
+      setCompanyBox(null)
+      toast.success(outcome === 'saved' ? `Request saved for ${name}` : `You already asked for ${name}`)
     } else if (outcome === 'limit') {
       toast.error('You have asked for many companies today. Try again tomorrow.')
     } else {
@@ -354,7 +359,7 @@ export default function FindProfessionals() {
                 action={
                   <>
                     {!asked[wantedKey] && (
-                      <Button size="lg" loading={asking} onClick={askForCompany} className="max-w-full">
+                      <Button size="lg" loading={asking} onClick={() => askForCompany(wanted)} className="max-w-full">
                         <span className="truncate">Request a referrer at {wanted}</span>
                       </Button>
                     )}
@@ -369,8 +374,30 @@ export default function FindProfessionals() {
                 icon={Search}
                 title={open.length === 0 ? 'No professionals open to referrals yet' : 'No one matches these filters'}
                 description={open.length === 0 ? 'No professional is open to referrals right now. Check back soon.' : 'Try fewer filters or a broader search.'}
-                action={activeCount > 0 ? <Button variant="secondary" size="sm" onClick={resetFilters}><X className="size-3.5" aria-hidden /> Clear filters</Button> : undefined}
+                action={activeCount > 0 || canAsk ? (
+                  <>
+                    {activeCount > 0 && <Button variant="secondary" size="lg" onClick={resetFilters}><X className="size-3.5" aria-hidden /> Clear filters</Button>}
+                    {canAsk && companyBox === null && <Button variant="ghost" size="lg" onClick={() => setCompanyBox('')}><Building2 className="size-4" aria-hidden /> Looking for a company?</Button>}
+                  </>
+                ) : undefined}
               />
+              {canAsk && companyBox !== null && (
+                <form
+                  className="mx-auto -mt-6 flex w-full max-w-md flex-col gap-2 px-6 pb-10 sm:flex-row"
+                  onSubmit={(e) => { e.preventDefault(); void askForCompany(typedCompany) }}
+                >
+                  <TextInput
+                    autoFocus
+                    value={companyBox}
+                    onChange={(e) => setCompanyBox(e.target.value)}
+                    maxLength={80}
+                    aria-label="Company name"
+                    placeholder="Company name"
+                    className="min-w-0 flex-1"
+                  />
+                  <Button type="submit" size="lg" className="h-11 shrink-0" loading={asking} disabled={!typedCompany}>Request a referrer</Button>
+                </form>
+              )}
             </Surface>
           ) : (
             <div className="flex items-start gap-5">

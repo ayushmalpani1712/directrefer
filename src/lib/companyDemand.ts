@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { COMPANIES } from '@/data/referral-seo'
 
 export function demandCompanyName(search: string): string | null {
   const name = search.replace(/\s+/g, ' ').trim()
@@ -6,6 +7,21 @@ export function demandCompanyName(search: string): string | null {
   if (!/\p{L}/u.test(name)) return null
   if (/(https?:\/\/|www\.|@)/i.test(name)) return null
   return name
+}
+
+const COMPANY_ENDING = /\b(technologies|technology|tech|labs|solutions|systems|software|softwares|pvt|private|ltd|limited|inc|llp|llc|corp|corporation|bank|consulting|consultancy|services|group|motors|industries|ventures|global|networks|pharma|pharmaceuticals|financial|finance|capital|insurance|infotech|enterprises)\.?$/i
+
+const bare = (s: string) => s.toLowerCase().replace(/\bindia\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
+
+export function companyFromSearch(search: string, otherCompanies: string[] = []): string | null {
+  const name = demandCompanyName(search)
+  if (!name) return null
+  const key = bare(name)
+  if (!key) return null
+  const known = [...COMPANIES.map((c) => c.name.replace(/\s+India$/i, '')), ...otherCompanies]
+  const match = known.find((k) => bare(k) === key)
+  if (match) return match
+  return name.split(' ').length >= 2 && COMPANY_ENDING.test(name) ? name : null
 }
 
 export type DemandResult = 'saved' | 'already' | 'limit' | 'error'
