@@ -13,6 +13,7 @@ import {
   type Message,
   type AppNotification,
   type Job,
+  declineFeedback,
 } from '@/data/constants'
 import { supabase } from '@/lib/supabase'
 import { mapNotificationType } from '@/lib/notificationMapping'
@@ -31,6 +32,7 @@ import { fetchResumePaths } from '@/lib/resumePaths'
 import { fetchSavedCandidates, setCandidateSaved } from '@/lib/savedCandidates'
 import { syncNotifPrefs } from '@/lib/notifPrefsSync'
 import type { AccountOrigin } from '@/lib/capabilities'
+import { formatLocation } from '@/lib/location'
 
 async function loadDb() {
   return await import('@/lib/db')
@@ -88,6 +90,7 @@ interface AppState {
   setRole: (r: Role) => void
   roleLoaded: boolean
   ownProfileLoaded: boolean
+  requestsLoaded: boolean
   roleUnknown: boolean
   isAdmin: boolean
   viewingAs: Role
@@ -233,6 +236,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [npsOpen, setNpsOpen] = useState(false)
   const [roleLoaded, setRoleLoaded] = useState(false)
   const [ownProfileLoaded, setOwnProfileLoaded] = useState(false)
+  const [requestsLoaded, setRequestsLoaded] = useState(false)
   const [roleUnknown, setRoleUnknown] = useState(false)
   const [viewingAs, setViewingAsState] = useState<Role>(() => readViewingAs())
   const [accountOrigin, setAccountOrigin] = useState<AccountOrigin>(null)
@@ -384,7 +388,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // Read name and location (inlined to avoid blocking data fetch)
       const rawName = userRow?.full_name || meta?.full_name || meta?.name || currentUser.email?.split('@')[0] || 'User'
       const displayName = rawName.trim() || currentUser.email?.split('@')[0] || 'User'
-      const locationParts = [userRow?.city, userRow?.state].filter(Boolean).join(', ')
+      const locationParts = formatLocation(userRow?.city, userRow?.state)
       setStudent((prev) => ({
         ...prev,
         name: displayName,
@@ -470,6 +474,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       if (refs.status === 'fulfilled') {
         setRequests(refs.value)
+        setRequestsLoaded(true)
         // Seed requestTimestamps from DB-loaded referrals so referralsSentToday
         // reflects real data across page refreshes (not just current session).
         const now = Date.now()
@@ -1299,7 +1304,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const proName = pro?.name || 'The professional'
         const toRequester = actor === 'professional'
         const recipient = toRequester ? req.requesterId : req.professionalId
-        const message = referralNotice(act, { role: req.role, student: req.student, proName })
+        const message = referralNotice(act, { role: req.role, student: req.student, proName, reason: act === 'decline' ? declineFeedback(reason) : undefined })
         if (recipient && message) {
           notifyUser({ userId: recipient, type: message.type, title: message.title, description: message.description, entityType: 'referral', entityId: r.id })
             .then(({ id: notifId, error }) => {
@@ -1655,6 +1660,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setRole,
     roleLoaded,
     ownProfileLoaded,
+    requestsLoaded,
     roleUnknown,
     isAdmin,
     viewingAs,
@@ -1737,7 +1743,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     npsOpen,
     setNpsOpen,
   }), [
-    role, roleLoaded, ownProfileLoaded, roleUnknown, authed, loading, logout, isAdmin, viewingAs, setViewingAs, accountOrigin, professionals, updateProfessional, updateRecruiter,
+    role, roleLoaded, ownProfileLoaded, requestsLoaded, roleUnknown, authed, loading, logout, isAdmin, viewingAs, setViewingAs, accountOrigin, professionals, updateProfessional, updateRecruiter,
     student, updateStudent, addStudentCertification, removeStudentCertification, addStudentAchievement, removeStudentAchievement, addStudentProject, removeStudentProject, replaceStudentProject, addStudentSkill, removeStudentSkill, addStudentExperience, removeStudentExperience, addStudentEducation, removeStudentEducation, setStudentResume, removeStudentResume,
     bookmarks, toggleBookmark, savedCandidates, toggleCandidate,
     requests, addRequest, loadThread, referralAction, setRequestStatus, advancePipelineStage, submitReferral, cancelReferral, updateApplicationStatus, referralsSentToday, canSendReferral, nextReferralReset,

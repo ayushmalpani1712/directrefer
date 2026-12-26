@@ -29,6 +29,8 @@ import { cn } from '@/lib/utils'
 import NotFound from '@/pages/NotFound'
 import { replySpeed, statValue } from '@/lib/proStats'
 import { canTakeRequest, slotsLeft } from '@/lib/professionalRules'
+import { formatLocation } from '@/lib/location'
+import { cleanCompanyName, cleanJobTitle } from '@/lib/identityLabels'
 
 interface PublicProfessional {
   id: string; slug?: string; name: string; designation: string; company: string; location: string
@@ -130,7 +132,7 @@ export default function ProfessionalPublic() {
             banner_theme?: string | null
           } | null
         }
-        const locationParts = [userData?.city, userData?.state].filter(Boolean).join(', ')
+        const locationParts = formatLocation(userData?.city, userData?.state)
         setViewerLinkedin(userData?.linkedin ?? (userData?.has_linkedin ? 'linked' : null))
         setWorkEmailVerified(!!userData?.work_email_verified)
         let companyVisible = data.hide_company !== true
@@ -161,8 +163,8 @@ export default function ProfessionalPublic() {
           id: userId,
           slug: userData?.slug || undefined,
           name: userData?.full_name || 'Member',
-          designation: data.job_title || '',
-          company: companyVisible ? data.company_name || 'Company' : '',
+          designation: cleanJobTitle(data.job_title),
+          company: companyVisible ? cleanCompanyName(data.company_name) : '',
           location: locationParts || '',
           yearsExp: data.years_experience || 0,
           verified: isProfessionalVerified(userData),

@@ -18,6 +18,7 @@ import { resumeDownloadAction } from '@/lib/resumeDownload'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/AppContext'
+import { sentCounts } from '@/lib/referralCounts'
 import { useAuth } from '@/context/AuthContext'
 import { ProfileImportButton } from '@/components/ProfileImportButton'
 import { TextListCard } from '@/components/profile/TextListCard'
@@ -41,7 +42,7 @@ import { SkillsTab } from '@/components/profile/SkillsTab'
 
 export default function StudentProfile() {
   const {
-    professionals, student, requests,
+    professionals, student, requests, requestsLoaded,
     updateStudent, addStudentSkill, addStudentProject,
     setStudentResume,
     removeStudentProject,
@@ -338,9 +339,7 @@ export default function StudentProfile() {
     { value: 'preferences', label: 'Preferences' },
     { value: 'referrals', label: 'Referrals' },
   ]
-  const countWhere = (match: (status: string) => boolean) => myRequests.filter((r) => match(r.status)).length
-  const acceptedCount = countWhere((st) => st === 'accepted')
-  const referredCount = countWhere((st) => st === 'referral_submitted' || st === 'application_submitted' || st === 'closed')
+  const sent = sentCounts(requests, user?.id)
   const startEditing = () => {
     setEditName(s.name)
     setEditHeadline(s.headline)
@@ -395,10 +394,11 @@ export default function StudentProfile() {
       </motion.div>
 
       <ProfileStats
+        loading={!requestsLoaded}
         items={[
-          { label: 'Requests sent', value: myRequests.length, hint: 'All time' },
-          { label: 'Accepted', value: acceptedCount, hint: 'By a professional' },
-          { label: 'Referred', value: referredCount, hint: 'Referral submitted' },
+          { label: 'Requests sent', value: sent.sent, hint: 'All time' },
+          { label: 'Accepted', value: sent.accepted, hint: 'By a professional' },
+          { label: 'Referred', value: sent.referred, hint: 'Referral submitted' },
           { label: 'Profile strength', value: `${s.profileCompletion}%`, hint: s.profileCompletion >= 80 ? 'Looking good' : 'Fill in the gaps' },
         ]}
       />

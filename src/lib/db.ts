@@ -1,6 +1,8 @@
 import { friendlyDbMessage, FriendlyDbError } from '@/lib/dbErrors'
 import { normalizeExperience } from '@/lib/proExperience'
 import { selectIn } from '@/lib/chunkedIn'
+import { formatLocation } from '@/lib/location'
+import { cleanCompanyName, cleanJobTitle } from '@/lib/identityLabels'
 export { logClientError, logAdminAction } from '@/lib/log'
 // ============================================================================
 // DirectRefer — Supabase Data Access Layer
@@ -143,10 +145,7 @@ function buildLocation(
   state: string | null,
   country: string | null
 ): string {
-  const parts = [city, state].filter(Boolean)
-  if (parts.length === 0 && country) return country
-  if (country && country !== 'US') parts.push(country)
-  return parts.join(', ') || 'Remote'
+  return formatLocation(city, state, country && country !== 'US' ? country : null) || country || 'Remote'
 }
 
 // ── Professionals ───────────────────────────────────────────────
@@ -210,8 +209,8 @@ function mapProfessionalRow(row: ProUserRow, profile: ProProfileRow | undefined,
     listed: typeof profile?.listed === 'boolean' ? profile.listed : undefined,
     slug: row.slug || undefined,
     name: row.full_name,
-    designation: profile?.job_title ?? '',
-    company: companyHidden ? '' : profile?.company_name ?? '',
+    designation: cleanJobTitle(profile?.job_title),
+    company: companyHidden ? '' : cleanCompanyName(profile?.company_name),
     industry: profile?.department ?? 'Technology',
     location: buildLocation(row.city, row.state, row.country),
     yearsExp: profile?.years_experience ?? 0,
@@ -347,7 +346,7 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
   try {
     const { data, error } = await supabase
       .from('referrals')
-      .select('id, requester_id, professional_id, job_title, job_url, job_ref, status, pipeline_stage, created_at, note, progress, relationship_type, relationship_note, policy_acknowledged, requester:users!referrals_requester_id_fkey(id, full_name), professional:users!referrals_professional_id_fkey(id, full_name)')
+      .select('id, requester_id, professional_id, job_title, job_url, job_ref, status, pipeline_stage, pass_reason, created_at, note, progress, relationship_type, relationship_note, policy_acknowledged, requester:users!referrals_requester_id_fkey(id, full_name), professional:users!referrals_professional_id_fkey(id, full_name)')
       .or(`requester_id.eq.${userId},professional_id.eq.${userId}`)
       .order('created_at', { ascending: false })
 
@@ -405,6 +404,7 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
         policyAcknowledged: (row.policy_acknowledged as boolean) ?? false,
         jobUrl: (row.job_url as string | null) ?? undefined,
         jobRef: (row.job_ref as string | null) ?? undefined,
+        declineReason: (row.pass_reason as string | null) ?? undefined,
         candidate: {
           headline: (sp?.headline as string) || undefined,
           location: undefined,
@@ -1086,7 +1086,7 @@ export async function fetchCandidates(_userId?: string): Promise<
           slug: requester?.slug ?? undefined,
           name: requester?.full_name ?? '',
           role: seekerProfile?.preferred_role ?? row.job_title,
-          company: profCompany?.company_name ?? '',
+          company: cleanCompanyName(profCompany?.company_name),
           stage: statusMap[row.status] ?? 'Applied',
           rating: 0,
           source: 'Referral',
@@ -1144,8 +1144,8 @@ export async function fetchCandidates(_userId?: string): Promise<
           id: pro.user_id,
           slug: u.slug ?? undefined,
           name: u.full_name ?? '',
-          role: pro.job_title ?? 'Available for referrals',
-          company: pro.company_name ?? '',
+          role: cleanJobTitle(pro.job_title) || 'Available for referrals',
+          company: cleanCompanyName(pro.company_name),
           stage: 'Open',
           rating: 0,
           source: 'Open to referrals',

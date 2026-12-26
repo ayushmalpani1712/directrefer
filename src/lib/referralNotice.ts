@@ -6,7 +6,7 @@ export interface ReferralNotice {
   description: string
 }
 
-export function referralNotice(action: ReferralAction, ctx: { role: string; student: string; proName: string }): ReferralNotice | null {
+export function referralNotice(action: ReferralAction, ctx: { role: string; student: string; proName: string; reason?: string }): ReferralNotice | null {
   const role = ctx.role || 'the role'
   switch (action) {
     case 'review':
@@ -14,7 +14,7 @@ export function referralNotice(action: ReferralAction, ctx: { role: string; stud
     case 'accept':
       return { type: 'referral_accepted', title: 'Referral request accepted', description: `${ctx.proName} agreed to refer you for ${role}.` }
     case 'decline':
-      return { type: 'referral_declined', title: 'Referral request declined', description: `${ctx.proName} can’t refer you for ${role} this time. Try another professional at the company.` }
+      return { type: 'referral_declined', title: 'Referral request declined', description: `${ctx.proName} can’t refer you for ${role} this time. ${ctx.reason ? `${ctx.reason} ` : ''}Try another professional at the company.` }
     case 'submit':
       return { type: 'referral_submitted', title: 'Referral submitted', description: `${ctx.proName} submitted your referral for ${role}. Apply on the company site, then mark it as applied.` }
     case 'cancel':

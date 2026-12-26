@@ -16,6 +16,7 @@ import { getMessagesPath, RECRUITER_VISIBLE } from '@/data/constants'
 import NotFound from '@/pages/NotFound'
 import { SignInToView } from '@/components/SignInToView'
 import { useAuth } from '@/context/AuthContext'
+import { cleanCompanyName } from '@/lib/identityLabels'
 
 interface RecruiterData {
   user: { id: string; slug?: string; full_name: string; avatar_url?: string; linkedin?: string; verified?: boolean }
@@ -77,7 +78,7 @@ export default function RecruiterPublic() {
         setRecruiter({
           user: (userData as RecruiterData['user'] | null) ?? { id: userId, full_name: '' },
           reachable: !!userData,
-          company_name: companyName || 'Company',
+          company_name: cleanCompanyName(companyName) || (userData as { full_name?: string } | null)?.full_name || 'Recruiter',
           hiring_department: profile.hiring_department ?? '',
           company_size: profile.company_size ?? '',
           company_website: profile.company_website ?? '',

@@ -4,6 +4,7 @@ import { Button } from '@/components/ds'
 import { ProfileSection, ProfileSheet, ProfileStats } from '@/components/profile/ProfileShell'
 import { Bars, Empty, Hint } from '@/pages/admin/Visitors'
 import { GrowthEmails } from '@/pages/admin/GrowthEmails'
+import { CompanyDemand } from '@/pages/admin/CompanyDemand'
 import { share } from '@/lib/admin/siteStats'
 import { biggestGap, fetchGrowthStats, smartFillRows, type GrowthResult } from '@/lib/admin/growthStats'
 
@@ -143,6 +144,7 @@ export default function Growth() {
                   <Bars rows={g.roles.map((r) => ({ label: ROLE_NAME[r.role] ?? r.role, value: r.total, note: `${r.last_30} new` }))} />
                 </ProfileSection>
               </ProfileSheet>
+              <CompanyDemand />
               <div className="space-y-2 px-1 text-xs leading-relaxed text-muted-foreground">
                 <p className="font-medium text-foreground">How to read this page</p>
                 <p>The numbers come straight from the accounts and profiles in the database, so they are exact, not estimates.</p>

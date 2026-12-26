@@ -49,14 +49,14 @@ export function ProfileHero({
   )
 }
 
-export function ProfileStats({ items }: { items: { label: string; value: ReactNode; hint?: ReactNode }[] }) {
+export function ProfileStats({ items, loading = false }: { items: { label: string; value: ReactNode; hint?: ReactNode }[]; loading?: boolean }) {
   if (items.length === 0) return null
   return (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-[hsl(var(--surface-border))] py-4 sm:flex sm:flex-wrap sm:gap-x-12">
       {items.map((item) => (
         <div key={item.label} className="min-w-0">
           <dt className="text-xs text-muted-foreground">{item.label}</dt>
-          <dd className="mt-1 font-mono text-lg font-semibold leading-none tabular-nums">{item.value}</dd>
+          <dd className="mt-1 font-mono text-lg font-semibold leading-none tabular-nums" aria-busy={loading || undefined}>{loading ? <span className="text-muted-foreground">–</span> : item.value}</dd>
           {item.hint && <dd className="mt-1.5 text-[11px] text-muted-foreground">{item.hint}</dd>}
         </div>
       ))}

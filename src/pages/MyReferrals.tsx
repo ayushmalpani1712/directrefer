@@ -11,8 +11,9 @@ import { LinkedInShareButton } from '@/components/LinkedInShareButton'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ReferralTimeline } from '@/components/referral/ReferralTimeline'
 import { useApp } from '@/context/AppContext'
+import { isAcceptedStatus, isReferredStatus, isWaitingStatus, sentCounts } from '@/lib/referralCounts'
 import { useAuth } from '@/context/AuthContext'
-import { type ReferralRequest, type ReferralStatus, getMessagesPath, profileUrl, REFERRAL_RELATIONSHIPS } from '@/data/constants'
+import { type ReferralRequest, type ReferralStatus, getMessagesPath, profileUrl, REFERRAL_RELATIONSHIPS, declineFeedback } from '@/data/constants'
 import { allowedActions } from '@/lib/referralFlow'
 import { referralNextStep } from '@/lib/referralNextStep'
 import { exportReferralsCSV } from '@/lib/export'
@@ -24,15 +25,15 @@ type Tab = 'all' | 'waiting' | 'accepted' | 'referral_submitted' | 'application_
 
 const TABS: { key: Tab; label: string; match: (s: ReferralStatus) => boolean }[] = [
   { key: 'all', label: 'All', match: () => true },
-  { key: 'waiting', label: 'Waiting', match: (s) => s === 'requested' || s === 'under_review' },
-  { key: 'accepted', label: 'Accepted', match: (s) => s === 'accepted' },
-  { key: 'referral_submitted', label: 'Referred', match: (s) => s === 'referral_submitted' },
+  { key: 'waiting', label: 'Waiting', match: isWaitingStatus },
+  { key: 'accepted', label: 'Accepted', match: isAcceptedStatus },
+  { key: 'referral_submitted', label: 'Referred', match: isReferredStatus },
   { key: 'application_submitted', label: 'Applied', match: (s) => s === 'application_submitted' },
   { key: 'ended', label: 'Closed', match: (s) => s === 'closed' || s === 'declined' || s === 'withdrawn' || s === 'expired' },
 ]
 
 export default function MyReferrals() {
-  const { requests, professionals, loading, startConversation, cancelReferral, updateApplicationStatus, role } = useApp()
+  const { requests, requestsLoaded, professionals, loading, startConversation, cancelReferral, updateApplicationStatus, role } = useApp()
   const { user } = useAuth()
   const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('all')
@@ -41,6 +42,7 @@ export default function MyReferrals() {
   const [withdrawing, setWithdrawing] = useState<ReferralRequest | null>(null)
 
   const mine = useMemo(() => requests.filter((r) => r.requesterId === user?.id), [requests, user?.id])
+  const sent = sentCounts(requests, user?.id)
   const current = TABS.find((t) => t.key === tab)!
   const filtered = useMemo(() => mine.filter((r) => current.match(r.status)), [mine, current])
 
@@ -84,11 +86,12 @@ export default function MyReferrals() {
       </header>
 
       <ProfileStats
+        loading={!requestsLoaded}
         items={[
-          { label: 'Sent', value: mine.length },
-          { label: 'Waiting', value: count(TABS[1].match), hint: 'No reply yet' },
-          { label: 'Accepted', value: count((s) => s === 'accepted'), hint: 'Referral not sent yet' },
-          { label: 'Referred', value: count((s) => s === 'referral_submitted' || s === 'application_submitted' || s === 'closed') },
+          { label: 'Sent', value: sent.sent },
+          { label: 'Waiting', value: sent.waiting, hint: 'No reply yet' },
+          { label: 'Accepted', value: sent.accepted, hint: 'Referral not sent yet' },
+          { label: 'Referred', value: sent.referred },
         ]}
       />
 
@@ -138,6 +141,9 @@ export default function MyReferrals() {
                       <span className="mt-1 block text-[13px] text-muted-foreground sm:truncate">
                         {referralNextStep(r.status, 'requester', { name: proName.split(' ')[0], company })}
                       </span>
+                      {r.status === 'declined' && declineFeedback(r.declineReason) && (
+                        <span className="mt-1 block text-[13px] font-medium text-foreground">Reason: {declineFeedback(r.declineReason)}</span>
+                      )}
                     </span>
                     <StageTrack status={r.status} className="hidden w-[300px] shrink-0 lg:block xl:w-[360px]" />
                     <StatusBadge status={r.status} />

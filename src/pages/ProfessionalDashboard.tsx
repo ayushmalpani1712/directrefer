@@ -6,13 +6,14 @@ import { ArrowRight, Copy, Github, Inbox, Linkedin, MessageSquare, Search, Share
 import { toast } from 'sonner'
 import { Button, EmptyState, SectionHeading, SkeletonRows, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
-import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { IncentiveTracker } from '@/components/IncentiveTracker'
 import { ProRequestsChart } from '@/components/dashboard/ProRequestsChart'
 import { ReferralRow, firstName, greeting } from '@/components/dashboard/parts'
 import { useApp } from '@/context/AppContext'
+import { DeclineDialog } from '@/components/DeclineDialog'
+import { receivedCounts } from '@/lib/referralCounts'
 import { useAuth } from '@/context/AuthContext'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
 import { getMessagesPath, type ReferralRequest } from '@/data/constants'
@@ -23,7 +24,6 @@ import { profileLink } from '@/lib/safeHref'
 
 const PENDING = new Set(['requested', 'under_review'])
 const ACCEPTED = new Set(['accepted', 'referral_submitted', 'application_submitted', 'closed'])
-const SUBMITTED = new Set(['referral_submitted', 'application_submitted', 'closed'])
 
 function Capacity({ used, max }: { used: number; max: number }) {
   const pct = max > 0 ? Math.min(100, Math.round((used / max) * 100)) : 0
@@ -83,15 +83,15 @@ export default function ProfessionalDashboard() {
     const accepted = inbox.filter((r) => ACCEPTED.has(r.status)).length
     return {
       accepted,
-      submitted: inbox.filter((r) => SUBMITTED.has(r.status)).length,
+      submitted: receivedCounts(requests, user?.id).referred,
       rate: decided.length > 0 ? Math.round((accepted / decided.length) * 100) : null,
     }
   }, [inbox])
 
-  const act = async (r: ReferralRequest, status: 'accepted' | 'declined') => {
+  const act = async (r: ReferralRequest, status: 'accepted' | 'declined', reason?: string) => {
     setBusyId(r.id)
     try {
-      if (await setRequestStatus(r.id, status)) {
+      if (await setRequestStatus(r.id, status, reason)) {
         toast.success(status === 'accepted' ? `Accepted ${r.student || 'the request'}` : 'Request declined')
       }
     } finally {
@@ -363,13 +363,11 @@ export default function ProfessionalDashboard() {
 
         </div>
       </div>
-      <ConfirmDialog
+      <DeclineDialog
         open={declineTarget !== null}
-        onOpenChange={(o) => { if (!o) setDeclineTarget(null) }}
-        title={`Decline ${declineTarget?.student || 'this request'}?`}
-        description="The candidate is told the request was declined."
-        confirmLabel="Decline"
-        onConfirm={() => { const r = declineTarget; setDeclineTarget(null); if (r) void act(r, 'declined') }}
+        name={declineTarget?.student}
+        onCancel={() => setDeclineTarget(null)}
+        onConfirm={(reason) => { const r = declineTarget; setDeclineTarget(null); if (r) void act(r, 'declined', reason) }}
       />
     </div>
   )

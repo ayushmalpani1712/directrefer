@@ -28,6 +28,7 @@ import { mergeSkills } from '@/lib/skills'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ShareSheet } from '@/components/ShareSheet'
 import { useApp } from '@/context/AppContext'
+import { receivedCounts } from '@/lib/referralCounts'
 import { useCapabilities } from '@/hooks/useCapabilities'
 import { PROFESSIONAL_GRACE_LAST_DAY } from '@/lib/capabilities'
 import { useAuth } from '@/context/AuthContext'
@@ -43,7 +44,7 @@ import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { HIDDEN } from '@/config/features'
 
 export default function ProfessionalProfile() {
-  const { professionals, updateProfessional, student, toggleProfessionalOpenForReferrals, ownProfileLoaded } = useApp()
+  const { professionals, updateProfessional, student, toggleProfessionalOpenForReferrals, ownProfileLoaded, requests, requestsLoaded } = useApp()
   const saving = useBusy()
   const { user } = useAuth()
   const { approvedProfessional, onGrace, role: viewRole } = useCapabilities()
@@ -342,7 +343,7 @@ export default function ProfessionalProfile() {
       {approved && (
         <ProfileStats
           items={[
-            { label: 'Referrals done', value: p.referralsCompleted, hint: 'All time' },
+            { label: 'Referred', value: requestsLoaded ? receivedCounts(requests, user?.id).referred : <span className="text-muted-foreground">–</span>, hint: 'All time' },
             { label: 'Slots this month', value: <>{p.usedThisMonth}<span className="text-sm text-muted-foreground">/{p.maxPerMonth}</span></>, hint: `${slotsLeft} left` },
           ]}
         />

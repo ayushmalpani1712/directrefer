@@ -397,7 +397,7 @@ function RecruiterJobsManager() {
     setExtraCandidates((prev) => [...prev, {
       id: pro.id,
       name: pro.name,
-      role: pro.designation || 'Professional',
+      role: pro.designation || '',
       company: pro.company || '',
       stage,
       rating: 0,

@@ -23,6 +23,7 @@ import { supabase } from '@/lib/supabase'
 import { GRADIENTS, getMessagesPath } from '@/data/constants'
 import NotFound from '@/pages/NotFound'
 import { SignInToView } from '@/components/SignInToView'
+import { cleanLocationParts, formatLocation } from '@/lib/location'
 
 interface PublicJobSeeker {
   id: string; slug?: string; name: string; headline: string; location: string
@@ -47,7 +48,7 @@ function fromShared(row: SharedJobSeeker): PublicJobSeeker {
     id: row.id,
     name: row.full_name || 'Member',
     headline: row.headline || row.preferred_role || 'Open to opportunities',
-    location: [row.city, row.state].filter(Boolean).join(', '),
+    location: formatLocation(row.city, row.state),
     openToWork: row.is_open_to_work ?? false,
     gradient: GRADIENTS[row.id.charCodeAt(0) % GRADIENTS.length],
     skills: list<string>(row.skills).filter((x) => typeof x === 'string'),
@@ -110,7 +111,7 @@ export default function JobSeekerPublic() {
             setViaLink(true)
           } else {
             const { data: basic } = await supabase.from('public_profiles').select('full_name, city, state').eq('id', userId).maybeSingle()
-            if (basic?.full_name) setLimited({ name: basic.full_name, location: [basic.city, basic.state].filter(Boolean).join(', ') })
+            if (basic?.full_name) setLimited({ name: basic.full_name, location: formatLocation(basic.city, basic.state) })
           }
           setLoadingData(false)
           return
@@ -130,7 +131,7 @@ export default function JobSeekerPublic() {
 
         const city = userData?.city ?? ''
         const state = userData?.state ?? ''
-        const locationParts = [city, state].filter(Boolean)
+        const locationParts = cleanLocationParts(city, state)
         const gradientIndex = userId ? userId.charCodeAt(0) % GRADIENTS.length : 0
 
         setSeeker({

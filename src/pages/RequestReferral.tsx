@@ -34,6 +34,7 @@ import { ListSkeleton } from '@/components/ui/skeleton'
 import { TrustLabel } from '@/components/TrustLabel'
 import { canTakeRequest, slotsLeft } from '@/lib/professionalRules'
 import { linksToSave } from '@/lib/linkSync'
+import { draftReferralNote } from '@/lib/referralNoteDraft'
 
 const STEPS = [
   { id: 1, label: 'Professional', icon: User },
@@ -189,6 +190,27 @@ export default function RequestReferral() {
     : step === 4 ? true
     : step === 5 ? draft.message.trim().length >= 40 && !jobLink.error && !jobRef.error
     : true
+
+  const fillDraftNote = () => {
+    const before = draft.message
+    const message = draftReferralNote({
+      name: student.name,
+      professionalName: pro?.name,
+      company: pro?.company,
+      role: draft.role || pro?.openPositions[0],
+      headline: student.headline,
+      skills: student.skills,
+      experience: student.experience,
+      education: student.education,
+      whyFit: student.whyFit,
+      noticePeriod: student.noticePeriod,
+      preferredRoles: student.preferredRoles,
+    })
+    setDraft((d) => ({ ...d, message }))
+    if (before.trim() && before !== message) {
+      toast.success('Draft written', { action: { label: 'Undo', onClick: () => setDraft((d) => ({ ...d, message: before })) } })
+    }
+  }
 
   const next = () => {
     if (step === 5 && draft.message.trim().length < 40) {
@@ -588,6 +610,12 @@ export default function RequestReferral() {
                   <div className="flex items-center justify-between">
                     <Label htmlFor="msg">Message</Label>
                     <span className={cn('text-xs', draft.message.length >= 40 ? 'text-success' : 'text-muted-foreground')}>{draft.message.length} / 40+ chars</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <Button type="button" variant="secondary" size="lg" onClick={fillDraftNote}>
+                      <Sparkles className="mr-1.5 h-4 w-4" aria-hidden /> {draft.message.trim() ? 'Draft again' : 'Draft referral note'}
+                    </Button>
+                    <span className="text-xs text-muted-foreground">Written from your profile and the target role. Edit it before you send.</span>
                   </div>
                   <Textarea
                     id="msg"

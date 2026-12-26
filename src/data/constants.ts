@@ -273,13 +273,23 @@ export const PIPELINE_STAGES: { key: PipelineStage; label: string; description: 
 ]
 
 export const DECLINE_REASONS = [
-  { value: 'not_fit', label: 'Not a fit for the role' },
-  { value: 'overqualified', label: 'Overqualified' },
-  { value: 'underqualified', label: 'Underqualified' },
-  { value: 'capacity', label: 'At capacity — cannot take more referrals' },
-  { value: 'no_response', label: 'No response needed' },
-  { value: 'other', label: 'Other reason' },
+  { value: 'role_filled', label: 'Role filled' },
+  { value: 'missing_skill', label: 'Missing required skill' },
+  { value: 'capacity', label: 'At capacity' },
 ]
+
+const DECLINE_FEEDBACK: Record<string, string> = {
+  role_filled: 'This role has already been filled.',
+  missing_skill: 'This role needs a skill that is not on your profile yet.',
+  capacity: 'They cannot take more referrals right now.',
+  not_fit: 'They felt this role was not the right fit.',
+  overqualified: 'They felt you are overqualified for this role.',
+  underqualified: 'This role needs more experience.',
+}
+
+export function declineFeedback(reason: string | null | undefined): string {
+  return (reason && DECLINE_FEEDBACK[reason]) || ''
+}
 
 export interface ReferralRequest {
   id: string
@@ -290,6 +300,7 @@ export interface ReferralRequest {
   professionalId: string
   professionalName?: string
   role: string
+  declineReason?: string
   status: ReferralStatus
   pipelineStage: PipelineStage
   date: string

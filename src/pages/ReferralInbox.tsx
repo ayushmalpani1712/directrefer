@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ChevronDown, FileCheck, FileText, Inbox, MessageSquare, ShieldCheck, Users } from 'lucide-react'
 import { toast } from 'sonner'
-import { LIST_CARD, LIST_STACK, Button, EmptyState, FilterBar, Modal, SkeletonRows, StatusBadge } from '@/components/ds'
+import { LIST_CARD, LIST_STACK, Button, EmptyState, FilterBar, SkeletonRows, StatusBadge } from '@/components/ds'
 import { StageTrack } from '@/components/dashboard/parts'
 import { ProfileStats } from '@/components/profile/ProfileShell'
 import { GAvatar, ReportDialog } from '@/components/ui-kit'
@@ -11,6 +11,8 @@ import CandidateCard from '@/components/CandidateCard'
 import ResumePreview from '@/components/ResumePreview'
 import { ReferralTimeline } from '@/components/referral/ReferralTimeline'
 import { useApp } from '@/context/AppContext'
+import { DeclineDialog } from '@/components/DeclineDialog'
+import { isAcceptedStatus, isReferredStatus, isWaitingStatus } from '@/lib/referralCounts'
 import { useAuth } from '@/context/AuthContext'
 import { type ReferralRequest, type ReferralStatus, getMessagesPath, REFERRAL_RELATIONSHIPS, DECLINE_REASONS } from '@/data/constants'
 import { allowedActions } from '@/lib/referralFlow'
@@ -24,15 +26,15 @@ import { RequestsTabs } from '@/components/RequestsTabs'
 type Tab = 'new' | 'accepted' | 'referral_submitted' | 'done' | 'all'
 
 const TABS: { key: Tab; label: string; match: (s: ReferralStatus) => boolean }[] = [
-  { key: 'new', label: 'New', match: (s) => s === 'requested' || s === 'under_review' },
-  { key: 'accepted', label: 'To submit', match: (s) => s === 'accepted' },
-  { key: 'referral_submitted', label: 'Submitted', match: (s) => s === 'referral_submitted' || s === 'application_submitted' },
+  { key: 'new', label: 'New', match: isWaitingStatus },
+  { key: 'accepted', label: 'To submit', match: isAcceptedStatus },
+  { key: 'referral_submitted', label: 'Submitted', match: isReferredStatus },
   { key: 'done', label: 'Closed', match: (s) => s === 'closed' || s === 'declined' || s === 'withdrawn' || s === 'expired' },
   { key: 'all', label: 'All', match: () => true },
 ]
 
 export default function ReferralInbox() {
-  const { requests, setRequestStatus, submitReferral, referralAction, professionals, startConversation, role, loading } = useApp()
+  const { requests, requestsLoaded, setRequestStatus, submitReferral, referralAction, professionals, startConversation, role, loading } = useApp()
   const { user } = useAuth()
   const navigate = useNavigate()
   const [picked, setTab] = useState<Tab | null>(null)
@@ -41,7 +43,6 @@ export default function ReferralInbox() {
   const [busy, setBusy] = useState<string | null>(null)
   const [resume, setResume] = useState<{ url: string; name: string } | null>(null)
   const [declining, setDeclining] = useState<ReferralRequest | null>(null)
-  const [reason, setReason] = useState('')
   const [screening, setScreening] = useState<Record<string, { passed: boolean; summary: string } | 'loading'>>({})
 
   const me = professionals.find((p) => p.id === user?.id)
@@ -90,16 +91,15 @@ export default function ReferralInbox() {
     if (await submitReferral(r.id)) toast.success(`Referral submitted for ${r.student || 'the candidate'}`)
   })
 
-  const confirmDecline = async () => {
+  const confirmDecline = async (reason: string | undefined) => {
     const r = declining
     if (!r) return
     await withBusy(`${r.id}:decline`, async () => {
-      if (!(await setRequestStatus(r.id, 'declined', reason || undefined))) return
+      if (!(await setRequestStatus(r.id, 'declined', reason))) return
       const label = reason ? DECLINE_REASONS.find((x) => x.value === reason)?.label : undefined
       toast.success(label ? `Declined · ${label}` : 'Request declined')
       onReferralRejected(r.id).catch(() => {})
       setDeclining(null)
-      setReason('')
     })
   }
 
@@ -119,6 +119,7 @@ export default function ReferralInbox() {
       </header>
 
       <ProfileStats
+        loading={!requestsLoaded}
         items={[
           { label: 'New', value: count(TABS[0].match), hint: 'Waiting for your answer' },
           { label: 'To submit', value: count(TABS[1].match), hint: 'Accepted, referral not sent' },
@@ -266,28 +267,13 @@ export default function ReferralInbox() {
 
       {resume && <ResumePreview url={resume.url} fileName={resume.name} open onOpenChange={(o) => { if (!o) setResume(null) }} />}
 
-      <Modal
+      <DeclineDialog
         open={!!declining}
-        onOpenChange={(o) => { if (!o) { setDeclining(null); setReason('') } }}
-        title={`Decline ${declining?.student || 'this request'}?`}
-        description="Pick a reason if you like. The candidate is told the request was declined."
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => { setDeclining(null); setReason('') }}>Cancel</Button>
-            <Button variant="danger" loading={!!declining && busy === `${declining.id}:decline`} onClick={confirmDecline}>Decline</Button>
-          </>
-        }
-      >
-        <fieldset className="space-y-2">
-          <legend className="sr-only">Reason</legend>
-          {DECLINE_REASONS.map((x) => (
-            <label key={x.value} className="flex cursor-pointer items-center gap-3 rounded-field border border-[hsl(var(--surface-border))] px-3 py-2.5 text-sm transition-colors hover:bg-[hsl(var(--surface-hover))] has-[:checked]:border-primary/50 has-[:checked]:bg-primary/5">
-              <input type="radio" name="decline-reason" value={x.value} checked={reason === x.value} onChange={() => setReason(x.value)} className="accent-primary" />
-              {x.label}
-            </label>
-          ))}
-        </fieldset>
-      </Modal>
+        name={declining?.student}
+        busy={!!declining && busy === `${declining.id}:decline`}
+        onCancel={() => setDeclining(null)}
+        onConfirm={confirmDecline}
+      />
     </div>
   )
 }

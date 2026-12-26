@@ -15,6 +15,7 @@ import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { PRO_SORTS, searchProfessionals } from '@/lib/professionalSearch'
 import { findMatchesForJobSeeker, type MatchResult } from '@/lib/v2/matching'
 import { cn } from '@/lib/utils'
+import { demandCompanyName, requestCompanyReferrer } from '@/lib/companyDemand'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Chip, ChipCount, PeopleSearchBar, RowSkeletons, SkillTags } from '@/pages/peopleSearchParts'
 
@@ -258,6 +259,25 @@ export default function FindProfessionals() {
   const locations = useMemo(() => facetOptions(open.map((p) => p.location)), [open])
   const { visible, more, showMore, remaining } = useProgressive(results, 24, JSON.stringify(f))
   const facetCount = f.company.length + f.skill.length + f.location.length
+  const [asked, setAsked] = useState<Record<string, boolean>>({})
+  const [asking, setAsking] = useState(false)
+  const wanted = user?.id && results.length === 0 ? demandCompanyName(f.q) : null
+  const wantedKey = wanted?.toLowerCase() ?? ''
+
+  const askForCompany = async () => {
+    if (!wanted || asking) return
+    setAsking(true)
+    const outcome = await requestCompanyReferrer(wanted)
+    setAsking(false)
+    if (outcome === 'saved' || outcome === 'already') {
+      setAsked((prev) => ({ ...prev, [wantedKey]: true }))
+      toast.success(outcome === 'saved' ? `Request saved for ${wanted}` : `You already asked for ${wanted}`)
+    } else if (outcome === 'limit') {
+      toast.error('You have asked for many companies today. Try again tomorrow.')
+    } else {
+      toast.error('Couldn’t save that. Check your connection and try again.')
+    }
+  }
 
   const facets = (
     <div className="space-y-6">
@@ -323,6 +343,26 @@ export default function FindProfessionals() {
         <div className="mt-2">
           {loading ? (
             <RowSkeletons />
+          ) : wanted ? (
+            <Surface>
+              <EmptyState
+                icon={Building2}
+                title={asked[wantedKey] ? `Request saved for ${wanted}` : `No referrers at ${wanted} yet`}
+                description={asked[wantedKey]
+                  ? 'Thank you. We use these requests to decide which companies to bring referrers from next.'
+                  : 'Nobody on DirectRefer matches this search yet. Tell us you want a referrer there, so we know which company to bring people from next.'}
+                action={
+                  <>
+                    {!asked[wantedKey] && (
+                      <Button size="lg" loading={asking} onClick={askForCompany} className="max-w-full">
+                        <span className="truncate">Request a referrer at {wanted}</span>
+                      </Button>
+                    )}
+                    <Button variant="secondary" size="lg" onClick={resetFilters}><X className="size-3.5" aria-hidden /> Clear search</Button>
+                  </>
+                }
+              />
+            </Surface>
           ) : results.length === 0 ? (
             <Surface>
               <EmptyState
