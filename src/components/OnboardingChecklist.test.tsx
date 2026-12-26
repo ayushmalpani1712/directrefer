@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import type { Role } from '@/data/constants'
+import type { ProfileKind, Role } from '@/data/constants'
 
 const mocks = vi.hoisted(() => ({
-  onboarding: { role: 'student', realRole: 'student', loaded: true, data: {} } as {
+  onboarding: { role: 'individual', realRole: 'individual', kind: 'student', loaded: true, data: {} } as {
     role: Role
     realRole: Role
+    kind: ProfileKind
     loaded: boolean
     data: Record<string, unknown>
   },
@@ -21,7 +22,7 @@ import { OnboardingChecklist } from '@/components/OnboardingChecklist'
 
 const LABEL = 'Fill from resume or LinkedIn'
 
-function renderAs(role: Role) {
+function renderAs(role: ProfileKind) {
   return render(
     <MemoryRouter>
       <OnboardingChecklist role={role} data={{ name: 'Ada' }} />
@@ -31,7 +32,7 @@ function renderAs(role: Role) {
 
 beforeEach(() => {
   localStorage.clear()
-  mocks.onboarding = { role: 'student', realRole: 'student', loaded: true, data: {} }
+  mocks.onboarding = { role: 'individual', realRole: 'individual', kind: 'student', loaded: true, data: {} }
 })
 
 describe('OnboardingChecklist fill button', () => {
@@ -42,7 +43,7 @@ describe('OnboardingChecklist fill button', () => {
   })
 
   it('shows for professionals', () => {
-    mocks.onboarding = { role: 'professional', realRole: 'professional', loaded: true, data: {} }
+    mocks.onboarding = { role: 'individual', realRole: 'individual', kind: 'professional', loaded: true, data: {} }
     renderAs('professional')
     expect(screen.getByRole('button', { name: LABEL })).toBeEnabled()
   })
@@ -57,11 +58,11 @@ describe('OnboardingChecklist fill button', () => {
   })
 
   it('is hidden for recruiters and for an admin viewing as a job seeker', () => {
-    mocks.onboarding = { role: 'recruiter', realRole: 'recruiter', loaded: true, data: {} }
+    mocks.onboarding = { role: 'recruiter', realRole: 'recruiter', kind: 'recruiter', loaded: true, data: {} }
     const r = renderAs('recruiter')
     expect(screen.queryByRole('button', { name: LABEL })).not.toBeInTheDocument()
     r.unmount()
-    mocks.onboarding = { role: 'student', realRole: 'admin', loaded: true, data: {} }
+    mocks.onboarding = { role: 'individual', realRole: 'admin', kind: 'student', loaded: true, data: {} }
     renderAs('student')
     expect(screen.queryByRole('button', { name: LABEL })).not.toBeInTheDocument()
   })

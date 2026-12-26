@@ -8,6 +8,7 @@ import { Button, PageHeader, StatGrid, StatTile } from '@/components/ds'
 import { studentReferralStats } from '@/lib/studentStats'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/AppContext'
+import { primaryKind } from '@/lib/capabilities'
 import { DateRangeSelector, type DateRange, getPresetRange } from '@/components/analytics/DateRangeSelector'
 import { ChartCard, ChartCardGrid } from '@/components/analytics/ChartCard'
 import { EmptyChart } from '@/components/analytics/EmptyChart'
@@ -353,9 +354,10 @@ function RecruiterAnalytics({ range }: { range: DateRange }) {
 }
 
 export default function Analytics() {
-  const { role: ownRole, viewingAs, loading } = useApp()
+  const { role: ownRole, viewingAs, loading, accountOrigin } = useApp()
   const { pathname } = useLocation()
-  const role = pageRole(pathname, ownRole, viewingAs)
+  const pageKind = pageRole(pathname, ownRole, viewingAs)
+  const role = pageKind === 'individual' ? (primaryKind(pageKind, accountOrigin) ?? 'student') : pageKind
   const [range, setRange] = useState<DateRange>(() => {
     const { from, to } = getPresetRange('6m')
     return { preset: '6m', from, to }

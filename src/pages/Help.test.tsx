@@ -11,7 +11,7 @@ describe('Help back control', () => {
     expect(screen.getByRole('button', { name: 'Back' }).className).not.toContain('hidden')
   })
   it('leaves Back to the app header on small screens inside the app', () => {
-    renderAt('/job-seeker/help')
+    renderAt('/app/help')
     const back = screen.getByRole('button', { name: 'Back' })
     expect(back.className).toContain('hidden')
     expect(back.className).toContain('md:inline-flex')

@@ -4,10 +4,11 @@ import { Sparkles } from 'lucide-react'
 import { SmartFill } from '@/components/SmartFill'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
 import type { RecruiterExisting } from '@/components/smartfill/review'
-import type { Role } from '@/data/constants'
+import type { ProfileKind } from '@/data/constants'
+import { ownsKind } from '@/lib/capabilities'
 
 export interface ProfileImportButtonProps {
-  role: Extract<Role, 'student' | 'professional' | 'recruiter'>
+  role: ProfileKind
   loaded: boolean
   recruiterExisting?: RecruiterExisting
   onSaved?: () => void
@@ -17,7 +18,7 @@ export interface ProfileImportButtonProps {
 export function ProfileImportButton({ role, loaded, recruiterExisting, onSaved, className }: ProfileImportButtonProps) {
   const [open, setOpen] = useState(false)
   const real = useOnboardingData()
-  if (real.role !== role || real.realRole !== role) return null
+  if (!ownsKind(real.realRole, real.role, role)) return null
   const ready = loaded && real.loaded
 
   return (
@@ -36,7 +37,7 @@ export function ProfileImportButton({ role, loaded, recruiterExisting, onSaved, 
         Import from resume or LinkedIn
       </Button>
       {ready && (
-        <SmartFill open={open} onOpenChange={setOpen} onSaved={onSaved} recruiterExisting={recruiterExisting} />
+        <SmartFill open={open} onOpenChange={setOpen} onSaved={onSaved} recruiterExisting={recruiterExisting} kind={role} />
       )}
     </>
   )

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/Logo'
 import { supabase } from '@/lib/supabase'
 import { useApp } from '@/context/AppContext'
-import { ROLE_ROUTE, type Role } from '@/data/constants'
+import { ROLE_ROUTE, fromDbRole, type Role } from '@/data/constants'
 import { toast } from 'sonner'
 
 export default function VerifyEmail() {
@@ -53,7 +53,7 @@ export default function VerifyEmail() {
       if (verifyUser) {
         const { data: ur } = await supabase.from('users').select('role').eq('id', verifyUser.id).maybeSingle()
         const rawRole = ur?.role as string | undefined
-        const mappedRole = rawRole === 'job_seeker' ? 'student' : rawRole
+        const mappedRole = rawRole ? fromDbRole(rawRole) : rawRole
         if (mappedRole && mappedRole in ROLE_ROUTE) redirectRoute = ROLE_ROUTE[mappedRole as Role]
       }
       redirectTimerRef.current = setTimeout(() => navigate(redirectRoute ?? '/login'), 2000)

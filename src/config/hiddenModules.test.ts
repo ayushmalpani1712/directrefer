@@ -3,20 +3,20 @@ import { isHiddenPath } from './features'
 
 describe('isHiddenPath', () => {
   it('shows the job board, applications, bookmarks and screening to job seekers', () => {
-    for (const p of ['/job-seeker/browse-jobs', '/job-seeker/applications', '/job-seeker/screening/abc', '/job-seeker/screening-results/abc', '/job-seeker/bookmarks', '/jobs/123']) {
+    for (const p of ['/app/browse-jobs', '/app/applications', '/app/screening/abc', '/app/screening-results/abc', '/app/bookmarks', '/jobs/123']) {
       expect(isHiddenPath(p, 'student'), p).toBe(false)
     }
   })
 
   it('shows talent search and jobs to professionals', () => {
-    for (const p of ['/professional/talent', '/professional/browse-jobs']) {
+    for (const p of ['/app/talent', '/app/browse-jobs']) {
       expect(isHiddenPath(p, 'professional'), p).toBe(false)
     }
   })
 
   it('still hides the analytics pages from job seekers and professionals', () => {
-    expect(isHiddenPath('/job-seeker/analytics', 'student')).toBe(true)
-    expect(isHiddenPath('/professional/analytics', 'professional')).toBe(true)
+    expect(isHiddenPath('/app/analytics', 'student')).toBe(true)
+    expect(isHiddenPath('/app/analytics', 'professional')).toBe(true)
   })
 
   it('hides incentives, screening, scoring, acquisition and analytics from admins', () => {
@@ -26,7 +26,7 @@ describe('isHiddenPath', () => {
   })
 
   it('keeps the core referral flow visible', () => {
-    for (const [p, r] of [['/job-seeker/dashboard', 'student'], ['/job-seeker/professionals', 'student'], ['/job-seeker/referrals', 'student'], ['/job-seeker/request-referral', 'student'], ['/job-seeker/companies', 'student'], ['/professional/referrals', 'professional'], ['/professional/profile', 'professional'], ['/admin/users', 'admin'], ['/admin/approvals', 'admin'], ['/admin/referrals', 'admin'], ['/referral-jobs', 'student']] as const) {
+    for (const [p, r] of [['/app/dashboard', 'student'], ['/app/professionals', 'student'], ['/app/referrals', 'student'], ['/app/request-referral', 'student'], ['/app/companies', 'student'], ['/app/requests', 'professional'], ['/app/profile', 'professional'], ['/admin/users', 'admin'], ['/admin/approvals', 'admin'], ['/admin/referrals', 'admin'], ['/referral-jobs', 'student']] as const) {
       expect(isHiddenPath(p, r), p).toBe(false)
     }
   })
@@ -38,7 +38,7 @@ describe('isHiddenPath', () => {
   })
 
   it('does not match look-alike paths', () => {
-    expect(isHiddenPath('/job-seeker/applications-help', 'student')).toBe(false)
+    expect(isHiddenPath('/app/applications-help', 'student')).toBe(false)
     expect(isHiddenPath('/analyticsx', 'student')).toBe(false)
   })
 })

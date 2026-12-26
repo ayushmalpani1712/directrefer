@@ -47,9 +47,9 @@ describe('filterCompanies', () => {
 
 describe('companySearchHref', () => {
   it('links to Find professionals filtered by company', () => {
-    expect(companySearchHref('/job-seeker', 'Zeta Labs')).toBe('/job-seeker/professionals?company=Zeta+Labs')
+    expect(companySearchHref('/app', 'Zeta Labs')).toBe('/app/professionals?company=Zeta+Labs')
   })
   it('falls back to a text search when the name has a comma', () => {
-    expect(companySearchHref('/job-seeker', 'Zeta, Inc')).toBe('/job-seeker/professionals?q=Zeta%2C+Inc')
+    expect(companySearchHref('/app', 'Zeta, Inc')).toBe('/app/professionals?q=Zeta%2C+Inc')
   })
 })

@@ -45,11 +45,11 @@ export const HIDDEN: Readonly<HiddenModules> = Object.freeze({
 })
 
 const HIDDEN_PATHS: { module: keyof HiddenModules; paths: string[]; everyRole?: boolean }[] = [
-  { module: 'activityFeed', everyRole: true, paths: ['/activity', '/job-seeker/activity', '/professional/activity', '/recruiter/activity'] },
-  { module: 'jobAlerts', paths: ['/job-seeker/job-alerts'] },
-  { module: 'jobBoard', paths: ['/job-seeker/browse-jobs', '/job-seeker/applications', '/job-seeker/screening', '/job-seeker/screening-results', '/job-seeker/job-alerts', '/job-seeker/bookmarks', '/bookmarks', '/professional/browse-jobs', '/jobs'] },
-  { module: 'talentSearch', paths: ['/professional/talent'] },
-  { module: 'analyticsPages', paths: ['/analytics', '/job-seeker/analytics', '/professional/analytics'] },
+  { module: 'activityFeed', everyRole: true, paths: ['/activity', '/app/activity', '/recruiter/activity'] },
+  { module: 'jobAlerts', paths: ['/app/job-alerts'] },
+  { module: 'jobBoard', paths: ['/app/browse-jobs', '/app/applications', '/app/screening', '/app/screening-results', '/app/job-alerts', '/app/bookmarks', '/bookmarks', '/jobs'] },
+  { module: 'talentSearch', paths: ['/app/talent'] },
+  { module: 'analyticsPages', paths: ['/analytics', '/app/analytics'] },
   { module: 'adminExtras', paths: ['/admin/incentives', '/admin/screening', '/admin/scoring', '/admin/acquisition', '/admin/analytics'] },
 ]
 

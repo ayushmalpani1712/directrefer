@@ -349,7 +349,7 @@ export default function ReferralJobs() {
               const myRequest = user
                 ? requests.find((r) => r.requesterId === user.id && r.professionalId === topReferrer?.user_id && normalizeText(r.role) === normalizeText(job.title))
                 : undefined
-              const requestHref = topReferrer ? `/job-seeker/request-referral/${topReferrer.user_id}?role=${encodeURIComponent(job.title)}` : null
+              const requestHref = topReferrer ? `/app/request-referral/${topReferrer.user_id}?role=${encodeURIComponent(job.title)}` : null
               return (
                 <li key={job.id}>
                   <Surface className="flex h-full flex-col">
@@ -408,9 +408,9 @@ export default function ReferralJobs() {
                     <div className="mt-4 flex flex-1 flex-wrap items-end gap-2">
                       {myRequest ? (
                         <Button size="sm" variant="secondary" asChild>
-                          <Link to="/job-seeker/referrals">Track your request <ArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden /></Link>
+                          <Link to="/app/referrals">Track your request <ArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden /></Link>
                         </Button>
-                      ) : requestHref && (!user || role === 'student') ? (
+                      ) : requestHref && (!user || role === 'individual') ? (
                         <Button size="sm" asChild>
                           <Link to={user ? requestHref : "/login"}>
                             <Users className="mr-1.5 h-3.5 w-3.5" aria-hidden /> Request referral

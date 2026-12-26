@@ -9,7 +9,7 @@ const show = (props: Partial<Parameters<typeof ListingNotice>[0]>) =>
 describe('ListingNotice', () => {
   it('tells a professional with no company or job title to add them', () => {
     show({ company: 'Acme', designation: '' })
-    expect(screen.getByRole('status')).toHaveTextContent('Job seekers cannot tell where you work.')
+    expect(screen.getByRole('status')).toHaveTextContent('People cannot tell where you work.')
   })
   it('stays away once both are filled, and while the profile is still loading', () => {
     const { unmount } = show({ company: 'Acme', designation: 'Engineer' })
@@ -20,6 +20,6 @@ describe('ListingNotice', () => {
   })
   it('links to the profile from the dashboard', () => {
     show({ linkToProfile: true })
-    expect(screen.getByRole('link', { name: 'Add them on your profile' })).toHaveAttribute('href', '/professional/profile')
+    expect(screen.getByRole('link', { name: 'Add them on your profile' })).toHaveAttribute('href', '/app/profile?section=work')
   })
 })

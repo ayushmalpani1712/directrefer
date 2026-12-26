@@ -330,7 +330,7 @@ export async function findMatchesForProfessional(
     .from(PROFESSIONAL_DIRECTORY_VIEW)
     .select('*')
     .eq('user_id', professionalId)
-    .single()
+    .maybeSingle()
 
   if (!proProfile) throw new Error('Professional profile not found')
 

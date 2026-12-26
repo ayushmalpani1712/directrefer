@@ -15,6 +15,7 @@ import { ROLE_ROUTE, ROLE_MESSAGES_ROUTE, getRoleFromPath, type Role } from '@/d
 import { SessionTimeout } from '@/components/SessionTimeout'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { ScrollManager } from '@/components/ScrollManager'
+import { legacyToAppPath } from '@/lib/legacyPaths'
 import { WelcomeEmailTrigger } from '@/components/WelcomeEmailTrigger'
 import { SiteTracker } from '@/components/SiteTracker'
 import { ImpersonationBanner } from '@/components/ImpersonationBanner'
@@ -31,11 +32,9 @@ const InstallPrompt = lazyOptional(() => import('@/components/InstallPrompt').th
 
 const Landing = lazyWithRetry(() => import('@/pages/Landing'))
 const Login = lazyWithRetry(() => import('@/pages/Login'))
-const StudentDashboard = lazyWithRetry(() => import('@/pages/StudentDashboard'))
-const ProfessionalDashboard = lazyWithRetry(() => import('@/pages/ProfessionalDashboard'))
+const IndividualDashboard = lazyWithRetry(() => import('@/pages/IndividualDashboard'))
 const RecruiterDashboard = lazyWithRetry(() => import('@/pages/RecruiterDashboard'))
-const StudentProfile = lazyWithRetry(() => import('@/pages/StudentProfile'))
-const ProfessionalProfile = lazyWithRetry(() => import('@/pages/ProfessionalProfile'))
+const IndividualProfile = lazyWithRetry(() => import('@/pages/IndividualProfile'))
 const RecruiterProfile = lazyWithRetry(() => import('@/pages/RecruiterProfile'))
 const FindProfessionals = lazyWithRetry(() => import('@/pages/FindProfessionals'))
 const Companies = lazyWithRetry(() => import('@/pages/Companies'))
@@ -162,12 +161,16 @@ function MessagesRedirect() {
   return <Navigate to={ROLE_MESSAGES_ROUTE[effectiveRole]} replace />
 }
 
+function LegacyRedirect() {
+  const { pathname, search, hash } = useLocation()
+  return <Navigate to={`${legacyToAppPath(pathname) ?? '/app/dashboard'}${search}${hash}`} replace />
+}
+
 function Profile() {
   const { pathname } = useLocation()
   const urlRole = getRoleFromPath(pathname)
-  if (urlRole === 'professional') return <ProfessionalProfile />
   if (urlRole === 'recruiter') return <RecruiterProfile />
-  return <StudentProfile />
+  return <IndividualProfile />
 }
 
 const PUBLIC_PATHS = new Set(['/', '/login', '/forgot-password', '/reset-password'])
@@ -403,30 +406,25 @@ export default function App() {
                 <Route element={<RequireAuth><Suspense fallback={<BootScreen />}><AppShell /></Suspense></RequireAuth>}>
                   <Route path="/dashboard" element={<DashboardRedirect />} />
 
-                  {/* ── Job Seeker routes ── */}
-                  <Route path="/job-seeker" element={<Navigate to="/job-seeker/dashboard" replace />} />
-                  <Route path="/job-seeker/dashboard" element={<RequireRole allowed={['student', 'admin']}><StudentDashboard /></RequireRole>} />
-                  <Route path="/job-seeker/profile" element={<RequireRole allowed={['student', 'admin']}><Profile /></RequireRole>} />
-                  <Route path="/job-seeker/applications" element={<RequireRole allowed={['student', 'admin']}><Applications /></RequireRole>} />
-                  <Route path="/job-seeker/professionals" element={<RequireRole allowed={['student', 'admin']}><FindProfessionals /></RequireRole>} />
-                  <Route path="/job-seeker/companies" element={<RequireRole allowed={['student', 'admin']}><Companies /></RequireRole>} />
-                  <Route path="/job-seeker/browse-jobs" element={<RequireRole allowed={['student', 'admin']}><BrowseJobs /></RequireRole>} />
-                  <Route path="/job-seeker/request-referral" element={<RequireRole allowed={['student', 'admin']}><RequestReferral /></RequireRole>} />
-                  <Route path="/job-seeker/request-referral/:id" element={<RequireRole allowed={['student', 'admin']}><RequestReferral /></RequireRole>} />
-                  <Route path="/job-seeker/screening/:jobId" element={<RequireRole allowed={['student', 'admin']}><ScreeningSubmit /></RequireRole>} />
-                  <Route path="/job-seeker/screening-results/:jobId" element={<RequireRole allowed={['student', 'admin']}><ScreeningResults /></RequireRole>} />
-                  <Route path="/job-seeker/job-alerts" element={<RequireRole allowed={['student', 'admin']}><JobAlerts /></RequireRole>} />
-                  <Route path="/job-seeker/referrals" element={<RequireRole allowed={['student', 'admin']}><MyReferrals /></RequireRole>} />
-
-                  {/* ── Professional routes ── */}
-                  <Route path="/professional" element={<Navigate to="/professional/dashboard" replace />} />
-                  <Route path="/professional/dashboard" element={<RequireRole allowed={['professional', 'admin']}><ProfessionalDashboard /></RequireRole>} />
-                  <Route path="/professional/profile" element={<RequireRole allowed={['professional', 'admin']}><Profile /></RequireRole>} />
-                  <Route path="/professional/referrals" element={<RequireRole allowed={['professional', 'admin']}><ReferralInbox /></RequireRole>} />
-                  <Route path="/professional/talent" element={<RequireRole allowed={['professional', 'admin']}><TalentSearch /></RequireRole>} />
-                  <Route path="/professional/professionals" element={<RequireRole allowed={['professional', 'admin']}><FindProfessionals /></RequireRole>} />
-                  <Route path="/professional/companies" element={<RequireRole allowed={['professional', 'admin']}><Companies /></RequireRole>} />
-                  <Route path="/professional/browse-jobs" element={<RequireRole allowed={['professional', 'admin']}><BrowseJobs /></RequireRole>} />
+                  {/* ── Individual routes ── */}
+                  <Route path="/app" element={<Navigate to="/app/dashboard" replace />} />
+                  <Route path="/app/dashboard" element={<RequireRole allowed={['individual', 'admin']}><IndividualDashboard /></RequireRole>} />
+                  <Route path="/app/profile" element={<RequireRole allowed={['individual', 'admin']}><Profile /></RequireRole>} />
+                  <Route path="/app/referrals" element={<RequireRole allowed={['individual', 'admin']}><MyReferrals /></RequireRole>} />
+                  <Route path="/app/requests" element={<RequireRole allowed={['individual', 'admin']}><ReferralInbox /></RequireRole>} />
+                  <Route path="/app/talent" element={<RequireRole allowed={['individual', 'admin']}><TalentSearch /></RequireRole>} />
+                  <Route path="/app/professionals" element={<RequireRole allowed={['individual', 'admin']}><FindProfessionals /></RequireRole>} />
+                  <Route path="/app/companies" element={<RequireRole allowed={['individual', 'admin']}><Companies /></RequireRole>} />
+                  <Route path="/app/browse-jobs" element={<RequireRole allowed={['individual', 'admin']}><BrowseJobs /></RequireRole>} />
+                  <Route path="/app/applications" element={<RequireRole allowed={['individual', 'admin']}><Applications /></RequireRole>} />
+                  <Route path="/app/request-referral" element={<RequireRole allowed={['individual', 'admin']}><RequestReferral /></RequireRole>} />
+                  <Route path="/app/request-referral/:id" element={<RequireRole allowed={['individual', 'admin']}><RequestReferral /></RequireRole>} />
+                  <Route path="/app/screening/:jobId" element={<RequireRole allowed={['individual', 'admin']}><ScreeningSubmit /></RequireRole>} />
+                  <Route path="/app/screening-results/:jobId" element={<RequireRole allowed={['individual', 'admin']}><ScreeningResults /></RequireRole>} />
+                  <Route path="/app/job-alerts" element={<RequireRole allowed={['individual', 'admin']}><JobAlerts /></RequireRole>} />
+                  <Route path="/app/bookmarks" element={<RequireRole allowed={['individual', 'admin']}><BookmarksPage /></RequireRole>} />
+                  <Route path="/job-seeker/*" element={<LegacyRedirect />} />
+                  <Route path="/professional/*" element={<LegacyRedirect />} />
 
                   {/* ── Recruiter routes ── */}
                   <Route path="/recruiter" element={<Navigate to="/recruiter/dashboard" replace />} />
@@ -466,29 +464,22 @@ export default function App() {
 
                   {/* ── Shared routes (all authenticated roles) ── */}
                   <Route path="/messages" element={<MessagesRedirect />} />
-                  <Route path="/job-seeker/messages" element={<Messages />} />
-                  <Route path="/professional/messages" element={<Messages />} />
+                  <Route path="/app/messages" element={<Messages />} />
                   <Route path="/recruiter/messages" element={<Messages />} />
                   <Route path="/notifications" element={<NotificationsPage />} />
-                  <Route path="/job-seeker/notifications" element={<NotificationsPage />} />
-                  <Route path="/professional/notifications" element={<NotificationsPage />} />
+                  <Route path="/app/notifications" element={<NotificationsPage />} />
                   <Route path="/recruiter/notifications" element={<NotificationsPage />} />
-                  <Route path="/bookmarks" element={<RequireRole allowed={['student']}><BookmarksPage /></RequireRole>} />
-                  <Route path="/job-seeker/bookmarks" element={<RequireRole allowed={['student']}><BookmarksPage /></RequireRole>} />
+                  <Route path="/bookmarks" element={<RequireRole allowed={['individual']}><BookmarksPage /></RequireRole>} />
                   <Route path="/activity" element={<ActivityPage />} />
-                  <Route path="/job-seeker/activity" element={<ActivityPage />} />
-                  <Route path="/professional/activity" element={<ActivityPage />} />
+                  <Route path="/app/activity" element={<ActivityPage />} />
                   <Route path="/recruiter/activity" element={<ActivityPage />} />
                   <Route path="/analytics" element={<Analytics />} />
-                  <Route path="/job-seeker/analytics" element={<Analytics />} />
-                  <Route path="/professional/analytics" element={<Analytics />} />
+                  <Route path="/app/analytics" element={<Analytics />} />
                   <Route path="/recruiter/analytics" element={<RequireRole allowed={['recruiter', 'admin']}><JobAnalytics /></RequireRole>} />
                   <Route path="/settings" element={<Settings />} />
-                  <Route path="/job-seeker/settings" element={<Settings />} />
-                  <Route path="/professional/settings" element={<Settings />} />
+                  <Route path="/app/settings" element={<Settings />} />
                   <Route path="/recruiter/settings" element={<Settings />} />
-                  <Route path="/job-seeker/help" element={<Help />} />
-                  <Route path="/professional/help" element={<Help />} />
+                  <Route path="/app/help" element={<Help />} />
                   <Route path="/recruiter/help" element={<Help />} />
 
                   <Route path="*" element={<NotFound />} />

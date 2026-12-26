@@ -10,7 +10,7 @@ describe('onboardingFor', () => {
       ['headline', false], ['skills', true], ['experience', false], ['resume', true], ['first_request', false],
     ])
     expect(res.pct).toBe(40)
-    expect(res.items.every((i) => i.href.startsWith('/job-seeker/'))).toBe(true)
+    expect(res.items.every((i) => i.href.startsWith('/app/'))).toBe(true)
     expect(res.next?.id).toBe('headline')
   })
 
@@ -30,8 +30,8 @@ describe('onboardingFor', () => {
     expect(res.next).toBeUndefined()
   })
 
-  it('has no steps for admins', () => {
-    expect(onboardingFor('admin', {}).items).toEqual([])
+  it('has no steps when there is no profile section', () => {
+    expect(onboardingFor(null, {}).items).toEqual([])
   })
   it('counts company and role as done only when both the company and the job title are filled', () => {
     const item = (d: Parameters<typeof onboardingFor>[1]) => onboardingFor('professional', d).items.find((x) => x.id === 'company')?.done

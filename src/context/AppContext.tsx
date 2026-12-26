@@ -30,6 +30,7 @@ import { FriendlyDbError } from '@/lib/dbErrors'
 import { fetchResumePaths } from '@/lib/resumePaths'
 import { fetchSavedCandidates, setCandidateSaved } from '@/lib/savedCandidates'
 import { syncNotifPrefs } from '@/lib/notifPrefsSync'
+import type { AccountOrigin } from '@/lib/capabilities'
 
 async function loadDb() {
   return await import('@/lib/db')
@@ -90,6 +91,7 @@ interface AppState {
   roleUnknown: boolean
   isAdmin: boolean
   viewingAs: Role
+  accountOrigin: AccountOrigin
   setViewingAs: (r: Role) => void
   authed: boolean
   loading: boolean
@@ -172,18 +174,27 @@ interface AppState {
 
 const Ctx = createContext<AppState | null>(null)
 
-const VALID_ROLES: Role[] = ['student', 'professional', 'recruiter', 'admin']
+const VALID_ROLES: Role[] = ['individual', 'recruiter', 'admin']
+const LEGACY_INDIVIDUAL = ['student', 'professional', 'job_seeker']
+
+function asRole(value: string | null | undefined): Role | null {
+  if (!value) return null
+  if (LEGACY_INDIVIDUAL.includes(value)) return 'individual'
+  return (VALID_ROLES as string[]).includes(value) ? (value as Role) : null
+}
 
 function readPersistedRole(): Role | null {
   try {
     const cookie = getWorkspaceCookie()
-    if (cookie && (VALID_ROLES as string[]).includes(cookie)) return cookie as Role
+    const fromCookie = asRole(cookie)
+    if (fromCookie) return fromCookie
   } catch { /* ignore */ }
   try {
     const stored = localStorage.getItem('dr_active_role')
-    if (stored && (VALID_ROLES as string[]).includes(stored)) {
-      setWorkspaceCookie(stored)
-      return stored as Role
+    const fromStore = asRole(stored)
+    if (fromStore) {
+      setWorkspaceCookie(fromStore)
+      return fromStore
     }
   } catch { /* ignore */ }
   return null
@@ -195,12 +206,13 @@ function persistRole(r: Role) {
 }
 
 const VIEWING_AS_KEY = 'dr_viewing_as'
-const VIEWING_AS_ROLES: Role[] = ['admin', 'student', 'professional', 'recruiter']
+const VIEWING_AS_ROLES: Role[] = ['admin', 'individual', 'recruiter']
 
 function readViewingAs(): Role {
   try {
     const stored = localStorage.getItem(VIEWING_AS_KEY)
-    if (stored && (VIEWING_AS_ROLES as string[]).includes(stored)) return stored as Role
+    const viewing = asRole(stored)
+    if (viewing && VIEWING_AS_ROLES.includes(viewing)) return viewing
   } catch { /* ignore */ }
   return 'admin'
 }
@@ -214,7 +226,7 @@ function persistViewingAs(r: Role) {
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth()
-  const [role, setRole] = useState<Role>(() => readPersistedRole() || 'student')
+  const [role, setRole] = useState<Role>(() => readPersistedRole() || 'individual')
   const [isAdmin, setIsAdmin] = useState(false)
   const [authed, setAuthed] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -223,6 +235,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [ownProfileLoaded, setOwnProfileLoaded] = useState(false)
   const [roleUnknown, setRoleUnknown] = useState(false)
   const [viewingAs, setViewingAsState] = useState<Role>(() => readViewingAs())
+  const [accountOrigin, setAccountOrigin] = useState<AccountOrigin>(null)
 
   const setViewingAs = useCallback((r: Role) => {
     persistViewingAs(r)
@@ -309,7 +322,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setJobs([])
       setCandidates([])
       setSavedCandidates([])
-      setRole('student')
+      setRole('individual')
+      setAccountOrigin(null)
       setIsAdmin(false)
       setAuthed(false)
       setRoleLoaded(false)
@@ -350,12 +364,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // the role unknown so guards stop instead of guessing job_seeker.
       const { data: userRow } = userRowResult
       const rawRole = userRow?.role as string | undefined
-      const mappedRole: Role | null =
-        rawRole === 'job_seeker'
-          ? 'student'
-          : rawRole && (VALID_ROLES as string[]).includes(rawRole)
-            ? (rawRole as Role)
-            : null
+      const mappedRole: Role | null = rawRole === 'student' ? null : asRole(rawRole)
+      setAccountOrigin(rawRole === 'job_seeker' || rawRole === 'professional' ? rawRole : null)
 
       if (mappedRole) {
         setRole(mappedRole)
@@ -384,7 +394,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }))
 
       // All critical data in parallel — profile included based on role
-      const profilePromise = (mappedRole === 'student' || mappedRole === 'admin')
+      const profilePromise = (mappedRole === 'individual' || mappedRole === 'admin')
         ? (async () => {
             const { candidateFieldsSupported, careerPrefsSupported } = await loadDb()
             const baseSelect = 'headline, is_open_to_work, certifications, achievements, projects, preferred_companies, preferred_role, skills, portfolio_url, github_url, website, experience, education, languages, resume_name, resume_size_bytes, resume_uploaded_at, avatar_color'
@@ -412,14 +422,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             ownRead = !second.error
             return second.data
           })()
-        : mappedRole === 'professional'
-          ? (async () => {
-              await supabase
-                .from('profiles_professional')
-                .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true })
-              return null
-            })()
-          : mappedRole === 'recruiter'
+        : mappedRole === 'recruiter'
             ? (async () => {
                 await supabase
                   .from('profiles_recruiter')
@@ -433,18 +436,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
         fetchProfessionals(userId),
         fetchReferrals(userId),
         fetchConversations(userId),
-        mappedRole === 'professional' || mappedRole === 'recruiter' || mappedRole === 'admin' ? fetchCandidates(userId) : Promise.resolve([]),
+        mappedRole ? fetchCandidates(userId) : Promise.resolve([]),
         profilePromise,
       ])
 
       const list = profs.status === 'fulfilled' ? profs.value : []
       if (loadsOwnProfessional(mappedRole)) {
+        const seekerRead = ownRead
         if (list.some((p) => p.id === userId)) {
-          ownRead = true
+          ownRead = mappedRole === 'individual' ? seekerRead : true
           setProfessionals(list)
         } else {
           const direct = await fetchOwnProfessional(userId).catch(() => ({ ok: false, professional: null }))
-          ownRead = direct.ok
+          ownRead = mappedRole === 'individual' ? seekerRead && direct.ok : direct.ok
           setProfessionals(mergeOwnProfessional(mappedRole, list, direct.professional, {
             id: userId,
             name: displayName,
@@ -1604,7 +1608,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setIsAdmin(false)
     setRoleLoaded(false)
     setOwnProfileLoaded(false)
-    setRole('student')
+    setRole('individual')
+    setAccountOrigin(null)
     persistViewingAs('admin')
     setViewingAsState('admin')
     reminderSentRef.current = false
@@ -1657,6 +1662,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     authed,
     loading,
     logout,
+    accountOrigin,
 
     professionals,
     updateProfessional,
@@ -1731,7 +1737,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     npsOpen,
     setNpsOpen,
   }), [
-    role, roleLoaded, ownProfileLoaded, roleUnknown, authed, loading, logout, isAdmin, viewingAs, setViewingAs, professionals, updateProfessional, updateRecruiter,
+    role, roleLoaded, ownProfileLoaded, roleUnknown, authed, loading, logout, isAdmin, viewingAs, setViewingAs, accountOrigin, professionals, updateProfessional, updateRecruiter,
     student, updateStudent, addStudentCertification, removeStudentCertification, addStudentAchievement, removeStudentAchievement, addStudentProject, removeStudentProject, replaceStudentProject, addStudentSkill, removeStudentSkill, addStudentExperience, removeStudentExperience, addStudentEducation, removeStudentEducation, setStudentResume, removeStudentResume,
     bookmarks, toggleBookmark, savedCandidates, toggleCandidate,
     requests, addRequest, loadThread, referralAction, setRequestStatus, advancePipelineStage, submitReferral, cancelReferral, updateApplicationStatus, referralsSentToday, canSendReferral, nextReferralReset,

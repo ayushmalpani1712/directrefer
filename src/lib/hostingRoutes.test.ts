@@ -20,7 +20,7 @@ function appRoutes(): string[] {
   const out: string[] = []
   const admin = app.slice(app.indexOf('<Route path="/admin"'))
   const block = admin.slice(0, admin.indexOf('\n                  </Route>'))
-  for (const m of app.matchAll(/<Route path="(\/[^"]*)"/g)) out.push(m[1])
+  for (const m of app.matchAll(/<Route path="(\/[^"]*)"/g)) if (!m[1].endsWith('/*')) out.push(m[1])
   for (const m of block.matchAll(/<Route path="([a-z][^"]*)"/g)) out.push(`/admin/${m[1]}`)
   return out
 }
@@ -31,7 +31,8 @@ describe('hosting routes', () => {
   it('finds the routes in App.tsx', () => {
     expect(routes.length).toBeGreaterThan(90)
     expect(routes).toContain('/admin/audit-log')
-    expect(routes).toContain('/job-seeker/request-referral/:id')
+    expect(routes).toContain('/app/request-referral/:id')
+    expect(routes).toContain('/app/requests')
   })
 
   it('serves every page the app knows, so a refresh or a shared link never hits the 404 page', () => {
@@ -51,7 +52,7 @@ describe('hosting routes', () => {
   })
 
   it('leaves addresses that match no route to the 404 page', () => {
-    for (const path of ['/zz-not-a-page', '/admin/zz', '/job-seeker/zz', '/referral/zz-not-a-company', '/referral/google-india/zz', '/guides/zz', '/login/zz', '/wp-admin', '/.env']) {
+    for (const path of ['/zz-not-a-page', '/admin/zz', '/app/zz', '/job-seeker/zz', '/referral/zz-not-a-company', '/referral/google-india/zz', '/guides/zz', '/login/zz', '/wp-admin', '/.env']) {
       expect(target(path), path).toBeUndefined()
     }
   })
@@ -96,7 +97,7 @@ describe('hosting routes', () => {
   it('serves private pages and people profiles a shell whose own robots tag says noindex, matching the header', () => {
     const rule = config.headers.find((h) => h.headers.some((x) => x.key === 'X-Robots-Tag'))
     const re = new RegExp(`^${rule?.source}$`)
-    for (const p of ['/login', '/forgot-password', '/dashboard', '/auth/callback', '/job-seeker/dashboard', '/professional/profile', '/recruiter/jobs', '/admin/users', '/settings', '/professionals/abc-123', '/job-seekers/abc-123']) {
+    for (const p of ['/login', '/forgot-password', '/dashboard', '/auth/callback', '/app/dashboard', '/app/requests', '/job-seeker/dashboard', '/professional/profile', '/recruiter/jobs', '/admin/users', '/settings', '/professionals/abc-123', '/job-seekers/abc-123']) {
       expect(re.test(p), p).toBe(true)
       expect(target(p), p).toBe('/app-private.html')
     }
@@ -120,7 +121,7 @@ describe('hosting routes', () => {
   it('marks private and sign-in pages noindex in a header that crawlers can read', () => {
     const rule = config.headers.find((h) => h.headers.some((x) => x.key === 'X-Robots-Tag'))
     const re = new RegExp(`^${rule?.source}$`)
-    for (const p of ['/login', '/reset-password', '/dashboard', '/settings', '/auth/callback', '/job-seeker/dashboard', '/job-seeker', '/professional/referrals', '/recruiter/jobs', '/admin/users', '/professionals/abc', '/job-seekers/abc']) expect(re.test(p), p).toBe(true)
+    for (const p of ['/login', '/reset-password', '/dashboard', '/settings', '/auth/callback', '/app/dashboard', '/app/requests', '/job-seeker/dashboard', '/job-seeker', '/professional/referrals', '/recruiter/jobs', '/admin/users', '/professionals/abc', '/job-seekers/abc']) expect(re.test(p), p).toBe(true)
     for (const p of ['/', '/about', '/referral-jobs', '/referral', '/guides', '/jobs/abc', '/company/abc', '/for/freshers']) expect(re.test(p), p).toBe(false)
     expect(rule?.headers.find((x) => x.key === 'X-Robots-Tag')?.value).toBe('noindex, nofollow')
   })

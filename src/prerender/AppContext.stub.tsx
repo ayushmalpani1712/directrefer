@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 const state = {
   authed: false,
-  role: 'student',
+  role: 'individual',
   viewingAs: 'student',
   roleLoaded: true,
   roleUnknown: false,

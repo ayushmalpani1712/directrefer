@@ -19,19 +19,13 @@ interface NavGroup { group: string; items: NavItem[] }
 function navFor(role: Role): NavGroup[] {
   const base = ROLE_ROUTE[role]
   const items: NavItem[] = []
-  if (role === 'student') {
+  if (role === 'individual') {
     items.push(
       { label: 'Dashboard', icon: Search, href: `${base}/dashboard` },
       { label: 'Find professionals', icon: Search, href: `${base}/professionals` },
       { label: 'My referrals', icon: Search, href: `${base}/referrals` },
-      { label: 'Messages', icon: Search, href: getMessagesPath(role) },
-      { label: 'Profile', icon: Search, href: `${base}/profile` },
-    )
-  } else if (role === 'professional') {
-    items.push(
-      { label: 'Dashboard', icon: Search, href: `${base}/dashboard` },
-      { label: 'Referral requests', icon: Search, href: `${base}/referrals` },
-      { label: 'Find job seekers', icon: Search, href: `${base}/talent` },
+      { label: 'Requests to me', icon: Search, href: `${base}/requests` },
+      { label: 'Find candidates', icon: Search, href: `${base}/talent` },
       { label: 'Messages', icon: Search, href: getMessagesPath(role) },
       { label: 'Profile', icon: Search, href: `${base}/profile` },
     )
@@ -101,7 +95,7 @@ export default function CommandPaletteInner() {
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup>
-          <CommandItem onSelect={() => go('/job-seeker/request-referral')}><Plus className="mr-2 h-4 w-4" /> Request a referral</CommandItem>
+          <CommandItem onSelect={() => go('/app/request-referral')}><Plus className="mr-2 h-4 w-4" /> Request a referral</CommandItem>
           <CommandItem onSelect={() => go('/settings')}><Sun className="mr-2 h-4 w-4" /> Change theme</CommandItem>
           <CommandItem onSelect={() => go('/help')}><CircleHelp className="mr-2 h-4 w-4" /> Get help</CommandItem>
         </CommandGroup>

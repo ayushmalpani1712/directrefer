@@ -76,7 +76,7 @@ function CompanyCard({ c, prefix }: { c: CompanyEntry; prefix: string }) {
 
 export default function Companies() {
   const { visibleProfessionals, loading, role } = useApp()
-  const prefix = ROLE_ROUTE[role === 'professional' ? 'professional' : 'student']
+  const prefix = ROLE_ROUTE[role === 'admin' ? 'individual' : role]
   const { filters: f, setFilters, resetFilters } = useUrlFilters(DEFAULTS)
   const directory = useMemo(() => buildCompanyDirectory(visibleProfessionals), [visibleProfessionals])
   const results = useMemo(() => filterCompanies(directory, { q: f.q, verifiedOnly: f.verified }), [directory, f.q, f.verified])

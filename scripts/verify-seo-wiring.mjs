@@ -10,7 +10,7 @@ const check = (ok, label) => (ok ? passes : failures).push(label)
 
 const robots = read('public/robots.txt')
 const disallowed = robots.split(/\r?\n/).filter((l) => /^disallow:/i.test(l)).map((l) => l.slice(l.indexOf(':') + 1).trim())
-for (const blocked of ['/login', '/signup', '/job-seeker/', '/professional/', '/recruiter/']) {
+for (const blocked of ['/login', '/signup', '/app/', '/job-seeker/', '/professional/', '/recruiter/']) {
   const hit = disallowed.some((d) => d !== '' && (blocked === d || blocked.startsWith(d) || d.startsWith(blocked)))
   check(!hit, `robots.txt does not disallow ${blocked}`)
 }
@@ -29,7 +29,7 @@ check(scriptSrc.every((d) => d !== '' && !d.includes("'unsafe-inline'")), "scrip
 
 const noindex = headerRules.find((r) => r.headers.some((h) => h.key.toLowerCase() === 'x-robots-tag' && /noindex/.test(h.value)))
 const privateRe = noindex ? new RegExp(`^${noindex.source}$`) : null
-for (const p of ['/login', '/job-seeker/dashboard', '/professional/dashboard', '/recruiter/dashboard', '/admin/overview']) {
+for (const p of ['/login', '/app/dashboard', '/job-seeker/dashboard', '/professional/dashboard', '/recruiter/dashboard', '/admin/overview']) {
   check(Boolean(privateRe?.test(p)), `vercel.json sends X-Robots-Tag noindex on ${p}`)
 }
 for (const p of ['/', '/about', '/referral-jobs']) check(!privateRe?.test(p), `vercel.json does not noindex ${p}`)

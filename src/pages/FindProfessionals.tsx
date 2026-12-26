@@ -38,12 +38,12 @@ function FacetMenu({ title, options, selected, onChange }: { title: string; opti
 
 const DEFAULTS = { q: '', company: [] as string[], skill: [] as string[], location: [] as string[], sort: 'best_match' }
 
-const REQUEST_BASE = '/job-seeker/request-referral'
+const REQUEST_BASE = '/app/request-referral'
 
 function useCanRequest() {
   const { pathname } = useLocation()
   const { user } = useAuth()
-  const inSeekerSpace = pathname.startsWith('/job-seeker/')
+  const inSeekerSpace = pathname.startsWith('/app/')
   return (p: Professional) => inSeekerSpace && p.id !== user?.id
 }
 

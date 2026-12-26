@@ -28,6 +28,7 @@ import { mergeSkills } from '@/lib/skills'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ShareSheet } from '@/components/ShareSheet'
 import { useApp } from '@/context/AppContext'
+import { useCapabilities } from '@/hooks/useCapabilities'
 import { useAuth } from '@/context/AuthContext'
 import { ProfileImportButton } from '@/components/ProfileImportButton'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
@@ -44,12 +45,14 @@ export default function ProfessionalProfile() {
   const { professionals, updateProfessional, student, toggleProfessionalOpenForReferrals, ownProfileLoaded } = useApp()
   const saving = useBusy()
   const { user } = useAuth()
+  const { approvedProfessional, role: viewRole } = useCapabilities()
+  const approved = approvedProfessional || viewRole !== 'individual'
   const { loaded: ownProfileReady } = useOnboardingData()
   const loading = usePageLoading(450)
   const fallback: Professional = {
     id: user?.id ?? '',
     name: student.name || (user?.email?.split('@')[0] ?? 'User'),
-    designation: 'Professional',
+    designation: '',
     company: '',
     industry: '',
     location: '',
@@ -272,7 +275,14 @@ export default function ProfessionalProfile() {
       {sharing && user?.id && (
         <ShareSheet open onOpenChange={setSharing} kind="profile" path={profileUrl('professional', user.id, p.slug)} title="Share your profile" label="Your profile" text={`Ask ${p.name} for a referral on DirectRefer`} />
       )}
-      <ListingNotice company={ME.company} designation={ME.designation} ready={ownProfileLoaded && !editingHeader} />
+      {approved ? (
+        <ListingNotice company={ME.company} designation={ME.designation} ready={ownProfileLoaded && !editingHeader} />
+      ) : ownProfileLoaded && !editingHeader && !ME.company && !ME.designation && (
+        <p role="note" className="rounded-2xl border border-[hsl(var(--surface-border))] bg-muted/40 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+          <span className="font-medium text-foreground">My Work is optional.</span>{' '}
+          Leave it empty if you are a student or not working yet. Fill it in when you have a job and may want to refer people later.
+        </p>
+      )}
 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         <ProfileHero
@@ -374,7 +384,7 @@ export default function ProfessionalProfile() {
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">No skills yet. Job seekers are matched to you by skills.</p>
+              <p className="text-sm text-muted-foreground">No skills yet. People are matched to you by skills.</p>
             )}
             <form className="mt-4 flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); addSkills() }}>
               <input
@@ -401,12 +411,21 @@ export default function ProfessionalProfile() {
             <TabsContent value="referrals" className="mt-0">
           <ProfileSection title="Referral settings" icon={<ShieldCheck className="h-4 w-4 text-primary" />}>
             <div className="space-y-6">
+              {!approved && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[hsl(var(--surface-border))] bg-muted/40 px-4 py-3">
+                  <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-muted-foreground">
+                    <span className="font-medium text-foreground">Nobody can find you or send you requests yet.</span>{' '}
+                    Filling in My Work does not list you. Verify your work first, then switch these on.
+                  </p>
+                  <Button asChild size="sm" variant="secondary"><Link to="/app/settings">Verify my work</Link></Button>
+                </div>
+              )}
               <div className="divide-y divide-border">
-                <SettingRow id="pro-open-referrals" title="Open to referrals" description="Job seekers can send you referral requests.">
-                  <Switch id="pro-open-referrals" checked={open} onCheckedChange={toggleOpen} />
+                <SettingRow id="pro-open-referrals" title="Open to referrals" description="People can send you referral requests.">
+                  <Switch id="pro-open-referrals" checked={approved && open} disabled={!approved} onCheckedChange={toggleOpen} />
                 </SettingRow>
-                <SettingRow id="pro-show-find" title="Show in search results" description={showOnFind ? 'Job seekers can find and contact you.' : 'Hidden. New people cannot find you or send you requests.'}>
-                  <Switch id="pro-show-find" checked={showOnFind} onCheckedChange={toggleShowOnFind} />
+                <SettingRow id="pro-show-find" title="Show in search results" description={approved && showOnFind ? 'People can find and contact you.' : 'Hidden. New people cannot find you or send you requests.'}>
+                  <Switch id="pro-show-find" checked={approved && showOnFind} disabled={!approved} onCheckedChange={toggleShowOnFind} />
                 </SettingRow>
               </div>
               <div>
@@ -419,7 +438,7 @@ export default function ProfessionalProfile() {
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="referral-policy" className="text-sm font-medium">Your referral policy</label>
-                <p className="text-xs text-muted-foreground">Job seekers read this before they send you a request.</p>
+                <p className="text-xs text-muted-foreground">People read this before they send you a request.</p>
                 <Textarea id="referral-policy" aria-label="Referral policy" value={referralPolicy} onChange={(e) => setReferralPolicy(e.target.value)} rows={3} placeholder="For example: send your resume and the job link." className="resize-none" />
                 <div className="flex justify-end">
                   <Button size="sm" variant="secondary" disabled={policyClean} loading={saving.busyKey === 'policy'} onClick={() => saving.run(async () => { const ok = await updateProfessional(ME.id, { referralPolicy }); if (ok) toast.success('Policy saved') }, 'policy')}><Check className="mr-1 h-3.5 w-3.5" /> {policyClean ? 'Saved' : 'Save policy'}</Button>

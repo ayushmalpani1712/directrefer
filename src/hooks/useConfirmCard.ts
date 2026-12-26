@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { useAuth } from '@/context/AuthContext'
 import { useApp } from '@/context/AppContext'
+import { primaryKind } from '@/lib/capabilities'
 import { useCompanies } from '@/hooks/useQueryHooks'
 import { suggestCompanyFromEmail } from '@/lib/companyGuess'
 
@@ -33,7 +34,7 @@ export function useConfirmCard(): {
   dismiss: () => void
 } {
   const { user } = useAuth()
-  const { role, professionals, student, updateProfessional, updateRecruiter } = useApp()
+  const { role, accountOrigin, professionals, student, updateProfessional, updateRecruiter } = useApp()
   const { data: companies } = useCompanies()
   const [pending, setPending] = useState(false)
 
@@ -63,7 +64,7 @@ export function useConfirmCard(): {
     professionals.find((p) => p.id === user?.id)?.name ||
     user?.email?.split('@')[0] ||
     ''
-  const roleKey = role === 'admin' ? 'student' : role
+  const roleKey = primaryKind(role, accountOrigin) ?? 'student'
 
   const dismiss = useCallback(() => {
     writeFlag(PENDING_KEY, null)

@@ -18,8 +18,9 @@ import { AnnouncementBanner } from '@/components/AnnouncementBanner'
 import { IsThisYouCard } from '@/components/IsThisYouCard'
 import { WelcomePanel } from '@/components/WelcomePanel'
 import { useApp } from '@/context/AppContext'
+import { useAuth } from '@/context/AuthContext'
 import { ROLE_ROUTE, getMessagesPath } from '@/data/constants'
-import { navFor, isNavActive, type NavItem } from '@/data/nav'
+import { navFor, navCounts, isNavActive, type NavItem } from '@/data/nav'
 import { shellRole } from '@/lib/shellRole'
 import { Logo } from '@/components/Logo'
 import { cn } from '@/lib/utils'
@@ -72,10 +73,8 @@ function useShellNav() {
   const { role, viewingAs, requests, conversations } = useApp()
   const { pathname } = useLocation()
   const navRole = shellRole(role, viewingAs, pathname)
-  const counts = {
-    pendingRequests: requests.filter((r) => r.status === 'requested' || r.status === 'under_review').length,
-    unreadMessages: conversations.reduce((a, c) => a + c.unread, 0),
-  }
+  const { user } = useAuth()
+  const counts = navCounts(requests, conversations, user?.id)
   return { navRole, counts, pathname, role, viewingAs }
 }
 

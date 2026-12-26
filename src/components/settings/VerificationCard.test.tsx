@@ -29,7 +29,7 @@ beforeEach(() => {
 
 describe('VerificationCard', () => {
   it('offers both checks to a professional who has done neither, and says how they sign in', async () => {
-    render(<VerificationCard userId="u1" role="professional" signInMethod="Google" />)
+    render(<VerificationCard userId="u1" role="individual" signInMethod="Google" />)
     expect(await screen.findByRole('button', { name: 'Verify work email' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Ask for a review' })).toBeInTheDocument()
     expect(screen.getByText('You sign in with Google.')).toBeInTheDocument()
@@ -43,7 +43,7 @@ describe('VerificationCard', () => {
 
   it('shows an active work email check with its domain and no button', async () => {
     api.fetchMyVerifications.mockResolvedValue([rec({})])
-    render(<VerificationCard userId="u1" role="professional" signInMethod="Google" />)
+    render(<VerificationCard userId="u1" role="individual" signInMethod="Google" />)
     expect(await screen.findByText('Verified')).toBeInTheDocument()
     expect(screen.getByText(/@acme\.com address/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Verify work email' })).not.toBeInTheDocument()
@@ -53,7 +53,7 @@ describe('VerificationCard', () => {
     api.sendWorkEmailCode.mockResolvedValue({ ok: true, message: 'Code sent. Check your work inbox.' })
     api.submitWorkEmailCode.mockResolvedValue({ ok: true, review: true, message: 'Your code was right. A reviewer will check this one.' })
     const user = userEvent.setup()
-    render(<VerificationCard userId="u1" role="professional" signInMethod="Google" />)
+    render(<VerificationCard userId="u1" role="individual" signInMethod="Google" />)
     await user.click(await screen.findByRole('button', { name: 'Verify work email' }))
     await user.type(screen.getByLabelText('Work email'), 'me@acme.com')
     await user.click(screen.getByRole('button', { name: 'Send code' }))
@@ -71,7 +71,7 @@ describe('VerificationCard', () => {
     api.sendWorkEmailCode.mockResolvedValue({ ok: true, message: 'Code sent.' })
     api.submitWorkEmailCode.mockResolvedValue({ ok: false, message: 'That code is not right. Try again.' })
     const user = userEvent.setup()
-    render(<VerificationCard userId="u1" role="professional" signInMethod="Google" />)
+    render(<VerificationCard userId="u1" role="individual" signInMethod="Google" />)
     await user.click(await screen.findByRole('button', { name: 'Verify work email' }))
     await user.type(screen.getByLabelText('Work email'), 'me@acme.com')
     await user.click(screen.getByRole('button', { name: 'Send code' }))
@@ -83,7 +83,7 @@ describe('VerificationCard', () => {
 
   it('refuses an email without an @ before calling the server', async () => {
     const user = userEvent.setup()
-    render(<VerificationCard userId="u1" role="professional" signInMethod="Google" />)
+    render(<VerificationCard userId="u1" role="individual" signInMethod="Google" />)
     await user.click(await screen.findByRole('button', { name: 'Verify work email' }))
     await user.type(screen.getByLabelText('Work email'), 'not-an-email')
     await user.click(screen.getByRole('button', { name: 'Send code' }))
@@ -95,7 +95,7 @@ describe('VerificationCard', () => {
     api.fetchMyVerifications.mockResolvedValue([rec({ id: 'p1', level: 'profile_review', status: 'needs_info', company_domain: null, admin_note: 'Please make your LinkedIn profile public.' })])
     api.requestProfileReview.mockResolvedValue({ ok: true, message: 'Sent to a reviewer.' })
     const user = userEvent.setup()
-    render(<VerificationCard userId="u1" role="professional" signInMethod="Google" />)
+    render(<VerificationCard userId="u1" role="individual" signInMethod="Google" />)
     expect(await screen.findByText('Please make your LinkedIn profile public.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Send reply' }))
     await user.type(screen.getByLabelText('Note for the reviewer (optional)'), 'It is public now.')
@@ -107,7 +107,7 @@ describe('VerificationCard', () => {
   it('says so and offers a retry when the status cannot be loaded', async () => {
     api.fetchMyVerifications.mockRejectedValueOnce(new Error('offline'))
     const user = userEvent.setup()
-    render(<VerificationCard userId="u1" role="professional" signInMethod="Google" />)
+    render(<VerificationCard userId="u1" role="individual" signInMethod="Google" />)
     expect(await screen.findByText('We could not load your verification status.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('button', { name: 'Verify work email' })).toBeInTheDocument()

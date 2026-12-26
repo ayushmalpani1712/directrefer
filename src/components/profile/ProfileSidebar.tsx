@@ -71,8 +71,8 @@ function ProfileStrengthCard(props: ProfileSidebarProps) {
 function QuickLinksCard({ publicHref }: { publicHref?: string }) {
   const links = [
     ...(publicHref ? [{ icon: Eye, label: 'See your public profile', href: publicHref }] : []),
-    { icon: Lock, label: 'Privacy settings', href: '/job-seeker/settings?tab=privacy' },
-    { icon: Download, label: 'Download your data', href: '/job-seeker/settings?tab=privacy' },
+    { icon: Lock, label: 'Privacy settings', href: '/app/settings?tab=privacy' },
+    { icon: Download, label: 'Download your data', href: '/app/settings?tab=privacy' },
   ]
   return (
     <ProfileSection title="Quick links">

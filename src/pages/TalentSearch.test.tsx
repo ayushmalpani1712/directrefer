@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router'
 const candidate = { id: 'c1', name: 'Asha Rao', role: 'Backend Engineer', exp: 4, location: 'Pune', source: 'Open to work', skills: ['Go'], slug: 'asha-rao', profileRole: 'job-seeker' }
 
 vi.mock('@/context/AppContext', () => ({
-  useApp: () => ({ candidates: [candidate], savedCandidates: [], toggleCandidate: vi.fn(), startConversation: vi.fn(), role: 'professional', refreshCandidates: vi.fn(), student: null, professionals: [], loading: false }),
+  useApp: () => ({ candidates: [candidate], savedCandidates: [], toggleCandidate: vi.fn(), startConversation: vi.fn(), role: 'individual', viewingAs: 'individual', accountOrigin: 'professional', refreshCandidates: vi.fn(), student: null, professionals: [], loading: false }),
 }))
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'p1' } }) }))
 vi.mock('@/lib/v2/matching', () => ({

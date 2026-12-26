@@ -33,34 +33,34 @@ describe('mapNotificationType', () => {
 
 describe('notificationRoute', () => {
   it('sends referral notifications to the referrals page that exists for the role', () => {
-    expect(notificationRoute('referral', 'r1', '/job-seeker')).toBe('/job-seeker/referrals')
-    expect(notificationRoute('referral', 'r1', '/professional')).toBe('/professional/referrals')
+    expect(notificationRoute('referral', 'r1', '/app')).toBe('/app/referrals')
+    expect(notificationRoute('referral', 'r1', '/app', 'referral_request')).toBe('/app/requests')
     expect(notificationRoute('referral', 'r1', '/admin')).toBe('/admin/referrals')
   })
   it('does not link recruiters to a referrals page they do not have', () => {
     expect(notificationRoute('referral', 'r1', '/recruiter')).toBeNull()
   })
   it('keeps the other destinations', () => {
-    expect(notificationRoute('application', 'a1', '/job-seeker')).toBe('/job-seeker/applications')
-    expect(notificationRoute('screening', 's1', '/job-seeker')).toBe('/job-seeker/screening-results/s1')
-    expect(notificationRoute('message', 'm1', '/professional')).toBe('/messages')
-    expect(notificationRoute(null, 'x', '/job-seeker')).toBeNull()
+    expect(notificationRoute('application', 'a1', '/app')).toBe('/app/applications')
+    expect(notificationRoute('screening', 's1', '/app')).toBe('/app/screening-results/s1')
+    expect(notificationRoute('message', 'm1', '/app')).toBe('/messages')
+    expect(notificationRoute(null, 'x', '/app')).toBeNull()
   })
 })
 
 describe('notificationRoute with switched-off pages', () => {
   it('gives no link when the destination page is switched off', () => {
-    hidden.paths = ['/professional/talent', '/job-seeker/applications', '/job-seeker/screening-results']
-    expect(notificationRoute('match', 'm1', '/professional')).toBeNull()
-    expect(notificationRoute('application', 'a1', '/job-seeker')).toBeNull()
-    expect(notificationRoute('screening', 's1', '/job-seeker')).toBeNull()
+    hidden.paths = ['/app/talent', '/app/applications', '/app/screening-results']
+    expect(notificationRoute('match', 'm1', '/app')).toBeNull()
+    expect(notificationRoute('application', 'a1', '/app')).toBeNull()
+    expect(notificationRoute('screening', 's1', '/app')).toBeNull()
   })
   it('still links to pages that are on', () => {
-    hidden.paths = ['/professional/talent']
-    expect(notificationRoute('referral', 'r1', '/professional')).toBe('/professional/referrals')
-    expect(notificationRoute('message', 'm1', '/professional')).toBe('/messages')
+    hidden.paths = ['/app/talent']
+    expect(notificationRoute('referral', 'r1', '/app', 'referral_request')).toBe('/app/requests')
+    expect(notificationRoute('message', 'm1', '/app')).toBe('/messages')
   })
   it('links to the talent page again once it is switched back on', () => {
-    expect(notificationRoute('match', 'm1', '/professional')).toBe('/professional/talent')
+    expect(notificationRoute('match', 'm1', '/app')).toBe('/app/talent')
   })
 })

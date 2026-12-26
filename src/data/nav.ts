@@ -24,6 +24,16 @@ export interface NavGroup {
 export interface NavCounts {
   pendingRequests: number
   unreadMessages: number
+  receivedWaiting?: number
+}
+
+export function navCounts(requests: { status: string; professionalId: string }[], conversations: { unread: number }[], userId: string | undefined): NavCounts {
+  const waiting = requests.filter((r) => r.status === 'requested' || r.status === 'under_review')
+  return {
+    pendingRequests: waiting.length,
+    receivedWaiting: waiting.filter((r) => r.professionalId === userId).length,
+    unreadMessages: conversations.reduce((a, c) => a + c.unread, 0),
+  }
 }
 
 export function navFor(role: Role, counts: NavCounts): { primary: NavItem[]; more: NavItem[]; groups?: NavGroup[] } {
@@ -44,40 +54,23 @@ function fullNavFor(role: Role, counts: NavCounts): { primary: NavItem[]; more: 
     }
   }
 
-  if (role === 'student') {
+  if (role === 'individual') {
     return {
       primary: [
-        { label: 'Dashboard', short: 'Home', href: '/job-seeker/dashboard', icon: LayoutDashboard },
-        { label: 'Find professionals', short: 'Find', href: '/job-seeker/professionals', icon: Search },
-        { label: 'My referrals', short: 'Referrals', href: '/job-seeker/referrals', icon: Send, badge: counts.pendingRequests || undefined, match: ['/job-seeker/request-referral'] },
-        { label: 'Jobs', href: '/job-seeker/browse-jobs', icon: Briefcase, match: ['/jobs'] },
+        { label: 'Dashboard', short: 'Home', href: '/app/dashboard', icon: LayoutDashboard },
+        { label: 'Find professionals', short: 'Find', href: '/app/professionals', icon: Search, match: ['/app/request-referral'] },
+        { label: 'Referrals', href: '/app/referrals', icon: Send, badge: counts.receivedWaiting || undefined, match: ['/app/requests'] },
         messages,
+        { label: 'Profile', href: '/app/profile', icon: User },
       ],
       more: [
-        { label: 'Profile', href: '/job-seeker/profile', icon: User },
-        { label: 'Companies', href: '/job-seeker/companies', icon: Building2 },
-        { label: 'Applications', href: '/job-seeker/applications', icon: FileText, match: ['/job-seeker/screening', '/job-seeker/screening-results'] },
-        { label: 'Job alerts', href: '/job-seeker/job-alerts', icon: Bell },
+        { label: 'Requests to me', href: '/app/requests', icon: Inbox, badge: counts.receivedWaiting || undefined },
+        { label: 'Find candidates', href: '/app/talent', icon: Users },
+        { label: 'Jobs', href: '/app/browse-jobs', icon: Briefcase, match: ['/jobs'] },
+        { label: 'Companies', href: '/app/companies', icon: Building2 },
+        { label: 'Applications', href: '/app/applications', icon: FileText, match: ['/app/screening', '/app/screening-results'] },
+        { label: 'Job alerts', href: '/app/job-alerts', icon: Bell },
         { label: 'Bookmarks', href: `${prefix}/bookmarks`, icon: Bookmark },
-        { label: 'Activity', href: `${prefix}/activity`, icon: Activity },
-        { label: 'Analytics', href: `${prefix}/analytics`, icon: LineChart },
-      ],
-    }
-  }
-
-  if (role === 'professional') {
-    return {
-      primary: [
-        { label: 'Dashboard', short: 'Home', href: '/professional/dashboard', icon: LayoutDashboard },
-        { label: 'Referral requests', short: 'Requests', href: '/professional/referrals', icon: Inbox, badge: counts.pendingRequests || undefined },
-        messages,
-        { label: 'Find candidates', short: 'Talent', href: '/professional/talent', icon: Users },
-      ],
-      more: [
-        { label: 'Profile', href: '/professional/profile', icon: User },
-        { label: 'Find professionals', href: '/professional/professionals', icon: Search },
-        { label: 'Companies', href: '/professional/companies', icon: Building2 },
-        { label: 'Jobs', href: '/professional/browse-jobs', icon: Briefcase },
         { label: 'Activity', href: `${prefix}/activity`, icon: Activity },
         { label: 'Analytics', href: `${prefix}/analytics`, icon: LineChart },
       ],
@@ -115,9 +108,6 @@ export function bottomNavFor(role: Role, counts: NavCounts): NavItem[] {
     ].filter((i) => !isHiddenPath(i.href, 'admin'))
   }
   const { primary } = navFor(role, counts)
-  if (role === 'professional') {
-    return [...primary, { label: 'Profile', href: '/professional/profile', icon: User }]
-  }
   return primary.slice(0, 5)
 }
 

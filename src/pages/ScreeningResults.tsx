@@ -145,7 +145,7 @@ export default function ScreeningResults() {
           You haven&apos;t completed the screening for this position yet.
         </p>
         <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
-          <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
+          <Link to="/app/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
     )
@@ -171,7 +171,7 @@ export default function ScreeningResults() {
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
       <div className="flex items-center gap-2">
-        <BackButton to="/job-seeker/browse-jobs" label="Back to jobs" />
+        <BackButton to="/app/browse-jobs" label="Back to jobs" />
       </div>
 
       {/* Header card */}
@@ -306,13 +306,13 @@ export default function ScreeningResults() {
       <div className="flex gap-3">
         {results.passed ? (
           <Button className="flex-1 w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-2" asChild>
-            <Link to="/job-seeker/browse-jobs">Continue <ChevronRight className="h-4 w-4" /></Link>
+            <Link to="/app/browse-jobs">Continue <ChevronRight className="h-4 w-4" /></Link>
           </Button>
         ) : (
           <>
             {canRetake ? (
               <Button className="flex-1 w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-2" asChild>
-                <Link to={`/job-seeker/screening/${jobId}`}><RotateCcw className="h-4 w-4" /> Retake screening</Link>
+                <Link to={`/app/screening/${jobId}`}><RotateCcw className="h-4 w-4" /> Retake screening</Link>
               </Button>
             ) : (
               <div className="flex-1">
@@ -322,7 +322,7 @@ export default function ScreeningResults() {
               </div>
             )}
             <Button variant="secondary" className="flex-1 w-full" asChild>
-              <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
+              <Link to="/app/browse-jobs">Browse jobs</Link>
             </Button>
           </>
         )}

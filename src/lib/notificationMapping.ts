@@ -21,23 +21,29 @@ export function mapNotificationType(dbType: string): NotificationType {
   return TYPE_MAP[dbType] ?? 'system'
 }
 
-const ROLES_WITH_REFERRALS_PAGE = new Set(['/job-seeker', '/professional', '/admin'])
+const RECEIVED_TYPES = new Set(['reminder', 'referral_request', 'referral_reminder'])
 
-function rawNotificationRoute(entityType: string | null | undefined, entityId: string | null | undefined, prefix: string): string | null {
+function referralRoute(prefix: string, type: string | null | undefined): string | null {
+  if (prefix === '/admin') return '/admin/referrals'
+  if (prefix !== '/app') return null
+  return type && RECEIVED_TYPES.has(type) ? '/app/requests' : '/app/referrals'
+}
+
+function rawNotificationRoute(entityType: string | null | undefined, entityId: string | null | undefined, prefix: string, type?: string | null): string | null {
   if (!entityType || !entityId) return null
   switch (entityType) {
-    case 'referral': return ROLES_WITH_REFERRALS_PAGE.has(prefix) ? `${prefix}/referrals` : null
-    case 'application': return '/job-seeker/applications'
-    case 'screening': return `/job-seeker/screening-results/${entityId}`
-    case 'match': return '/professional/talent'
+    case 'referral': return referralRoute(prefix, type)
+    case 'application': return '/app/applications'
+    case 'screening': return `/app/screening-results/${entityId}`
+    case 'match': return '/app/talent'
     case 'message': return '/messages'
     case 'system': return `${prefix}/settings`
     default: return null
   }
 }
 
-export function notificationRoute(entityType: string | null | undefined, entityId: string | null | undefined, prefix: string): string | null {
-  const route = rawNotificationRoute(entityType, entityId, prefix)
+export function notificationRoute(entityType: string | null | undefined, entityId: string | null | undefined, prefix: string, type?: string | null): string | null {
+  const route = rawNotificationRoute(entityType, entityId, prefix, type)
   if (!route) return null
   return isHiddenPath(route, prefix === '/recruiter' ? 'recruiter' : null) ? null : route
 }

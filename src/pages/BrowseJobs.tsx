@@ -135,7 +135,7 @@ export default function BrowseJobs() {
             action={
               activeCount > 0
                 ? <Button variant="secondary" size="sm" onClick={resetFilters}><X className="size-3.5" aria-hidden /> Clear filters</Button>
-                : role === 'student' ? <Button asChild variant="secondary" size="sm"><Link to="/job-seeker/professionals">Find professionals</Link></Button> : undefined
+                : role === 'individual' ? <Button asChild variant="secondary" size="sm"><Link to="/app/professionals">Find professionals</Link></Button> : undefined
             }
           />
         ) : (

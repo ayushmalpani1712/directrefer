@@ -31,7 +31,6 @@ import {
   type Job,
   type AppNotification,
   toDbRole,
-  fromDbRole,
 } from '@/data/constants'
 
 // ── Helpers ─────────────────────────────────────────────────────
@@ -115,6 +114,10 @@ function daysSince(iso: string): number {
 }
 
 export { formatRelativeTime }
+
+function adminRoleKey(role: string): string {
+  return role === 'job_seeker' ? 'student' : role
+}
 
 
 function mapPipelineStage(
@@ -1095,7 +1098,7 @@ export async function fetchCandidates(_userId?: string): Promise<
             requester?.country ?? null
           ),
           exp: seekerProfile?.experience_years ?? 0,
-          profileRole: requester?.role === 'professional' ? 'professional' : 'job-seeker',
+          profileRole: 'job-seeker',
         })
       }
     }
@@ -1113,7 +1116,7 @@ export async function fetchCandidates(_userId?: string): Promise<
           id: sp.user_id,
           slug: u.slug ?? undefined,
           name: u.full_name ?? '',
-          role: sp.preferred_role ?? sp.headline ?? 'Job Seeker',
+          role: sp.preferred_role ?? sp.headline ?? 'Open to opportunities',
           company: '',
           stage: 'Open',
           rating: 0,
@@ -1122,7 +1125,7 @@ export async function fetchCandidates(_userId?: string): Promise<
           skills: normalizeSkills(sp.skills),
           location: buildLocation(u.city, u.state, u.country),
           exp: sp.experience_years ?? 0,
-          profileRole: u.role === 'professional' ? 'professional' : 'job-seeker',
+          profileRole: 'job-seeker',
         })
         idx++
       }
@@ -1141,7 +1144,7 @@ export async function fetchCandidates(_userId?: string): Promise<
           id: pro.user_id,
           slug: u.slug ?? undefined,
           name: u.full_name ?? '',
-          role: pro.job_title ?? 'Professional',
+          role: pro.job_title ?? 'Available for referrals',
           company: pro.company_name ?? '',
           stage: 'Open',
           rating: 0,
@@ -1867,7 +1870,7 @@ export async function fetchAllUsersFull(): Promise<AdminUserFull[]> {
         slug: u.slug || undefined,
         name: u.full_name || 'Unknown',
         email: u.email || '',
-        role: fromDbRole(u.role),
+        role: adminRoleKey(u.role),
         company: profile?.company_name || null,
         lastActive: createdDate,
         daysInactive,
@@ -2042,7 +2045,7 @@ export async function fetchUserDetail(userId: string): Promise<AdminUserDetail |
       id: user.id,
       full_name: user.full_name || '',
       email: user.email || '',
-      role: fromDbRole(user.role),
+      role: adminRoleKey(user.role),
       status: user.status || 'active',
       verified: user.verified || false,
       city: user.city,

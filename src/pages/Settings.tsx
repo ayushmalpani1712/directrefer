@@ -1,17 +1,16 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
   Bell, Building2, ChevronRight, KeyRound, Laptop, Lock, Mail,
-  Repeat2, ShieldCheck, Trash2, Zap, Loader2, Download,
+  ShieldCheck, Trash2, Zap, Download,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { MigrationReadiness } from '@/components/MigrationReadiness'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useApp } from '@/context/AppContext'
@@ -24,7 +23,6 @@ import { hideCompanySupported } from '@/lib/db'
 import { PushToggle } from '@/components/settings/PushToggle'
 import { VerificationCard } from '@/components/settings/VerificationCard'
 import { Button } from '@/components/ds'
-import { toDbRole } from '@/data/constants'
 
 interface Session {
   id: string
@@ -122,7 +120,7 @@ export default function Settings() {
   const [hideCompanyReady, setHideCompanyReady] = useState(false)
 
   useEffect(() => {
-    if (role !== 'professional' || !user) return
+    if (role !== 'individual' || !user) return
     let alive = true
     void hideCompanySupported().then(async (ok) => {
       if (!ok || !alive) return
@@ -281,7 +279,6 @@ export default function Settings() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="grid min-w-0 items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
         <TabsList aria-label="Settings sections" className="-mx-4 flex h-auto w-auto max-w-none justify-start gap-1.5 overflow-x-auto rounded-none bg-transparent px-4 py-0 scrollbar-none sm:mx-0 sm:px-0 lg:sticky lg:top-24 lg:w-full lg:flex-col lg:items-stretch lg:gap-0.5 lg:overflow-visible">
           <TabsTrigger value="workspace" className={TAB_TRIGGER}><Building2 className="h-4 w-4" /> Workspace</TabsTrigger>
-          <TabsTrigger value="role" className={TAB_TRIGGER}><Repeat2 className="h-4 w-4" /> Switch role</TabsTrigger>
           <TabsTrigger value="notifications" className={TAB_TRIGGER}><Bell className="h-4 w-4" /> Notifications</TabsTrigger>
           <TabsTrigger value="privacy" className={TAB_TRIGGER}><Lock className="h-4 w-4" /> Privacy</TabsTrigger>
           <TabsTrigger value="security" className={TAB_TRIGGER}><ShieldCheck className="h-4 w-4" /> Security</TabsTrigger>
@@ -289,10 +286,6 @@ export default function Settings() {
 
         <TabsContent value="workspace" className="mt-0 min-w-0 space-y-5">
           <WorkspaceVerificationCard />
-        </TabsContent>
-
-        <TabsContent value="role" className="mt-0 min-w-0">
-          <RoleSwitchCard />
         </TabsContent>
 
         <TabsContent value="notifications" className="mt-0 min-w-0">
@@ -321,7 +314,7 @@ export default function Settings() {
         </TabsContent>
 
         <TabsContent value="privacy" className="mt-0 min-w-0 space-y-5">
-          {role === 'professional' && hideCompanyReady && (
+          {role === 'individual' && hideCompanyReady && (
           <Card className="">
             <CardHeader><CardTitle className="text-base">Privacy</CardTitle></CardHeader>
             <CardContent className="divide-y divide-border">
@@ -450,127 +443,4 @@ function WorkspaceVerificationCard() {
   return <VerificationCard userId={user.id} role={role} signInMethod={signInMethod} onChanged={() => void refreshWorkspaceStatus()} />
 }
 
-interface RoleChangeRow {
-  id: string
-  from_role: string
-  to_role: string
-  status: 'pending' | 'approved' | 'rejected'
-  created_at: string
-  reviewed_at: string | null
-}
-
 const TAB_TRIGGER = "h-9 flex-none justify-start gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-primary/40 data-[state=active]:bg-primary/10 data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary/40 dark:data-[state=active]:bg-primary/10 lg:h-10 lg:w-full lg:border-transparent lg:px-3 lg:text-sm lg:data-[state=active]:border-transparent dark:lg:data-[state=active]:border-transparent"
-
-const ROLE_LABELS: Record<string, string> = {
-  job_seeker: 'Job Seeker',
-  professional: 'Professional',
-  recruiter: 'Recruiter',
-  admin: 'Admin',
-}
-
-function RoleSwitchCard() {
-  const { role } = useApp()
-  const { user } = useAuth()
-  const current = toDbRole(role)
-  const [rows, setRows] = useState<RoleChangeRow[]>([])
-  const [target, setTarget] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-
-  const load = useCallback(async () => {
-    if (!user) return
-    const { data, error } = await supabase
-      .from('role_change_requests')
-      .select('id, from_role, to_role, status, created_at, reviewed_at')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(5)
-    if (!error) setRows((data ?? []) as RoleChangeRow[])
-  }, [user])
-
-  useEffect(() => { load() }, [load])
-
-  const pending = rows.find(r => r.status === 'pending')
-  const lastReviewed = rows.find(r => r.status !== 'pending')
-  const targets = ['job_seeker', 'professional', 'recruiter'].filter(r => r !== current)
-
-  const submit = async () => {
-    if (!target) return
-    setSubmitting(true)
-    const { error } = await supabase.rpc('request_role_change', { p_to_role: target })
-    setSubmitting(false)
-    if (error) {
-      toast.error(error.message)
-      return
-    }
-    toast.success('Role change request sent. An admin will review it.')
-    setTarget('')
-    load()
-  }
-
-  return (
-    <Card className="">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Repeat2 className="h-4 w-4 text-primary" /> Switch role
-        </CardTitle>
-        <CardDescription>One account has one active role. Ask to switch here and an admin approves it.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex items-center justify-between rounded-xl border p-4">
-          <div className="min-w-0">
-            <p className="text-sm font-medium">Current role</p>
-            <p className="truncate text-xs text-muted-foreground">Your dashboard and permissions follow this role.</p>
-          </div>
-          <Badge variant="outline" className="shrink-0 border-primary/30 text-primary">
-            {ROLE_LABELS[current] ?? current}
-          </Badge>
-        </div>
-
-        {current === 'admin' ? (
-          <p className="text-xs text-muted-foreground">
-            Admins manage roles from the admin panel, so there is nothing to request here.
-          </p>
-        ) : pending ? (
-          <div className="rounded-2xl border border-warning/40 p-4">
-            <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
-              <Badge variant="outline" className="border-warning/40 text-warning">Pending</Badge>
-              <span>{ROLE_LABELS[pending.from_role] ?? pending.from_role}</span>
-              <span aria-hidden="true">→</span>
-              <span>{ROLE_LABELS[pending.to_role] ?? pending.to_role}</span>
-            </div>
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              Requested {new Date(pending.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}. Waiting for admin review. Your current role stays active until it is approved.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <Label htmlFor="role-switch-target">Request a new role</Label>
-            <Select value={target} onValueChange={setTarget}>
-              <SelectTrigger id="role-switch-target">
-                <SelectValue placeholder="Choose a role" />
-              </SelectTrigger>
-              <SelectContent>
-                {targets.map(r => (
-                  <SelectItem key={r} value={r}>{ROLE_LABELS[r] ?? r}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button onClick={submit} disabled={!target || submitting}>
-              {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-              Request switch
-            </Button>
-            <p className="text-xs text-muted-foreground">
-              Reviewed by an admin: your role changes only on approval, your old profile is archived (never deleted), and open referrals or applications must close first. Recruiter access always needs admin approval; Job Seeker → Professional additionally requires existing work-identity verification.
-            </p>
-          </div>
-        )}
-
-        {!pending && lastReviewed && (
-          <p className="text-xs text-muted-foreground">
-            Last request: {ROLE_LABELS[lastReviewed.from_role] ?? lastReviewed.from_role} → {ROLE_LABELS[lastReviewed.to_role] ?? lastReviewed.to_role} — {lastReviewed.status} on {new Date(lastReviewed.reviewed_at ?? lastReviewed.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}.
-          </p>
-        )}
-      </CardContent>
-    </Card>
-  )
-}

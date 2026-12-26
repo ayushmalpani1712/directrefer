@@ -147,7 +147,7 @@ export function NotificationsPage() {
               </div>
               {group.items.map((n, i) => {
                 const cfg = ICONS[n.type] ?? { icon: Bell, cls: 'bg-muted text-muted-foreground' }
-                const deepLink = notificationRoute(n.entity_type, n.entity_id, prefix)
+                const deepLink = notificationRoute(n.entity_type, n.entity_id, prefix, n.type)
                 return (
                   <motion.button
                     key={n.id}
@@ -206,7 +206,7 @@ export function BookmarksPage() {
           title="No bookmarks yet"
           description="Save professionals while browsing and they'll show up here."
           primaryCtaLabel="Browse professionals"
-          primaryCtaHref="/job-seeker/professionals"
+          primaryCtaHref="/app/professionals"
         />
       ) : (
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">

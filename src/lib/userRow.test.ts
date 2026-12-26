@@ -35,7 +35,11 @@ describe('userRowPayloads', () => {
 
 describe('signupMeta', () => {
   it('records that the terms box was ticked', () => {
-    expect(signupMeta({ full_name: 'A', role: 'professional', acceptedTerms: true })).toEqual({ full_name: 'A', role: 'professional', terms_accepted: true })
+    expect(signupMeta({ full_name: 'A', role: 'individual', acceptedTerms: true })).toEqual({ full_name: 'A', role: 'job_seeker', terms_accepted: true })
+  })
+  it('never creates a professional account from the sign-up form, because that needs opt-in and verification', () => {
+    expect(signupMeta({ role: 'professional' })).toEqual({ role: 'job_seeker' })
+    expect(signupMeta({ role: 'recruiter' })).toEqual({ role: 'recruiter' })
   })
   it('does not claim acceptance that was not given', () => {
     expect(signupMeta({ full_name: 'A', role: 'student' })).toEqual({ full_name: 'A', role: 'job_seeker' })

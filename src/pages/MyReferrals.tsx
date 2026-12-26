@@ -18,6 +18,7 @@ import { referralNextStep } from '@/lib/referralNextStep'
 import { exportReferralsCSV } from '@/lib/export'
 import { cn } from '@/lib/utils'
 import { JobLink } from '@/components/JobLink'
+import { RequestsTabs } from '@/components/RequestsTabs'
 
 type Tab = 'all' | 'waiting' | 'accepted' | 'referral_submitted' | 'application_submitted' | 'ended'
 
@@ -62,6 +63,7 @@ export default function MyReferrals() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6">
+      <RequestsTabs active="sent" />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">My referrals</h1>
@@ -76,7 +78,7 @@ export default function MyReferrals() {
             <Download className="size-4" aria-hidden /> Export
           </Button>
           <Button asChild>
-            <Link to="/job-seeker/professionals"><Send className="size-4" aria-hidden /> New request</Link>
+            <Link to="/app/professionals"><Send className="size-4" aria-hidden /> New request</Link>
           </Button>
         </div>
       </header>
@@ -106,7 +108,7 @@ export default function MyReferrals() {
             icon={Send}
             title={tab === 'all' ? 'No requests yet' : `Nothing in ${current.label.toLowerCase()}`}
             description={tab === 'all' ? 'Find a professional at a company you want to join and ask for a referral.' : 'Requests move here as they progress.'}
-            action={tab === 'all' ? <Button asChild size="sm"><Link to="/job-seeker/professionals">Find professionals</Link></Button> : undefined}
+            action={tab === 'all' ? <Button asChild size="sm"><Link to="/app/professionals">Find professionals</Link></Button> : undefined}
           />
         ) : (
           <ul className={LIST_STACK}>

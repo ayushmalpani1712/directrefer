@@ -5,10 +5,9 @@ import { loadsOwnProfessional, mergeOwnProfessional } from '@/lib/ownProfessiona
 const pro = (id: string, openForReferrals = false) => ({ id, openForReferrals } as Professional)
 
 describe('own professional profile', () => {
-  it('is loaded for admins as well as professionals', () => {
-    expect(loadsOwnProfessional('professional')).toBe(true)
+  it('is loaded for admins as well as personal accounts', () => {
+    expect(loadsOwnProfessional('individual')).toBe(true)
     expect(loadsOwnProfessional('admin')).toBe(true)
-    expect(loadsOwnProfessional('student')).toBe(false)
     expect(loadsOwnProfessional('recruiter')).toBe(false)
   })
 
@@ -21,8 +20,8 @@ describe('own professional profile', () => {
     expect(mergeOwnProfessional('admin', [pro('a')], null, pro('me'))).toEqual([pro('a')])
   })
 
-  it('keeps the placeholder for a professional whose row is not readable yet', () => {
-    expect(mergeOwnProfessional('professional', [], null, pro('me')).map((p) => p.id)).toEqual(['me'])
+  it('keeps the placeholder for a person whose My Work row is not readable yet', () => {
+    expect(mergeOwnProfessional('individual', [], null, pro('me')).map((p) => p.id)).toEqual(['me'])
   })
 
   it('does not duplicate a row that is already in the list', () => {

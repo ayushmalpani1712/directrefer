@@ -676,7 +676,7 @@ export default function RequestReferral() {
                   )}
                   {!student.noticePeriod && (
                     <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 text-sm text-amber-600 dark:text-amber-400">
-                      <b>Tip:</b> Add your notice period to your profile — professionals are far more likely to accept when they know when you can start. <button onClick={() => navigate('/job-seeker/profile')} className="font-semibold underline">Add now</button>
+                      <b>Tip:</b> Add your notice period to your profile — professionals are far more likely to accept when they know when you can start. <button onClick={() => navigate('/app/profile')} className="font-semibold underline">Add now</button>
                     </div>
                   )}
                 </div>
@@ -703,10 +703,10 @@ export default function RequestReferral() {
                    </p>
                    <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
                      <Button className="bg-primary" asChild>
-                       <Link to="/job-seeker/referrals">Track my referrals <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
+                       <Link to="/app/referrals">Track my referrals <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
                      </Button>
                      <Button variant="secondary" asChild>
-                       <Link to="/job-seeker/professionals">Request another</Link>
+                       <Link to="/app/professionals">Request another</Link>
                      </Button>
                      <LinkedInShareButton role={draft.role || pro.openPositions[0] || 'this role'} company={pro.company} professionalName={pro.name} variant="secondary" />
                    </div>

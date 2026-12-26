@@ -97,9 +97,9 @@ const REAL: Partial<Professional> = {
 }
 
 function Probe() {
-  const { loaded, role, data } = useOnboardingData()
+  const { loaded, kind, data } = useOnboardingData()
   const { ownProfileLoaded } = useApp()
-  const missing = role === 'professional' || role === 'student' ? essentialsMissing(role, data).map((i) => i.id).join(',') : ''
+  const missing = kind === 'professional' || kind === 'student' ? essentialsMissing(kind, data).map((i) => i.id).join(',') : ''
   return (
     <div>
       <span data-testid="loaded">{String(loaded)}</span>
@@ -110,8 +110,8 @@ function Probe() {
 }
 
 function Checklist() {
-  const { role, data } = useOnboardingData()
-  return role === 'student' ? <OnboardingChecklist role="student" data={data} /> : null
+  const { kind, data } = useOnboardingData()
+  return kind === 'student' ? <OnboardingChecklist role="student" data={data} /> : null
 }
 
 beforeEach(() => {

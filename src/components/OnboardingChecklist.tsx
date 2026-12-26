@@ -5,14 +5,15 @@ import { Button, Surface } from '@/components/ds'
 import { SmartFill } from '@/components/SmartFill'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
 import { onboardingFor, type OnboardingData } from '@/lib/onboarding'
-import type { Role } from '@/data/constants'
+import type { ProfileKind } from '@/data/constants'
+import { ownsKind } from '@/lib/capabilities'
 import { cn } from '@/lib/utils'
 
-function hiddenKey(role: Role) {
+function hiddenKey(role: ProfileKind) {
   return `dr_onboarding_hidden_${role}`
 }
 
-export function OnboardingChecklist({ role, data, className }: { role: Role; data: OnboardingData; className?: string }) {
+export function OnboardingChecklist({ role, data, className }: { role: ProfileKind; data: OnboardingData; className?: string }) {
   const [hidden, setHidden] = useState(() => {
     try {
       return localStorage.getItem(hiddenKey(role)) === '1'
@@ -22,7 +23,7 @@ export function OnboardingChecklist({ role, data, className }: { role: Role; dat
   })
   const [smartOpen, setSmartOpen] = useState(false)
   const real = useOnboardingData()
-  const canImport = (role === 'student' || role === 'professional') && real.role === role && real.realRole === role
+  const canImport = role !== 'recruiter' && ownsKind(real.realRole, real.role, role)
   const { items, pct, complete } = onboardingFor(role, data)
   if (hidden || complete || items.length === 0) return null
   const done = items.filter((i) => i.done).length

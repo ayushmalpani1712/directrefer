@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { Bookmark, BookmarkCheck, MessageSquare, Search, X } from 'lucide-react'
+import { Bookmark, BookmarkCheck, Lock, MessageSquare, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, EmptyState, LIST_CARD, LIST_STACK, NativeSelect, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
@@ -8,6 +8,7 @@ import { MatchScore } from '@/components/MatchScore'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
+import { useCapabilities } from '@/hooks/useCapabilities'
 import { getMessagesPath, profileUrl } from '@/data/constants'
 import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { searchTalent, TALENT_SORTS } from '@/lib/talentSearch'
@@ -28,19 +29,21 @@ export default function TalentSearch() {
   const [matches, setMatches] = useState<MatchResult[]>(() => (user?.id ? matchesByViewer.get(user.id) ?? [] : []))
   const [busy, setBusy] = useState<string | null>(null)
   const { pathname } = useLocation()
-  const isPro = role === 'professional' || pathname.startsWith('/professional/')
+  const isPro = role === 'individual' || pathname.startsWith('/app/')
   const viewerRole = isPro ? 'professional' : role
+  const { canViewCandidates } = useCapabilities()
+  const locked = !canViewCandidates
 
-  useEffect(() => { refreshCandidates() }, [refreshCandidates])
+  useEffect(() => { if (!locked) refreshCandidates() }, [locked, refreshCandidates])
 
   useEffect(() => {
-    if (!isPro || !user?.id) return
+    if (!isPro || locked || !user?.id) return
     let cancelled = false
     findMatchesForProfessional(user.id, 50)
       .then((r) => { matchesByViewer.set(user.id, r); if (!cancelled) setMatches(r) })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [isPro, user?.id])
+  }, [isPro, locked, user?.id])
 
   const matchById = useMemo(() => new Map(matches.map((m) => [m.candidate_id, m])), [matches])
   const mySkills = useMemo(() => {
@@ -81,11 +84,32 @@ export default function TalentSearch() {
     ...(matches.length > 0 ? MINS.slice(1).map((m) => ({ key: `min:${m}`, label: `${m}%+ match`, active: f.min === m, onToggle: () => setFilters({ min: f.min === m ? '0' : m }) })) : []),
   ]
 
+  if (locked) {
+    return (
+      <div className="space-y-4">
+        <header className="min-w-0">
+          <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight">Find people to refer</h1>
+        </header>
+        <EmptyState
+          icon={Lock}
+          title="Only verified professionals can see candidates"
+          description="Add your company and job title under My Work, then ask for verification in Settings. Once you are approved, people looking for a referral appear here."
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button asChild size="sm"><Link to="/app/profile?section=work">Go to My Work</Link></Button>
+              <Button asChild size="sm" variant="secondary"><Link to="/app/settings">Open verification</Link></Button>
+            </div>
+          }
+        />
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-4">
       <header className="min-w-0">
         <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight">{isPro ? 'Find people to refer' : 'Find talent'}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{isPro ? 'Job seekers open to work, ranked by how well they match your skills.' : 'Candidates open to work and people referred by professionals.'}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{isPro ? 'People open to opportunities, ranked by how well they match your skills.' : 'Candidates open to work and people referred by professionals.'}</p>
       </header>
 
       <div className="min-w-0">
@@ -119,7 +143,7 @@ export default function TalentSearch() {
               <EmptyState
                 icon={Search}
                 title={realCount === 0 ? 'No candidates yet' : 'No one matches these filters'}
-                description={realCount === 0 ? 'Job seekers who are open to work will show up here.' : 'Try fewer filters or a broader search.'}
+                description={realCount === 0 ? 'People who are open to opportunities will show up here.' : 'Try fewer filters or a broader search.'}
                 action={activeCount > 0 ? <Button variant="secondary" size="sm" onClick={resetFilters}><X className="size-3.5" aria-hidden /> Clear filters</Button> : undefined}
               />
             </Surface>

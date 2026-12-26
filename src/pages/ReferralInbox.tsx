@@ -19,6 +19,7 @@ import { runCandidateScreening } from '@/lib/v2/api'
 import { onReferralAccepted, onReferralRejected } from '@/lib/v2/behaviorScore'
 import { cn } from '@/lib/utils'
 import { JobLink } from '@/components/JobLink'
+import { RequestsTabs } from '@/components/RequestsTabs'
 
 type Tab = 'new' | 'accepted' | 'referral_submitted' | 'done' | 'all'
 
@@ -111,6 +112,7 @@ export default function ReferralInbox() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6">
+      <RequestsTabs active="received" />
       <header>
         <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">Referral requests</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">Review candidates, then submit the ones you accept.</p>

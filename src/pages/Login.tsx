@@ -2,7 +2,6 @@ import { useRef, useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
   ArrowRight,
-  Briefcase,
   CheckCircle2,
   Clock,
   Eye,
@@ -71,9 +70,8 @@ function formatTimeRemaining(ms: number): string {
 }
 
 const ROLE_CARDS: { role: Role; icon: typeof GraduationCap; label: string; description: string }[] = [
-  { role: 'student', icon: GraduationCap, label: 'Job Seeker', description: 'Find jobs and get referred' },
-  { role: 'professional', icon: Briefcase, label: 'Professional', description: 'Refer candidates to opportunities' },
-  ...(RECRUITER_VISIBLE ? [{ role: 'recruiter' as Role, icon: Users, label: 'Recruiter', description: 'Hire top talent' }] : []),
+  { role: 'individual', icon: GraduationCap, label: 'For myself', description: 'Ask for referrals or refer others' },
+  ...(RECRUITER_VISIBLE ? [{ role: 'recruiter' as Role, icon: Users, label: 'For my company', description: 'Post jobs and hire' }] : []),
 ]
 
 const PIPELINE_STEPS = [
@@ -98,7 +96,7 @@ export default function Login() {
   const { signIn, signUp, signInWithLinkedIn } = useAuth()
   const { role, roleLoaded, roleUnknown, authed, setViewingAs } = useApp()
   const navigate = useNavigate()
-  const [selected, setSelected] = useState<Role | null>('student')
+  const [selected, setSelected] = useState<Role | null>('individual')
   const [pickerTouched, setPickerTouched] = useState(false)
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -164,7 +162,7 @@ export default function Login() {
     e?.preventDefault()
     setError(null)
     if (!selected) {
-      setError('Please select a role (Job Seeker or Professional).')
+      setError('Please choose an account type.')
       setLoading(false)
       return
     }
@@ -256,7 +254,7 @@ export default function Login() {
   const handleLinkedIn = async () => {
     setError(null)
     if (!selected) {
-      setError('Please select a role (Job Seeker or Professional).')
+      setError('Please choose an account type.')
       return
     }
     const { error } = await signInWithLinkedIn()
@@ -418,7 +416,7 @@ export default function Login() {
                     )
                   })}
                 </div>
-                <p className="text-xs text-muted-foreground">You can switch roles later from your profile.</p>
+                <p className="text-xs text-muted-foreground">One personal account lets you ask for referrals and, once you are verified, give them.</p>
               </div>
 
               {isSignUp && (
@@ -450,7 +448,7 @@ export default function Login() {
                   <span className="flex items-center justify-center">
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {loading ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in'}
-                    {!loading && selected ? ` as ${ROLE_META[selected].label}` : ''}
+                    {!loading && selected === 'recruiter' ? ' as Recruiter' : ''}
                   </span>
                 </Button>
               </div>

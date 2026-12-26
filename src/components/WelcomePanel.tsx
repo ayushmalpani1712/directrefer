@@ -43,7 +43,7 @@ const optionClass =
 
 export function WelcomePanel() {
   const { user } = useAuth()
-  const { role, realRole, loaded, data } = useOnboardingData()
+  const { role, realRole, kind, loaded, data } = useOnboardingData()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const confirmCard = useConfirmCard()
@@ -54,18 +54,19 @@ export function WelcomePanel() {
   const contentRef = useRef<HTMLDivElement>(null)
   const userId = user?.id ?? null
   const findMe = useFindMe()
-  const [findOn, setFindOn] = useState(true)
+  const [findOn, setFindOn] = useState(false)
+  const [findTouched, setFindTouched] = useState(false)
   const [askFind, setAskFind] = useState(false)
 
-  const panelRole = role === realRole && (role === 'student' || role === 'professional') ? role : null
+  const panelRole = role === realRole && kind !== 'recruiter' ? kind : null
   const missing = panelRole ? essentialsMissing(panelRole, data).length > 0 : false
   const eligible =
     !!userId &&
     !shownThisLoad.has(userId) &&
-    shouldShowWelcome({ realRole, role, loaded, data, state: readWelcomeState(userId), now: Date.now() })
+    shouldShowWelcome({ realRole, role, kind, loaded, data, state: readWelcomeState(userId), now: Date.now() })
 
-  const latest = useRef({ realRole, role, loaded, data })
-  latest.current = { realRole, role, loaded, data }
+  const latest = useRef({ realRole, role, kind, loaded, data })
+  latest.current = { realRole, role, kind, loaded, data }
   const findMeRef = useRef(false)
   findMeRef.current = findMe.needsAnswer
 
@@ -106,7 +107,7 @@ export function WelcomePanel() {
     if (!askFind) return
     setAskFind(false)
     if (findOn) void findMe.turnOn()
-    else findMe.decline()
+    else if (findTouched) findMe.decline()
   }
 
   const close = () => {
@@ -127,7 +128,7 @@ export function WelcomePanel() {
     settleFindMe()
     setOpen(false)
     writeWelcomeState(userId, snooze(readWelcomeState(userId), Date.now()))
-    navigate(panelRole === 'professional' ? '/professional/profile' : '/job-seeker/profile')
+    navigate(panelRole === 'professional' ? '/app/profile?section=work' : '/app/profile?section=looking')
   }
 
   return (
@@ -213,7 +214,7 @@ export function WelcomePanel() {
 
             {askFind && panelRole === 'student' && (
               <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[hsl(var(--surface-border))] p-3">
-                <Switch checked={findOn} onCheckedChange={setFindOn} aria-label={FIND_ME_LABEL} className="mt-0.5 shrink-0" />
+                <Switch checked={findOn} onCheckedChange={(on) => { setFindOn(on); setFindTouched(true) }} aria-label={FIND_ME_LABEL} className="mt-0.5 shrink-0" />
                 <span className="min-w-0">
                   <span className="block text-sm font-medium">{FIND_ME_LABEL}</span>
                   <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{FIND_ME_DETAIL}</span>

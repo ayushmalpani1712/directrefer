@@ -45,7 +45,7 @@ function Capacity({ used, max }: { used: number; max: number }) {
 function PendingRow({ r, onAccept, onDecline, busy }: { r: ReferralRequest; onAccept: () => void; onDecline: () => void; busy: boolean }) {
   return (
     <li className="flex flex-col gap-2 py-1.5 sm:flex-row sm:items-center sm:gap-3">
-      <Link to="/professional/referrals" className="focus-ring -mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
+      <Link to="/app/requests" className="focus-ring -mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
         <GAvatar name={r.student || '?'} userId={r.requesterId} className="size-10 text-xs" />
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold">{r.student || 'Candidate'}</span>
@@ -139,9 +139,9 @@ export default function ProfessionalDashboard() {
     me ? { label: 'Referrals', value: me.openForReferrals ? 'Open to requests' : 'Paused' } : null,
   ].filter((f): f is { label: string; value: string } => f !== null)
   const messagesPath = getMessagesPath(role)
-  const setupNext = onboarding.loaded ? onboardingFor('professional', onboarding.data).next : undefined
+  const setupNext = onboarding.loaded ? onboardingFor('professional', onboarding.workData).next : undefined
   const statItems: { label: string; value: string | number; href?: string; hint?: string }[] = [
-    { label: 'Waiting', value: pending.length, href: '/professional/referrals', hint: 'Waiting on you' },
+    { label: 'Waiting', value: pending.length, href: '/app/requests', hint: 'Waiting on you' },
     { label: 'Accepted', value: stats.accepted },
     { label: 'Submitted', value: stats.submitted, hint: 'Referrals submitted' },
     { label: 'Accept rate', value: stats.rate === null ? '—' : `${stats.rate}%`, hint: stats.rate === null ? 'Shows after your first answer' : 'Of answered requests' },
@@ -150,25 +150,25 @@ export default function ProfessionalDashboard() {
     ? {
         title: `${pending.length} request${pending.length === 1 ? ' is' : 's are'} waiting for your answer`,
         body: 'Read each one, then accept or decline. Candidates are told either way.',
-        to: '/professional/referrals',
+        to: '/app/requests',
         label: 'Review requests',
       }
     : toSubmit.length > 0
       ? {
           title: `Submit ${toSubmit.length} accepted referral${toSubmit.length === 1 ? '' : 's'}`,
           body: 'You accepted these. Submit them in your company’s referral system.',
-          to: '/professional/referrals',
+          to: '/app/requests',
           label: 'Open referral requests',
         }
       : setupNext
         ? { title: setupNext.label, body: setupNext.hint, to: setupNext.href, label: 'Open profile' }
         : HIDDEN.talentSearch
-          ? { title: 'You’re all caught up', body: 'New requests from candidates show up here.', to: '/professional/referrals', label: 'Referral requests' }
-          : { title: 'Find people to refer', body: 'Browse candidates who are open to work.', to: '/professional/talent', label: 'Find candidates' }
+          ? { title: 'You’re all caught up', body: 'New requests from candidates show up here.', to: '/app/requests', label: 'Referral requests' }
+          : { title: 'Find people to refer', body: 'Browse candidates who are open to work.', to: '/app/talent', label: 'Find candidates' }
 
   return (
     <div className="space-y-8">
-      {me && role === 'professional' && <ListingNotice company={me.company} designation={me.designation} ready={ownProfileLoaded && !loading} linkToProfile />}
+      {me && role === 'individual' && <ListingNotice company={me.company} designation={me.designation} ready={ownProfileLoaded && !loading} linkToProfile />}
       <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div className="min-w-0">
           <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight">{name ? `${greeting()}, ${name}` : greeting()}</h1>
@@ -199,7 +199,7 @@ export default function ProfessionalDashboard() {
           <p className="mt-1 text-sm opacity-75">{next.body}</p>
         </div>
         <Link to={next.to} className="next-panel-btn focus-ring">
-          {next.to === '/professional/talent' ? <Search className="size-4" aria-hidden /> : next.to === '/professional/referrals' ? <Inbox className="size-4" aria-hidden /> : null}
+          {next.to === '/app/talent' ? <Search className="size-4" aria-hidden /> : next.to === '/app/requests' ? <Inbox className="size-4" aria-hidden /> : null}
           {next.label}
           <ArrowRight className="size-4" aria-hidden />
         </Link>
@@ -210,7 +210,7 @@ export default function ProfessionalDashboard() {
           <Surface as="section" aria-labelledby="pending-title">
             <SectionHeading
               title={<span id="pending-title">Waiting for your answer</span>}
-              action={<Link to="/professional/referrals" className="focus-ring inline-flex min-h-10 items-center gap-1 rounded text-sm text-primary hover:underline sm:min-h-0">{inbox.length > 0 ? 'Open inbox' : 'Referral requests'} <ArrowRight className="size-3.5" aria-hidden /></Link>}
+              action={<Link to="/app/requests" className="focus-ring inline-flex min-h-10 items-center gap-1 rounded text-sm text-primary hover:underline sm:min-h-0">{inbox.length > 0 ? 'Open inbox' : 'Referral requests'} <ArrowRight className="size-3.5" aria-hidden /></Link>}
             />
             {loading ? (
               <SkeletonRows rows={3} className="mt-4" />
@@ -220,7 +220,7 @@ export default function ProfessionalDashboard() {
                 icon={Inbox}
                 title="You’re all caught up"
                 description="New requests from candidates show up here."
-                action={HIDDEN.talentSearch ? undefined : <Button asChild variant="secondary" size="sm"><Link to="/professional/talent">Find candidates</Link></Button>}
+                action={HIDDEN.talentSearch ? undefined : <Button asChild variant="secondary" size="sm"><Link to="/app/talent">Find candidates</Link></Button>}
               />
             ) : (
               <ul className="mt-1 divide-y divide-[hsl(var(--surface-border))]">
@@ -236,13 +236,13 @@ export default function ProfessionalDashboard() {
               <SectionHeading title={<span id="submit-title">Ready to submit</span>} description="You accepted these. Submit them in your company’s referral system." />
               <ul className="mt-2 divide-y divide-[hsl(var(--surface-border))]">
                 {toSubmit.slice(0, 5).map((r) => (
-                  <ReferralRow key={r.id} r={r} actor="professional" otherName={r.student} otherId={r.requesterId} href="/professional/referrals" />
+                  <ReferralRow key={r.id} r={r} actor="professional" otherName={r.student} otherId={r.requesterId} href="/app/requests" />
                 ))}
               </ul>
             </Surface>
           )}
 
-          <OnboardingChecklist role="professional" data={onboarding.data} />
+          <OnboardingChecklist role="professional" data={onboarding.workData} />
 
           <Surface as="section" aria-labelledby="recent-title">
             <SectionHeading title={<span id="recent-title">Recent requests</span>} />
@@ -251,7 +251,7 @@ export default function ProfessionalDashboard() {
             ) : (
               <ul className="mt-1 divide-y divide-[hsl(var(--surface-border))]">
                 {inbox.slice(0, 6).map((r) => (
-                  <ReferralRow key={r.id} r={r} actor="professional" otherName={r.student} otherId={r.requesterId} href="/professional/referrals" />
+                  <ReferralRow key={r.id} r={r} actor="professional" otherName={r.student} otherId={r.requesterId} href="/app/requests" />
                 ))}
               </ul>
             )}
@@ -268,7 +268,7 @@ export default function ProfessionalDashboard() {
             <Surface as="section" aria-labelledby="profile-title">
               <SectionHeading
                 title={<span id="profile-title">Your profile</span>}
-                action={<Link to="/professional/profile" className="focus-ring rounded text-sm text-primary hover:underline">Edit</Link>}
+                action={<Link to="/app/profile?section=work" className="focus-ring rounded text-sm text-primary hover:underline">Edit</Link>}
               />
               <div className="mt-4 flex items-center gap-3">
                 <GAvatar name={me.name || '?'} userId={me.id} className="size-12 text-sm" />
@@ -315,7 +315,7 @@ export default function ProfessionalDashboard() {
               <h2 id="find-title" className="font-display text-base font-semibold tracking-tight">Find people to refer</h2>
               <p className="mt-1 text-sm text-muted-foreground">Browse candidates who are open to work.</p>
               <Button asChild variant="secondary" className="mt-4 w-full">
-                <Link to="/professional/talent"><Search className="size-4" aria-hidden /> Find candidates</Link>
+                <Link to="/app/talent"><Search className="size-4" aria-hidden /> Find candidates</Link>
               </Button>
             </Surface>
           )}

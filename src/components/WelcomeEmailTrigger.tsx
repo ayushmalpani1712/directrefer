@@ -20,7 +20,7 @@ function mark(store: 'local' | 'session', key: string): void {
 }
 
 export function WelcomeEmailTrigger() {
-  const { role, roleLoaded } = useApp()
+  const { accountOrigin: role, roleLoaded } = useApp()
   const { user } = useAuth()
   const userId = user?.id
   const createdAt = user?.created_at

@@ -7,28 +7,27 @@ import { statusLabel } from '@/lib/statusLabels'
 // and small utility functions.
 // ─────────────────────────────────────────────────────────────
 
-export type Role = 'student' | 'professional' | 'recruiter' | 'admin'
+export type Role = 'individual' | 'recruiter' | 'admin'
+
+export type ProfileKind = 'student' | 'professional' | 'recruiter'
 
 /** Master toggle — set to true to re-enable Recruiter everywhere. */
 export const RECRUITER_VISIBLE = true
 
 export const ROLE_META: Record<Role, { label: string; singular: string }> = {
-  student: { label: 'Job Seeker', singular: 'Student' },
-  professional: { label: 'Professional', singular: 'Professional' },
+  individual: { label: 'Personal', singular: 'Personal' },
   recruiter: { label: 'Recruiter', singular: 'Recruiter' },
   admin: { label: 'Admin', singular: 'Admin' },
 }
 
 export const ROLE_ROUTE: Record<Role, string> = {
-  student: '/job-seeker',
-  professional: '/professional',
+  individual: '/app',
   recruiter: '/recruiter',
   admin: '/admin',
 }
 
 export const ROLE_MESSAGES_ROUTE: Record<Role, string> = {
-  student: '/job-seeker/messages',
-  professional: '/professional/messages',
+  individual: '/app/messages',
   recruiter: '/recruiter/messages',
   admin: '/admin/messages',
 }
@@ -40,29 +39,29 @@ export function getMessagesPath(role: Role): string {
 export function getRoleFromPath(pathname: string): Role | null {
   if (pathname.startsWith('/admin')) return 'admin'
   if (pathname.startsWith('/recruiter')) return 'recruiter'
-  if (pathname.startsWith('/professional')) return 'professional'
-  if (pathname.startsWith('/job-seeker')) return 'student'
+  if (pathname === '/app' || pathname.startsWith('/app/')) return 'individual'
   return null
 }
 
 const ROUTE_ROLE_MAP: Record<string, Role> = {
-  job_seeker: 'student',
-  student: 'student',
-  professional: 'professional',
+  job_seeker: 'individual',
+  student: 'individual',
+  professional: 'individual',
+  individual: 'individual',
   recruiter: 'recruiter',
   admin: 'admin',
 }
 
 export function toDbRole(role: string): string {
-  return role === 'student' ? 'job_seeker' : role
+  return role === 'individual' || role === 'student' ? 'job_seeker' : role
 }
 
 export function fromDbRole(role: string): string {
-  return role === 'job_seeker' ? 'student' : role
+  return role === 'job_seeker' || role === 'professional' || role === 'student' ? 'individual' : role
 }
 
 export function toRouteRole(rawRole?: string | null): Role {
-  return ROUTE_ROLE_MAP[rawRole ?? ''] ?? 'student'
+  return ROUTE_ROLE_MAP[rawRole ?? ''] ?? 'individual'
 }
 
 export interface Professional {

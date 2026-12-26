@@ -22,8 +22,8 @@ vi.mock('@/lib/supabase', () => {
 import ScreeningResults from './ScreeningResults'
 
 const open = () => render(
-  <MemoryRouter initialEntries={['/job-seeker/screening-results/job-1']}>
-    <Routes><Route path="/job-seeker/screening-results/:jobId" element={<ScreeningResults />} /></Routes>
+  <MemoryRouter initialEntries={['/app/screening-results/job-1']}>
+    <Routes><Route path="/app/screening-results/:jobId" element={<ScreeningResults />} /></Routes>
   </MemoryRouter>,
 )
 const at = (msAgo: number) => new Date(Date.now() - msAgo).toISOString()

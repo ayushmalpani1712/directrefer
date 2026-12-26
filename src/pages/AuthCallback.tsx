@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { useApp } from '@/context/AppContext'
-import { ROLE_ROUTE, type Role } from '@/data/constants'
+import { ROLE_ROUTE, fromDbRole, type Role } from '@/data/constants'
 import { persistUTMEvent } from '@/lib/analytics'
 
 async function getRoleRoute(): Promise<string | null> {
@@ -17,7 +17,7 @@ async function getRoleRoute(): Promise<string | null> {
       .eq('id', user.id)
       .maybeSingle()
     const rawRole = userRow?.role as string | undefined
-    const mappedRole = rawRole === 'job_seeker' ? 'student' : rawRole
+    const mappedRole = rawRole ? fromDbRole(rawRole) : rawRole
     if (mappedRole && mappedRole in ROLE_ROUTE) return ROLE_ROUTE[mappedRole as Role]
     return null
   } catch {

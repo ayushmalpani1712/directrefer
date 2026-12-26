@@ -3,12 +3,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import type { OnboardingData } from '@/lib/onboarding'
-import type { Role } from '@/data/constants'
+import type { ProfileKind, Role } from '@/data/constants'
 
 const mocks = vi.hoisted(() => ({
-  onboarding: { role: 'student', realRole: 'student', loaded: true, data: {} } as {
+  onboarding: { role: 'individual', realRole: 'individual', kind: 'student', loaded: true, data: {} } as {
     role: Role
     realRole: Role
+    kind: ProfileKind
     loaded: boolean
     data: OnboardingData
   },
@@ -72,7 +73,7 @@ beforeEach(() => {
   vi.useFakeTimers()
   vi.setSystemTime(new Date('2026-12-16T10:00:00Z'))
   localStorage.clear()
-  mocks.onboarding = { role: 'student', realRole: 'student', loaded: true, data: { name: 'Ada' } }
+  mocks.onboarding = { role: 'individual', realRole: 'individual', kind: 'student', loaded: true, data: { name: 'Ada' } }
   mocks.confirm.pending = false
   mocks.confirm.companyGuess = null
   mocks.mobile = false
@@ -110,7 +111,7 @@ describe('WelcomePanel', () => {
 
   it('shows the professional subtitle', () => {
     freshUser()
-    mocks.onboarding = { role: 'professional', realRole: 'professional', loaded: true, data: {} }
+    mocks.onboarding = { role: 'individual', realRole: 'individual', kind: 'professional', loaded: true, data: {} }
     render(ui())
     advance(1500)
     expect(screen.getByText('Candidates read this before they ask you. Takes about 2 minutes.')).toBeInTheDocument()
@@ -195,7 +196,7 @@ describe('WelcomePanel', () => {
 
   it('never shows for an admin viewing as a job seeker', () => {
     freshUser()
-    mocks.onboarding = { role: 'student', realRole: 'admin', loaded: true, data: {} }
+    mocks.onboarding = { role: 'individual', realRole: 'admin', kind: 'student', loaded: true, data: {} }
     render(ui())
     advance(2000)
     expect(screen.queryByText(TITLE)).not.toBeInTheDocument()
@@ -314,24 +315,36 @@ describe('WelcomePanel', () => {
     expect(document.activeElement).not.toBe(confirm)
     expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
   })
-it('offers a job seeker who is hidden the find-me switch, on by default, and turns it on when the panel is left', () => {
+it('offers a hidden person the find-me switch, off by default, and changes nothing when it is left alone', () => {
     freshUser()
     mocks.findMe.needsAnswer = true
     render(ui())
     advance(1500)
-    expect(screen.getByRole('switch', { name: 'Let professionals find me' })).toBeChecked()
+    expect(screen.getByRole('switch', { name: 'Let professionals find me' })).not.toBeChecked()
     fireEvent.click(screen.getByRole('button', { name: 'Maybe later' }))
-    expect(mocks.findMe.turnOn).toHaveBeenCalledTimes(1)
+    expect(mocks.findMe.turnOn).not.toHaveBeenCalled()
     expect(mocks.findMe.decline).not.toHaveBeenCalled()
   })
 
-  it('records a no when the job seeker switches find-me off before leaving', () => {
+  it('turns find-me on only when the person switches it on', () => {
     freshUser()
     mocks.findMe.needsAnswer = true
     render(ui())
     advance(1500)
     fireEvent.click(screen.getByRole('switch', { name: 'Let professionals find me' }))
     fireEvent.click(screen.getByRole('button', { name: /Upload resume/ }))
+    expect(mocks.findMe.turnOn).toHaveBeenCalledTimes(1)
+    expect(mocks.findMe.decline).not.toHaveBeenCalled()
+  })
+
+  it('records a no when the person switches find-me on and back off before leaving', () => {
+    freshUser()
+    mocks.findMe.needsAnswer = true
+    render(ui())
+    advance(1500)
+    fireEvent.click(screen.getByRole('switch', { name: 'Let professionals find me' }))
+    fireEvent.click(screen.getByRole('switch', { name: 'Let professionals find me' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Maybe later' }))
     expect(mocks.findMe.decline).toHaveBeenCalledTimes(1)
     expect(mocks.findMe.turnOn).not.toHaveBeenCalled()
   })

@@ -108,7 +108,7 @@ export default function StudentDashboard() {
               : 'Search by company, pick someone open to referrals, and send one short request.'}
           </p>
         </div>
-        <Link to={step ? '/job-seeker/referrals' : '/job-seeker/professionals'} className="next-panel-btn focus-ring">
+        <Link to={step ? '/app/referrals' : '/app/professionals'} className="next-panel-btn focus-ring">
           {step ? 'Mark as applied' : <><Search className="size-4" aria-hidden /> Find professionals</>}
           <ArrowRight className="size-4" aria-hidden />
         </Link>
@@ -119,7 +119,7 @@ export default function StudentDashboard() {
           <Surface as="section" aria-labelledby="referrals-title">
             <SectionHeading
               title={<span id="referrals-title">Your referrals</span>}
-              action={mine.length > 0 ? <Link to="/job-seeker/referrals" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">View all <ArrowRight className="size-3.5" aria-hidden /></Link> : undefined}
+              action={mine.length > 0 ? <Link to="/app/referrals" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">View all <ArrowRight className="size-3.5" aria-hidden /></Link> : undefined}
             />
             {loading ? (
               <SkeletonRows rows={4} className="mt-4" />
@@ -129,24 +129,24 @@ export default function StudentDashboard() {
                 icon={Send}
                 title="No requests yet"
                 description="Browse professionals at companies you like and send your first request."
-                action={<Button asChild variant="secondary" size="sm"><Link to="/job-seeker/professionals">Find professionals</Link></Button>}
+                action={<Button asChild variant="secondary" size="sm"><Link to="/app/professionals">Find professionals</Link></Button>}
               />
             ) : (
               <ul className="mt-2 divide-y divide-[hsl(var(--surface-border))]">
                 {mine.slice(0, 5).map((r) => (
-                  <ReferralRow key={r.id} r={r} actor="requester" otherName={proName(r.professionalId, r.professionalName)} otherId={r.professionalId} href="/job-seeker/referrals" />
+                  <ReferralRow key={r.id} r={r} actor="requester" otherName={proName(r.professionalId, r.professionalName)} otherId={r.professionalId} href="/app/referrals" />
                 ))}
               </ul>
             )}
           </Surface>
 
-          <OnboardingChecklist role="student" data={onboarding.data} />
+          <OnboardingChecklist role="student" data={onboarding.seekerData} />
 
           {!loading && suggestions.length > 0 && (
             <Surface as="section" aria-labelledby="suggest-title">
               <SectionHeading
                 title={<span id="suggest-title">People you could ask next</span>}
-                action={<Link to="/job-seeker/professionals" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">See all <ArrowRight className="size-3.5" aria-hidden /></Link>}
+                action={<Link to="/app/professionals" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">See all <ArrowRight className="size-3.5" aria-hidden /></Link>}
               />
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {suggestions.map((p) => (
@@ -160,7 +160,7 @@ export default function StudentDashboard() {
                     </Link>
                     <span className="block min-h-5 truncate text-xs text-muted-foreground">{p.skills.slice(0, 3).join(", ")}</span>
                     <Button asChild variant="secondary" size="sm" className="mt-auto w-full">
-                      <Link to={`/job-seeker/request-referral/${p.id}`}>Request</Link>
+                      <Link to={`/app/request-referral/${p.id}`}>Request</Link>
                     </Button>
                   </li>
                 ))}
@@ -171,7 +171,7 @@ export default function StudentDashboard() {
           {!HIDDEN.jobBoard && <Surface as="section" aria-labelledby="jobs-title">
             <SectionHeading
               title={<span id="jobs-title">Jobs that match your skills</span>}
-              action={<Link to="/job-seeker/browse-jobs" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">Browse jobs <ArrowRight className="size-3.5" aria-hidden /></Link>}
+              action={<Link to="/app/browse-jobs" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">Browse jobs <ArrowRight className="size-3.5" aria-hidden /></Link>}
             />
             {jobRecs === null ? (
               <SkeletonRows rows={3} className="mt-4" />
@@ -202,7 +202,7 @@ export default function StudentDashboard() {
           <Surface as="section" aria-labelledby="saved-title">
             <SectionHeading
               title={<span id="saved-title">Saved professionals</span>}
-              action={saved.length > 0 && !HIDDEN.jobBoard ? <Link to="/job-seeker/bookmarks" className="focus-ring rounded text-sm text-primary hover:underline">All</Link> : undefined}
+              action={saved.length > 0 && !HIDDEN.jobBoard ? <Link to="/app/bookmarks" className="focus-ring rounded text-sm text-primary hover:underline">All</Link> : undefined}
             />
             {saved.length === 0 ? (
               <EmptyState compact icon={Bookmark} title="Nothing saved" description="Save professionals to come back to them." />
@@ -226,7 +226,7 @@ export default function StudentDashboard() {
           <Surface as="section" aria-labelledby="activity-title">
             <SectionHeading
               title={<span id="activity-title">Recent activity</span>}
-              action={activity.length > 0 && !HIDDEN.activityFeed ? <Link to="/job-seeker/activity" className="focus-ring rounded text-sm text-primary hover:underline">All</Link> : undefined}
+              action={activity.length > 0 && !HIDDEN.activityFeed ? <Link to="/app/activity" className="focus-ring rounded text-sm text-primary hover:underline">All</Link> : undefined}
             />
             {activity.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">Updates on your requests show up here.</p>

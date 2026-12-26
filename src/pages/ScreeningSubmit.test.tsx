@@ -27,8 +27,8 @@ vi.mock('@/lib/supabase', () => {
 import ScreeningSubmit from './ScreeningSubmit'
 
 const open = () => render(
-  <MemoryRouter initialEntries={['/job-seeker/screening/job-1']}>
-    <Routes><Route path="/job-seeker/screening/:jobId" element={<ScreeningSubmit />} /></Routes>
+  <MemoryRouter initialEntries={['/app/screening/job-1']}>
+    <Routes><Route path="/app/screening/:jobId" element={<ScreeningSubmit />} /></Routes>
   </MemoryRouter>,
 )
 
@@ -42,7 +42,7 @@ describe('ScreeningSubmit', () => {
     open()
     expect(await screen.findByRole('heading', { name: 'Job not found' })).toBeTruthy()
     expect(screen.queryByPlaceholderText('Type your answer here...')).toBeNull()
-    expect(screen.getByRole('link', { name: 'Browse jobs' }).getAttribute('href')).toBe('/job-seeker/browse-jobs')
+    expect(screen.getByRole('link', { name: 'Browse jobs' }).getAttribute('href')).toBe('/app/browse-jobs')
   })
 
   it('asks each question once and labels its category in plain words', async () => {

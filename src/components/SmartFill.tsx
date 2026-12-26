@@ -25,7 +25,6 @@ import {
   type ListKey,
   type RecruiterExisting,
   type ReviewState,
-  type Role,
 } from '@/components/smartfill/review'
 import { toast } from 'sonner'
 import { trackSmartFill } from '@/lib/tracker'
@@ -42,11 +41,13 @@ import { suggestCompanyFromEmail, type CompanySuggestion } from '@/lib/companyGu
 import { useCompanies } from '@/hooks/useQueryHooks'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
+import { primaryKind } from '@/lib/capabilities'
+import type { ProfileKind } from '@/data/constants'
 
-const ROLE_LABELS: Record<Role, string> = {
-  student: 'Job Seeker',
-  professional: 'Professional',
-  recruiter: 'Recruiter',
+const ROLE_LABELS: Record<ProfileKind, string> = {
+  student: 'What I\'m Looking For',
+  professional: 'My Work',
+  recruiter: 'company',
 }
 
 const LINKEDIN_HELP =
@@ -71,11 +72,12 @@ export interface SmartFillProps {
   initialMode?: ImportMode
   onSaved?: () => void
   recruiterExisting?: RecruiterExisting
+  kind?: ProfileKind
 }
 
-export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterExisting }: SmartFillProps) {
+export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterExisting, kind }: SmartFillProps) {
   const { user } = useAuth()
-  const { role, professionals, student, updateProfessional, updateStudent, updateRecruiter, setStudentResume } = useApp()
+  const { role, accountOrigin, professionals, student, updateProfessional, updateStudent, updateRecruiter, setStudentResume } = useApp()
   const { data: companies } = useCompanies()
   const fileRef = useRef<HTMLInputElement>(null)
   const pasteRef = useRef<HTMLTextAreaElement>(null)
@@ -101,7 +103,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
   const savedRef = useRef(false)
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const appRole = (role === 'admin' ? 'student' : role) as Role
+  const appRole: ProfileKind = kind ?? primaryKind(role, accountOrigin) ?? 'student'
   const userId = user?.id
 
   const otherLanguages = useOtherRoleLanguages(open && appRole !== 'student' ? appRole : null, userId)
@@ -553,7 +555,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
           <DialogDescription>
             {step === 'professional'
               ? 'One last step. You can skip it and come back later.'
-              : `Fill your ${ROLE_LABELS[appRole]} card from a resume or a sentence. Nothing is saved until you press Save.`}
+              : `Fill your ${ROLE_LABELS[appRole]} section from a resume or a sentence. Nothing is saved until you press Save.`}
           </DialogDescription>
         </DialogHeader>
 

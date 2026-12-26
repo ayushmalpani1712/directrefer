@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router'
 import { cn } from '@/lib/utils'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
-import { bottomNavFor, isNavActive } from '@/data/nav'
+import { bottomNavFor, navCounts, isNavActive } from '@/data/nav'
 import { shellRole } from '@/lib/shellRole'
 
 export function MobileBottomNav() {
@@ -13,10 +13,7 @@ export function MobileBottomNav() {
   if (!user) return null
 
   const navRole = shellRole(role, viewingAs, pathname)
-  const counts = {
-    pendingRequests: requests.filter((r) => r.status === 'requested' || r.status === 'under_review').length,
-    unreadMessages: conversations.reduce((a, c) => a + c.unread, 0),
-  }
+  const counts = navCounts(requests, conversations, user.id)
   const items = bottomNavFor(navRole, counts)
 
   return (

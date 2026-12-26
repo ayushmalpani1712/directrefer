@@ -557,10 +557,10 @@ export default function StudentProfile() {
           <ProfileSection
             title="Referral history"
             icon={<FileText className="h-4 w-4 text-primary" />}
-            action={<Button variant="ghost" size="sm" className="h-8 text-primary" asChild><Link to="/job-seeker/referrals">View all</Link></Button>}
+            action={<Button variant="ghost" size="sm" className="h-8 text-primary" asChild><Link to="/app/referrals">View all</Link></Button>}
           >
             {myRequests.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No referral requests yet. <Link to="/job-seeker/professionals" className="text-primary hover:underline">Find a professional</Link></p>
+              <p className="text-sm text-muted-foreground">No referral requests yet. <Link to="/app/professionals" className="text-primary hover:underline">Find a professional</Link></p>
             ) : (
               <ul className="divide-y divide-border">
                 {myRequests.slice(0, 5).map((r) => {

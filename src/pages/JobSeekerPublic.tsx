@@ -16,6 +16,7 @@ import { GAvatar } from '@/components/ui-kit'
 import { Button, ExpandableText, SkillChips, BackButton, EmptyState } from '@/components/ds'
 import { MetaItem, ProfileBadge, ProfileColumns, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileSheet, ProfileSkeleton, ProfileTimeline, tidyDescription, yearsLabel } from '@/components/profile/ProfileShell'
 import { useApp } from '@/context/AppContext'
+import { useCapabilities } from '@/hooks/useCapabilities'
 import { useAuth } from '@/context/AuthContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { supabase } from '@/lib/supabase'
@@ -44,8 +45,8 @@ function list<T>(val: unknown): T[] {
 function fromShared(row: SharedJobSeeker): PublicJobSeeker {
   return {
     id: row.id,
-    name: row.full_name || 'Job Seeker',
-    headline: row.headline || row.preferred_role || 'Job Seeker',
+    name: row.full_name || 'Member',
+    headline: row.headline || row.preferred_role || 'Open to opportunities',
     location: [row.city, row.state].filter(Boolean).join(', '),
     openToWork: row.is_open_to_work ?? false,
     gradient: GRADIENTS[row.id.charCodeAt(0) % GRADIENTS.length],
@@ -76,6 +77,7 @@ export default function JobSeekerPublic() {
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
   const { startConversation, role } = useApp()
+  const caps = useCapabilities()
   const messaging = useBusy()
   const loading = usePageLoading(400)
   const [seeker, setSeeker] = useState<PublicJobSeeker | null>(null)
@@ -134,8 +136,8 @@ export default function JobSeekerPublic() {
         setSeeker({
           id: userId,
           slug: userData?.slug || undefined,
-          name: userData?.full_name || 'Job Seeker',
-          headline: profileData.headline || profileData.preferred_role || 'Job Seeker',
+          name: userData?.full_name || 'Member',
+          headline: profileData.headline || profileData.preferred_role || 'Open to opportunities',
           location: locationParts.join(', ') || 'Remote',
           openToWork: profileData.is_open_to_work ?? false,
           gradient: GRADIENTS[gradientIndex],
@@ -225,7 +227,7 @@ export default function JobSeekerPublic() {
           actions={!user ? (
             <Button asChild><Link to="/login">Sign in to message</Link></Button>
           ) : !isOwnProfile ? <>
-            {role === 'professional' && (
+            {caps.individual && caps.canViewCandidates && (
               <Button loading={messaging.busyKey === 'offer'} disabled={messaging.busy} onClick={() => {
                 const firstName = seeker.name.split(' ')[0] || 'there'
                 const roleText = seeker.preferredRole ? ` for ${seeker.preferredRole} roles` : ''

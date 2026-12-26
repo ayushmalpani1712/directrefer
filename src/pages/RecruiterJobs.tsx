@@ -53,7 +53,7 @@ function nextStage(stage: string): string | null {
 export default function RecruiterJobs() {
   const { role } = useApp()
 
-  if (role === 'student' || role === 'professional') {
+  if (role === 'individual') {
     return <BrowseJobs />
   }
 

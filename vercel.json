@@ -26,6 +26,9 @@
     { "source": "/auth/callback", "destination": "/app-private.html" },
     { "source": "/(job-seekers|professionals)/([^/]+)", "destination": "/app-private.html" },
     { "source": "/(company|jobs)/([^/]+)", "destination": "/app.html" },
+    { "source": "/app", "destination": "/app-private.html" },
+    { "source": "/app/(dashboard|profile|referrals|requests|talent|professionals|companies|browse-jobs|applications|request-referral|job-alerts|bookmarks|activity|analytics|help|messages|notifications|settings)", "destination": "/app-private.html" },
+    { "source": "/app/(request-referral|screening|screening-results)/([^/]+)", "destination": "/app-private.html" },
     { "source": "/job-seeker", "destination": "/app-private.html" },
     { "source": "/job-seeker/(dashboard|profile|applications|professionals|companies|browse-jobs|request-referral|job-alerts|referrals|bookmarks|activity|analytics|help|messages|notifications|settings)", "destination": "/app-private.html" },
     { "source": "/job-seeker/(request-referral|screening|screening-results)/([^/]+)", "destination": "/app-private.html" },
@@ -86,7 +89,7 @@
       ]
     },
     {
-      "source": "/(login|forgot-password|reset-password|verify-email|dashboard|messages|notifications|bookmarks|activity|analytics|settings|forbidden|server-error|auth|job-seeker|job-seekers|professional|professionals|recruiter|admin)(/.*)?",
+      "source": "/(login|forgot-password|reset-password|verify-email|dashboard|messages|notifications|bookmarks|activity|analytics|settings|forbidden|server-error|auth|app|job-seeker|job-seekers|professional|professionals|recruiter|admin)(/.*)?",
       "headers": [
         {
           "key": "X-Robots-Tag",

@@ -2,12 +2,15 @@ import { describe, it, expect } from 'vitest'
 import { toDbRole, fromDbRole } from './constants'
 
 describe('role names between the app and the database', () => {
-  it('stores the app role student as job_seeker and reads it back', () => {
-    expect(toDbRole('student')).toBe('job_seeker')
-    expect(fromDbRole('job_seeker')).toBe('student')
+  it('reads both personal database roles as one personal account', () => {
+    expect(fromDbRole('job_seeker')).toBe('individual')
+    expect(fromDbRole('professional')).toBe('individual')
   })
-  it('passes every other role through unchanged', () => {
-    for (const r of ['professional', 'recruiter', 'admin']) {
+  it('stores a new personal account as job_seeker, so no stored role is rewritten', () => {
+    expect(toDbRole('individual')).toBe('job_seeker')
+  })
+  it('passes recruiter and admin through unchanged', () => {
+    for (const r of ['recruiter', 'admin']) {
       expect(toDbRole(r)).toBe(r)
       expect(fromDbRole(r)).toBe(r)
     }

@@ -1,4 +1,4 @@
-import type { Role } from '@/data/constants'
+import type { ProfileKind } from '@/data/constants'
 
 export interface OnboardingItem {
   id: string
@@ -33,22 +33,22 @@ export interface OnboardingResult {
 
 function seeker(d: OnboardingData): OnboardingItem[] {
   return [
-    { id: 'headline', label: 'Add a headline', hint: 'One line on what you do and want next.', href: '/job-seeker/profile', done: !!d.headline?.trim() },
-    { id: 'skills', label: 'Add at least 3 skills', hint: 'Professionals match you on skills.', href: '/job-seeker/profile', done: (d.skills?.length ?? 0) >= 3 },
-    { id: 'experience', label: 'Add your experience', hint: 'A job, internship or project.', href: '/job-seeker/profile', done: (d.experienceCount ?? 0) > 0 },
-    { id: 'resume', label: 'Upload your resume', hint: 'Professionals read it before they refer you.', href: '/job-seeker/profile', done: !!d.hasResume },
-    { id: 'first_request', label: 'Send your first request', hint: 'Find someone at a company you want to join.', href: '/job-seeker/professionals', done: (d.requestCount ?? 0) > 0 },
+    { id: 'headline', label: 'Add a headline', hint: 'One line on what you do and want next.', href: '/app/profile?section=looking', done: !!d.headline?.trim() },
+    { id: 'skills', label: 'Add at least 3 skills', hint: 'Professionals match you on skills.', href: '/app/profile?section=looking', done: (d.skills?.length ?? 0) >= 3 },
+    { id: 'experience', label: 'Add your experience', hint: 'A job, internship or project.', href: '/app/profile?section=looking', done: (d.experienceCount ?? 0) > 0 },
+    { id: 'resume', label: 'Upload your resume', hint: 'Professionals read it before they refer you.', href: '/app/profile?section=looking', done: !!d.hasResume },
+    { id: 'first_request', label: 'Send your first request', hint: 'Find someone at a company you want to join.', href: '/app/professionals', done: (d.requestCount ?? 0) > 0 },
   ]
 }
 
 function professional(d: OnboardingData): OnboardingItem[] {
   return [
-    { id: 'company', label: 'Add your company and role', hint: 'Candidates search by company.', href: '/professional/profile', done: !!d.company?.trim() && !!d.jobTitle?.trim() },
-    { id: 'bio', label: 'Write a short bio', hint: 'What you do and how you can help.', href: '/professional/profile', done: (d.bio?.trim().length ?? 0) >= 50 },
-    { id: 'skills', label: 'Add at least 3 skills', hint: 'Helps the right candidates find you.', href: '/professional/profile', done: (d.skills?.length ?? 0) >= 3 },
-    { id: 'positions', label: 'List roles you can refer for', hint: 'Candidates ask for these roles.', href: '/professional/profile', done: (d.openPositions?.length ?? 0) > 0 },
-    { id: 'policy', label: 'Set your referral policy', hint: 'Tell candidates what you look for.', href: '/professional/profile', done: !!d.referralPolicy?.trim() },
-    { id: 'open', label: 'Turn on referral requests', hint: 'You choose how many a month.', href: '/professional/profile', done: !!d.openForReferrals },
+    { id: 'company', label: 'Add your company and role', hint: 'Candidates search by company.', href: '/app/profile?section=work', done: !!d.company?.trim() && !!d.jobTitle?.trim() },
+    { id: 'bio', label: 'Write a short bio', hint: 'What you do and how you can help.', href: '/app/profile?section=work', done: (d.bio?.trim().length ?? 0) >= 50 },
+    { id: 'skills', label: 'Add at least 3 skills', hint: 'Helps the right candidates find you.', href: '/app/profile?section=work', done: (d.skills?.length ?? 0) >= 3 },
+    { id: 'positions', label: 'List roles you can refer for', hint: 'Candidates ask for these roles.', href: '/app/profile?section=work', done: (d.openPositions?.length ?? 0) > 0 },
+    { id: 'policy', label: 'Set your referral policy', hint: 'Tell candidates what you look for.', href: '/app/profile?section=work', done: !!d.referralPolicy?.trim() },
+    { id: 'open', label: 'Turn on referral requests', hint: 'You choose how many a month.', href: '/app/profile?section=work', done: !!d.openForReferrals },
   ]
 }
 
@@ -59,7 +59,7 @@ function recruiter(d: OnboardingData): OnboardingItem[] {
   ]
 }
 
-export function onboardingFor(role: Role, data: OnboardingData): OnboardingResult {
+export function onboardingFor(role: ProfileKind | null, data: OnboardingData): OnboardingResult {
   const items = role === 'student' ? seeker(data) : role === 'professional' ? professional(data) : role === 'recruiter' ? recruiter(data) : []
   const done = items.filter((i) => i.done).length
   const pct = items.length ? Math.round((done / items.length) * 100) : 100

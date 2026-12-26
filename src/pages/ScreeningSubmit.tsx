@@ -187,7 +187,7 @@ export default function ScreeningSubmit() {
         .then(({ blocked }) => {
           if (blocked) toast.warning('Unusual screening volume detected on your account. Please slow down.')
         })
-      navigate(`/job-seeker/screening-results/${jobId}`)
+      navigate(`/app/screening-results/${jobId}`)
     } catch (err) {
       console.error('Failed to submit screening:', err)
       toast.error('Couldn’t submit your answers. Nothing was saved. Try again.')
@@ -207,7 +207,7 @@ export default function ScreeningSubmit() {
           This job may have been removed, or the link is wrong.
         </p>
         <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
-          <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
+          <Link to="/app/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
     )
@@ -222,7 +222,7 @@ export default function ScreeningSubmit() {
           You have already passed the screening for this position. You can proceed to request a referral.
         </p>
         <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
-          <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
+          <Link to="/app/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
     )
@@ -232,7 +232,7 @@ export default function ScreeningSubmit() {
     return (
       <div className="space-y-6 max-w-2xl mx-auto">
         <div className="flex items-center gap-2">
-          <BackButton to="/job-seeker/browse-jobs" label="Back to jobs" />
+          <BackButton to="/app/browse-jobs" label="Back to jobs" />
         </div>
 
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
@@ -294,7 +294,7 @@ export default function ScreeningSubmit() {
         </motion.div>
 
         <Button variant="secondary" className="w-full" asChild>
-          <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
+          <Link to="/app/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
     )
@@ -309,7 +309,7 @@ export default function ScreeningSubmit() {
           This job has no screening questions yet. Check back later.
         </p>
         <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
-          <Link to="/job-seeker/browse-jobs">Browse jobs</Link>
+          <Link to="/app/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
     )
@@ -327,7 +327,7 @@ export default function ScreeningSubmit() {
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
       <div className="flex items-center gap-2">
-        <BackButton to="/job-seeker/browse-jobs" label="Back to jobs" />
+        <BackButton to="/app/browse-jobs" label="Back to jobs" />
       </div>
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>

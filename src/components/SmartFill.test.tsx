@@ -87,7 +87,8 @@ function makePro(over: Partial<Professional> = {}): Professional {
 
 function setApp(role: 'student' | 'professional' | 'recruiter', over: Record<string, unknown> = {}) {
   mocks.app = {
-    role,
+    role: role === 'recruiter' ? 'recruiter' : 'individual',
+    accountOrigin: role === 'professional' ? 'professional' : role === 'student' ? 'job_seeker' : null,
     professionals: role === 'professional' ? [makePro()] : [],
     student: makeStudent(),
     updateStudent: vi.fn(async () => true),

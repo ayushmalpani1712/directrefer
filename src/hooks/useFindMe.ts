@@ -22,7 +22,7 @@ export const FIND_ME_DETAIL = 'Professionals and recruiters can see your profile
 
 export function useFindMe(): { needsAnswer: boolean; turnOn: () => Promise<boolean>; decline: () => void } {
   const { user } = useAuth()
-  const { role, student, roleLoaded, ownProfileLoaded, loading, toggleStudentOpenToWork } = useApp()
+  const { role, accountOrigin, student, roleLoaded, ownProfileLoaded, loading, toggleStudentOpenToWork } = useApp()
   const userId = user?.id
   const [declined, setDeclined] = useState(() => readDeclined(userId))
 
@@ -50,6 +50,6 @@ export function useFindMe(): { needsAnswer: boolean; turnOn: () => Promise<boole
     window.dispatchEvent(new Event(EVENT))
   }, [userId])
 
-  const needsAnswer = !!userId && role === 'student' && roleLoaded && ownProfileLoaded && !loading && !student.openToWork && !declined
+  const needsAnswer = !!userId && role === 'individual' && accountOrigin !== 'professional' && roleLoaded && ownProfileLoaded && !loading && !student.openToWork && !declined
   return { needsAnswer, turnOn, decline }
 }

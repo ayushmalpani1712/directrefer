@@ -34,7 +34,7 @@ export function userRowPayloads(user: AuthUserLike, storedRole: string | null) {
   return { update, insert, photo }
 }
 
-const SIGNUP_ROLE_MAP: Record<string, string> = { student: 'job_seeker', job_seeker: 'job_seeker', professional: 'professional', recruiter: 'recruiter' }
+const SIGNUP_ROLE_MAP: Record<string, string> = { individual: 'job_seeker', student: 'job_seeker', job_seeker: 'job_seeker', professional: 'job_seeker', recruiter: 'recruiter' }
 
 export function signupMeta(meta?: { full_name?: string; role?: string; acceptedTerms?: boolean }): Record<string, unknown> {
   const out: Record<string, unknown> = {}

@@ -207,7 +207,7 @@ export default function JobDetailPage() {
         title="Job not found"
         description="This job may have been removed or the link may be outdated."
         primaryCtaLabel="Back to jobs"
-        primaryCtaHref={role === 'recruiter' ? '/recruiter/jobs' : '/job-seeker/browse-jobs'}
+        primaryCtaHref={role === 'recruiter' ? '/recruiter/jobs' : '/app/browse-jobs'}
       /></div>
     )
   }
@@ -215,8 +215,8 @@ export default function JobDetailPage() {
   const postedDate = new Date(job.posted_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   const daysAgo = Math.floor((Date.now() - new Date(job.posted_at).getTime()) / 86400000)
 
-  const hasSecondaryActions = role === 'student' || !!safeHref(job.application_url)
-  const primaryActions = role === 'student' ? (
+  const hasSecondaryActions = role === 'individual' || !!safeHref(job.application_url)
+  const primaryActions = role === 'individual' ? (
     <>
       {applied ? (
         <Button className="w-full" disabled variant="secondary">
@@ -236,13 +236,9 @@ export default function JobDetailPage() {
         </Button>
       )}
       <Button variant="secondary" className="w-full" asChild>
-        <Link to={`/job-seeker/request-referral?role=${encodeURIComponent(job.title)}`}>Request referral</Link>
+        <Link to={`/app/request-referral?role=${encodeURIComponent(job.title)}`}>Request referral</Link>
       </Button>
     </>
-  ) : role === 'professional' ? (
-    <Button className="w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
-      <Link to="/professional/referrals">View referral requests</Link>
-    </Button>
   ) : null
 
   return (
@@ -251,7 +247,7 @@ export default function JobDetailPage() {
         <ShareSheet open onOpenChange={setSharing} kind="job" path={`/jobs/${id}`} title="Share this job" label={job.title} text={`${job.title} on DirectRefer`} />
       )}
       <div className="flex items-center gap-2">
-        <BackButton to={role === 'recruiter' ? '/recruiter/jobs' : '/job-seeker/browse-jobs'} label="Back to jobs" />
+        <BackButton to={role === 'recruiter' ? '/recruiter/jobs' : '/app/browse-jobs'} label="Back to jobs" />
       </div>
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
@@ -435,9 +431,9 @@ export default function JobDetailPage() {
                 <h2 className="text-base font-semibold">Actions</h2>
                 <Separator />
                 {primaryActions && <div className="hidden space-y-3 lg:block">{primaryActions}</div>}
-                {role === 'student' && (
+                {role === 'individual' && (
                   <Button variant="secondary" className="w-full" asChild>
-                    <Link to="/job-seeker/professionals">Find a professional</Link>
+                    <Link to="/app/professionals">Find a professional</Link>
                   </Button>
                 )}
                 {safeHref(job.application_url) && (
@@ -449,7 +445,7 @@ export default function JobDetailPage() {
             </Card>
           </motion.div>
 
-          {skillGap && role === 'student' && (
+          {skillGap && role === 'individual' && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 }}>
               <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
                 <CardContent className="p-4 sm:p-6 space-y-3">

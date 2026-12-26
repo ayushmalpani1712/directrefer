@@ -44,7 +44,7 @@ export const PUBLIC_ROUTES = [
 ]
 
 const NOINDEX = [
-  /^\/(login|dashboard|admin|settings|job-seeker|professional|recruiter|auth|messages|notifications|bookmarks|activity|analytics|jobs)(\/|$)/,
+  /^\/(login|dashboard|admin|settings|app|job-seeker|professional|recruiter|auth|messages|notifications|bookmarks|activity|analytics|jobs)(\/|$)/,
   /^\/(forgot-password|reset-password|verify-email|forbidden|server-error)(\/|$)/,
 ]
 

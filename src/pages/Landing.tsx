@@ -185,7 +185,7 @@ export default function Landing() {
   const onSearch = (e: FormEvent) => {
     e.preventDefault()
     const q = company.trim()
-    navigate(q ? `/job-seeker/professionals?q=${encodeURIComponent(q)}` : '/job-seeker/professionals')
+    navigate(q ? `/app/professionals?q=${encodeURIComponent(q)}` : '/app/professionals')
   }
 
   return (
@@ -194,7 +194,7 @@ export default function Landing() {
         <div className={cn(WRAP, 'flex h-14 items-center gap-8 sm:h-[68px]')}>
           <Logo />
           <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
-            <Link to="/job-seeker/professionals" className={NAV_LINK}>Professionals</Link>
+            <Link to="/app/professionals" className={NAV_LINK}>Professionals</Link>
             <Link to="/referral-jobs" className={NAV_LINK}>Referral jobs</Link>
             <button type="button" onClick={() => scrollTo('how-it-works')} className={NAV_LINK}>How it works</button>
             <button type="button" onClick={() => scrollTo('trust')} className={NAV_LINK}>Why trust</button>
@@ -225,7 +225,7 @@ export default function Landing() {
         {mobileMenuOpen && (
           <div className={cn('border-t bg-background px-4 pb-4 pt-2 md:hidden', LINE)}>
             <nav className="flex flex-col gap-1 text-sm font-medium text-muted-foreground">
-              <Link to="/job-seeker/professionals" onClick={() => setMobileMenuOpen(false)} className={MENU_LINK}>Professionals</Link>
+              <Link to="/app/professionals" onClick={() => setMobileMenuOpen(false)} className={MENU_LINK}>Professionals</Link>
               <Link to="/referral-jobs" onClick={() => setMobileMenuOpen(false)} className={MENU_LINK}>Referral jobs</Link>
               <button type="button" onClick={() => { scrollTo('how-it-works'); setMobileMenuOpen(false) }} className={MENU_LINK}>How it works</button>
               <button type="button" onClick={() => { scrollTo('trust'); setMobileMenuOpen(false) }} className={MENU_LINK}>Why trust</button>
@@ -513,7 +513,7 @@ export default function Landing() {
             </div>
             <div className="flex flex-col items-start">
               <p className={FOOT_HEAD}>Product</p>
-              <Link to="/job-seeker/professionals" className={FOOT_LINK}>Browse Professionals</Link>
+              <Link to="/app/professionals" className={FOOT_LINK}>Browse Professionals</Link>
               <Link to="/referral-jobs" className={FOOT_LINK}>Referral Jobs</Link>
               <Link to="/guides" className={FOOT_LINK}>Guides</Link>
             </div>

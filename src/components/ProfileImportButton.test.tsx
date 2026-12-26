@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import type { Role } from '@/data/constants'
+import type { ProfileKind, Role } from '@/data/constants'
 
 const mocks = vi.hoisted(() => ({
-  onboarding: { role: 'student', realRole: 'student', loaded: true, data: {} } as {
+  onboarding: { role: 'individual', realRole: 'individual', kind: 'student', loaded: true, data: {} } as {
     role: Role
     realRole: Role
+    kind: ProfileKind
     loaded: boolean
     data: Record<string, unknown>
   },
@@ -25,13 +26,14 @@ import { ProfileImportButton } from '@/components/ProfileImportButton'
 const LABEL = 'Import from resume or LinkedIn'
 
 beforeEach(() => {
-  mocks.onboarding = { role: 'student', realRole: 'student', loaded: true, data: {} }
+  mocks.onboarding = { role: 'individual', realRole: 'individual', kind: 'student', loaded: true, data: {} }
   mocks.smartFillProps = []
 })
 
 describe('ProfileImportButton', () => {
   it.each(['student', 'professional', 'recruiter'] as const)('opens SmartFill for the %s who owns the profile', (role) => {
-    mocks.onboarding = { role, realRole: role, loaded: true, data: {} }
+    const account = role === 'recruiter' ? 'recruiter' : 'individual'
+    mocks.onboarding = { role: account, realRole: account, kind: role, loaded: true, data: {} }
     render(<ProfileImportButton role={role} loaded />)
     fireEvent.click(screen.getByRole('button', { name: LABEL }))
     expect(screen.getByTestId('smartfill')).toBeInTheDocument()
@@ -54,19 +56,19 @@ describe('ProfileImportButton', () => {
   })
 
   it('is hidden for an admin viewing as another role', () => {
-    mocks.onboarding = { role: 'student', realRole: 'admin', loaded: true, data: {} }
+    mocks.onboarding = { role: 'individual', realRole: 'admin', kind: 'student', loaded: true, data: {} }
     render(<ProfileImportButton role="student" loaded />)
     expect(screen.queryByRole('button', { name: LABEL })).not.toBeInTheDocument()
   })
 
   it('is hidden when the signed-in role does not own this kind of profile', () => {
-    mocks.onboarding = { role: 'student', realRole: 'student', loaded: true, data: {} }
+    mocks.onboarding = { role: 'individual', realRole: 'individual', kind: 'student', loaded: true, data: {} }
     render(<ProfileImportButton role="recruiter" loaded />)
     expect(screen.queryByRole('button', { name: LABEL })).not.toBeInTheDocument()
   })
 
   it('passes recruiter values and onSaved through to SmartFill', () => {
-    mocks.onboarding = { role: 'recruiter', realRole: 'recruiter', loaded: true, data: {} }
+    mocks.onboarding = { role: 'recruiter', realRole: 'recruiter', kind: 'recruiter', loaded: true, data: {} }
     const onSaved = vi.fn()
     const existing = { company: 'Acme', jobTitle: 'Talent Lead' }
     render(<ProfileImportButton role="recruiter" loaded recruiterExisting={existing} onSaved={onSaved} />)

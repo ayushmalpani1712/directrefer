@@ -237,7 +237,7 @@ export function VerificationCard({ userId, role, signInMethod, onChanged }: { us
                 }}
               />
               <Tile title="Work email" copy={verificationCopy('work_email', work)} onAction={() => setDialog('work_email')} />
-              {role === 'professional' && (
+              {role === 'individual' && (
                 <Tile title="Profile review" copy={verificationCopy('profile_review', review)} onAction={() => setDialog('profile_review')} />
               )}
             </>

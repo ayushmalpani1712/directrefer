@@ -81,7 +81,7 @@ export default function ProfessionalPublic() {
   const app = useApp()
   const messaging = useBusy()
   const { user, loading: authLoading } = useAuth()
-  const canRequest = !user || app?.role === 'student'
+  const canRequest = !user || app?.role === 'individual'
   const { bookmarks, toggleBookmark, requests } = app ?? {}
   const loading = usePageLoading(400)
   const [pro, setPro] = useState<PublicProfessional | null>(null)
@@ -160,8 +160,8 @@ export default function ProfessionalPublic() {
         setPro({
           id: userId,
           slug: userData?.slug || undefined,
-          name: userData?.full_name || 'Professional',
-          designation: data.job_title || 'Professional',
+          name: userData?.full_name || 'Member',
+          designation: data.job_title || '',
           company: companyVisible ? data.company_name || 'Company' : '',
           location: locationParts || '',
           yearsExp: data.years_experience || 0,
@@ -348,7 +348,7 @@ export default function ProfessionalPublic() {
                   {canRequest ? (
                     <Button size="lg" block className="h-11" disabled={!open} asChild={open}>
                       {open
-                        ? <Link to={`/job-seeker/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" aria-hidden /> Request referral</Link>
+                        ? <Link to={`/app/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" aria-hidden /> Request referral</Link>
                         : <span>At capacity</span>}
                     </Button>
                   ) : (
