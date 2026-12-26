@@ -34,6 +34,14 @@ BEGIN
   GRANT EXECUTE ON FUNCTION public.app_is_individual(uuid) TO authenticated;
   GRANT EXECUTE ON FUNCTION public.app_is_verified_professional(uuid) TO authenticated;
   
+  CREATE OR REPLACE FUNCTION public.app_professional_grace_ends()
+  RETURNS timestamptz
+  LANGUAGE sql IMMUTABLE
+  SET search_path TO 'public', 'pg_temp'
+  AS $h$
+    SELECT timestamptz '2027-01-26 00:00:00+05:30';
+  $h$;
+
   CREATE OR REPLACE FUNCTION public.app_is_approved_professional(p_id uuid)
   RETURNS boolean
   LANGUAGE sql STABLE SECURITY DEFINER
@@ -42,10 +50,17 @@ BEGIN
     SELECT EXISTS (
       SELECT 1 FROM public.users u
        WHERE u.id = p_id AND u.deleted_at IS NULL
-         AND (u.role = 'professional'::public.user_role
-              OR (u.role = 'job_seeker'::public.user_role AND u.professional_verified IS TRUE))
+         AND u.role IN ('job_seeker'::public.user_role, 'professional'::public.user_role)
+         AND (u.professional_verified IS TRUE
+              OR u.profile_reviewed_at IS NOT NULL
+              OR (u.role = 'professional'::public.user_role
+                  AND u.created_at < timestamptz '2026-12-27 00:00:00+05:30'
+                  AND now() < public.app_professional_grace_ends()))
     );
   $h$;
+
+  REVOKE ALL ON FUNCTION public.app_professional_grace_ends() FROM PUBLIC, anon;
+  GRANT EXECUTE ON FUNCTION public.app_professional_grace_ends() TO authenticated;
 
   REVOKE ALL ON FUNCTION public.app_is_approved_professional(uuid) FROM PUBLIC, anon;
   GRANT EXECUTE ON FUNCTION public.app_is_approved_professional(uuid) TO authenticated;
@@ -82,6 +97,26 @@ BEGIN
     RETURN NEW;
   END;
   $fn$;
+
+  CREATE OR REPLACE FUNCTION public.app_hide_unapproved_professionals()
+   RETURNS integer
+   LANGUAGE plpgsql
+   SECURITY DEFINER
+   SET search_path TO 'public', 'pg_temp'
+  AS $fn$
+  DECLARE
+    v_n integer;
+  BEGIN
+    UPDATE public.profiles_professional p
+       SET show_on_find = false, open_for_referrals = false
+     WHERE (p.show_on_find IS DISTINCT FROM false OR p.open_for_referrals IS TRUE)
+       AND NOT public.app_is_approved_professional(p.user_id);
+    GET DIAGNOSTICS v_n = ROW_COUNT;
+    RETURN v_n;
+  END;
+  $fn$;
+
+  REVOKE ALL ON FUNCTION public.app_hide_unapproved_professionals() FROM PUBLIC, anon, authenticated;
 
   DROP TRIGGER IF EXISTS trg_0_pro_unapproved_hidden ON public.profiles_professional;
   CREATE TRIGGER trg_0_pro_unapproved_hidden BEFORE INSERT OR UPDATE ON public.profiles_professional
@@ -418,6 +453,12 @@ BEGIN
   UPDATE public.users SET professional_verified = false WHERE id = v_seeker;
   UPDATE public.profiles_professional SET bio = bio WHERE user_id = v_seeker;
   v_out := v_out || CASE WHEN (SELECT show_on_find IS FALSE AND open_for_referrals IS FALSE FROM public.profiles_professional WHERE user_id = v_seeker) AND public.app_referral_target_check(v_seeker) = 'not_professional' THEN 'ok   ' ELSE 'FAIL ' END || 'losing approval hides the person and stops new requests; ';
+  UPDATE public.users SET created_at = timestamptz '2027-01-05 00:00:00+05:30' WHERE id = v_pro;
+  v_out := v_out || CASE WHEN NOT public.app_is_approved_professional(v_pro) THEN 'ok   ' ELSE 'FAIL ' END || 'the grace period covers only professional accounts that existed before the change; ';
+  v_out := v_out || CASE WHEN public.app_hide_unapproved_professionals() >= 0 AND (SELECT show_on_find IS FALSE AND open_for_referrals IS FALSE FROM public.profiles_professional WHERE user_id = v_pro) THEN 'ok   ' ELSE 'FAIL ' END || 'the daily job hides a professional who is no longer approved; ';
+  UPDATE public.users SET profile_reviewed_at = now() WHERE id = v_pro;
+  v_out := v_out || CASE WHEN public.app_is_approved_professional(v_pro) THEN 'ok   ' ELSE 'FAIL ' END || 'an admin-approved profile review counts as approval; ';
+  v_out := v_out || CASE WHEN public.app_professional_grace_ends() = timestamptz '2027-01-26 00:00:00+05:30' THEN 'ok   ' ELSE 'FAIL ' END || 'the grace period ends after 25 January 2027; ';
   v_out := v_out || CASE WHEN NOT public.app_is_verified_professional(v_rec) THEN 'ok   ' ELSE 'FAIL ' END || 'a recruiter never counts as a verified professional; ';
 
   v_out := v_out || CASE WHEN (SELECT count(*) FROM public.profiles_job_seeker) = v_before_s + 1 AND (SELECT count(*) FROM public.profiles_professional) = v_before_p + 1 THEN 'ok   ' ELSE 'FAIL ' END || 'no existing profile row was removed; ';

@@ -6,6 +6,8 @@ export interface CapabilityInput {
   role: Role
   origin: AccountOrigin
   professionalVerified: boolean
+  profileReviewed?: boolean
+  now?: number
   company?: string | null
   jobTitle?: string | null
   acceptsReferrals?: boolean
@@ -17,6 +19,7 @@ export interface Capabilities {
   hasWork: boolean
   verifiedProfessional: boolean
   approvedProfessional: boolean
+  onGrace: boolean
   availableForReferrals: boolean
   openToOpportunities: boolean
   canRequestReferral: boolean
@@ -24,7 +27,8 @@ export interface Capabilities {
   canReceiveRequests: boolean
 }
 
-export const UNVERIFIED_PROFESSIONAL_GRACE = true
+export const PROFESSIONAL_GRACE_ENDS = '2027-01-26T00:00:00+05:30'
+export const PROFESSIONAL_GRACE_LAST_DAY = '25 January 2027'
 
 export function primaryKind(role: Role, origin: AccountOrigin): ProfileKind | null {
   if (role === 'recruiter') return 'recruiter'
@@ -44,14 +48,16 @@ export function capabilitiesFor(input: CapabilityInput): Capabilities {
   const individual = input.role === 'individual'
   const hasWork = individual && filled(input.company) && filled(input.jobTitle)
   const verifiedProfessional = individual && input.professionalVerified
-  const grace = individual && UNVERIFIED_PROFESSIONAL_GRACE && input.origin === 'professional'
-  const approved = verifiedProfessional || grace
+  const reviewed = individual && input.profileReviewed === true
+  const grace = individual && input.origin === 'professional' && (input.now ?? Date.now()) < Date.parse(PROFESSIONAL_GRACE_ENDS)
+  const approved = verifiedProfessional || reviewed || grace
   const availableForReferrals = approved && hasWork && input.acceptsReferrals === true
   return {
     individual,
     hasWork,
     verifiedProfessional,
     approvedProfessional: approved,
+    onGrace: grace && !verifiedProfessional && !reviewed,
     availableForReferrals,
     openToOpportunities: individual && input.openToOpportunities === true,
     canRequestReferral: individual,

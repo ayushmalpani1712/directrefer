@@ -29,6 +29,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ShareSheet } from '@/components/ShareSheet'
 import { useApp } from '@/context/AppContext'
 import { useCapabilities } from '@/hooks/useCapabilities'
+import { PROFESSIONAL_GRACE_LAST_DAY } from '@/lib/capabilities'
 import { useAuth } from '@/context/AuthContext'
 import { ProfileImportButton } from '@/components/ProfileImportButton'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
@@ -45,7 +46,7 @@ export default function ProfessionalProfile() {
   const { professionals, updateProfessional, student, toggleProfessionalOpenForReferrals, ownProfileLoaded } = useApp()
   const saving = useBusy()
   const { user } = useAuth()
-  const { approvedProfessional, role: viewRole } = useCapabilities()
+  const { approvedProfessional, onGrace, role: viewRole } = useCapabilities()
   const approved = approvedProfessional || viewRole !== 'individual'
   const { loaded: ownProfileReady } = useOnboardingData()
   const loading = usePageLoading(450)
@@ -275,6 +276,15 @@ export default function ProfessionalProfile() {
       {sharing && user?.id && (
         <ShareSheet open onOpenChange={setSharing} kind="profile" path={profileUrl('professional', user.id, p.slug)} title="Share your profile" label="Your profile" text={`Ask ${p.name} for a referral on DirectRefer`} />
       )}
+      {onGrace && viewRole === 'individual' && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning/30 bg-warning/5 px-4 py-3">
+          <p className="min-w-0 flex-1 text-sm leading-relaxed">
+            <span className="font-medium">Verify your work by {PROFESSIONAL_GRACE_LAST_DAY} to stay listed.</span>{' '}
+            <span className="text-muted-foreground">After that date, profiles that are not verified are hidden from Find professionals and stop receiving requests.</span>
+          </p>
+          <Button asChild size="sm" variant="secondary"><Link to="/app/settings">Verify my work</Link></Button>
+        </div>
+      )}
       {approved ? (
         <ListingNotice company={ME.company} designation={ME.designation} ready={ownProfileLoaded && !editingHeader} />
       ) : ownProfileLoaded && !editingHeader && !ME.company && !ME.designation && (
@@ -294,7 +304,7 @@ export default function ProfessionalProfile() {
             {p.company && <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground"><CompanyChip name={p.company} className="h-5 w-5 shrink-0 text-[8px]" /><span className="truncate">{p.company}</span></span>}
           </> : undefined}
           meta={p.location ? <MetaItem icon={<MapPin />}>{p.location}</MetaItem> : undefined}
-          badges={<><ProfileBadge tone={open ? 'success' : 'muted'}><span className={cn('h-1.5 w-1.5 rounded-full', open ? 'bg-success' : 'bg-muted-foreground/60')} aria-hidden />{open ? 'Open to referrals' : 'Referrals paused'}</ProfileBadge>{years && <ProfileBadge><Briefcase aria-hidden /> {years}</ProfileBadge>}</>}
+          badges={<>{approved && <ProfileBadge tone={open ? 'success' : 'muted'}><span className={cn('h-1.5 w-1.5 rounded-full', open ? 'bg-success' : 'bg-muted-foreground/60')} aria-hidden />{open ? 'Open to referrals' : 'Referrals paused'}</ProfileBadge>}{years && <ProfileBadge><Briefcase aria-hidden /> {years}</ProfileBadge>}</>}
           actions={!editingHeader ? <>
             <Button size="sm" variant="secondary" onClick={startHeaderEdit}>
               <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile
@@ -329,12 +339,14 @@ export default function ProfessionalProfile() {
         </div>
       )}
 
-      <ProfileStats
-        items={[
-          { label: 'Referrals done', value: p.referralsCompleted, hint: 'All time' },
-          { label: 'Slots this month', value: <>{p.usedThisMonth}<span className="text-sm text-muted-foreground">/{p.maxPerMonth}</span></>, hint: `${slotsLeft} left` },
-        ]}
-      />
+      {approved && (
+        <ProfileStats
+          items={[
+            { label: 'Referrals done', value: p.referralsCompleted, hint: 'All time' },
+            { label: 'Slots this month', value: <>{p.usedThisMonth}<span className="text-sm text-muted-foreground">/{p.maxPerMonth}</span></>, hint: `${slotsLeft} left` },
+          ]}
+        />
+      )}
 
       <OwnerColumns
         railLabel="Your details, languages and links"
@@ -428,14 +440,14 @@ export default function ProfessionalProfile() {
                   <Switch id="pro-show-find" checked={approved && showOnFind} disabled={!approved} onCheckedChange={toggleShowOnFind} />
                 </SettingRow>
               </div>
-              <div>
+              {approved && <div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-medium">Most referrals you take in a month</span>
                   <span className="font-mono font-semibold tabular-nums text-primary">{capacity}</span>
                 </div>
                 <Slider value={[capacity]} min={1} max={20} step={1} aria-label="Most referrals in a month" onValueChange={([v]) => { setCapacity(v); capacityRef.current = v }} className="mt-3" onValueCommit={() => { const v = capacityRef.current; void updateProfessional(ME.id, { maxPerMonth: v }).then((ok) => { if (ok) toast.success(`Capacity set to ${v}/month`) }) }} />
                 <p className="mt-2 text-xs text-muted-foreground">{p.usedThisMonth} used this month, {slotsLeft} left.</p>
-              </div>
+              </div>}
               <div className="space-y-1.5">
                 <label htmlFor="referral-policy" className="text-sm font-medium">Your referral policy</label>
                 <p className="text-xs text-muted-foreground">People read this before they send you a request.</p>

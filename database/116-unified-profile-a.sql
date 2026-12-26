@@ -31,6 +31,14 @@ REVOKE ALL ON FUNCTION public.app_is_verified_professional(uuid) FROM PUBLIC, an
 GRANT EXECUTE ON FUNCTION public.app_is_individual(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.app_is_verified_professional(uuid) TO authenticated;
 
+CREATE OR REPLACE FUNCTION public.app_professional_grace_ends()
+RETURNS timestamptz
+LANGUAGE sql IMMUTABLE
+SET search_path TO 'public', 'pg_temp'
+AS $$
+  SELECT timestamptz '2027-01-26 00:00:00+05:30';
+$$;
+
 CREATE OR REPLACE FUNCTION public.app_is_approved_professional(p_id uuid)
 RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
@@ -39,10 +47,17 @@ AS $$
   SELECT EXISTS (
     SELECT 1 FROM public.users u
      WHERE u.id = p_id AND u.deleted_at IS NULL
-       AND (u.role = 'professional'::public.user_role
-            OR (u.role = 'job_seeker'::public.user_role AND u.professional_verified IS TRUE))
+       AND u.role IN ('job_seeker'::public.user_role, 'professional'::public.user_role)
+       AND (u.professional_verified IS TRUE
+            OR u.profile_reviewed_at IS NOT NULL
+            OR (u.role = 'professional'::public.user_role
+                AND u.created_at < timestamptz '2026-12-27 00:00:00+05:30'
+                AND now() < public.app_professional_grace_ends()))
   );
 $$;
+
+REVOKE ALL ON FUNCTION public.app_professional_grace_ends() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.app_professional_grace_ends() TO authenticated;
 
 REVOKE ALL ON FUNCTION public.app_is_approved_professional(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.app_is_approved_professional(uuid) TO authenticated;
@@ -79,6 +94,26 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
+
+CREATE OR REPLACE FUNCTION public.app_hide_unapproved_professionals()
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_n integer;
+BEGIN
+  UPDATE public.profiles_professional p
+     SET show_on_find = false, open_for_referrals = false
+   WHERE (p.show_on_find IS DISTINCT FROM false OR p.open_for_referrals IS TRUE)
+     AND NOT public.app_is_approved_professional(p.user_id);
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN v_n;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.app_hide_unapproved_professionals() FROM PUBLIC, anon, authenticated;
 
 DROP TRIGGER IF EXISTS trg_0_pro_unapproved_hidden ON public.profiles_professional;
 CREATE TRIGGER trg_0_pro_unapproved_hidden BEFORE INSERT OR UPDATE ON public.profiles_professional
@@ -319,5 +354,14 @@ BEGIN
   RETURN json_build_object('success', true, 'status', 'pending_review', 'message', 'Sent to a reviewer.');
 END;
 $function$;
+
+DO $cron$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+    PERFORM cron.unschedule(jobid) FROM cron.job WHERE jobname = 'directrefer-daily-unapproved';
+    PERFORM cron.schedule('directrefer-daily-unapproved', '45 3 * * *', 'SELECT public.app_hide_unapproved_professionals()');
+  END IF;
+END
+$cron$;
 
 COMMIT;

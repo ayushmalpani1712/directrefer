@@ -149,6 +149,15 @@ BEGIN
 END;
 $function$;
 
+DO $cron$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+    PERFORM cron.unschedule(jobid) FROM cron.job WHERE jobname = 'directrefer-daily-unapproved';
+  END IF;
+END
+$cron$;
+
+DROP FUNCTION IF EXISTS public.app_hide_unapproved_professionals();
 DROP TRIGGER IF EXISTS trg_0_pro_unapproved_hidden ON public.profiles_professional;
 DROP FUNCTION IF EXISTS public.keep_unapproved_profile_hidden();
 
@@ -231,6 +240,7 @@ UPDATE public.profiles_professional SET show_on_find = true
 
 DROP FUNCTION IF EXISTS public.app_available_for_referrals(uuid);
 DROP FUNCTION IF EXISTS public.app_is_approved_professional(uuid);
+DROP FUNCTION IF EXISTS public.app_professional_grace_ends();
 DROP FUNCTION IF EXISTS public.app_is_verified_professional(uuid);
 DROP FUNCTION IF EXISTS public.app_is_individual(uuid);
 
