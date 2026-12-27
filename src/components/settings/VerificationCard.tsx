@@ -213,7 +213,7 @@ export function VerificationCard({ userId, role, signInMethod, onChanged }: { us
           <CardTitle className="flex items-center gap-2 text-base">
             <Building2 className="h-4 w-4 text-primary" /> Work verification
           </CardTitle>
-          <CardDescription>Optional. Each badge on your profile says exactly what was checked.</CardDescription>
+          <CardDescription>Optional. You can give referrals without it. Each badge on your profile says exactly what was checked.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {failed ? (

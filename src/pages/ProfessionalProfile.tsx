@@ -30,7 +30,6 @@ import { useApp } from '@/context/AppContext'
 import { receivedCounts } from '@/lib/referralCounts'
 import { useToggleSave } from '@/hooks/useToggleSave'
 import { useCapabilities } from '@/hooks/useCapabilities'
-import { PROFESSIONAL_GRACE_LAST_DAY } from '@/lib/capabilities'
 import { useAuth } from '@/context/AuthContext'
 import { ProfileImportButton } from '@/components/ProfileImportButton'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
@@ -47,8 +46,7 @@ export default function ProfessionalProfile() {
   const { professionals, updateProfessional, student, toggleProfessionalOpenForReferrals, ownProfileLoaded, requests, requestsLoaded } = useApp()
   const saving = useBusy()
   const { user } = useAuth()
-  const { approvedProfessional, onGrace, role: viewRole } = useCapabilities()
-  const approved = approvedProfessional || viewRole !== 'individual'
+  const { role: viewRole } = useCapabilities()
   const { loaded: ownProfileReady } = useOnboardingData()
   const loading = usePageLoading(450)
   const fallback: Professional = {
@@ -89,6 +87,7 @@ export default function ProfessionalProfile() {
   }
 
   const ME = professionals.find((p) => p.id === user?.id) ?? fallback
+  const approved = viewRole !== 'individual' || (ME.company.trim() !== '' && ME.designation.trim() !== '')
 
   const [open, setOpen] = useState(ME.openForReferrals)
   const [capacity, setCapacity] = useState(ME.maxPerMonth)
@@ -155,7 +154,11 @@ export default function ProfessionalProfile() {
     })
   }, [user?.id, draftReady])
   const [showOnFind, setShowOnFind] = useState(true)
-  const openSave = useToggleSave((v) => toggleProfessionalOpenForReferrals(v), setOpen)
+  const openSave = useToggleSave(async (v) => {
+    const ok = await toggleProfessionalOpenForReferrals(v)
+    if (ok && v && !showOnFind && user?.id && await saveShowOnFind(user.id, true)) setShowOnFind(true)
+    return ok
+  }, setOpen)
   const findSave = useToggleSave(async (v) => (user?.id ? saveShowOnFind(user.id, v) : false), setShowOnFind)
 
   const saveProfileSnapshot = useCallback(async (snapshot: Record<string, unknown>) => {
@@ -271,15 +274,6 @@ export default function ProfessionalProfile() {
     <ProfilePage>
       {sharing && user?.id && (
         <ShareSheet open onOpenChange={setSharing} kind="profile" path={profileUrl('professional', user.id, p.slug)} title="Share your profile" label="Your profile" text={`Ask ${p.name} for a referral on DirectRefer`} />
-      )}
-      {onGrace && viewRole === 'individual' && (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning/30 bg-warning/5 px-4 py-3">
-          <p className="min-w-0 flex-1 text-sm leading-relaxed">
-            <span className="font-medium">Verify your work by {PROFESSIONAL_GRACE_LAST_DAY} to stay listed.</span>{' '}
-            <span className="text-muted-foreground">After that date, profiles that are not verified are hidden from Find professionals and stop receiving requests.</span>
-          </p>
-          <Button asChild size="sm" variant="secondary"><Link to="/app/settings">Verify my work</Link></Button>
-        </div>
       )}
       {approved ? (
         <ListingNotice company={ME.company} designation={ME.designation} ready={ownProfileLoaded && !editingHeader} />
@@ -423,9 +417,8 @@ export default function ProfessionalProfile() {
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[hsl(var(--surface-border))] bg-muted/40 px-4 py-3">
                   <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-muted-foreground">
                     <span className="font-medium text-foreground">Nobody can find you or send you requests yet.</span>{' '}
-                    Filling in My Work does not list you. Verify your work first, then switch these on.
+                    Add your company and job title above, then switch on Open to referrals. No work email or document is needed.
                   </p>
-                  <Button asChild size="sm" variant="secondary"><Link to="/app/settings">Verify my work</Link></Button>
                 </div>
               )}
               <div className="divide-y divide-border">
@@ -436,7 +429,7 @@ export default function ProfessionalProfile() {
                   checked={approved && open}
                   onChange={openSave.run}
                   state={openSave.state}
-                  locked={approved ? undefined : 'Locked until your work is verified.'}
+                  locked={approved ? undefined : 'Add your company and job title first.'}
                 />
                 <ToggleRow
                   id="pro-show-find"
@@ -445,7 +438,7 @@ export default function ProfessionalProfile() {
                   checked={approved && showOnFind}
                   onChange={findSave.run}
                   state={findSave.state}
-                  locked={approved ? undefined : 'Locked until your work is verified.'}
+                  locked={approved ? undefined : 'Add your company and job title first.'}
                 />
               </div>
               {approved && <div>

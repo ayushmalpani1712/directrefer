@@ -1,4 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
+import { Link } from 'react-router'
+import { ChevronRight } from 'lucide-react'
 import { BrandLoader, SegmentedTabs, Skeleton, type SegmentedTab } from '@/components/ds'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -65,6 +67,15 @@ export default function IndividualDashboard() {
       <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center"><BrandLoader /></div>}>
         {view === 'referring' ? <ProfessionalDashboard /> : <StudentDashboard />}
       </Suspense>
+      {!refers && (
+        <Link to="/app/talent" className="flex items-center justify-between gap-3 rounded-card border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-4 py-3.5 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <span className="min-w-0">
+            <span className="block text-sm font-medium text-foreground">Working somewhere? Give a referral</span>
+            <span className="mt-0.5 block text-[13px] text-muted-foreground">Add your company and job title. No work email needed.</span>
+          </span>
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        </Link>
+      )}
     </div>
   )
 }

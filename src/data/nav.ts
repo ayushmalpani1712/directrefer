@@ -62,15 +62,15 @@ function fullNavFor(role: Role, counts: NavCounts, options: NavOptions): { prima
     return {
       primary: [
         { label: 'Dashboard', short: 'Home', href: '/app/dashboard', icon: LayoutDashboard },
-        { label: 'Find professionals', short: 'Find', href: '/app/professionals', icon: Search, match: ['/app/request-referral'] },
+        { label: 'Get a referral', short: 'Find', href: '/app/professionals', icon: Search, match: ['/app/request-referral'] },
         { label: 'Referrals', href: '/app/referrals', icon: Send, badge: counts.receivedWaiting || undefined, match: ['/app/requests'] },
         messages,
-        ...(options.candidates ? [{ label: 'Candidates', href: '/app/talent', icon: Users }] : []),
+        ...(options.candidates ? [{ label: 'Give a referral', short: 'Refer', href: '/app/talent', icon: Users }] : []),
         { label: 'Profile', href: '/app/profile', icon: User },
       ],
       more: [
         { label: 'Requests to me', href: '/app/requests', icon: Inbox, badge: counts.receivedWaiting || undefined },
-        ...(options.candidates ? [] : [{ label: 'Candidates', href: '/app/talent', icon: Users }]),
+        ...(options.candidates ? [] : [{ label: 'Give a referral', short: 'Refer', href: '/app/talent', icon: Users }]),
         { label: 'Jobs', href: '/app/browse-jobs', icon: Briefcase, match: ['/jobs'] },
         { label: 'Companies', href: '/app/companies', icon: Building2 },
         { label: 'Applications', href: '/app/applications', icon: FileText, match: ['/app/screening', '/app/screening-results'] },

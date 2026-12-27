@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { Bookmark, BookmarkCheck, Lock, MessageSquare, Search, X } from 'lucide-react'
+import { Bookmark, BookmarkCheck, MessageSquare, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, EmptyState, LIST_CARD, LIST_STACK, NativeSelect, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
+import { StartReferring } from '@/components/StartReferring'
 import { MatchScore } from '@/components/MatchScore'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { useApp } from '@/context/AppContext'
@@ -86,21 +87,12 @@ export default function TalentSearch() {
 
   if (locked) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <header className="min-w-0">
-          <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight">Find people to refer</h1>
+          <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight [.mobile-shell_&]:sr-only">Give a referral</h1>
+          <p className="mt-1 text-sm text-muted-foreground [.mobile-shell_&]:mt-0">Refer people for roles at your company, on your own terms.</p>
         </header>
-        <EmptyState
-          icon={Lock}
-          title="Only verified professionals can see candidates"
-          description="Add your company and job title under My Work, then ask for verification in Settings. Once you are approved, people looking for a referral appear here."
-          action={
-            <div className="flex flex-wrap justify-center gap-2">
-              <Button asChild size="sm"><Link to="/app/profile?section=work">Go to My Work</Link></Button>
-              <Button asChild size="sm" variant="secondary"><Link to="/app/settings">Open verification</Link></Button>
-            </div>
-          }
-        />
+        <StartReferring />
       </div>
     )
   }
@@ -108,7 +100,7 @@ export default function TalentSearch() {
   return (
     <div className="space-y-4">
       <header className="min-w-0">
-        <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight">{isPro ? 'Find people to refer' : 'Find talent'}</h1>
+        <h1 className={cn('font-display text-[25px] font-semibold leading-tight tracking-tight', isPro && '[.mobile-shell_&]:sr-only')}>{isPro ? 'Give a referral' : 'Find talent'}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{isPro ? 'People open to opportunities, ranked by how well they match your skills.' : 'Candidates open to work and people referred by professionals.'}</p>
       </header>
 

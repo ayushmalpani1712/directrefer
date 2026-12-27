@@ -16,14 +16,14 @@ const ROOT_PATHS = ['/', '/login', '/signup', '/auth']
 
 const ROUTE_TITLES: Record<string, string> = {
   '/app/applications': 'Applications',
-  '/app/professionals': 'Find professionals',
+  '/app/professionals': 'Get a referral',
   '/app/companies': 'Companies',
   '/app/browse-jobs': 'Browse jobs',
   '/app/request-referral': 'Request referral',
   '/app/job-alerts': 'Job alerts',
   '/app/referrals': 'My referrals',
   '/app/requests': 'Referral requests',
-  '/app/talent': 'Find candidates',
+  '/app/talent': 'Give a referral',
   '/app/profile': 'Profile',
   '/app/messages': 'Messages',
   '/app/notifications': 'Notifications',

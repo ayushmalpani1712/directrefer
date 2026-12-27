@@ -100,7 +100,7 @@ export default function MyReferrals() {
             icon={Send}
             title={tab === 'all' ? 'No requests yet' : `Nothing in ${current.label.toLowerCase()}`}
             description={tab === 'all' ? 'Find a professional at a company you want to join and ask for a referral.' : 'Requests move here as they progress.'}
-            action={tab === 'all' ? <Button asChild size="sm"><Link to="/app/professionals">Find professionals</Link></Button> : undefined}
+            action={tab === 'all' ? <Button asChild size="sm"><Link to="/app/professionals">Get a referral</Link></Button> : undefined}
           />
         ) : (
           <ul className={LIST_STACK}>

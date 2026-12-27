@@ -24,7 +24,7 @@ export function CompanyDemand() {
   return (
     <ProfileSheet>
       <ProfileSection title="Companies people asked for">
-        <Hint>People searched Find professionals for these companies, found nobody, and asked for a referrer. Most wanted first.</Hint>
+        <Hint>People searched Get a referral for these companies, found nobody, and asked for a referrer. Most wanted first.</Hint>
         <div className="min-h-[72px]" aria-busy={loading}>
           {!result ? (
             <Empty>Loading</Empty>

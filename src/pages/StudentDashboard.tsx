@@ -107,7 +107,7 @@ export default function StudentDashboard() {
           </p>
         </div>
         <Link to={step ? '/app/referrals' : '/app/professionals'} className="next-panel-btn focus-ring">
-          {step ? 'Mark as applied' : <><Search className="size-4" aria-hidden /> Find professionals</>}
+          {step ? 'Mark as applied' : <><Search className="size-4" aria-hidden /> Get a referral</>}
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       </section>
@@ -127,7 +127,7 @@ export default function StudentDashboard() {
                 icon={Send}
                 title="No requests yet"
                 description="Browse professionals at companies you like and send your first request."
-                action={<Button asChild variant="secondary" size="sm"><Link to="/app/professionals">Find professionals</Link></Button>}
+                action={<Button asChild variant="secondary" size="sm"><Link to="/app/professionals">Get a referral</Link></Button>}
               />
             ) : (
               <ul className="mt-2 divide-y divide-[hsl(var(--surface-border))]">

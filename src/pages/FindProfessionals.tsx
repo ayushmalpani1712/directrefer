@@ -313,7 +313,7 @@ export default function FindProfessionals() {
     <div className="space-y-4">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight [.mobile-shell_&]:sr-only">Find professionals</h1>
+          <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight [.mobile-shell_&]:sr-only">Get a referral</h1>
           <p className="mt-1 [.mobile-shell_&]:mt-0 text-sm text-muted-foreground">
             People at companies you want to join.
           </p>

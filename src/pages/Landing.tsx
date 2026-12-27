@@ -106,7 +106,7 @@ const HIGHLIGHTS = [
 ]
 
 const STEPS = [
-  { step: '1', title: 'Find your insider', desc: 'Search verified professionals by company, role, and availability.', icon: Users },
+  { step: '1', title: 'Find your insider', desc: 'Search professionals by company, role, and availability.', icon: Users },
   { step: '2', title: 'Send a short request', desc: 'Write a short note, attach your resume. It goes directly to a real employee.', icon: Send },
   { step: '3', title: 'Know where you stand', desc: 'Track your referral from sent to accepted. No more guessing.', icon: TrendingUp },
 ]
@@ -298,7 +298,7 @@ export default function Landing() {
                   />
                 </label>
                 <Button type="submit" size="lg" className="h-11 rounded-[22px] px-5 text-[15px] shadow-none hover:shadow-none">
-                  Find professionals <ArrowRight className="h-4 w-4" />
+                  Search <ArrowRight className="h-4 w-4" />
                 </Button>
               </form>
               <p className="mt-3 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted-foreground">

@@ -16,7 +16,7 @@ import TalentSearch from './TalentSearch'
 describe('TalentSearch for an admin', () => {
   it('shows the professional view inside the professional workspace: job seekers only, no professionals toggle', async () => {
     render(<MemoryRouter initialEntries={['/app/talent']}><TalentSearch /></MemoryRouter>)
-    expect(await screen.findByRole('heading', { name: 'Find people to refer' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Give a referral' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Asha Rao' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Vikram Shah' })).not.toBeInTheDocument()
     expect(screen.queryByText('Open to referrals')).not.toBeInTheDocument()

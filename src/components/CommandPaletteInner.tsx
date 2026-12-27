@@ -22,7 +22,7 @@ function navFor(role: Role): NavGroup[] {
   if (role === 'individual') {
     items.push(
       { label: 'Dashboard', icon: Search, href: `${base}/dashboard` },
-      { label: 'Find professionals', icon: Search, href: `${base}/professionals` },
+      { label: 'Get a referral', icon: Search, href: `${base}/professionals` },
       { label: 'My referrals', icon: Search, href: `${base}/referrals` },
       { label: 'Requests to me', icon: Search, href: `${base}/requests` },
       { label: 'Find candidates', icon: Search, href: `${base}/talent` },

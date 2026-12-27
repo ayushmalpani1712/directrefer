@@ -9,43 +9,39 @@ describe('capabilitiesFor', () => {
     expect(capabilitiesFor({ ...base, role: 'recruiter' }).canRequestReferral).toBe(false)
   })
 
-  it('does not make someone available just because company and job title are filled', () => {
+  it('makes someone available with company, job title and the switch, without any verification', () => {
     const caps = capabilitiesFor({ ...base, company: 'Acme', jobTitle: 'Engineer', acceptsReferrals: true })
     expect(caps.hasWork).toBe(true)
-    expect(caps.availableForReferrals).toBe(false)
-    expect(caps.canReceiveRequests).toBe(false)
-    expect(caps.canViewCandidates).toBe(false)
+    expect(caps.verifiedProfessional).toBe(false)
+    expect(caps.availableForReferrals).toBe(true)
+    expect(caps.canReceiveRequests).toBe(true)
+    expect(caps.canViewCandidates).toBe(true)
   })
 
-  it('needs verification, the switch, and company with job title together', () => {
-    const on = { ...base, professionalVerified: true, company: 'Acme', jobTitle: 'Engineer', acceptsReferrals: true }
-    expect(capabilitiesFor(on).availableForReferrals).toBe(true)
+  it('still needs the switch and both company and job title', () => {
+    const on = { ...base, company: 'Acme', jobTitle: 'Engineer', acceptsReferrals: true }
     expect(capabilitiesFor({ ...on, acceptsReferrals: false }).availableForReferrals).toBe(false)
     expect(capabilitiesFor({ ...on, jobTitle: ' ' }).availableForReferrals).toBe(false)
-    expect(capabilitiesFor({ ...on, professionalVerified: false }).availableForReferrals).toBe(false)
+    expect(capabilitiesFor({ ...on, company: '' }).availableForReferrals).toBe(false)
+    expect(capabilitiesFor({ ...on, jobTitle: ' ' }).canViewCandidates).toBe(false)
+    expect(capabilitiesFor({ ...base, acceptsReferrals: true }).canReceiveRequests).toBe(false)
   })
 
-  it('gives existing professionals 30 days, then needs verification or an admin-approved review', () => {
-    const legacy = { ...base, origin: 'professional' as const, company: 'Acme', jobTitle: 'Engineer', acceptsReferrals: true }
-    const during = Date.parse('2027-01-25T23:00:00+05:30')
-    const after = Date.parse('2027-01-26T00:00:01+05:30')
-    expect(capabilitiesFor({ ...legacy, now: during }).onGrace).toBe(true)
-    expect(capabilitiesFor({ ...legacy, now: during }).availableForReferrals).toBe(true)
-    expect(capabilitiesFor({ ...legacy, now: after }).approvedProfessional).toBe(false)
-    expect(capabilitiesFor({ ...legacy, now: after }).availableForReferrals).toBe(false)
-    expect(capabilitiesFor({ ...legacy, now: after, professionalVerified: true }).approvedProfessional).toBe(true)
-    expect(capabilitiesFor({ ...legacy, now: after, profileReviewed: true }).approvedProfessional).toBe(true)
-    expect(capabilitiesFor({ ...legacy, now: during, profileReviewed: true }).onGrace).toBe(false)
-    expect(capabilitiesFor({ ...base, now: during, company: 'Acme', jobTitle: 'Engineer' }).onGrace).toBe(false)
-  })
-
-  it('treats an existing professional account as approved, the same way the database does', () => {
-    const legacy = capabilitiesFor({ ...base, now: Date.parse('2026-12-27T00:00:00+05:30'), origin: 'professional', company: 'Acme', jobTitle: 'Engineer', acceptsReferrals: true })
-    expect(legacy.approvedProfessional).toBe(true)
-    expect(legacy.verifiedProfessional).toBe(false)
-    expect(legacy.availableForReferrals).toBe(true)
-    expect(capabilitiesFor({ ...base, company: 'Acme', jobTitle: 'Engineer' }).approvedProfessional).toBe(false)
+  it('keeps verification as an optional badge', () => {
+    const plain = capabilitiesFor({ ...base, company: 'Acme', jobTitle: 'Engineer', acceptsReferrals: true })
+    const checked = capabilitiesFor({ ...base, professionalVerified: true, company: 'Acme', jobTitle: 'Engineer', acceptsReferrals: true })
+    expect(plain.verifiedProfessional).toBe(false)
+    expect(checked.verifiedProfessional).toBe(true)
+    expect(checked.availableForReferrals).toBe(true)
     expect(capabilitiesFor({ ...base, professionalVerified: true }).approvedProfessional).toBe(true)
+    expect(capabilitiesFor({ ...base, profileReviewed: true }).approvedProfessional).toBe(true)
+  })
+
+  it('never shows the old deadline notice to someone who has filled in their work', () => {
+    const during = Date.parse('2027-01-25T23:00:00+05:30')
+    const legacy = { ...base, origin: 'professional' as const, now: during }
+    expect(capabilitiesFor(legacy).approvedProfessional).toBe(true)
+    expect(capabilitiesFor({ ...legacy, company: 'Acme', jobTitle: 'Engineer' }).onGrace).toBe(false)
   })
 
   it('keeps recruiter and admin permissions separate from individual ones', () => {

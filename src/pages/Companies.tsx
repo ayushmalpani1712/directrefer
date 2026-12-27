@@ -117,7 +117,7 @@ export default function Companies() {
             title={directory.length === 0 ? 'No companies yet' : 'No companies match'}
             description={directory.length === 0 ? 'Companies appear here once professionals open their profiles to referrals.' : 'Try a different name, or clear the filters.'}
             action={directory.length === 0
-              ? <Button asChild variant="secondary" size="sm"><Link to={`${prefix}/professionals`}>Find professionals</Link></Button>
+              ? <Button asChild variant="secondary" size="sm"><Link to={`${prefix}/professionals`}>Get a referral</Link></Button>
               : <Button variant="secondary" size="sm" onClick={resetFilters}>Clear filters</Button>}
           />
         ) : (

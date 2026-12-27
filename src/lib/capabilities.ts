@@ -50,14 +50,14 @@ export function capabilitiesFor(input: CapabilityInput): Capabilities {
   const verifiedProfessional = individual && input.professionalVerified
   const reviewed = individual && input.profileReviewed === true
   const grace = individual && input.origin === 'professional' && (input.now ?? Date.now()) < Date.parse(PROFESSIONAL_GRACE_ENDS)
-  const approved = verifiedProfessional || reviewed || grace
-  const availableForReferrals = approved && hasWork && input.acceptsReferrals === true
+  const approved = verifiedProfessional || reviewed || grace || hasWork
+  const availableForReferrals = hasWork && input.acceptsReferrals === true
   return {
     individual,
     hasWork,
     verifiedProfessional,
     approvedProfessional: approved,
-    onGrace: grace && !verifiedProfessional && !reviewed,
+    onGrace: grace && !verifiedProfessional && !reviewed && !hasWork,
     availableForReferrals,
     openToOpportunities: individual && input.openToOpportunities === true,
     canRequestReferral: individual,
