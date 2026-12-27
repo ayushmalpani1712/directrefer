@@ -146,18 +146,17 @@ export default function StudentDashboard() {
                 title={<span id="suggest-title">People you could ask next</span>}
                 action={<Link to="/app/professionals" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">See all <ArrowRight className="size-3.5" aria-hidden /></Link>}
               />
-              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <ul className="-mt-2 divide-y divide-[hsl(var(--surface-border))]">
                 {suggestions.map((p) => (
-                  <li key={p.id} className="flex flex-col gap-3 rounded-xl border border-[hsl(var(--surface-border))] p-3.5">
-                    <Link to={profileUrl('professional', p.id, p.slug)} className="focus-ring flex items-center gap-3 rounded-lg">
+                  <li key={p.id} className="flex items-center gap-3 py-3">
+                    <Link to={profileUrl('professional', p.id, p.slug)} className="focus-ring flex min-w-0 flex-1 items-center gap-3 rounded-lg">
                       <GAvatar name={p.name} userId={p.id} className="size-10 text-xs" />
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-semibold">{p.name}</span>
-                        <span className="block truncate text-[13px] text-muted-foreground">{[p.designation, p.company].filter(Boolean).join(' at ')}</span>
+                        <span className="block truncate text-[13px] text-muted-foreground">{[[p.designation, p.company].filter(Boolean).join(' at '), p.skills.slice(0, 3).join(', ')].filter(Boolean).join(' · ') || 'Open to referrals'}</span>
                       </span>
                     </Link>
-                    <span className="block min-h-5 truncate text-xs text-muted-foreground">{p.skills.slice(0, 3).join(", ")}</span>
-                    <Button asChild variant="secondary" size="sm" className="mt-auto w-full">
+                    <Button asChild variant="secondary" size="sm" className="shrink-0">
                       <Link to={`/app/request-referral/${p.id}`}>Request</Link>
                     </Button>
                   </li>

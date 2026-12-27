@@ -59,7 +59,7 @@ export function OnboardingChecklist({ role, data, className }: { role: ProfileKi
         <div className="h-full rounded-full bg-primary transition-[width] duration-slow ease-out" style={{ width: `${pct}%` }} />
       </div>
       <ul className="mt-4 divide-y divide-[hsl(var(--surface-border))]">
-        {items.map((item) => (
+        {items.filter((item) => !item.done).map((item) => (
           <li key={item.id}>
             <Link
               to={item.href}

@@ -29,10 +29,10 @@ export function StageTrack({ status, className }: { status: ReferralRequest['sta
 
 export function greeting(now = new Date()): string {
   const h = now.getHours()
-  if (h < 5) return 'Good Evening'
-  if (h < 12) return 'Good Morning'
-  if (h < 17) return 'Good Afternoon'
-  return 'Good Evening'
+  if (h < 5) return 'Good evening'
+  if (h < 12) return 'Good morning'
+  if (h < 17) return 'Good afternoon'
+  return 'Good evening'
 }
 
 export function firstName(name: string | undefined | null): string {

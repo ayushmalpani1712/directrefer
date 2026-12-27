@@ -16,17 +16,17 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon: Icon, title, description, action, className, compact, illustration, bordered = true }: EmptyStateProps) {
   return (
-    <div className={cn('flex flex-col items-center justify-center text-center', compact ? 'px-4 py-8' : cn('rounded-card px-6 py-14', bordered && 'border border-dashed border-[hsl(var(--surface-border))]'), className)}>
+    <div className={cn('flex flex-col items-center justify-center text-center', compact ? 'px-4 py-6' : cn('rounded-card px-6 py-14', bordered && 'border border-dashed border-[hsl(var(--surface-border))]'), className)}>
       {illustration ? (
         <div className="mb-4">{illustration}</div>
       ) : Icon && (
-        <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-inset ring-primary/20">
-          <Icon className="size-5 text-primary" aria-hidden />
+        <div className={cn('flex items-center justify-center', compact ? 'mb-3 size-9 rounded-xl bg-muted' : 'mb-4 size-12 rounded-2xl bg-primary/10 ring-1 ring-inset ring-primary/20')}>
+          <Icon className={cn(compact ? 'size-4 text-muted-foreground' : 'size-5 text-primary')} aria-hidden />
         </div>
       )}
-      <h3 className="font-display text-base font-semibold tracking-tight text-foreground">{title}</h3>
-      {description && <p className="mt-1.5 max-w-sm text-body-sm leading-relaxed text-muted-foreground">{description}</p>}
-      {action && <div className="mt-5 flex flex-wrap items-center justify-center gap-2">{action}</div>}
+      <h3 className={cn('font-display font-semibold tracking-tight text-foreground', compact ? 'text-sm' : 'text-base')}>{title}</h3>
+      {description && <p className={`max-w-sm text-body-sm leading-relaxed text-muted-foreground ${compact ? 'mt-1' : 'mt-1.5'}`}>{description}</p>}
+      {action && <div className="mt-4 flex flex-wrap items-center justify-center gap-2">{action}</div>}
     </div>
   )
 }

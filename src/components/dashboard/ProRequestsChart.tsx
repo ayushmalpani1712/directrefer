@@ -41,7 +41,7 @@ export function ProRequestsChart() {
               <LazyYAxis axisLine={false} tickLine={false} tick={TICK} allowDecimals={false} />
               <LazyTooltip content={<ChartTooltip />} />
               <LazyArea type="monotone" dataKey="referrals" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#proReq)" name="Received" />
-              <LazyArea type="monotone" dataKey="accepted" stroke="hsl(160 84% 39%)" strokeWidth={2} fill="transparent" name="Accepted" />
+              <LazyArea type="monotone" dataKey="accepted" stroke="hsl(var(--brand-purple, 241 36% 65%))" strokeWidth={2} fill="transparent" name="Accepted" />
             </LazyAreaChart>
           </LazyResponsiveContainer>
         </div>

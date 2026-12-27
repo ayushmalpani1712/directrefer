@@ -139,6 +139,8 @@ export default function ProfessionalDashboard() {
     me ? { label: 'Referrals', value: me.openForReferrals ? 'Open to requests' : 'Paused' } : null,
   ].filter((f): f is { label: string; value: string } => f !== null)
   const messagesPath = getMessagesPath(role)
+  const shownAbove = new Set([...pending.slice(0, 5), ...toSubmit.slice(0, 5)].map((r) => r.id))
+  const earlier = inbox.filter((r) => !shownAbove.has(r.id))
   const setupNext = onboarding.loaded ? onboardingFor('professional', onboarding.workData).next : undefined
   const statItems: { label: string; value: string | number; href?: string; hint?: string }[] = [
     { label: 'Waiting', value: pending.length, href: '/app/requests', hint: 'Waiting on you' },
@@ -242,18 +244,18 @@ export default function ProfessionalDashboard() {
 
           <OnboardingChecklist role="professional" data={onboarding.workData} />
 
-          <Surface as="section" aria-labelledby="recent-title">
-            <SectionHeading title={<span id="recent-title">Recent requests</span>} />
+          {(inbox.length === 0 || earlier.length > 0) && <Surface as="section" aria-labelledby="recent-title">
+            <SectionHeading title={<span id="recent-title">{inbox.length === 0 ? 'Recent requests' : 'Earlier requests'}</span>} />
             {inbox.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">Requests you’ve received will show here.</p>
             ) : (
               <ul className="mt-1 divide-y divide-[hsl(var(--surface-border))]">
-                {inbox.slice(0, 6).map((r) => (
+                {earlier.slice(0, 6).map((r) => (
                   <ReferralRow key={r.id} r={r} actor="professional" otherName={r.student} otherId={r.requesterId} href="/app/requests" />
                 ))}
               </ul>
             )}
-          </Surface>
+          </Surface>}
 
           <ProRequestsChart />
 

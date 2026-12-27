@@ -9,6 +9,7 @@
 
 @layer base {
   :root {
+    --font-sans: 'Geist Variable', 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
     /* ── Core palette — dark default ──────────────────────────────── */
     --background: 213 29% 6%;
     --foreground: 210 38% 95%;
@@ -263,7 +264,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
     font-size: 0.9375rem;
     line-height: 1.6;
     letter-spacing: 0;
@@ -324,19 +325,25 @@
 
 @layer utilities {
   .font-display {
-    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-family: var(--font-sans);
     letter-spacing: -0.025em;
     font-weight: 600;
   }
 
+  .font-legacy {
+    --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
+  }
+
   .font-body {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
     letter-spacing: 0;
   }
 
   .font-mono {
-    font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
-    letter-spacing: -0.02em;
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
   }
 
   /* ── Text ────────────────────────────────────────────────────── */
@@ -849,7 +856,6 @@ img[loading="lazy"]:not([data-src]) {
 .dark .logo-mark { filter: brightness(1.25) saturate(1.05); }
 
 .next-panel { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; border-radius: 24px; padding: 20px 24px; color: #FFFFFF; background: #4258B8; }
-.next-panel::before { content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.07); pointer-events: none; }
 .next-panel > * { position: relative; }
 .next-panel-btn { display: inline-flex; height: 40px; flex-shrink: 0; align-items: center; gap: 8px; border-radius: 9999px; background: #FFFFFF; padding: 0 16px; font-size: 14px; font-weight: 500; color: #4258B8; transition: transform 150ms; }
 .next-panel-btn:active { transform: scale(0.98); }

@@ -353,7 +353,7 @@ export default function App() {
               <Routes>
                 {/* ── Public routes (redirect authenticated users to dashboard) ── */}
                 <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
-                <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+                <Route path="/login" element={<PublicRoute><div className="font-legacy contents"><Login /></div></PublicRoute>} />
                 <Route path="/forgot-password" element={<PublicRoute><ForgotPassword /></PublicRoute>} />
                 <Route path="/reset-password" element={<PublicRoute><ResetPassword /></PublicRoute>} />
                 <Route path="/auth/callback" element={<PublicRoute><AuthCallback /></PublicRoute>} />

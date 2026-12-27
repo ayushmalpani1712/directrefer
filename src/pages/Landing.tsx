@@ -2,16 +2,20 @@ import { useState, useEffect, lazy, Suspense, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
   ArrowRight,
+  Bell,
   Briefcase,
   ChartColumn,
   Check,
   FileText,
   GraduationCap,
   Menu,
+  MessageSquare,
   Search,
   Send,
+  Share2,
   ShieldCheck,
   ShieldOff,
+  Smartphone,
   TrendingUp,
   Users,
   X,
@@ -43,25 +47,50 @@ const FOOT_HEAD = 'mb-1 text-[12px] font-semibold text-foreground'
 const SOCIAL = 'flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground'
 const DOTS = { backgroundImage: 'radial-gradient(hsl(var(--border)) 1px, transparent 1px)', backgroundSize: '18px 18px' }
 
-const ROLES = [
+const FEATURE_GROUPS = [
   {
     icon: GraduationCap,
-    title: 'For Job Seekers',
-    desc: 'Skip the queue. Request referrals from verified insiders, track every application, and know exactly where you stand.',
-    points: ['One-click referral requests', 'Real-time pipeline tracking', 'Verified professional network'],
+    title: 'For job seekers',
+    lead: 'Ask the right person, and always know where your request stands.',
+    items: [
+      { title: 'Find the right person', desc: 'Search professionals by company, role or skill. See who has a checked work email and who is open to referrals.' },
+      { title: 'Send one clear request', desc: 'Add your resume, a short note and the job link or Job ID. A note helper gets you started.' },
+      { title: 'Track every step', desc: 'Requested, In review, Accepted, Referred, Applied. We remind the professional, and a request with no reply closes after 14 days.' },
+      { title: 'Build your profile in minutes', desc: 'Fill it from your resume (PDF or Word) or from your LinkedIn profile.' },
+      { title: 'Let professionals find you', desc: 'Switch on "Let professionals find me" and they can offer you a referral first.' },
+      { title: 'Browse referral jobs', desc: 'See open roles, how well your skills match, and answer a few screening questions when a job asks for them.' },
+      { title: 'No one at your company yet?', desc: 'Ask for a referrer at that company with one tap, so we know where people are needed.' },
+    ],
   },
   {
     icon: Briefcase,
-    title: 'For Professionals',
-    desc: 'Refer people you would vouch for. If your company pays a referral bonus, it is yours. DirectRefer takes nothing, and you decide how many requests you get.',
-    points: ['Your referral bonus stays yours', 'You set a monthly request limit', 'See the resume before you answer'],
+    title: 'For professionals',
+    lead: 'Refer people you would vouch for, on your own terms. Your referral bonus stays yours.',
+    items: [
+      { title: 'Verify your employer', desc: 'A code sent to your work email adds the verified badge. No company mailbox? Ask for a profile review.' },
+      { title: 'You set the limit', desc: 'Choose how many requests you take each month, or switch off "open to referrals" whenever you need a break.' },
+      { title: 'Read before you answer', desc: 'Every request comes with the resume, a note and the job. Accept, or decline with a reason the candidate can learn from.' },
+      { title: 'Find candidates yourself', desc: 'Search job seekers who match your skills and offer a referral.' },
+      { title: 'One account, both sides', desc: 'Give referrals and look for your own next role from the same profile.' },
+    ],
   },
   ...(RECRUITER_VISIBLE ? [{
     icon: Users,
-    title: 'For Recruiters',
-    desc: 'Access referral-warmed talent that other recruiters can’t find. Run your pipeline and measure every stage of the hiring funnel.',
-    points: ['Talent search', 'Pipeline kanban', 'Hiring funnel analytics'],
+    title: 'For recruiters',
+    lead: 'Post roles and meet candidates who come with context.',
+    items: [
+      { title: 'Post jobs', desc: 'Add a role with its details and your own screening questions.' },
+      { title: 'Search talent', desc: 'Find job seekers by skill, role and location.' },
+      { title: 'Run your pipeline', desc: 'Move applicants across a simple board, from applied to hired.' },
+    ],
   }] : []),
+]
+
+const EVERYONE = [
+  { icon: MessageSquare, title: 'Messages', desc: 'Talk inside DirectRefer once you are connected.' },
+  { icon: Bell, title: 'Notifications', desc: 'In the app and by email when something changes.' },
+  { icon: Share2, title: 'Share links', desc: 'Share your profile or a job with one link.' },
+  { icon: Smartphone, title: 'Works like an app', desc: 'Add it to your phone home screen. Light and dark mode.' },
 ]
 
 const PROOF = [
@@ -197,6 +226,7 @@ export default function Landing() {
             <Link to="/app/professionals" className={NAV_LINK}>Professionals</Link>
             <Link to="/referral-jobs" className={NAV_LINK}>Referral jobs</Link>
             <button type="button" onClick={() => scrollTo('how-it-works')} className={NAV_LINK}>How it works</button>
+            <button type="button" onClick={() => scrollTo('features')} className={NAV_LINK}>Features</button>
             <button type="button" onClick={() => scrollTo('trust')} className={NAV_LINK}>Why trust</button>
           </nav>
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
@@ -228,6 +258,7 @@ export default function Landing() {
               <Link to="/app/professionals" onClick={() => setMobileMenuOpen(false)} className={MENU_LINK}>Professionals</Link>
               <Link to="/referral-jobs" onClick={() => setMobileMenuOpen(false)} className={MENU_LINK}>Referral jobs</Link>
               <button type="button" onClick={() => { scrollTo('how-it-works'); setMobileMenuOpen(false) }} className={MENU_LINK}>How it works</button>
+              <button type="button" onClick={() => { scrollTo('features'); setMobileMenuOpen(false) }} className={MENU_LINK}>Features</button>
               <button type="button" onClick={() => { scrollTo('trust'); setMobileMenuOpen(false) }} className={MENU_LINK}>Why trust</button>
               {!user && (
                 <Link to="/login" onClick={() => setMobileMenuOpen(false)} className={MENU_LINK}>Sign in</Link>
@@ -416,32 +447,54 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="roles" className={cn(SECTION, 'scroll-mt-20')}>
+        <section id="features" className={cn(SECTION, 'scroll-mt-20')}>
           <div className={WRAP}>
             <FadeIn>
-              <h2 className={H2}>Built for the referral workflow</h2>
-              <p className={LEAD}>Every role gets its own dashboard, navigation, and workflow. Purpose-built, not one-size-fits-all.</p>
+              <h2 className={H2}>Everything you can do on DirectRefer today</h2>
+              <p className={LEAD}>One free account. Every feature below is live now.</p>
             </FadeIn>
-            <div className={cn('mt-7 grid gap-4', ROLES.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
-              {ROLES.map((r, i) => (
-                <FadeIn key={r.title} delay={i * 0.08} className="h-full">
-                  <div className={cn(CARD, 'flex h-full flex-col p-5 sm:p-6')}>
+            <FadeIn delay={0.08} className="mt-8">
+              <div className={cn('grid border-t', LINE, FEATURE_GROUPS.length > 2 ? 'lg:grid-cols-3' : 'lg:grid-cols-2')}>
+                {FEATURE_GROUPS.map((g, i) => (
+                  <div
+                    key={g.title}
+                    className={cn(
+                      'py-7 lg:py-8',
+                      i > 0 && 'border-t border-[hsl(var(--surface-border))] lg:border-l lg:border-t-0 lg:pl-8',
+                      i < FEATURE_GROUPS.length - 1 && 'lg:pr-8',
+                    )}
+                  >
                     <div className="flex items-center gap-2.5">
-                      <r.icon className="h-[18px] w-[18px] text-primary" aria-hidden />
-                      <h3 className="text-[16px] font-semibold tracking-tight text-foreground">{r.title}</h3>
+                      <g.icon className="h-[18px] w-[18px] text-primary" aria-hidden />
+                      <h3 className="text-[16px] font-semibold tracking-tight text-foreground">{g.title}</h3>
                     </div>
-                    <p className="mt-2.5 text-[14px] leading-relaxed text-muted-foreground">{r.desc}</p>
-                    <ul className={cn('mt-5 divide-y divide-[hsl(var(--surface-border))] border-t', LINE)}>
-                      {r.points.map((p) => (
-                        <li key={p} className="flex items-center gap-2.5 py-2.5 text-[14px] text-foreground">
-                          <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden /> {p}
+                    <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{g.lead}</p>
+                    <ul className="mt-6 space-y-5">
+                      {g.items.map((f) => (
+                        <li key={f.title} className="flex gap-3">
+                          <Check className="mt-[3px] h-4 w-4 shrink-0 text-primary" aria-hidden />
+                          <div className="min-w-0">
+                            <p className="text-[14.5px] font-semibold leading-snug text-foreground">{f.title}</p>
+                            <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{f.desc}</p>
+                          </div>
                         </li>
                       ))}
                     </ul>
                   </div>
-                </FadeIn>
-              ))}
-            </div>
+                ))}
+              </div>
+              <div className={cn('grid gap-x-8 gap-y-6 border-t pt-7 sm:grid-cols-2 lg:grid-cols-4', LINE)}>
+                {EVERYONE.map((f) => (
+                  <div key={f.title} className="flex gap-3">
+                    <f.icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-primary" aria-hidden />
+                    <div className="min-w-0">
+                      <p className="text-[14.5px] font-semibold leading-snug text-foreground">{f.title}</p>
+                      <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{f.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </FadeIn>
           </div>
         </section>
 
