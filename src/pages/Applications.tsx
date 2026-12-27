@@ -1,12 +1,13 @@
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { Briefcase, Calendar, Building2, FileText, XCircle, Search, Clock, Star, ClipboardList } from 'lucide-react'
+import { Briefcase, Calendar, Building2, FileText, XCircle, Search, ClipboardList } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { EmptyState } from '@/components/ui-kit'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { Button, PageHeader, StatGrid, StatTile, StatusBadge, statusLabel } from '@/components/ds'
+import { Button, PageHeader, StatusBadge, statusLabel } from '@/components/ds'
+import { ProfileStats } from '@/components/profile/ProfileShell'
 import { useAuth } from '@/context/AuthContext'
 import { toast } from 'sonner'
 import { Link, useNavigate } from 'react-router'
@@ -131,14 +132,16 @@ export default function Applications() {
 
   return (
     <div className="space-y-6">
-      <PageHeader className="mb-0 md:mb-0" title="My Applications" description="Track your job applications and their status" />
+      <PageHeader inBar className="mb-0 md:mb-0" title="My Applications" description="Track your job applications and their status" />
 
-      <StatGrid>
-        <StatTile label="Total applications" value={stats.total} icon={Briefcase} />
-        <StatTile label="Submitted" value={stats.submitted} icon={FileText} />
-        <StatTile label="Screening" value={stats.screening} icon={Clock} />
-        <StatTile label="Shortlisted" value={stats.shortlisted} icon={Star} />
-      </StatGrid>
+      <ProfileStats
+        items={[
+          { label: 'Total', value: stats.total },
+          { label: 'Submitted', value: stats.submitted },
+          { label: 'Screening', value: stats.screening },
+          { label: 'Shortlisted', value: stats.shortlisted },
+        ]}
+      />
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

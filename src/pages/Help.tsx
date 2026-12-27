@@ -30,7 +30,7 @@ export default function Help() {
   return (
     <div className="mx-auto max-w-4xl space-y-10 pb-12">
       <BackButton className={inApp ? 'hidden md:inline-flex' : undefined} />
-      <PageHeader className="mb-0 md:mb-0" title="Help & Support" description="Answers, guides, and a human when you need one" />
+      <PageHeader inBar className="mb-0 md:mb-0" title="Help & Support" description="Answers, guides, and a human when you need one" />
 
       {/* Email support — premium card */}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>

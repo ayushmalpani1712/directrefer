@@ -85,6 +85,7 @@ export default function Companies() {
   return (
     <div className="mx-auto w-full max-w-6xl">
       <PageHeader
+        inBar
         title="Companies"
         description={loading ? 'Companies where professionals on DirectRefer can refer you.' : `${directory.length} compan${directory.length === 1 ? 'y has' : 'ies have'} professionals open to referrals.`}
       />

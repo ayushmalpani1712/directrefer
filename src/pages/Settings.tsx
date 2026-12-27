@@ -270,8 +270,8 @@ export default function Settings() {
     <div className="mx-auto w-full max-w-[1040px] min-w-0 space-y-6 pb-20 [--card-radius:24px] sm:pb-0">
 
       <header>
-        <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">Settings</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">Manage your account, preferences and security</p>
+        <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px] [.mobile-shell_&]:sr-only">Settings</h1>
+        <p className="mt-1.5 [.mobile-shell_&]:mt-0 text-sm text-muted-foreground">Manage your account, preferences and security</p>
       </header>
 
       {role === 'admin' && <MigrationReadiness />}

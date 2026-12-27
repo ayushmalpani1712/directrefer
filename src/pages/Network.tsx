@@ -108,6 +108,7 @@ export function NotificationsPage() {
     <div className="space-y-6">
       <PageHeader
         className="mb-0 md:mb-0"
+        inBar
         title="Notifications"
         description={`${unreadCount} unread`}
         actions={<>

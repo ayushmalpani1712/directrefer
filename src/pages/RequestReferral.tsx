@@ -390,7 +390,7 @@ export default function RequestReferral() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 text-sm font-semibold">{p.name} {p.verified && <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-label="Work email verified" />}</div>
                         <TrustLabel professionalId={p.id} linkedin={p.linkedinUrl} className="mb-1" />
-                        <div className="truncate text-xs text-muted-foreground">{p.designation} · {p.company}</div>
+                        {(p.designation || p.company) && <div className="truncate text-xs text-muted-foreground">{[p.designation, p.company].filter(Boolean).join(' · ')}</div>}
                         <div className="mt-0.5 text-xs text-muted-foreground sm:hidden"><span className="font-semibold text-success">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</span> · {slotsLeft(p)} slots left</div>
                       </div>
                       <div className="hidden text-right text-xs text-muted-foreground sm:block">

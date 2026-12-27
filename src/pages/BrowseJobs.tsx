@@ -100,8 +100,8 @@ export default function BrowseJobs() {
   return (
     <div className="w-full space-y-6">
       <header>
-        <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">Jobs</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
+        <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px] [.mobile-shell_&]:sr-only">Jobs</h1>
+        <p className="mt-1.5 [.mobile-shell_&]:mt-0 text-sm text-muted-foreground">
           {loading ? 'Open roles you can ask to be referred for.' : `${liveCount} open role${liveCount === 1 ? '' : 's'} you can ask to be referred for.`}
         </p>
       </header>
