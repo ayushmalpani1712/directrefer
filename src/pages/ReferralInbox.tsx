@@ -17,6 +17,7 @@ import { useAuth } from '@/context/AuthContext'
 import { type ReferralRequest, type ReferralStatus, getMessagesPath, REFERRAL_RELATIONSHIPS, DECLINE_REASONS } from '@/data/constants'
 import { allowedActions } from '@/lib/referralFlow'
 import { referralNextStep } from '@/lib/referralNextStep'
+import { referralProgress } from '@/lib/referralStage'
 import { runCandidateScreening } from '@/lib/v2/api'
 import { onReferralAccepted, onReferralRejected } from '@/lib/v2/behaviorScore'
 import { cn } from '@/lib/utils'
@@ -111,7 +112,7 @@ export default function ReferralInbox() {
   }, r.id)
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-6">
+    <div className="w-full space-y-6">
       <RequestsTabs active="received" />
       <header>
         <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">Referral requests</h1>
@@ -174,7 +175,7 @@ export default function ReferralInbox() {
                         </span>
                       </span>
                       <StageTrack status={r.status} className="hidden w-[280px] shrink-0 xl:block" />
-                      <StatusBadge status={r.status} />
+                      <span className={cn('shrink-0', !referralProgress(r.status).ended && r.status !== 'closed' && 'xl:hidden')}><StatusBadge status={r.status} /></span>
                       <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-base', expanded && 'rotate-180')} aria-hidden />
                     </button>
                     {(actions.includes('accept') || actions.includes('submit')) && (

@@ -50,7 +50,7 @@ const DOTS = { backgroundImage: 'radial-gradient(hsl(var(--border)) 1px, transpa
 const FEATURE_GROUPS = [
   {
     icon: GraduationCap,
-    title: 'For job seekers',
+    title: 'Get a referral',
     lead: 'Ask the right person, and always know where your request stands.',
     items: [
       { title: 'Find the right person', desc: 'Search professionals by company, role or skill. See who has a checked work email and who is open to referrals.' },
@@ -64,7 +64,7 @@ const FEATURE_GROUPS = [
   },
   {
     icon: Briefcase,
-    title: 'For professionals',
+    title: 'Give a referral',
     lead: 'Refer people you would vouch for, on your own terms. Your referral bonus stays yours.',
     items: [
       { title: 'Verify your employer', desc: 'A code sent to your work email adds the verified badge. No company mailbox? Ask for a profile review.' },

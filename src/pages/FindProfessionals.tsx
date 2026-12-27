@@ -162,7 +162,7 @@ export const ProfessionalCard = memo(function ProfessionalCard({ p, matchResult 
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className="rounded-xl border border-[hsl(var(--surface-border))] px-3 py-3">
+    <div className="px-3 first:pl-0">
       <span className="block font-mono text-lg font-semibold leading-none tabular-nums">{value}</span>
       <span className="mt-2 block text-[11px] leading-tight text-muted-foreground">{label}</span>
     </div>
@@ -192,7 +192,7 @@ function DetailPanel({ p, matchResult }: { p: Professional; matchResult?: MatchR
       )}
       {matchResult && showMatchPill(matchResult) && <div className="mt-3"><MatchScore score={matchResult.match_score} confidence={matchResult.confidence} /></div>}
 
-      <div className="mt-5 grid grid-cols-3 gap-2">
+      <div className="mt-5 grid grid-cols-3 divide-x divide-[hsl(var(--surface-border))] border-y border-[hsl(var(--surface-border))] py-3.5">
         <Stat value={p.trustScore ?? 'New'} label="Trust score" />
         <Stat value={p.referralsCompleted} label="People referred" />
         <Stat value={usualReply(p.avgReplyHours)} label="Usual reply" />

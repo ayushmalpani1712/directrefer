@@ -16,6 +16,7 @@ import { useAuth } from '@/context/AuthContext'
 import { type ReferralRequest, type ReferralStatus, getMessagesPath, profileUrl, REFERRAL_RELATIONSHIPS, declineFeedback } from '@/data/constants'
 import { allowedActions } from '@/lib/referralFlow'
 import { referralNextStep } from '@/lib/referralNextStep'
+import { referralProgress } from '@/lib/referralStage'
 import { exportReferralsCSV } from '@/lib/export'
 import { cn } from '@/lib/utils'
 import { JobLink } from '@/components/JobLink'
@@ -64,7 +65,7 @@ export default function MyReferrals() {
   const count = (s: (st: ReferralStatus) => boolean) => mine.filter((r) => s(r.status)).length
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-6">
+    <div className="w-full space-y-6">
       <RequestsTabs active="sent" />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -146,7 +147,7 @@ export default function MyReferrals() {
                       )}
                     </span>
                     <StageTrack status={r.status} className="hidden w-[300px] shrink-0 lg:block xl:w-[360px]" />
-                    <StatusBadge status={r.status} />
+                    <span className={cn('shrink-0', !referralProgress(r.status).ended && r.status !== 'closed' && 'lg:hidden')}><StatusBadge status={r.status} /></span>
                     <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-base', expanded && 'rotate-180')} aria-hidden />
                   </button>
 

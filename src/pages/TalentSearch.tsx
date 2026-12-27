@@ -153,7 +153,7 @@ export default function TalentSearch() {
                 {visible.map((c) => {
                   const saved = savedCandidates.includes(c.id)
                   const self = c.id === user?.id
-                  const sub = [c.role, c.exp ? `${c.exp} yrs` : ''].filter(Boolean).join(' · ')
+                  const sub = [c.role === 'Open to opportunities' ? '' : c.role, c.exp ? `${c.exp} yrs` : ''].filter(Boolean).join(' · ')
                   return (
                     <li key={c.id} className={LIST_CARD}>
                       <article className="relative flex flex-wrap items-center gap-x-3.5 gap-y-3 px-4 py-4 transition-colors duration-150 hover:bg-[hsl(var(--surface-hover))] lg:flex-nowrap lg:gap-x-4">

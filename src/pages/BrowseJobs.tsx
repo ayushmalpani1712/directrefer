@@ -98,7 +98,7 @@ export default function BrowseJobs() {
   ]
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-6">
+    <div className="w-full space-y-6">
       <header>
         <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">Jobs</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
