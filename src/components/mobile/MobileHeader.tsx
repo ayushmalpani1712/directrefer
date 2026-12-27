@@ -71,6 +71,9 @@ function titleFor(pathname: string): string {
   if (exact) return exact
   if (pathname.startsWith('/recruiter/screening/analytics')) return 'Screening analytics'
   if (pathname.startsWith('/recruiter/screening')) return 'Screening'
+  if (pathname.startsWith('/app/screening-results')) return 'Screening results'
+  if (pathname.startsWith('/app/screening')) return 'Screening'
+  if (pathname.startsWith('/app/request-referral')) return 'Request referral'
   if (pathname.startsWith('/job-seeker/screening-results')) return 'Screening results'
   if (pathname.startsWith('/job-seeker/screening')) return 'Screening'
   if (pathname.startsWith('/job-seeker/request-referral')) return 'Request referral'

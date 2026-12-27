@@ -409,7 +409,7 @@ export default function JobDetailPage() {
                   {job.track && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Track</span>
-                      <span className="font-medium capitalize">{job.track}</span>
+                      <span className="font-medium capitalize">{job.track.replace(/_/g, " ")}</span>
                     </div>
                   )}
                   {job.expires_at && (
