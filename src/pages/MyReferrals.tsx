@@ -67,8 +67,8 @@ export default function MyReferrals() {
       <RequestsTabs active="sent" />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">My referrals</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">Every request, from sent to closed.</p>
+          <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px] [.mobile-shell_&]:sr-only">My referrals</h1>
+          <p className="mt-1.5 [.mobile-shell_&]:mt-0 text-sm text-muted-foreground">Every request, from sent to closed.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button

@@ -114,8 +114,8 @@ export default function ReferralInbox() {
     <div className="w-full space-y-6">
       <RequestsTabs active="received" />
       <header>
-        <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">Referral requests</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">Review candidates, then submit the ones you accept.</p>
+        <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px] [.mobile-shell_&]:sr-only">Referral requests</h1>
+        <p className="mt-1.5 [.mobile-shell_&]:mt-0 text-sm text-muted-foreground">Review candidates, then submit the ones you accept.</p>
       </header>
 
       <FilterBar

@@ -241,7 +241,7 @@ function AppShellInner() {
       <div className="flex flex-col min-h-dvh bg-background">
         <SkipToContent />
         <MobileHeader />
-        <main id="main-content" className={cn('mx-auto w-full min-w-0 flex-1 overflow-x-clip pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-4', keyboard.open ? 'pb-[calc(var(--keyboard-inset,0px)+1rem)]' : 'pb-[calc(104px+env(safe-area-inset-bottom,0px))]')}>
+        <main id="main-content" className={cn('mobile-shell mx-auto w-full min-w-0 flex-1 overflow-x-clip pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-4', keyboard.open ? 'pb-[calc(var(--keyboard-inset,0px)+1rem)]' : 'pb-[calc(104px+env(safe-area-inset-bottom,0px))]')}>
           <IsThisYouCard />
           <WelcomePanel />
           <AnimatedOutlet />
