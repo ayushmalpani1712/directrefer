@@ -34,7 +34,7 @@ export function Surface({ as = 'div', tone, padding, interactive, className, ...
 
 export function SectionHeading({ title, description, action, className }: { title: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('mb-4 flex items-end justify-between gap-4', className)}>
+    <div className={cn('mb-4 flex justify-between gap-4', description ? 'items-end' : 'items-center', className)}>
       <div className="min-w-0">
         <h2 className="font-display text-base font-semibold tracking-tight text-foreground">{title}</h2>
         {description && <p className="mt-0.5 text-body-sm text-muted-foreground">{description}</p>}

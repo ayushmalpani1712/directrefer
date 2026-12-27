@@ -124,7 +124,7 @@ export default function TalentSearch() {
           sort={
             <>
               <label className="sr-only" htmlFor="talent-sort">Sort by</label>
-              <NativeSelect id="talent-sort" value={f.sort} onChange={(e) => setFilters({ sort: e.target.value })} className="h-[46px] w-auto min-w-[7.5rem] shrink-0 rounded-full font-medium sm:min-w-[10rem]">
+              <NativeSelect id="talent-sort" value={f.sort} onChange={(e) => setFilters({ sort: e.target.value })} className="h-[46px] w-[8.25rem] min-w-0 shrink-0 sm:w-auto rounded-full font-medium sm:min-w-[10rem]">
                 {TALENT_SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
               </NativeSelect>
             </>

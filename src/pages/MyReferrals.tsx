@@ -133,7 +133,7 @@ export default function MyReferrals() {
                     aria-controls={panelId}
                     className="focus-ring flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-[hsl(var(--surface-hover))] sm:px-6"
                   >
-                    <GAvatar name={proName} userId={r.professionalId} className="size-10 text-xs" />
+                    <GAvatar name={proName} userId={r.professionalId} className="size-10 self-start text-xs sm:self-center" />
                     <span className="min-w-0 flex-1">
                       <span className="block break-words text-sm font-semibold sm:truncate">{r.role || 'Open role'}</span>
                       <span className="mt-0.5 block text-[13px] text-muted-foreground sm:truncate">
@@ -145,10 +145,11 @@ export default function MyReferrals() {
                       {r.status === 'declined' && declineFeedback(r.declineReason) && (
                         <span className="mt-1 block text-[13px] font-medium text-foreground">Reason: {declineFeedback(r.declineReason)}</span>
                       )}
+                      <span className="mt-2 block sm:hidden"><StatusBadge status={r.status} /></span>
                     </span>
                     <StageTrack status={r.status} className="hidden w-[300px] shrink-0 lg:block xl:w-[360px]" />
-                    <span className={cn('shrink-0', !referralProgress(r.status).ended && r.status !== 'closed' && 'lg:hidden')}><StatusBadge status={r.status} /></span>
-                    <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-base', expanded && 'rotate-180')} aria-hidden />
+                    <span className={cn('hidden shrink-0 sm:block', !referralProgress(r.status).ended && r.status !== 'closed' && 'lg:hidden')}><StatusBadge status={r.status} /></span>
+                    <ChevronDown className={cn('size-4 shrink-0 self-start text-muted-foreground sm:self-center transition-transform duration-base', expanded && 'rotate-180')} aria-hidden />
                   </button>
 
                   {expanded && (

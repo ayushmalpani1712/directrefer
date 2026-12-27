@@ -166,17 +166,18 @@ export default function ReferralInbox() {
                       aria-controls={panelId}
                       className="focus-ring -m-1 flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left"
                     >
-                      <GAvatar name={r.student || '?'} userId={r.requesterId} className="size-10 text-xs" />
+                      <GAvatar name={r.student || '?'} userId={r.requesterId} className="size-10 self-start text-xs sm:self-center" />
                       <span className="min-w-0 flex-1">
                         <span className="block break-words text-sm font-semibold sm:truncate">{r.student || 'Candidate'}</span>
                         <span className="mt-0.5 block text-[13px] text-muted-foreground sm:truncate">{r.role || 'Open role'} · {r.date}</span>
                         <span className="mt-1 block text-[13px] text-muted-foreground sm:truncate">
                           {referralNextStep(r.status, 'professional', { name: r.student?.split(' ')[0], company })}
                         </span>
+                        <span className="mt-2 block sm:hidden"><StatusBadge status={r.status} /></span>
                       </span>
                       <StageTrack status={r.status} className="hidden w-[280px] shrink-0 xl:block" />
-                      <span className={cn('shrink-0', !referralProgress(r.status).ended && r.status !== 'closed' && 'xl:hidden')}><StatusBadge status={r.status} /></span>
-                      <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-base', expanded && 'rotate-180')} aria-hidden />
+                      <span className={cn('hidden shrink-0 sm:block', !referralProgress(r.status).ended && r.status !== 'closed' && 'xl:hidden')}><StatusBadge status={r.status} /></span>
+                      <ChevronDown className={cn('size-4 shrink-0 self-start text-muted-foreground sm:self-center transition-transform duration-base', expanded && 'rotate-180')} aria-hidden />
                     </button>
                     {(actions.includes('accept') || actions.includes('submit')) && (
                       <div className="flex gap-2 sm:shrink-0">

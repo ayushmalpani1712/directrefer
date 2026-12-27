@@ -85,11 +85,11 @@ function TrustCell({ score, className }: { score?: number; className?: string })
   )
 }
 
-function RequestAction({ p, allowed }: { p: Professional; allowed: boolean }) {
+function RequestAction({ p, allowed, wide = true }: { p: Professional; allowed: boolean; wide?: boolean }) {
   if (!allowed) return null
-  if (!canTakeRequest(p)) return <span className="relative z-10 w-[76px] shrink-0 text-center text-xs text-muted-foreground">At capacity</span>
+  if (!canTakeRequest(p)) return <span className={cn('relative z-10 flex-1 text-center text-xs text-muted-foreground', wide && 'lg:w-[76px] lg:flex-none')}>At capacity</span>
   return (
-    <Button asChild variant="secondary" size="sm" className="relative z-10 h-10 w-[76px] shrink-0 px-0 lg:h-8">
+    <Button asChild variant="secondary" size="sm" className={cn('relative z-10 h-10 flex-1 px-0', wide && 'lg:h-8 lg:w-[76px] lg:flex-none')}>
       <Link to={`${REQUEST_BASE}/${p.id}`} onClick={(e) => e.stopPropagation()} aria-label={`Request a referral from ${p.name}`}>Request</Link>
     </Button>
   )
@@ -102,7 +102,7 @@ const ProfessionalRow = memo(function ProfessionalRow({
   const role = [p.designation, p.company].filter(Boolean).join(' at ')
   const pill = matchResult && showMatchPill(matchResult)
   const selectable = !!onSelect
-  const hasMeta = !!p.location || p.yearsExp > 0 || p.referralsCompleted > 0
+  const hasMeta = !!p.location || p.yearsExp > 0 || p.referralsCompleted > 0 || p.trustScore != null
   const hasActions = pill || canRequest || (wide && matchColumn)
 
   return (
@@ -136,16 +136,22 @@ const ProfessionalRow = memo(function ProfessionalRow({
             {p.yearsExp > 0 && <span className="shrink-0"><span className="font-mono tabular-nums">{p.yearsExp}</span> yr{p.yearsExp === 1 ? '' : 's'} experience</span>}
             {(p.location || p.yearsExp > 0) && p.referralsCompleted > 0 && <span aria-hidden>·</span>}
             {p.referralsCompleted > 0 && <span className="shrink-0"><span className="font-mono tabular-nums">{p.referralsCompleted}</span> referred</span>}
+            {p.trustScore != null && (
+              <span className={cn('flex shrink-0 items-center gap-1.5', wide && 'lg:hidden')}>
+                {(p.location || p.yearsExp > 0 || p.referralsCompleted > 0) && <span aria-hidden>·</span>}
+                <span>Trust <span className="font-mono font-semibold tabular-nums text-foreground">{p.trustScore}</span></span>
+              </span>
+            )}
           </p>
         )}
       </div>
-      <TrustCell score={p.trustScore} className={cn('w-11 self-start pt-0.5', wide && 'lg:order-2 lg:self-center lg:pt-0')} />
+      <TrustCell score={p.trustScore} className={cn('hidden w-11', wide && 'lg:order-2 lg:block lg:self-center')} />
       <SaveButton p={p} className={cn('-my-1 -mr-2 self-start', wide && 'lg:order-3 lg:my-0 lg:mr-0 lg:self-center')} />
       <SkillTags skills={p.skills} max={3} oneRow className={cn('basis-full', wide && 'lg:order-1 lg:w-[190px] lg:shrink-0 lg:basis-auto xl:w-[150px] 2xl:w-[200px]')} />
       {hasActions && (
-        <div className={cn('flex basis-full items-center justify-between gap-3 pl-[54px]', wide && 'lg:order-4 lg:basis-auto lg:justify-end lg:pl-0')}>
-          <span className={cn('flex min-w-0 items-center', wide && matchColumn && 'lg:w-[108px] lg:justify-end')}>{pill && <MatchScore score={matchResult.match_score} confidence={matchResult.confidence} />}</span>
-          <RequestAction p={p} allowed={canRequest} />
+        <div className={cn('flex basis-full items-center gap-3', wide && 'lg:order-4 lg:basis-auto lg:justify-end')}>
+          <span className={cn('min-w-0 items-center', pill ? 'flex' : 'hidden', wide && matchColumn && 'lg:flex lg:w-[108px] lg:justify-end')}>{pill && <MatchScore score={matchResult.match_score} confidence={matchResult.confidence} />}</span>
+          <RequestAction p={p} allowed={canRequest} wide={wide} />
         </div>
       )}
     </article>
@@ -327,7 +333,7 @@ export default function FindProfessionals() {
           sort={
             <>
               <label className="sr-only" htmlFor="pro-sort">Sort by</label>
-              <NativeSelect id="pro-sort" value={f.sort} onChange={(e) => setFilters({ sort: e.target.value })} className="h-[46px] w-auto min-w-[7.5rem] shrink-0 rounded-full font-medium sm:min-w-[10.5rem]">
+              <NativeSelect id="pro-sort" value={f.sort} onChange={(e) => setFilters({ sort: e.target.value })} className="h-[46px] w-[8.25rem] min-w-0 shrink-0 sm:w-auto rounded-full font-medium sm:min-w-[10.5rem]">
                 {PRO_SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
               </NativeSelect>
             </>

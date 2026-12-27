@@ -180,10 +180,10 @@ export default function ProfessionalDashboard() {
               : 'No requests waiting. Browse candidates you could refer.'}
           </p>
         </div>
-          <dl className="flex w-full justify-between gap-4 rounded-card border border-[hsl(var(--surface-border))] bg-card px-5 py-3 sm:w-auto sm:justify-start sm:gap-7 sm:border-0 sm:bg-transparent sm:p-0">
+          <dl className="grid w-full grid-cols-4 divide-x divide-[hsl(var(--surface-border))] rounded-card border border-[hsl(var(--surface-border))] bg-card py-3 sm:flex sm:w-auto sm:justify-start sm:gap-7 sm:divide-x-0 sm:border-0 sm:bg-transparent sm:p-0">
           {statItems.map((s) => (
-            <div key={s.label} className="flex flex-col-reverse text-center" title={s.hint}>
-              <dt className="text-xs text-muted-foreground">{s.label}</dt>
+            <div key={s.label} className="flex min-w-0 flex-col-reverse px-1 text-center sm:px-0" title={s.hint}>
+              <dt className="truncate text-xs text-muted-foreground">{s.label}</dt>
               <dd className="font-mono text-xl font-semibold tabular-nums">
                 {s.href ? <Link to={s.href} className="focus-ring rounded hover:text-primary" aria-label={`${s.value} waiting on you. Open referral requests`}>{s.value}</Link> : s.value}
               </dd>
