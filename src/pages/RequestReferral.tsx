@@ -64,8 +64,15 @@ interface Draft {
   jobRef: string
 }
 
+const roleAt = (p: Professional) => {
+  const r = p.openPositions[0] || p.designation
+  if (r && p.company) return `the ${r} role at ${p.company}`
+  if (r) return `the ${r} role`
+  return p.company ? `a role at ${p.company}` : 'a role at your company'
+}
+
 const DEFAULT_MSG = (p?: Professional, s?: { name: string }) =>
-  p ? `Hi ${p.name.split(' ')[0]}, I'm ${s?.name || 'a user'} — I'm very interested in the ${p.openPositions[0] ?? p.designation} role at ${p.company}. I'd be grateful for a referral and happy to share my resume and any additional information you need.` : ''
+  p ? `Hi ${p.name.split(' ')[0]}, I'm ${s?.name || 'a user'} — I'm very interested in ${roleAt(p)}. I'd be grateful for a referral and happy to share my resume and any additional information you need.` : ''
 
 export default function RequestReferral() {
   const { id } = useParams()
@@ -564,7 +571,7 @@ export default function RequestReferral() {
               <CardContent className="p-4 sm:p-6">
                 <h2 className="font-display text-lg font-bold sm:text-xl">Your referral message</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {pro ? `${pro.name.split(' ')[0]}'s policy: "${pro.referralPolicy}"` : 'Be specific, be brief, be human.'}
+                  {pro?.referralPolicy?.trim() ? `${pro.name.split(' ')[0]}'s policy: "${pro.referralPolicy.trim()}"` : 'Be specific, be brief, be human.'}
                 </p>
                 <div className="mt-4 space-y-1.5">
                   <Label htmlFor="role">Target role</Label>
@@ -640,9 +647,9 @@ export default function RequestReferral() {
                     <GAvatar name={pro.name} tint={pro.gradient} className="h-12 w-12 shrink-0 text-sm" />
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-semibold">{pro.name}</div>
-                      <div className="text-xs text-muted-foreground">{pro.designation} · {pro.company}</div>
+                      {(pro.designation || pro.company) && <div className="text-xs text-muted-foreground">{[pro.designation, pro.company].filter(Boolean).join(' · ')}</div>}
                     </div>
-                    <CompanyChip name={pro.company} />
+                    {pro.company && <CompanyChip name={pro.company} />}
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-border p-4">
