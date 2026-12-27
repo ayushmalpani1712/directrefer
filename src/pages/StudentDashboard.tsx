@@ -4,7 +4,7 @@ import { ArrowRight, Bookmark, Briefcase, Search, Send } from 'lucide-react'
 import { Button, EmptyState, SectionHeading, SkeletonRows, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
-import { ActivityList, ReferralRow, firstName, greeting } from '@/components/dashboard/parts'
+import { ReferralRow, firstName, greeting } from '@/components/dashboard/parts'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
@@ -18,7 +18,7 @@ const ACTIVE = new Set(['requested', 'under_review'])
 const ACCEPTED = new Set(['accepted', 'referral_submitted', 'application_submitted', 'closed'])
 
 export default function StudentDashboard() {
-  const { visibleProfessionals: professionals, student, bookmarks, requests, activity, loading } = useApp()
+  const { visibleProfessionals: professionals, student, bookmarks, requests, loading } = useApp()
   const { user } = useAuth()
   const onboarding = useOnboardingData()
   const findMe = useFindMe()
@@ -220,17 +220,6 @@ export default function StudentDashboard() {
             )}
           </Surface>
 
-          <Surface as="section" aria-labelledby="activity-title">
-            <SectionHeading
-              title={<span id="activity-title">Recent activity</span>}
-              action={activity.length > 0 && !HIDDEN.activityFeed ? <Link to="/app/activity" className="focus-ring rounded text-sm text-primary hover:underline">All</Link> : undefined}
-            />
-            {activity.length === 0 ? (
-              <p className="mt-3 text-sm text-muted-foreground">Updates on your requests show up here.</p>
-            ) : (
-              <div className="mt-4"><ActivityList items={activity} /></div>
-            )}
-          </Surface>
         </div>
       </div>
     </div>

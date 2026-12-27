@@ -5,13 +5,12 @@ import { Ban, ChevronDown, Download, MessageSquare, Send, ShieldCheck, Users } f
 import { toast } from 'sonner'
 import { LIST_CARD, LIST_STACK, Button, EmptyState, SkeletonRows, StatusBadge, SegmentedTabs } from '@/components/ds'
 import { StageTrack } from '@/components/dashboard/parts'
-import { ProfileStats } from '@/components/profile/ProfileShell'
 import { GAvatar } from '@/components/ui-kit'
 import { LinkedInShareButton } from '@/components/LinkedInShareButton'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ReferralTimeline } from '@/components/referral/ReferralTimeline'
 import { useApp } from '@/context/AppContext'
-import { isAcceptedStatus, isReferredStatus, isWaitingStatus, sentCounts } from '@/lib/referralCounts'
+import { isAcceptedStatus, isReferredStatus, isWaitingStatus } from '@/lib/referralCounts'
 import { useAuth } from '@/context/AuthContext'
 import { type ReferralRequest, type ReferralStatus, getMessagesPath, profileUrl, REFERRAL_RELATIONSHIPS, declineFeedback } from '@/data/constants'
 import { allowedActions } from '@/lib/referralFlow'
@@ -34,7 +33,7 @@ const TABS: { key: Tab; label: string; match: (s: ReferralStatus) => boolean }[]
 ]
 
 export default function MyReferrals() {
-  const { requests, requestsLoaded, professionals, loading, startConversation, cancelReferral, updateApplicationStatus, role } = useApp()
+  const { requests, professionals, loading, startConversation, cancelReferral, updateApplicationStatus, role } = useApp()
   const { user } = useAuth()
   const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('all')
@@ -43,7 +42,6 @@ export default function MyReferrals() {
   const [withdrawing, setWithdrawing] = useState<ReferralRequest | null>(null)
 
   const mine = useMemo(() => requests.filter((r) => r.requesterId === user?.id), [requests, user?.id])
-  const sent = sentCounts(requests, user?.id)
   const current = TABS.find((t) => t.key === tab)!
   const filtered = useMemo(() => mine.filter((r) => current.match(r.status)), [mine, current])
 
@@ -85,16 +83,6 @@ export default function MyReferrals() {
           </Button>
         </div>
       </header>
-
-      <ProfileStats
-        loading={!requestsLoaded}
-        items={[
-          { label: 'Sent', value: sent.sent },
-          { label: 'Waiting', value: sent.waiting, hint: 'No reply yet' },
-          { label: 'Accepted', value: sent.accepted, hint: 'Referral not sent yet' },
-          { label: 'Referred', value: sent.referred },
-        ]}
-      />
 
       <SegmentedTabs
         label="Filter referrals"

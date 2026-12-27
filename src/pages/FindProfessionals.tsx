@@ -315,7 +315,7 @@ export default function FindProfessionals() {
         <div className="min-w-0">
           <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight">Find professionals</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {loading ? 'People at companies you want to join.' : <><span className="font-mono tabular-nums">{open.length}</span> professional{open.length === 1 ? '' : 's'} open to referrals.</>}
+            People at companies you want to join.
           </p>
         </div>
         <Button asChild variant="secondary" size="sm" className="h-10 shrink-0 self-start sm:h-8 sm:self-auto"><Link to="../companies" relative="path"><Building2 className="size-4" aria-hidden /> Browse by company</Link></Button>

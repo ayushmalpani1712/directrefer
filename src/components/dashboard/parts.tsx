@@ -57,7 +57,7 @@ export function ReferralRow({
           </span>
         </span>
         <StageTrack status={r.status} className="hidden w-[300px] shrink-0 lg:block xl:w-[360px]" />
-        <StatusBadge status={r.status} />
+        <span className={cn('shrink-0', !referralProgress(r.status).ended && r.status !== 'closed' && 'lg:hidden')}><StatusBadge status={r.status} /></span>
         <ChevronRight className="hidden size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block" aria-hidden />
       </Link>
     </li>

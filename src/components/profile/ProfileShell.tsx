@@ -54,13 +54,14 @@ export function ProfileHero({
 
 export function ProfileStats({ items, loading = false }: { items: { label: string; value: ReactNode; hint?: ReactNode }[]; loading?: boolean }) {
   if (items.length === 0) return null
+  const spread = items.length === 3 || items.length === 4
   return (
-    <dl className={cn('gap-y-4 border-y border-[hsl(var(--surface-border))] py-4 sm:flex sm:flex-wrap sm:justify-start sm:gap-x-12', items.length === 4 ? 'flex justify-between gap-x-3' : 'grid grid-cols-2 gap-x-6')}>
+    <dl className={cn('gap-y-4 border-y border-[hsl(var(--surface-border))] py-4 sm:flex sm:flex-wrap sm:justify-start sm:gap-x-12', spread ? 'flex justify-between gap-x-3' : 'grid grid-cols-2 gap-x-6')}>
       {items.map((item) => (
-        <div key={item.label} className={cn('min-w-0', items.length === 4 && 'flex flex-col-reverse justify-end gap-1.5 max-sm:text-center max-sm:first:text-left max-sm:last:text-right sm:block')}>
+        <div key={item.label} className={cn('min-w-0', spread && 'flex flex-col-reverse justify-end gap-1.5 max-sm:text-center max-sm:first:text-left max-sm:last:text-right sm:block')}>
           <dt className="text-xs leading-tight text-muted-foreground">{item.label}</dt>
-          <dd className={cn('font-mono text-lg font-semibold leading-none tabular-nums', items.length === 4 ? 'sm:mt-1' : 'mt-1')} aria-busy={loading || undefined}>{loading ? <span className="text-muted-foreground">—</span> : item.value}</dd>
-          {item.hint && <dd className={cn('mt-1.5 text-[11px] text-muted-foreground', items.length === 4 && 'hidden sm:block')}>{item.hint}</dd>}
+          <dd className={cn('font-mono text-lg font-semibold leading-none tabular-nums', spread ? 'sm:mt-1' : 'mt-1')} aria-busy={loading || undefined}>{loading ? <span className="text-muted-foreground">—</span> : item.value}</dd>
+          {item.hint && <dd className={cn('mt-1.5 text-[11px] text-muted-foreground', spread && 'hidden sm:block')}>{item.hint}</dd>}
         </div>
       ))}
     </dl>

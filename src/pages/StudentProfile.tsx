@@ -398,7 +398,6 @@ export default function StudentProfile() {
           { label: 'Requests sent', value: sent.sent, hint: 'All time' },
           { label: 'Accepted', value: sent.accepted, hint: 'By a professional' },
           { label: 'Referred', value: sent.referred, hint: 'Referral submitted' },
-          { label: 'Profile strength', value: `${s.profileCompletion}%`, hint: s.profileCompletion >= 80 ? 'Looking good' : 'Fill in the gaps' },
         ]}
       />
 

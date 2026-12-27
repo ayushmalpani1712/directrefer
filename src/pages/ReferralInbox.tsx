@@ -5,7 +5,6 @@ import { ChevronDown, FileCheck, FileText, Inbox, MessageSquare, ShieldCheck, Us
 import { toast } from 'sonner'
 import { LIST_CARD, LIST_STACK, Button, EmptyState, FilterBar, SkeletonRows, StatusBadge } from '@/components/ds'
 import { StageTrack } from '@/components/dashboard/parts'
-import { ProfileStats } from '@/components/profile/ProfileShell'
 import { GAvatar, ReportDialog } from '@/components/ui-kit'
 import CandidateCard from '@/components/CandidateCard'
 import ResumePreview from '@/components/ResumePreview'
@@ -35,7 +34,7 @@ const TABS: { key: Tab; label: string; match: (s: ReferralStatus) => boolean }[]
 ]
 
 export default function ReferralInbox() {
-  const { requests, requestsLoaded, setRequestStatus, submitReferral, referralAction, professionals, startConversation, role, loading } = useApp()
+  const { requests, setRequestStatus, submitReferral, referralAction, professionals, startConversation, role, loading } = useApp()
   const { user } = useAuth()
   const navigate = useNavigate()
   const [picked, setTab] = useState<Tab | null>(null)
@@ -118,16 +117,6 @@ export default function ReferralInbox() {
         <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">Referral requests</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">Review candidates, then submit the ones you accept.</p>
       </header>
-
-      <ProfileStats
-        loading={!requestsLoaded}
-        items={[
-          { label: 'New', value: count(TABS[0].match), hint: 'Waiting for your answer' },
-          { label: 'To submit', value: count(TABS[1].match), hint: 'Accepted, referral not sent' },
-          { label: 'Submitted', value: count(TABS[2].match) },
-          { label: 'Closed', value: count(TABS[3].match), hint: 'Declined, withdrawn or expired' },
-        ]}
-      />
 
       <FilterBar
         search={q}

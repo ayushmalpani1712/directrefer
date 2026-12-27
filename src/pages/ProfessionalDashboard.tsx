@@ -242,8 +242,6 @@ export default function ProfessionalDashboard() {
             </Surface>
           )}
 
-          <OnboardingChecklist role="professional" data={onboarding.workData} />
-
           {(inbox.length === 0 || earlier.length > 0) && <Surface as="section" aria-labelledby="recent-title">
             <SectionHeading title={<span id="recent-title">{inbox.length === 0 ? 'Recent requests' : 'Earlier requests'}</span>} />
             {inbox.length === 0 ? (
@@ -256,6 +254,8 @@ export default function ProfessionalDashboard() {
               </ul>
             )}
           </Surface>}
+
+          <OnboardingChecklist role="professional" data={onboarding.workData} />
 
           <ProRequestsChart />
 
@@ -309,16 +309,6 @@ export default function ProfessionalDashboard() {
           <Surface as="section" aria-label="Capacity">
             <Capacity used={me?.usedThisMonth ?? 0} max={me?.maxPerMonth ?? 5} />
           </Surface>
-
-          {!HIDDEN.talentSearch && (
-            <Surface as="section" aria-labelledby="find-title">
-              <h2 id="find-title" className="font-display text-base font-semibold tracking-tight">Find people to refer</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Browse candidates who are open to work.</p>
-              <Button asChild variant="secondary" className="mt-4 w-full">
-                <Link to="/app/talent"><Search className="size-4" aria-hidden /> Find candidates</Link>
-              </Button>
-            </Surface>
-          )}
 
           <Surface as="section" aria-labelledby="messages-title">
             <SectionHeading
