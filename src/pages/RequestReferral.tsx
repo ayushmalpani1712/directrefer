@@ -80,6 +80,10 @@ export default function RequestReferral() {
   const navigate = useNavigate()
   const { addRequest, updateStudent, setStudentResume, visibleProfessionals: professionals, student, requests, canSendReferral, nextReferralReset, role } = useApp()
   const requestsPaused = actionBlocked(usePlatformFlags(), 'referralRequests', role)
+  useEffect(() => {
+    document.documentElement.setAttribute('data-action-bar', '')
+    return () => document.documentElement.removeAttribute('data-action-bar')
+  }, [])
   const { user } = useAuth()
   const loading = usePageLoading(350)
   const [step, setStep] = useState(1)
