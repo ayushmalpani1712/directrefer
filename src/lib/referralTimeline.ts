@@ -30,10 +30,11 @@ export function referralTimeline({ status, createdAt, history = [], actor, ctx }
     ]
   }
 
-  const idx = HAPPY.indexOf(status)
+  const after = status === 'interviewing' || status === 'hired' || status === 'not_selected'
+  const idx = HAPPY.indexOf(after ? 'application_submitted' : status)
   return HAPPY.filter((s) => s !== 'under_review' || status === 'under_review' || reached.has(s)).map((s) => {
     const i = HAPPY.indexOf(s)
-    const state = status === 'closed' || i < idx ? 'done' : i === idx ? 'current' : 'upcoming'
+    const state = status === 'closed' || status === 'hired' || status === 'not_selected' || i < idx ? 'done' : i === idx ? 'current' : 'upcoming'
     return { key: s, label: statusLabel(s), state, at: state === 'upcoming' ? undefined : at.get(s), detail: state === 'current' ? detail : undefined }
   })
 }

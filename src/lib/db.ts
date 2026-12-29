@@ -112,6 +112,10 @@ export function referralNeedsSupported(): Promise<boolean> {
   return columnProbe(PROFESSIONAL_DIRECTORY_VIEW, 'referral_needs')
 }
 
+export function lifecycleSupported(): Promise<boolean> {
+  return columnProbe('profiles_professional', 'show_on_leaderboard')
+}
+
 export function jobDescriptionSupported(): Promise<boolean> {
   return columnProbe('referrals', 'job_description')
 }
@@ -143,9 +147,12 @@ function mapPipelineStage(
     case 'referral_submitted': return 'referral_submitted'
     case 'submitted': return 'referral_submitted'
     case 'application_submitted': return 'application_submitted'
+    case 'interviewing': return 'interviewing'
+    case 'hired': return 'hired'
+    case 'not_selected': return 'not_selected'
+    case 'withdrawn': return 'withdrawn'
     case 'closed': return 'closed'
-    case 'expired': return 'closed'
-    case 'hired': return 'closed'
+    case 'expired': return 'expired'
     default: return 'requested'
   }
 }
@@ -551,7 +558,7 @@ export async function transitionReferral(
     }
     const row = (data as { status: string; pipeline_stage: string | null; progress: number | null }[] | null)?.[0]
     if (!row) return { ok: false, error: 'conflict' }
-    if (action === 'mark_applied' || action === 'close') {
+    if (action === 'mark_applied' || action === 'close' || action === 'hired' || action === 'not_selected') {
       supabase.rpc('mark_referral_proven', { p_referral: referralId }).then(({ error: rpcErr }) => {
         if (rpcErr && rpcErr.code !== '42883') console.warn('mark_referral_proven failed:', rpcErr.message)
       })

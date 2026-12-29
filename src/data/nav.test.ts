@@ -6,7 +6,7 @@ const labels = (role: Parameters<typeof bottomNavFor>[0]) => bottomNavFor(role, 
 
 describe('phone bottom navigation', () => {
   it('gives every personal account the same five tabs', () => {
-    expect(labels('individual')).toEqual(['Home', 'Find', 'Referrals', 'Messages', 'Profile'])
+    expect(labels('individual')).toEqual(['Home', 'Find', 'Requests', 'Messages', 'Profile'])
   })
 
   it('counts requests waiting for the person on the Referrals tab', () => {

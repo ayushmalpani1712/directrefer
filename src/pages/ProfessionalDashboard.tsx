@@ -23,7 +23,7 @@ import { onboardingFor } from '@/lib/onboarding'
 import { profileLink } from '@/lib/safeHref'
 
 const PENDING = new Set(['requested', 'under_review'])
-const ACCEPTED = new Set(['accepted', 'referral_submitted', 'application_submitted', 'closed'])
+const ACCEPTED = new Set(['accepted', 'referral_submitted', 'application_submitted', 'interviewing', 'hired', 'not_selected', 'closed'])
 
 function Capacity({ used, max }: { used: number; max: number }) {
   const pct = max > 0 ? Math.min(100, Math.round((used / max) * 100)) : 0

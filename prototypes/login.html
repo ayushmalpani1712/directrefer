@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sign in · DirectRefer prototype</title>
+<!-- DirectRefer design tokens v3. LOCKED. This block is identical in every prototype file. Change it in one place and rebuild all five. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    fontFamily: { sans: ['Geist', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'] },
+    fontSize: {
+      xs: ['12px', '16px'],
+      sm: ['14px', '20px'],
+      base: ['16px', '24px'],
+      lg: ['20px', '28px'],
+      xl: ['24px', '32px'],
+    },
+    borderRadius: { none: '0', sm: '4px', DEFAULT: '6px', lg: '8px', full: '9999px' },
+    boxShadow: { none: 'none' },
+    extend: {
+      colors: {
+        canvas: 'var(--canvas)',
+        surface: 'var(--surface)',
+        raised: 'var(--raised)',
+        line: 'var(--line)',
+        edge: 'var(--edge)',
+        edgestrong: 'var(--edge-strong)',
+        ink: 'var(--ink)',
+        mute: 'var(--mute)',
+        faint: 'var(--faint)',
+        brand: 'var(--brand)',
+        brandhover: 'var(--brand-hover)',
+        brandpress: 'var(--brand-press)',
+        accent: 'var(--accent)',
+        warn: 'var(--warn)',
+        bad: 'var(--bad)',
+      },
+    },
+  },
+}
+</script>
+<style type="text/tailwindcss">
+  :root {
+    --canvas: #0a0d12;
+    --surface: #11151c;
+    --raised: #181d27;
+    --line: #1d232d;
+    --edge: #2a3240;
+    --edge-strong: #3c4656;
+    --ink: #e8ecf2;
+    --mute: #8f99aa;
+    --faint: #7b8596;
+    --brand: #4258b8;
+    --brand-hover: #4c63c4;
+    --brand-press: #3a4ea6;
+    --accent: #a3abf0;
+    --warn: #e0a23a;
+    --bad: #ea7f7a;
+  }
+  html { color-scheme: dark; }
+  body { @apply bg-canvas font-sans text-sm text-ink antialiased; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @layer components {
+    .page { @apply mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8; }
+    .t-title { @apply text-lg font-semibold tracking-tight text-ink sm:text-xl; }
+    .t-head { @apply text-sm font-semibold tracking-tight text-ink; }
+    .t-strong { @apply text-sm font-medium text-ink; }
+    .t-body { @apply text-sm font-normal text-ink; }
+    .t-sub { @apply text-sm font-normal text-mute; }
+    .t-meta { @apply text-xs font-normal tabular-nums text-mute; }
+    .num { @apply tabular-nums; }
+
+    .list { @apply divide-y divide-line border-y border-line; }
+    .item { @apply py-5; }
+    .rule { @apply h-px w-full bg-line; }
+
+    .btn { @apply inline-flex h-11 select-none items-center justify-center gap-2 whitespace-nowrap rounded px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed sm:h-10; }
+    .btn-primary { @apply btn bg-brand text-white hover:bg-brandhover active:bg-brandpress disabled:bg-raised disabled:text-mute; }
+    .btn-secondary { @apply btn border border-edge text-ink hover:border-edgestrong hover:bg-raised active:bg-surface disabled:border-line disabled:bg-transparent disabled:text-mute; }
+    .btn-ghost { @apply btn px-3 text-mute hover:bg-raised hover:text-ink active:bg-surface; }
+    .btn-edge { @apply -mr-3; }
+    .link { @apply text-mute underline decoration-edge underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-edgestrong; }
+    .link-tap { @apply link inline-flex min-h-11 items-center text-sm sm:min-h-0; }
+
+    .field { @apply h-11 w-full rounded border border-edge bg-canvas px-3 text-base text-ink transition-colors duration-150 placeholder:text-faint hover:border-edgestrong focus:border-accent focus:outline-none sm:h-10 sm:text-sm; }
+    .field[aria-invalid="true"] { @apply border-bad; }
+    .area { @apply w-full resize-none rounded border border-edge bg-canvas px-3 py-2.5 text-base text-ink transition-colors duration-150 placeholder:text-faint hover:border-edgestrong focus:border-accent focus:outline-none sm:text-sm; }
+    .field-label { @apply mb-1 block text-xs text-mute; }
+    .field-help { @apply mt-1 block text-xs tabular-nums text-mute; }
+    .field-error { @apply mt-1 block text-xs text-bad; }
+
+    .tabs { @apply flex gap-6 border-b border-line; }
+    .tab { @apply -mb-px h-11 whitespace-nowrap border-b-2 border-transparent text-sm text-mute transition-colors duration-150 hover:text-ink sm:h-10; }
+    .tab[aria-selected="true"] { @apply border-ink text-ink; }
+    .seg { @apply grid auto-cols-fr grid-flow-col rounded border border-edge p-0.5 sm:inline-grid; }
+    .seg > button { @apply h-11 rounded-sm px-3 text-sm text-mute transition-colors duration-150 hover:text-ink sm:h-8; }
+    .seg > button[aria-pressed="true"] { @apply bg-raised text-ink; }
+
+    .avatar { @apply grid size-9 shrink-0 place-items-center rounded-full bg-raised text-xs font-medium text-mute; }
+    .dot { @apply inline-block size-1.5 shrink-0 rounded-full bg-edgestrong; }
+    .dot-on { @apply bg-accent; }
+
+    .notice { @apply flex flex-col gap-3 border-y border-line py-4 sm:flex-row sm:items-center sm:gap-6; }
+    .notice-text { @apply min-w-0 flex-1 text-sm text-ink; }
+    .empty { @apply border-y border-line py-16 text-center; }
+    .skel { @apply block rounded-sm bg-raised; }
+
+    .navlink { @apply inline-flex h-14 items-center border-b-2 border-transparent text-sm text-mute transition-colors duration-150 hover:text-ink; }
+    .navlink[aria-current="page"] { @apply border-ink text-ink; }
+    .tablink { @apply grid h-14 place-items-center border-t-2 border-transparent text-xs text-mute; }
+    .tablink[aria-current="page"] { @apply border-ink text-ink; }
+    .protobar { @apply fixed inset-x-0 top-0 z-50 flex h-8 items-center gap-4 overflow-x-auto whitespace-nowrap border-b border-line bg-canvas px-4 text-xs text-mute; }
+    .protobar a[aria-current="true"] { @apply text-ink; }
+  }
+
+  @keyframes sheet-in { from { opacity: 0; transform: translate3d(var(--sheet-x, 0), var(--sheet-y, 12px), 0); } to { opacity: 1; transform: none; } }
+  .sheet-in { animation: sheet-in 200ms cubic-bezier(0.2, 0, 0, 1) both; }
+  @media (min-width: 640px) { .sheet-in { --sheet-x: 12px; --sheet-y: 0; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<!-- End of locked tokens -->
+</head>
+<body class="pt-8">
+<div class="protobar" data-proto>
+  <span class="hidden sm:inline">Prototype · made-up data · preview a state:</span>
+  <a href="#default" data-set="default">Default</a>
+  <a href="#returning" data-set="returning">Returning</a>
+  <a href="#loading" data-set="loading">Loading</a>
+  <a href="#sent" data-set="sent">Sent</a>
+  <a href="#error" data-set="error">Error</a>
+  <a href="#limit" data-set="limit">Limit or paused</a>
+  <span class="ml-auto hidden lg:inline"><a href="login.html">Login</a> · <a href="feed.html">Feed</a> · <a href="request-drawer.html">Request</a> · <a href="pipeline.html">Pipeline</a> · <a href="leaderboard.html">Top referrers</a></span>
+</div>
+<script>
+  window.proto = {
+    state: 'default',
+    skel(n) {
+      return Array.from({ length: n }, () => '<li class="item flex items-center gap-3" aria-hidden="true"><span class="skel size-9 rounded-full"></span><span class="flex-1"><span class="skel h-3 w-40"></span><span class="skel mt-2 h-3 w-56 max-w-full"></span></span><span class="skel hidden h-10 w-40 sm:block"></span></li>').join('')
+    },
+    apply() {
+      const links = [...document.querySelectorAll('.protobar [data-set]')]
+      const wanted = location.hash.replace('#', '')
+      this.state = links.some((a) => a.dataset.set === wanted) ? wanted : 'default'
+      links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.set === this.state)))
+      document.body.dataset.state = this.state
+      document.querySelectorAll('[data-state]').forEach((el) => { el.hidden = !el.dataset.state.split(' ').includes(this.state) })
+      document.dispatchEvent(new CustomEvent('protostate', { detail: this.state }))
+    },
+  }
+  window.addEventListener('hashchange', () => window.proto.apply())
+  window.addEventListener('DOMContentLoaded', () => window.proto.apply())
+</script>
+
+<main class="page flex min-h-[calc(100vh-2rem)] items-center py-12">
+<div class="grid w-full items-start gap-16 lg:grid-cols-2">
+  <section class="hidden lg:block">
+    <p class="text-sm font-semibold tracking-tight">DirectRefer</p>
+    <h1 class="mt-12 max-w-sm text-xl font-semibold tracking-tight">Ask someone who already works there.</h1>
+    <ol class="list mt-8 max-w-sm">
+      <li class="flex gap-4 py-4"><span class="t-meta w-4 pt-0.5">1</span><div><p class="t-strong">Find a person at the company</p><p class="t-sub mt-1">See who is active and what they need from you.</p></div></li>
+      <li class="flex gap-4 py-4"><span class="t-meta w-4 pt-0.5">2</span><div><p class="t-strong">Send one clear request</p><p class="t-sub mt-1">Job, resume and a short note.</p></div></li>
+      <li class="flex gap-4 py-4"><span class="t-meta w-4 pt-0.5">3</span><div><p class="t-strong">Follow it to the end</p><p class="t-sub mt-1">You always know where your request stands.</p></div></li>
+    </ol>
+    <p class="t-meta mt-6">Free for everyone.</p>
+  </section>
+
+  <section class="mx-auto w-full max-w-sm lg:pt-[68px]">
+    <p class="text-sm font-semibold tracking-tight lg:hidden">DirectRefer</p>
+
+    <div data-state="default loading error limit" class="mt-8 lg:mt-0">
+      <h2 class="t-title">Sign in or create an account</h2>
+      <p class="t-sub mt-2" id="lead">New or returning, it is the same step.</p>
+
+      <div data-state="error" class="notice mt-6" role="alert">
+        <p class="notice-text">That sign-in link has expired. Send a new one, or continue with Google.</p>
+      </div>
+      <div data-state="limit" class="notice mt-6" role="status">
+        <p class="notice-text">Too many sign-in emails. You can send another in <span class="num">60</span> seconds. Google and LinkedIn still work.</p>
+      </div>
+
+      <div class="mt-8 grid gap-3">
+        <button type="button" class="btn-primary w-full" id="google">Continue with Google</button>
+        <button type="button" class="btn-secondary w-full" id="linkedin">Continue with LinkedIn</button>
+      </div>
+
+      <div class="my-6 flex items-center gap-3" role="separator">
+        <span class="rule"></span><span class="t-meta">or</span><span class="rule"></span>
+      </div>
+
+      <form id="link-form" novalidate>
+        <label class="field-label" for="email">Email</label>
+        <input id="email" type="email" inputmode="email" autocomplete="email" class="field" placeholder="you@example.com" aria-describedby="email-msg">
+        <span id="email-msg" class="field-error" hidden>Enter a full email address, like name@example.com.</span>
+        <button type="submit" class="btn-secondary mt-3 w-full" id="send-link">Email me a sign-in link</button>
+      </form>
+
+      <form id="password-form" class="mt-3" hidden>
+        <label class="field-label" for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" class="field">
+        <button type="submit" class="btn-secondary mt-3 w-full">Sign in with password</button>
+      </form>
+      <p class="mt-2 text-center" id="pw-toggle"><button type="button" id="use-password" class="link-tap">Use a password instead</button></p>
+    </div>
+
+    <div data-state="returning" class="mt-8 lg:mt-0">
+      <h2 class="t-title">Welcome back, Aarav</h2>
+      <p class="t-sub mt-2">You last signed in with Google as aarav.k@example.com.</p>
+      <div class="mt-8 grid gap-3">
+        <button type="button" class="btn-primary w-full">Continue with Google</button>
+      </div>
+      <p class="mt-2 text-center"><a href="#default" class="link-tap">Use a different account</a></p>
+    </div>
+
+    <div data-state="sent" class="mt-8 lg:mt-0" role="status">
+      <h2 class="t-title">Check your inbox</h2>
+      <p class="t-sub mt-2">We sent a sign-in link to <span id="sent-to" class="text-ink">you@example.com</span>. It works once and lasts <span class="num">15</span> minutes.</p>
+      <p class="mt-6"><a href="#default" class="link-tap">Use a different email</a></p>
+    </div>
+
+    <p class="t-meta mt-8 border-t border-line pt-4">By continuing you agree to the <a href="#" class="link" data-inline>Terms</a> and <a href="#" class="link" data-inline>Privacy Policy</a>.</p>
+  </section>
+</div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id)
+  $('link-form').addEventListener('submit', (e) => {
+    e.preventDefault()
+    const ok = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test($('email').value.trim())
+    $('email-msg').hidden = ok
+    $('email').setAttribute('aria-invalid', String(!ok))
+    if (!ok) return $('email').focus()
+    $('sent-to').textContent = $('email').value.trim()
+    location.hash = 'sent'
+  })
+  $('use-password').addEventListener('click', () => { $('password-form').hidden = false; $('pw-toggle').hidden = true; $('password').focus() })
+  $('password-form').addEventListener('submit', (e) => e.preventDefault())
+  $('google').addEventListener('click', () => { location.hash = 'loading' })
+  document.addEventListener('protostate', (e) => {
+    const s = e.detail, busy = s === 'loading'
+    $('google').disabled = busy; $('linkedin').disabled = busy; $('email').disabled = busy
+    $('google').textContent = busy ? 'Opening Google…' : 'Continue with Google'
+    $('lead').textContent = busy ? 'Finishing sign-in. This takes a few seconds.' : 'New or returning, it is the same step.'
+    $('send-link').disabled = busy || s === 'limit'
+    $('send-link').textContent = s === 'limit' ? 'Send again in 60s' : 'Email me a sign-in link'
+  })
+</script>
+</body>
+</html>

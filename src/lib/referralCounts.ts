@@ -2,7 +2,7 @@ import type { ReferralRequest, ReferralStatus } from '@/data/constants'
 
 export const isWaitingStatus = (s: ReferralStatus) => s === 'requested' || s === 'under_review'
 export const isAcceptedStatus = (s: ReferralStatus) => s === 'accepted'
-export const isReferredStatus = (s: ReferralStatus) => s === 'referral_submitted' || s === 'application_submitted' || s === 'closed'
+export const isReferredStatus = (s: ReferralStatus) => s === 'referral_submitted' || s === 'application_submitted' || s === 'interviewing' || s === 'hired' || s === 'not_selected' || s === 'closed'
 
 type Row = Pick<ReferralRequest, 'status' | 'requesterId' | 'professionalId'>
 

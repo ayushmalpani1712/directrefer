@@ -7,8 +7,8 @@ describe('referralNextStep', () => {
   it('uses the brief copy for the requester, with names filled in', () => {
     expect(referralNextStep('requested', 'requester', ctx)).toBe('Waiting for Priya to review.')
     expect(referralNextStep('accepted', 'requester', ctx)).toBe('Priya will submit your referral. You’ll get a notification.')
-    expect(referralNextStep('referral_submitted', 'requester', ctx)).toBe('Apply on the company site, then tap Mark as applied.')
-    expect(referralNextStep('application_submitted', 'requester', ctx)).toBe('Good luck. Close this when you hear back.')
+    expect(referralNextStep('referral_submitted', 'requester', ctx)).toBe('Priya says your referral is submitted. Confirm it when the company contacts you.')
+    expect(referralNextStep('application_submitted', 'requester', ctx)).toBe('You confirmed the referral. Tell us when interviews start.')
     expect(referralNextStep('declined', 'requester', ctx)).toBe('Try another professional at Acme.')
     expect(referralNextStep('withdrawn', 'requester', ctx)).toBe('Try another professional at Acme.')
   })
@@ -21,7 +21,7 @@ describe('referralNextStep', () => {
   it('tells the professional what they need to do', () => {
     expect(referralNextStep('requested', 'professional', ctx)).toBe('Review Priya’s request and accept or decline.')
     expect(referralNextStep('accepted', 'professional', ctx)).toBe('Submit Priya’s referral at Acme, then mark it submitted.')
-    expect(referralNextStep('referral_submitted', 'professional', ctx)).toBe('Done on your side. Priya applies next.')
+    expect(referralNextStep('referral_submitted', 'professional', ctx)).toBe('Waiting for Priya to confirm the referral reached them.')
   })
 
   it('returns null when nothing is left to do', () => {

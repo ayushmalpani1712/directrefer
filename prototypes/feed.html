@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Get a referral · DirectRefer prototype</title>
+<!-- DirectRefer design tokens v3. LOCKED. This block is identical in every prototype file. Change it in one place and rebuild all five. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    fontFamily: { sans: ['Geist', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'] },
+    fontSize: {
+      xs: ['12px', '16px'],
+      sm: ['14px', '20px'],
+      base: ['16px', '24px'],
+      lg: ['20px', '28px'],
+      xl: ['24px', '32px'],
+    },
+    borderRadius: { none: '0', sm: '4px', DEFAULT: '6px', lg: '8px', full: '9999px' },
+    boxShadow: { none: 'none' },
+    extend: {
+      colors: {
+        canvas: 'var(--canvas)',
+        surface: 'var(--surface)',
+        raised: 'var(--raised)',
+        line: 'var(--line)',
+        edge: 'var(--edge)',
+        edgestrong: 'var(--edge-strong)',
+        ink: 'var(--ink)',
+        mute: 'var(--mute)',
+        faint: 'var(--faint)',
+        brand: 'var(--brand)',
+        brandhover: 'var(--brand-hover)',
+        brandpress: 'var(--brand-press)',
+        accent: 'var(--accent)',
+        warn: 'var(--warn)',
+        bad: 'var(--bad)',
+      },
+    },
+  },
+}
+</script>
+<style type="text/tailwindcss">
+  :root {
+    --canvas: #0a0d12;
+    --surface: #11151c;
+    --raised: #181d27;
+    --line: #1d232d;
+    --edge: #2a3240;
+    --edge-strong: #3c4656;
+    --ink: #e8ecf2;
+    --mute: #8f99aa;
+    --faint: #7b8596;
+    --brand: #4258b8;
+    --brand-hover: #4c63c4;
+    --brand-press: #3a4ea6;
+    --accent: #a3abf0;
+    --warn: #e0a23a;
+    --bad: #ea7f7a;
+  }
+  html { color-scheme: dark; }
+  body { @apply bg-canvas font-sans text-sm text-ink antialiased; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @layer components {
+    .page { @apply mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8; }
+    .t-title { @apply text-lg font-semibold tracking-tight text-ink sm:text-xl; }
+    .t-head { @apply text-sm font-semibold tracking-tight text-ink; }
+    .t-strong { @apply text-sm font-medium text-ink; }
+    .t-body { @apply text-sm font-normal text-ink; }
+    .t-sub { @apply text-sm font-normal text-mute; }
+    .t-meta { @apply text-xs font-normal tabular-nums text-mute; }
+    .num { @apply tabular-nums; }
+
+    .list { @apply divide-y divide-line border-y border-line; }
+    .item { @apply py-5; }
+    .rule { @apply h-px w-full bg-line; }
+
+    .btn { @apply inline-flex h-11 select-none items-center justify-center gap-2 whitespace-nowrap rounded px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed sm:h-10; }
+    .btn-primary { @apply btn bg-brand text-white hover:bg-brandhover active:bg-brandpress disabled:bg-raised disabled:text-mute; }
+    .btn-secondary { @apply btn border border-edge text-ink hover:border-edgestrong hover:bg-raised active:bg-surface disabled:border-line disabled:bg-transparent disabled:text-mute; }
+    .btn-ghost { @apply btn px-3 text-mute hover:bg-raised hover:text-ink active:bg-surface; }
+    .btn-edge { @apply -mr-3; }
+    .link { @apply text-mute underline decoration-edge underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-edgestrong; }
+    .link-tap { @apply link inline-flex min-h-11 items-center text-sm sm:min-h-0; }
+
+    .field { @apply h-11 w-full rounded border border-edge bg-canvas px-3 text-base text-ink transition-colors duration-150 placeholder:text-faint hover:border-edgestrong focus:border-accent focus:outline-none sm:h-10 sm:text-sm; }
+    .field[aria-invalid="true"] { @apply border-bad; }
+    .area { @apply w-full resize-none rounded border border-edge bg-canvas px-3 py-2.5 text-base text-ink transition-colors duration-150 placeholder:text-faint hover:border-edgestrong focus:border-accent focus:outline-none sm:text-sm; }
+    .field-label { @apply mb-1 block text-xs text-mute; }
+    .field-help { @apply mt-1 block text-xs tabular-nums text-mute; }
+    .field-error { @apply mt-1 block text-xs text-bad; }
+
+    .tabs { @apply flex gap-6 border-b border-line; }
+    .tab { @apply -mb-px h-11 whitespace-nowrap border-b-2 border-transparent text-sm text-mute transition-colors duration-150 hover:text-ink sm:h-10; }
+    .tab[aria-selected="true"] { @apply border-ink text-ink; }
+    .seg { @apply grid auto-cols-fr grid-flow-col rounded border border-edge p-0.5 sm:inline-grid; }
+    .seg > button { @apply h-11 rounded-sm px-3 text-sm text-mute transition-colors duration-150 hover:text-ink sm:h-8; }
+    .seg > button[aria-pressed="true"] { @apply bg-raised text-ink; }
+
+    .avatar { @apply grid size-9 shrink-0 place-items-center rounded-full bg-raised text-xs font-medium text-mute; }
+    .dot { @apply inline-block size-1.5 shrink-0 rounded-full bg-edgestrong; }
+    .dot-on { @apply bg-accent; }
+
+    .notice { @apply flex flex-col gap-3 border-y border-line py-4 sm:flex-row sm:items-center sm:gap-6; }
+    .notice-text { @apply min-w-0 flex-1 text-sm text-ink; }
+    .empty { @apply border-y border-line py-16 text-center; }
+    .skel { @apply block rounded-sm bg-raised; }
+
+    .navlink { @apply inline-flex h-14 items-center border-b-2 border-transparent text-sm text-mute transition-colors duration-150 hover:text-ink; }
+    .navlink[aria-current="page"] { @apply border-ink text-ink; }
+    .tablink { @apply grid h-14 place-items-center border-t-2 border-transparent text-xs text-mute; }
+    .tablink[aria-current="page"] { @apply border-ink text-ink; }
+    .protobar { @apply fixed inset-x-0 top-0 z-50 flex h-8 items-center gap-4 overflow-x-auto whitespace-nowrap border-b border-line bg-canvas px-4 text-xs text-mute; }
+    .protobar a[aria-current="true"] { @apply text-ink; }
+  }
+
+  @keyframes sheet-in { from { opacity: 0; transform: translate3d(var(--sheet-x, 0), var(--sheet-y, 12px), 0); } to { opacity: 1; transform: none; } }
+  .sheet-in { animation: sheet-in 200ms cubic-bezier(0.2, 0, 0, 1) both; }
+  @media (min-width: 640px) { .sheet-in { --sheet-x: 12px; --sheet-y: 0; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<!-- End of locked tokens -->
+</head>
+<body class="pt-8">
+<div class="protobar" data-proto>
+  <span class="hidden sm:inline">Prototype · made-up data · preview a state:</span>
+  <a href="#default" data-set="default">Default</a>
+  <a href="#loading" data-set="loading">Loading</a>
+  <a href="#empty" data-set="empty">Empty</a>
+  <a href="#error" data-set="error">Error</a>
+  <a href="#limit" data-set="limit">Limit or paused</a>
+  <span class="ml-auto hidden lg:inline"><a href="login.html">Login</a> · <a href="feed.html">Feed</a> · <a href="request-drawer.html">Request</a> · <a href="pipeline.html">Pipeline</a> · <a href="leaderboard.html">Top referrers</a></span>
+</div>
+<script>
+  window.proto = {
+    state: 'default',
+    skel(n) {
+      return Array.from({ length: n }, () => '<li class="item flex items-center gap-3" aria-hidden="true"><span class="skel size-9 rounded-full"></span><span class="flex-1"><span class="skel h-3 w-40"></span><span class="skel mt-2 h-3 w-56 max-w-full"></span></span><span class="skel hidden h-10 w-40 sm:block"></span></li>').join('')
+    },
+    apply() {
+      const links = [...document.querySelectorAll('.protobar [data-set]')]
+      const wanted = location.hash.replace('#', '')
+      this.state = links.some((a) => a.dataset.set === wanted) ? wanted : 'default'
+      links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.set === this.state)))
+      document.body.dataset.state = this.state
+      document.querySelectorAll('[data-state]').forEach((el) => { el.hidden = !el.dataset.state.split(' ').includes(this.state) })
+      document.dispatchEvent(new CustomEvent('protostate', { detail: this.state }))
+    },
+  }
+  window.addEventListener('hashchange', () => window.proto.apply())
+  window.addEventListener('DOMContentLoaded', () => window.proto.apply())
+</script>
+
+<header class="sticky top-8 z-20 border-b border-line bg-canvas">
+  <div class="page flex h-14 items-center gap-8">
+    <a href="feed.html" class="inline-flex h-14 items-center text-sm font-semibold tracking-tight text-ink">DirectRefer</a>
+    <nav class="-mb-px hidden items-center gap-6 sm:flex" aria-label="Main">
+      <a href="feed.html" class="navlink" aria-current="page">Get a referral</a>
+      <a href="pipeline.html" class="navlink">Requests</a>
+      <a href="leaderboard.html" class="navlink">Top referrers</a>
+    </nav>
+    <span class="avatar ml-auto size-8" aria-label="Your account">AK</span>
+  </div>
+</header>
+
+<main class="page pt-8 sm:pt-12">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="t-title">Get a referral</h1>
+      <p class="t-sub mt-1">People who can refer you inside their company.</p>
+    </div>
+    <div class="w-full sm:w-72">
+      <label class="sr-only" for="q">Search by company, role or name</label>
+      <input id="q" type="search" class="field" placeholder="Search company, role or name">
+    </div>
+  </div>
+
+  <div class="mt-6 flex items-center justify-between gap-4 border-b border-line">
+    <div class="-mb-px flex gap-6 overflow-x-auto" role="tablist" aria-label="Show">
+      <button type="button" role="tab" class="tab" aria-selected="true" data-filter="all">Everyone</button>
+      <button type="button" role="tab" class="tab" aria-selected="false" data-filter="week">Active this week</button>
+      <button type="button" role="tab" class="tab" aria-selected="false" data-filter="checked">Work email checked</button>
+    </div>
+    <p class="t-meta hidden shrink-0 sm:block" id="count" aria-live="polite"></p>
+  </div>
+
+  <div data-state="limit" class="notice border-t-0" role="status">
+    <p class="notice-text">You have sent <span class="num">5</span> requests today, which is the daily limit. You can ask again tomorrow. Saving people still works.</p>
+    <a href="pipeline.html" class="btn-secondary shrink-0">See my requests</a>
+  </div>
+
+  <ul data-state="default limit" id="list" class="list border-t-0"></ul>
+
+  <ul data-state="loading" id="skeleton" class="list border-t-0" aria-busy="true" aria-label="Loading people"></ul>
+
+  <div data-state="default limit" id="nomatch" class="empty border-t-0" hidden>
+    <p class="t-head">Nobody matches that</p>
+    <p class="t-sub mt-1">Try a company name on its own.</p>
+    <button type="button" id="clear" class="btn-secondary mt-6">Clear search and filters</button>
+  </div>
+
+  <div data-state="empty" class="empty border-t-0">
+    <p class="t-head">No one is listed yet</p>
+    <p class="t-sub mx-auto mt-1 max-w-sm">People appear here when they switch on referrals. If you work somewhere, you can be the first.</p>
+    <a href="#default" class="btn-primary mt-6">Offer referrals at my company</a>
+  </div>
+
+  <div data-state="error" class="empty border-t-0" role="alert">
+    <p class="t-head">This list did not load</p>
+    <p class="t-sub mt-1">Check your connection. Nothing you saved is lost.</p>
+    <a href="#default" class="btn-secondary mt-6">Try again</a>
+  </div>
+</main>
+<div class="h-24 sm:h-16" aria-hidden="true"></div>
+<nav class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas sm:hidden" aria-label="Main">
+  <div class="-mt-px grid grid-cols-3">
+    <a href="feed.html" class="tablink" aria-current="page">Get a referral</a>
+    <a href="pipeline.html" class="tablink">Requests</a>
+    <a href="leaderboard.html" class="tablink">Top referrers</a>
+  </div>
+</nav>
+
+<script>
+  const people = [
+    { n: 'Priya Sharma', i: 'PS', role: 'Senior Engineer', co: 'Northwind', active: 'week', label: 'Active today', reply: 'replies in 2 days', left: '3 of 5 left', checked: true, needs: 'job link, job ID, resume', can: true },
+    { n: 'Rohan Mehta', i: 'RM', role: 'Product Manager', co: 'Lakeside Labs', active: 'week', label: 'Active this week', reply: 'replies in 4 days', left: '5 of 5 left', checked: true, needs: 'job link, resume', can: true },
+    { n: 'Sara Thomas', i: 'ST', role: 'Data Analyst', co: 'Brightwave', active: 'week', label: 'Active this week', reply: 'no replies yet', left: '5 of 5 left', checked: false, needs: 'resume', can: true },
+    { n: 'Imran Qureshi', i: 'IQ', role: 'HR Manager', co: 'Coral Systems', active: 'month', label: 'Active this month', reply: 'replies in 6 days', left: '0 of 3 left until 1 Jan', checked: false, needs: 'job description, resume', can: false, why: 'Full this month' },
+    { n: 'Neha Verma', i: 'NV', role: 'Design Lead', co: 'Paperkite', active: 'older', label: 'Away over a month', reply: 'replies may be slow', left: '5 of 5 left', checked: true, needs: 'job link, notice period, resume', can: true },
+    { n: 'Dev Arora', i: 'DA', role: 'Engineering Manager', co: 'Northwind', active: 'month', label: 'Paused', reply: 'not taking requests', left: '', checked: true, needs: 'job link, job ID, resume', can: false, why: 'Paused' },
+  ]
+  const tick = '<svg viewBox="0 0 16 16" class="mr-1 inline size-3.5 -translate-y-px text-accent" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="m5.5 8.2 1.7 1.7 3.3-3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  const list = document.getElementById('list'), q = document.getElementById('q'), count = document.getElementById('count'), nomatch = document.getElementById('nomatch')
+  let filter = 'all'
+  const row = (p) => {
+    const limited = window.proto.state === 'limit'
+    const off = !p.can || limited
+    return `
+    <li class="item grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_auto] lg:items-center lg:gap-8">
+      <div class="flex min-w-0 items-center gap-3">
+        <span class="avatar" aria-hidden="true">${p.i}</span>
+        <div class="min-w-0">
+          <p class="t-strong truncate">${p.n}</p>
+          <p class="t-sub truncate">${p.role} · ${p.co}</p>
+        </div>
+      </div>
+      <div class="min-w-0 pl-12 lg:pl-0">
+        <p class="t-meta"><span class="${p.active === 'week' ? 'text-ink' : ''}">${p.label}</span> · ${p.reply}${p.left ? ' · ' + p.left : ''}</p>
+        <p class="t-meta mt-1"><span class="block sm:inline">${p.checked ? tick + '<span class="text-ink">Work email checked</span>' : 'Work email not checked'}</span><span class="hidden sm:inline"> · </span><span class="mt-1 block first-letter:uppercase sm:mt-0 sm:inline">needs ${p.needs}</span></p>
+      </div>
+      <div class="flex items-center gap-1 pl-12 lg:justify-end lg:pl-0">
+        ${off ? `<button type="button" class="btn-primary flex-1 lg:w-44 lg:flex-none" disabled>${p.can ? 'Limit reached today' : p.why}</button>` : `<a href="request-drawer.html" class="btn-primary flex-1 lg:w-44 lg:flex-none">Ask for a referral</a>`}
+        <button type="button" class="btn-ghost btn-edge w-16 justify-end" aria-pressed="false" onclick="const on=this.getAttribute('aria-pressed')==='true';this.setAttribute('aria-pressed',String(!on));this.textContent=on?'Save':'Saved'">Save</button>
+      </div>
+    </li>`
+  }
+  const render = () => {
+    const term = q.value.trim().toLowerCase()
+    const shown = people.filter((p) => (filter === 'all' || (filter === 'week' && p.active === 'week') || (filter === 'checked' && p.checked)) && (!term || (p.n + ' ' + p.role + ' ' + p.co).toLowerCase().includes(term)))
+    list.innerHTML = shown.map(row).join('')
+    count.textContent = shown.length === 1 ? '1 person' : shown.length + ' people'
+    const listState = ['default', 'limit'].includes(window.proto.state)
+    nomatch.hidden = !listState || shown.length > 0
+    list.hidden = !listState || shown.length === 0
+  }
+  document.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.filter
+    document.querySelectorAll('[data-filter]').forEach((x) => x.setAttribute('aria-selected', String(x === b)))
+    render()
+  }))
+  q.addEventListener('input', render)
+  document.getElementById('clear').addEventListener('click', () => { q.value = ''; document.querySelector('[data-filter="all"]').click() })
+  document.getElementById('skeleton').innerHTML = window.proto.skel(5)
+  document.addEventListener('protostate', render)
+</script>
+</body>
+</html>

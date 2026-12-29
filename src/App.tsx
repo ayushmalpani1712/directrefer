@@ -1,3 +1,4 @@
+import { rememberLoginIdentity } from '@/lib/lastLogin'
 import { BrandLoader, BootScreen } from '@/components/ds/BrandLoader'
 import { Suspense, useEffect, useState } from 'react'
 import { Link, Outlet, Route, Routes, Navigate, useNavigate, useLocation } from 'react-router'
@@ -31,19 +32,19 @@ const CookieConsentBanner = lazyOptional(() => import('@/components/CookieConsen
 const InstallPrompt = lazyOptional(() => import('@/components/InstallPrompt').then(m => ({ default: m.InstallPrompt })))
 
 const Landing = lazyWithRetry(() => import('@/pages/Landing'))
-const Login = lazyWithRetry(() => import('@/pages/Login'))
+const Login = lazyWithRetry(() => import('@/pages/v3/Login'))
 const IndividualDashboard = lazyWithRetry(() => import('@/pages/IndividualDashboard'))
 const RecruiterDashboard = lazyWithRetry(() => import('@/pages/RecruiterDashboard'))
 const IndividualProfile = lazyWithRetry(() => import('@/pages/IndividualProfile'))
 const RecruiterProfile = lazyWithRetry(() => import('@/pages/RecruiterProfile'))
-const FindProfessionals = lazyWithRetry(() => import('@/pages/FindProfessionals'))
+const FindProfessionals = lazyWithRetry(() => import('@/pages/v3/Feed'))
+const Requests = lazyWithRetry(() => import('@/pages/v3/Requests'))
+const TopReferrers = lazyWithRetry(() => import('@/pages/v3/TopReferrers'))
 const Companies = lazyWithRetry(() => import('@/pages/Companies'))
 const ProfessionalPublic = lazyWithRetry(() => import('@/pages/ProfessionalPublic'))
 const RecruiterPublic = lazyWithRetry(() => import('@/pages/RecruiterPublic'))
 const JobSeekerPublic = lazyWithRetry(() => import('@/pages/JobSeekerPublic'))
-const RequestReferral = lazyWithRetry(() => import('@/pages/RequestReferral'))
 
-const ReferralInbox = lazyWithRetry(() => import('@/pages/ReferralInbox'))
 
 const RecruiterJobs = lazyWithRetry(() => import('@/pages/RecruiterJobs'))
 const BrowseJobs = lazyWithRetry(() => import('@/pages/BrowseJobs'))
@@ -90,7 +91,6 @@ const ForgotPassword = lazyWithRetry(() => import('@/pages/ForgotPassword'))
 const ResetPassword = lazyWithRetry(() => import('@/pages/ResetPassword'))
 const ReferralJobs = lazyWithRetry(() => import('@/pages/ReferralJobs'))
 const Applications = lazyWithRetry(() => import('@/pages/Applications'))
-const MyReferrals = lazyWithRetry(() => import('@/pages/MyReferrals'))
 const JobAnalytics = lazyWithRetry(() => import('@/pages/JobAnalytics'))
 const CompanyReferral = lazyWithRetry(() => import('@/pages/CompanyReferral'))
 const JobAlerts = lazyWithRetry(() => import('@/pages/JobAlerts'))
@@ -293,6 +293,16 @@ function RequireRole({ allowed, children }: { allowed: Role[]; children: React.R
   return <>{children}</>
 }
 
+function LastLoginRecorder() {
+  const { user } = useAuth()
+  useEffect(() => {
+    if (!user) return
+    const name = (user.user_metadata?.full_name ?? user.user_metadata?.name) as string | undefined
+    rememberLoginIdentity(name, user.email ?? undefined)
+  }, [user])
+  return null
+}
+
 function RecoveryHandler() {
   const [handleType, setHandleType] = useState<string | null>(null)
   const navigate = useNavigate()
@@ -350,11 +360,12 @@ export default function App() {
               <ImpersonationWrapper />
               <Suspense fallback={null}><InstallPrompt /></Suspense>
               <RecoveryHandler />
+              <LastLoginRecorder />
               <LazyErrorBoundary>
               <Routes>
                 {/* ── Public routes (redirect authenticated users to dashboard) ── */}
                 <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
-                <Route path="/login" element={<PublicRoute><div className="font-legacy contents"><Login /></div></PublicRoute>} />
+                <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
                 <Route path="/forgot-password" element={<PublicRoute><ForgotPassword /></PublicRoute>} />
                 <Route path="/reset-password" element={<PublicRoute><ResetPassword /></PublicRoute>} />
                 <Route path="/auth/callback" element={<PublicRoute><AuthCallback /></PublicRoute>} />
@@ -411,15 +422,16 @@ export default function App() {
                   <Route path="/app" element={<Navigate to="/app/dashboard" replace />} />
                   <Route path="/app/dashboard" element={<RequireRole allowed={['individual', 'admin']}><IndividualDashboard /></RequireRole>} />
                   <Route path="/app/profile" element={<RequireRole allowed={['individual', 'admin']}><Profile /></RequireRole>} />
-                  <Route path="/app/referrals" element={<RequireRole allowed={['individual', 'admin']}><MyReferrals /></RequireRole>} />
-                  <Route path="/app/requests" element={<RequireRole allowed={['individual', 'admin']}><ReferralInbox /></RequireRole>} />
+                  <Route path="/app/referrals" element={<RequireRole allowed={['individual', 'admin']}><Requests side="asked" /></RequireRole>} />
+                  <Route path="/app/requests" element={<RequireRole allowed={['individual', 'admin']}><Requests side="received" /></RequireRole>} />
                   <Route path="/app/talent" element={<RequireRole allowed={['individual', 'admin']}><TalentSearch /></RequireRole>} />
                   <Route path="/app/professionals" element={<RequireRole allowed={['individual', 'admin']}><FindProfessionals /></RequireRole>} />
                   <Route path="/app/companies" element={<RequireRole allowed={['individual', 'admin']}><Companies /></RequireRole>} />
                   <Route path="/app/browse-jobs" element={<RequireRole allowed={['individual', 'admin']}><BrowseJobs /></RequireRole>} />
                   <Route path="/app/applications" element={<RequireRole allowed={['individual', 'admin']}><Applications /></RequireRole>} />
-                  <Route path="/app/request-referral" element={<RequireRole allowed={['individual', 'admin']}><RequestReferral /></RequireRole>} />
-                  <Route path="/app/request-referral/:id" element={<RequireRole allowed={['individual', 'admin']}><RequestReferral /></RequireRole>} />
+                  <Route path="/app/request-referral" element={<Navigate to="/app/professionals" replace />} />
+                  <Route path="/app/top-referrers" element={<RequireRole allowed={['individual', 'admin']}><TopReferrers /></RequireRole>} />
+                  <Route path="/app/request-referral/:id" element={<RequireRole allowed={['individual', 'admin']}><FindProfessionals /></RequireRole>} />
                   <Route path="/app/screening/:jobId" element={<RequireRole allowed={['individual', 'admin']}><ScreeningSubmit /></RequireRole>} />
                   <Route path="/app/screening-results/:jobId" element={<RequireRole allowed={['individual', 'admin']}><ScreeningResults /></RequireRole>} />
                   <Route path="/app/job-alerts" element={<RequireRole allowed={['individual', 'admin']}><JobAlerts /></RequireRole>} />

@@ -15,7 +15,7 @@ import { recommendJobsForCandidate, type JobRecommendation } from '@/lib/v2/matc
 import { HIDDEN } from '@/config/features'
 
 const ACTIVE = new Set(['requested', 'under_review'])
-const ACCEPTED = new Set(['accepted', 'referral_submitted', 'application_submitted', 'closed'])
+const ACCEPTED = new Set(['accepted', 'referral_submitted', 'application_submitted', 'interviewing', 'hired', 'not_selected', 'closed'])
 
 export default function StudentDashboard() {
   const { visibleProfessionals: professionals, student, bookmarks, requests, loading } = useApp()

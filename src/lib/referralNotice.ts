@@ -16,11 +16,17 @@ export function referralNotice(action: ReferralAction, ctx: { role: string; stud
     case 'decline':
       return { type: 'referral_declined', title: 'Referral request declined', description: `${ctx.proName} can’t refer you for ${role} this time. ${ctx.reason ? `${ctx.reason} ` : ''}Try another professional at the company.` }
     case 'submit':
-      return { type: 'referral_submitted', title: 'Referral submitted', description: `${ctx.proName} submitted your referral for ${role}. Apply on the company site, then mark it as applied.` }
+      return { type: 'referral_submitted', title: 'Referral submitted', description: `${ctx.proName} submitted your referral for ${role}. Confirm it when the company contacts you.` }
     case 'cancel':
       return { type: 'referral_withdrawn', title: 'Request withdrawn', description: `${ctx.student} withdrew their request for ${role}.` }
     case 'mark_applied':
-      return { type: 'application_submitted', title: 'Candidate applied', description: `${ctx.student} applied for ${role} after your referral.` }
+      return { type: 'application_submitted', title: 'Referral confirmed', description: `${ctx.student} confirmed your referral for ${role} reached them.` }
+    case 'interview':
+      return { type: 'application_submitted', title: 'Interviews started', description: `${ctx.student} is interviewing for ${role} after your referral.` }
+    case 'hired':
+      return { type: 'referral_closed', title: 'Your referral got an offer', description: `${ctx.student} got an offer for ${role}.` }
+    case 'not_selected':
+      return { type: 'referral_closed', title: 'Referral result added', description: `${ctx.student} was not selected for ${role}.` }
     case 'close':
       return { type: 'referral_closed', title: 'Referral closed', description: `${ctx.student} closed the referral for ${role}.` }
   }

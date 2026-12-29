@@ -1,7 +1,7 @@
 import type { ReferralStatus, PipelineStage } from '@/data/constants'
 import { statusLabel } from '@/lib/statusLabels'
 
-export type ReferralAction = 'review' | 'accept' | 'decline' | 'submit' | 'mark_applied' | 'close' | 'cancel'
+export type ReferralAction = 'review' | 'accept' | 'decline' | 'submit' | 'mark_applied' | 'interview' | 'hired' | 'not_selected' | 'close' | 'cancel'
 export type ReferralActor = 'requester' | 'professional'
 
 export interface FlowState {
@@ -21,9 +21,12 @@ const RULES: Record<ReferralAction, Rule> = {
   accept: { actor: 'professional', from: ['requested', 'under_review'], to: { status: 'accepted', pipelineStage: 'accepted', progress: 75 } },
   decline: { actor: 'professional', from: ['requested', 'under_review'], to: { status: 'declined', pipelineStage: 'closed', progress: 0 } },
   submit: { actor: 'professional', from: ['accepted'], to: { status: 'referral_submitted', pipelineStage: 'referral_submitted', progress: 85 } },
-  cancel: { actor: 'requester', from: ['requested', 'under_review'], to: { status: 'withdrawn', pipelineStage: 'closed', progress: 0 } },
+  cancel: { actor: 'requester', from: ['requested', 'under_review'], to: { status: 'withdrawn', pipelineStage: 'withdrawn', progress: 0 } },
   mark_applied: { actor: 'requester', from: ['referral_submitted'], to: { status: 'application_submitted', pipelineStage: 'application_submitted', progress: 95 } },
-  close: { actor: 'requester', from: ['application_submitted'], to: { status: 'closed', pipelineStage: 'closed', progress: 100 } },
+  interview: { actor: 'requester', from: ['application_submitted'], to: { status: 'interviewing', pipelineStage: 'interviewing', progress: 97 } },
+  hired: { actor: 'requester', from: ['application_submitted', 'interviewing'], to: { status: 'hired', pipelineStage: 'hired', progress: 100 } },
+  not_selected: { actor: 'requester', from: ['application_submitted', 'interviewing'], to: { status: 'not_selected', pipelineStage: 'not_selected', progress: 100 } },
+  close: { actor: 'requester', from: ['application_submitted', 'interviewing'], to: { status: 'closed', pipelineStage: 'closed', progress: 100 } },
 }
 
 export const REFERRAL_STEPS: { status: ReferralStatus; label: string }[] = [
@@ -66,10 +69,14 @@ export function fromDb(status: string, pipelineStage: string | null | undefined)
     case 'referral_submitted':
       return 'referral_submitted'
     case 'application_submitted':
+      if (pipelineStage === 'interviewing') return 'interviewing'
+      if (pipelineStage === 'hired') return 'hired'
+      if (pipelineStage === 'not_selected') return 'not_selected'
       return pipelineStage === 'closed' ? 'closed' : 'application_submitted'
     case 'closed':
-    case 'hired':
       return 'closed'
+    case 'hired':
+      return 'hired'
     default:
       return 'requested'
   }
@@ -84,6 +91,9 @@ const TO_DB: Record<ReferralStatus, string> = {
   expired: 'expired',
   referral_submitted: 'referral_submitted',
   application_submitted: 'application_submitted',
+  interviewing: 'application_submitted',
+  hired: 'application_submitted',
+  not_selected: 'application_submitted',
   closed: 'application_submitted',
 }
 

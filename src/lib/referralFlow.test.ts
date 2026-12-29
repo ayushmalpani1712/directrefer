@@ -11,10 +11,31 @@ describe('nextState', () => {
   })
 
   it('lets the requester withdraw, mark applied and close', () => {
-    expect(nextState('requested', 'cancel', 'requester')).toEqual({ status: 'withdrawn', pipelineStage: 'closed', progress: 0 })
-    expect(nextState('under_review', 'cancel', 'requester')).toEqual({ status: 'withdrawn', pipelineStage: 'closed', progress: 0 })
+    expect(nextState('requested', 'cancel', 'requester')).toEqual({ status: 'withdrawn', pipelineStage: 'withdrawn', progress: 0 })
+    expect(nextState('under_review', 'cancel', 'requester')).toEqual({ status: 'withdrawn', pipelineStage: 'withdrawn', progress: 0 })
     expect(nextState('referral_submitted', 'mark_applied', 'requester')).toEqual({ status: 'application_submitted', pipelineStage: 'application_submitted', progress: 95 })
     expect(nextState('application_submitted', 'close', 'requester')).toEqual({ status: 'closed', pipelineStage: 'closed', progress: 100 })
+  })
+
+  it('lets the requester report interviews and the result, and nobody else', () => {
+    expect(nextState('application_submitted', 'interview', 'requester')).toEqual({ status: 'interviewing', pipelineStage: 'interviewing', progress: 97 })
+    expect(nextState('interviewing', 'hired', 'requester')).toEqual({ status: 'hired', pipelineStage: 'hired', progress: 100 })
+    expect(nextState('application_submitted', 'not_selected', 'requester')).toEqual({ status: 'not_selected', pipelineStage: 'not_selected', progress: 100 })
+    expect(nextState('interviewing', 'hired', 'professional')).toBeNull()
+    expect(nextState('referral_submitted', 'hired', 'requester')).toBeNull()
+    expect(nextState('hired', 'not_selected', 'requester')).toBeNull()
+    expect(nextState('hired', 'close', 'requester')).toBeNull()
+  })
+
+  it('keeps withdrawn and expired apart when reading the database', () => {
+    expect(fromDb('expired', 'withdrawn')).toBe('withdrawn')
+    expect(fromDb('expired', 'closed')).toBe('withdrawn')
+    expect(fromDb('expired', 'expired')).toBe('expired')
+    expect(fromDb('application_submitted', 'interviewing')).toBe('interviewing')
+    expect(fromDb('application_submitted', 'hired')).toBe('hired')
+    expect(fromDb('application_submitted', 'not_selected')).toBe('not_selected')
+    expect(toDb('interviewing')).toBe('application_submitted')
+    expect(toDb('hired')).toBe('application_submitted')
   })
 
   it('refuses actions by the wrong party', () => {

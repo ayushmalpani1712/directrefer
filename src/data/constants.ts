@@ -125,9 +125,9 @@ export function avatarColor(userId: string): string {
   return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length]
 }
 
-export type ReferralStatus = 'requested' | 'under_review' | 'accepted' | 'declined' | 'withdrawn' | 'expired' | 'referral_submitted' | 'application_submitted' | 'closed'
+export type ReferralStatus = 'requested' | 'under_review' | 'accepted' | 'declined' | 'withdrawn' | 'expired' | 'referral_submitted' | 'application_submitted' | 'interviewing' | 'hired' | 'not_selected' | 'closed'
 
-export type PipelineStage = 'requested' | 'under_review' | 'accepted' | 'referral_submitted' | 'application_submitted' | 'closed'
+export type PipelineStage = 'requested' | 'under_review' | 'accepted' | 'referral_submitted' | 'application_submitted' | 'interviewing' | 'hired' | 'not_selected' | 'withdrawn' | 'expired' | 'closed'
 
 export type RelationshipType = 'former_colleague' | 'current_colleague' | 'manager' | 'mentor' | 'alumni' | 'friend' | 'referral_chain' | 'stranger'
 

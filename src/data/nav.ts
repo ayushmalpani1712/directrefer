@@ -1,6 +1,6 @@
 import {
   Activity, Bell, Bookmark, Briefcase, ClipboardList, FileText, Inbox, LayoutDashboard,
-  LineChart, MessageSquare, Search, Send, Settings, User, Users, Building2,
+  LineChart, MessageSquare, Search, Send, Settings, Trophy, User, Users, Building2,
   type LucideIcon,
 } from 'lucide-react'
 import { ADMIN_GROUPS } from '@/data/admin-nav'
@@ -64,12 +64,13 @@ function fullNavFor(role: Role, counts: NavCounts, options: NavOptions): { prima
       primary: [
         { label: 'Dashboard', short: 'Home', href: '/app/dashboard', icon: LayoutDashboard },
         { label: 'Get a referral', short: 'Find', href: '/app/professionals', icon: Search, match: ['/app/request-referral'] },
-        { label: 'Referrals', href: '/app/referrals', icon: Send, badge: counts.receivedWaiting || undefined, match: ['/app/requests'] },
+        { label: 'Requests', href: '/app/referrals', icon: Send, badge: counts.receivedWaiting || undefined, match: ['/app/requests'] },
         messages,
         ...(options.candidates ? [{ label: 'Give a referral', short: 'Refer', href: '/app/talent', icon: Users }] : []),
         { label: 'Profile', href: '/app/profile', icon: User },
       ],
       more: [
+        { label: 'Top referrers', href: '/app/top-referrers', icon: Trophy },
         { label: 'Requests to me', href: '/app/requests', icon: Inbox, badge: counts.receivedWaiting || undefined },
         ...(options.candidates ? [] : [{ label: 'Give a referral', short: 'Refer', href: '/app/talent', icon: Users }]),
         { label: 'Jobs', href: '/app/browse-jobs', icon: Briefcase, match: ['/jobs'] },

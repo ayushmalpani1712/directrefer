@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Top referrers · DirectRefer prototype</title>
+<!-- DirectRefer design tokens v3. LOCKED. This block is identical in every prototype file. Change it in one place and rebuild all five. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    fontFamily: { sans: ['Geist', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'] },
+    fontSize: {
+      xs: ['12px', '16px'],
+      sm: ['14px', '20px'],
+      base: ['16px', '24px'],
+      lg: ['20px', '28px'],
+      xl: ['24px', '32px'],
+    },
+    borderRadius: { none: '0', sm: '4px', DEFAULT: '6px', lg: '8px', full: '9999px' },
+    boxShadow: { none: 'none' },
+    extend: {
+      colors: {
+        canvas: 'var(--canvas)',
+        surface: 'var(--surface)',
+        raised: 'var(--raised)',
+        line: 'var(--line)',
+        edge: 'var(--edge)',
+        edgestrong: 'var(--edge-strong)',
+        ink: 'var(--ink)',
+        mute: 'var(--mute)',
+        faint: 'var(--faint)',
+        brand: 'var(--brand)',
+        brandhover: 'var(--brand-hover)',
+        brandpress: 'var(--brand-press)',
+        accent: 'var(--accent)',
+        warn: 'var(--warn)',
+        bad: 'var(--bad)',
+      },
+    },
+  },
+}
+</script>
+<style type="text/tailwindcss">
+  :root {
+    --canvas: #0a0d12;
+    --surface: #11151c;
+    --raised: #181d27;
+    --line: #1d232d;
+    --edge: #2a3240;
+    --edge-strong: #3c4656;
+    --ink: #e8ecf2;
+    --mute: #8f99aa;
+    --faint: #7b8596;
+    --brand: #4258b8;
+    --brand-hover: #4c63c4;
+    --brand-press: #3a4ea6;
+    --accent: #a3abf0;
+    --warn: #e0a23a;
+    --bad: #ea7f7a;
+  }
+  html { color-scheme: dark; }
+  body { @apply bg-canvas font-sans text-sm text-ink antialiased; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @layer components {
+    .page { @apply mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8; }
+    .t-title { @apply text-lg font-semibold tracking-tight text-ink sm:text-xl; }
+    .t-head { @apply text-sm font-semibold tracking-tight text-ink; }
+    .t-strong { @apply text-sm font-medium text-ink; }
+    .t-body { @apply text-sm font-normal text-ink; }
+    .t-sub { @apply text-sm font-normal text-mute; }
+    .t-meta { @apply text-xs font-normal tabular-nums text-mute; }
+    .num { @apply tabular-nums; }
+
+    .list { @apply divide-y divide-line border-y border-line; }
+    .item { @apply py-5; }
+    .rule { @apply h-px w-full bg-line; }
+
+    .btn { @apply inline-flex h-11 select-none items-center justify-center gap-2 whitespace-nowrap rounded px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed sm:h-10; }
+    .btn-primary { @apply btn bg-brand text-white hover:bg-brandhover active:bg-brandpress disabled:bg-raised disabled:text-mute; }
+    .btn-secondary { @apply btn border border-edge text-ink hover:border-edgestrong hover:bg-raised active:bg-surface disabled:border-line disabled:bg-transparent disabled:text-mute; }
+    .btn-ghost { @apply btn px-3 text-mute hover:bg-raised hover:text-ink active:bg-surface; }
+    .btn-edge { @apply -mr-3; }
+    .link { @apply text-mute underline decoration-edge underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-edgestrong; }
+    .link-tap { @apply link inline-flex min-h-11 items-center text-sm sm:min-h-0; }
+
+    .field { @apply h-11 w-full rounded border border-edge bg-canvas px-3 text-base text-ink transition-colors duration-150 placeholder:text-faint hover:border-edgestrong focus:border-accent focus:outline-none sm:h-10 sm:text-sm; }
+    .field[aria-invalid="true"] { @apply border-bad; }
+    .area { @apply w-full resize-none rounded border border-edge bg-canvas px-3 py-2.5 text-base text-ink transition-colors duration-150 placeholder:text-faint hover:border-edgestrong focus:border-accent focus:outline-none sm:text-sm; }
+    .field-label { @apply mb-1 block text-xs text-mute; }
+    .field-help { @apply mt-1 block text-xs tabular-nums text-mute; }
+    .field-error { @apply mt-1 block text-xs text-bad; }
+
+    .tabs { @apply flex gap-6 border-b border-line; }
+    .tab { @apply -mb-px h-11 whitespace-nowrap border-b-2 border-transparent text-sm text-mute transition-colors duration-150 hover:text-ink sm:h-10; }
+    .tab[aria-selected="true"] { @apply border-ink text-ink; }
+    .seg { @apply grid auto-cols-fr grid-flow-col rounded border border-edge p-0.5 sm:inline-grid; }
+    .seg > button { @apply h-11 rounded-sm px-3 text-sm text-mute transition-colors duration-150 hover:text-ink sm:h-8; }
+    .seg > button[aria-pressed="true"] { @apply bg-raised text-ink; }
+
+    .avatar { @apply grid size-9 shrink-0 place-items-center rounded-full bg-raised text-xs font-medium text-mute; }
+    .dot { @apply inline-block size-1.5 shrink-0 rounded-full bg-edgestrong; }
+    .dot-on { @apply bg-accent; }
+
+    .notice { @apply flex flex-col gap-3 border-y border-line py-4 sm:flex-row sm:items-center sm:gap-6; }
+    .notice-text { @apply min-w-0 flex-1 text-sm text-ink; }
+    .empty { @apply border-y border-line py-16 text-center; }
+    .skel { @apply block rounded-sm bg-raised; }
+
+    .navlink { @apply inline-flex h-14 items-center border-b-2 border-transparent text-sm text-mute transition-colors duration-150 hover:text-ink; }
+    .navlink[aria-current="page"] { @apply border-ink text-ink; }
+    .tablink { @apply grid h-14 place-items-center border-t-2 border-transparent text-xs text-mute; }
+    .tablink[aria-current="page"] { @apply border-ink text-ink; }
+    .protobar { @apply fixed inset-x-0 top-0 z-50 flex h-8 items-center gap-4 overflow-x-auto whitespace-nowrap border-b border-line bg-canvas px-4 text-xs text-mute; }
+    .protobar a[aria-current="true"] { @apply text-ink; }
+  }
+
+  @keyframes sheet-in { from { opacity: 0; transform: translate3d(var(--sheet-x, 0), var(--sheet-y, 12px), 0); } to { opacity: 1; transform: none; } }
+  .sheet-in { animation: sheet-in 200ms cubic-bezier(0.2, 0, 0, 1) both; }
+  @media (min-width: 640px) { .sheet-in { --sheet-x: 12px; --sheet-y: 0; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<!-- End of locked tokens -->
+</head>
+<body class="pt-8">
+<div class="protobar" data-proto>
+  <span class="hidden sm:inline">Prototype · made-up data · preview a state:</span>
+  <a href="#default" data-set="default">Default</a>
+  <a href="#loading" data-set="loading">Loading</a>
+  <a href="#empty" data-set="empty">Empty</a>
+  <a href="#error" data-set="error">Error</a>
+  <a href="#limit" data-set="limit">Limit or paused</a>
+  <span class="ml-auto hidden lg:inline"><a href="login.html">Login</a> · <a href="feed.html">Feed</a> · <a href="request-drawer.html">Request</a> · <a href="pipeline.html">Pipeline</a> · <a href="leaderboard.html">Top referrers</a></span>
+</div>
+<script>
+  window.proto = {
+    state: 'default',
+    skel(n) {
+      return Array.from({ length: n }, () => '<li class="item flex items-center gap-3" aria-hidden="true"><span class="skel size-9 rounded-full"></span><span class="flex-1"><span class="skel h-3 w-40"></span><span class="skel mt-2 h-3 w-56 max-w-full"></span></span><span class="skel hidden h-10 w-40 sm:block"></span></li>').join('')
+    },
+    apply() {
+      const links = [...document.querySelectorAll('.protobar [data-set]')]
+      const wanted = location.hash.replace('#', '')
+      this.state = links.some((a) => a.dataset.set === wanted) ? wanted : 'default'
+      links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.set === this.state)))
+      document.body.dataset.state = this.state
+      document.querySelectorAll('[data-state]').forEach((el) => { el.hidden = !el.dataset.state.split(' ').includes(this.state) })
+      document.dispatchEvent(new CustomEvent('protostate', { detail: this.state }))
+    },
+  }
+  window.addEventListener('hashchange', () => window.proto.apply())
+  window.addEventListener('DOMContentLoaded', () => window.proto.apply())
+</script>
+
+<header class="sticky top-8 z-20 border-b border-line bg-canvas">
+  <div class="page flex h-14 items-center gap-8">
+    <a href="feed.html" class="inline-flex h-14 items-center text-sm font-semibold tracking-tight text-ink">DirectRefer</a>
+    <nav class="-mb-px hidden items-center gap-6 sm:flex" aria-label="Main">
+      <a href="feed.html" class="navlink">Get a referral</a>
+      <a href="pipeline.html" class="navlink">Requests</a>
+      <a href="leaderboard.html" class="navlink" aria-current="page">Top referrers</a>
+    </nav>
+    <span class="avatar ml-auto size-8" aria-label="Your account">AK</span>
+  </div>
+</header>
+
+<main class="page pt-8 sm:pt-12">
+  <h1 class="t-title">Top referrers</h1>
+  <p class="t-sub mt-1 max-w-xl">Ranked by referrals the other person confirmed. Nobody is listed unless they choose to be.</p>
+
+  <div class="mt-6 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_304px]">
+    <section aria-labelledby="board" class="min-w-0">
+      <h2 id="board" class="sr-only">Board</h2>
+      <div class="flex items-center justify-between gap-4 border-b border-line">
+        <div class="-mb-px flex gap-6" role="tablist" aria-label="Period">
+          <button type="button" role="tab" class="tab" aria-selected="true" data-p="90">Last 90 days</button>
+          <button type="button" role="tab" class="tab" aria-selected="false" data-p="all">All time</button>
+        </div>
+        <p data-state="default limit" class="t-meta">Confirmed referrals</p>
+      </div>
+
+      <ol data-state="default limit" id="rows" class="list border-t-0"></ol>
+      <ol data-state="loading" id="skeleton" class="list border-t-0" aria-busy="true" aria-label="Loading the board"></ol>
+
+      <div data-state="empty" class="empty border-t-0">
+        <p class="t-head">The board is not open yet</p>
+        <p class="t-sub mx-auto mt-1 max-w-sm">It opens when <span class="num">5</span> people have a confirmed referral. <span class="num">2</span> so far.</p>
+        <a href="pipeline.html" class="btn-secondary mt-6">See requests waiting on me</a>
+      </div>
+
+      <div data-state="error" class="empty border-t-0" role="alert">
+        <p class="t-head">The board did not load</p>
+        <p class="t-sub mt-1">Check your connection. Your scorecard is not affected.</p>
+        <a href="#default" class="btn-secondary mt-6">Try again</a>
+      </div>
+
+      <h2 class="t-head mt-12">How the board works</h2>
+      <dl class="list mt-4">
+        <div class="grid gap-1 py-4 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-6"><dt class="t-strong">What counts</dt><dd class="t-sub">A referral counts only when the person who asked confirms it. Signing in, accepting and messaging earn nothing.</dd></div>
+        <div class="grid gap-1 py-4 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-6"><dt class="t-strong">Fair play</dt><dd class="t-sub">The same two people count once every <span class="num">30</span> days. Confirming accounts must be at least <span class="num">7</span> days old.</dd></div>
+        <div class="grid gap-1 py-4 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-6"><dt class="t-strong">Privacy</dt><dd class="t-sub">Listing is off until you switch it on. It shows your first name, company and three numbers. You can leave at any time.</dd></div>
+      </dl>
+    </section>
+
+    <aside aria-labelledby="mine" class="min-w-0 lg:pt-[61px]">
+      <h2 id="mine" class="t-head">Your scorecard</h2>
+      <dl data-state="default empty error limit" class="mt-4 grid grid-cols-3 gap-4 border-y border-line py-4">
+        <div><dt class="t-meta">Confirmed</dt><dd class="num mt-1 text-lg font-semibold tracking-tight">4</dd></div>
+        <div><dt class="t-meta">Usual reply</dt><dd class="num mt-1 text-lg font-semibold tracking-tight">2 days</dd></div>
+        <div><dt class="t-meta">Answered</dt><dd class="num mt-1 text-lg font-semibold tracking-tight">9 of 10</dd></div>
+      </dl>
+      <div data-state="loading" class="mt-4 border-y border-line py-4" aria-busy="true" aria-label="Loading your scorecard"><span class="skel h-3 w-32"></span><span class="skel mt-3 h-6 w-48"></span></div>
+
+      <div data-state="limit" class="border-b border-line py-4" role="status">
+        <p class="t-body">You are hidden from the board while new requests to you are paused.</p>
+        <p class="mt-1"><a href="pipeline.html#limit" class="link-tap">See why</a></p>
+      </div>
+
+      <div data-state="default empty error loading" class="flex items-center gap-4 border-b border-line py-2">
+        <div class="min-w-0 flex-1">
+          <p class="t-strong" id="optin-label">Show me on this board</p>
+          <p class="t-meta mt-1">Off by default. Change it any time.</p>
+        </div>
+        <button type="button" id="optin" role="switch" aria-checked="false" aria-labelledby="optin-label" class="group grid size-11 shrink-0 place-items-center">
+          <span class="relative block h-6 w-10 rounded-full border border-edgestrong bg-canvas transition-colors duration-150 group-aria-checked:border-brand group-aria-checked:bg-brand">
+            <span class="absolute left-[3px] top-[3px] size-4 rounded-full bg-mute transition-transform duration-150 group-aria-checked:translate-x-4 group-aria-checked:bg-white"></span>
+          </span>
+        </button>
+      </div>
+
+      <div id="share" class="pt-6" hidden>
+        <h2 class="t-head">Share your card</h2>
+        <div class="mt-4 rounded border border-edge p-4">
+          <p class="t-meta">DirectRefer</p>
+          <p class="t-strong mt-4">Aarav K.</p>
+          <p class="t-sub">Engineer · Northwind</p>
+          <p class="t-body num mt-4">4 confirmed · replies in 2 days</p>
+          <p class="t-meta mt-1">directrefer.in/p/aarav-k</p>
+        </div>
+        <div class="mt-4 flex items-center gap-1">
+          <button type="button" id="copy" class="btn-primary flex-1">Copy link</button>
+          <button type="button" class="btn-ghost btn-edge">Download</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+<div class="h-24 sm:h-16" aria-hidden="true"></div>
+<nav class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas sm:hidden" aria-label="Main">
+  <div class="-mt-px grid grid-cols-3">
+    <a href="feed.html" class="tablink">Get a referral</a>
+    <a href="pipeline.html" class="tablink">Requests</a>
+    <a href="leaderboard.html" class="tablink" aria-current="page">Top referrers</a>
+  </div>
+</nav>
+
+<script>
+  const data = {
+    90: [['Priya S.', 'PS', 'Northwind', true, 7, '2 days'], ['Rohan M.', 'RM', 'Lakeside Labs', true, 5, '4 days'], ['Aarav K.', 'AK', 'Northwind', true, 4, '2 days'], ['Imran Q.', 'IQ', 'Coral Systems', false, 3, '6 days'], ['Sara T.', 'ST', 'Brightwave', false, 1, '3 days']],
+    all: [['Priya S.', 'PS', 'Northwind', true, 12, '2 days'], ['Imran Q.', 'IQ', 'Coral Systems', false, 9, '6 days'], ['Rohan M.', 'RM', 'Lakeside Labs', true, 8, '4 days'], ['Aarav K.', 'AK', 'Northwind', true, 4, '2 days'], ['Sara T.', 'ST', 'Brightwave', false, 1, '3 days']],
+  }
+  let period = '90', optedIn = false
+  const rows = document.getElementById('rows'), sw = document.getElementById('optin'), share = document.getElementById('share')
+  const render = () => {
+    const visible = optedIn && window.proto.state !== 'limit'
+    const shown = data[period].filter((r) => visible || r[1] !== 'AK')
+    rows.innerHTML = shown.map((r, i) => `
+      <li class="item grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-4">
+        <span class="t-meta">${i + 1}</span>
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="avatar" aria-hidden="true">${r[1]}</span>
+          <div class="min-w-0">
+            <p class="t-strong truncate">${r[0]}${r[1] === 'AK' ? ' <span class="t-meta">You</span>' : ''}</p>
+            <p class="t-meta mt-0.5"><span class="block truncate sm:inline">${r[2]} · replies in ${r[5]}</span><span class="hidden sm:inline"> · </span><span class="mt-0.5 block first-letter:uppercase sm:mt-0 sm:inline">${r[3] ? 'work email checked' : 'work email not checked'}</span></p>
+          </div>
+        </div>
+        <span class="num text-right text-base font-semibold tracking-tight" aria-label="${r[4]} confirmed referrals">${r[4]}</span>
+      </li>`).join('')
+    share.hidden = !visible
+  }
+  document.querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => {
+    period = b.dataset.p
+    document.querySelectorAll('[data-p]').forEach((x) => x.setAttribute('aria-selected', String(x === b)))
+    render()
+  }))
+  sw.addEventListener('click', () => { optedIn = !optedIn; sw.setAttribute('aria-checked', String(optedIn)); render() })
+  document.getElementById('copy').addEventListener('click', (e) => { const b = e.currentTarget; b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Copy link' }, 1800) })
+  document.getElementById('skeleton').innerHTML = window.proto.skel(5)
+  document.addEventListener('protostate', render)
+</script>
+</body>
+</html>

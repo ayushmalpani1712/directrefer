@@ -61,9 +61,13 @@ interface Props {
   onError?: (msg: string) => void
   disabled?: boolean
   role?: Role
+  className?: string
+  label?: string
+  busyLabel?: string
+  onStart?: () => void
 }
 
-export default function GoogleSignInButton({ onError, disabled, role }: Props) {
+export default function GoogleSignInButton({ onError, disabled, role, className, label, busyLabel, onStart }: Props) {
   const { signInWithGoogleIdToken } = useAuth()
   const { setViewingAs } = useApp()
   const [loading, setLoading] = useState(false)
@@ -149,6 +153,7 @@ export default function GoogleSignInButton({ onError, disabled, role }: Props) {
   const handleClick = async () => {
     if (loading || disabled) return
     stashSignupRole(role)
+    onStart?.()
 
     if (window.google?.accounts?.id && GOOGLE_CLIENT_ID) {
       setLoading(true)
@@ -178,9 +183,9 @@ export default function GoogleSignInButton({ onError, disabled, role }: Props) {
       type="button"
       onClick={handleClick}
       disabled={disabled || loading}
-      className="h-11 w-full rounded-xl border border-white/[0.08] bg-white/[0.02] font-medium text-slate-300 transition-[border-color,background-color] duration-200 hover:bg-white/[0.06] hover:border-white/[0.15] flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+      className={className ?? "h-11 w-full rounded-xl border border-white/[0.08] bg-white/[0.02] font-medium text-slate-300 transition-[border-color,background-color] duration-200 hover:bg-white/[0.06] hover:border-white/[0.15] flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"}
     >
-      {loading ? (
+      {className ? (loading && busyLabel ? busyLabel : label ?? 'Google') : loading ? (
         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
       ) : (
         <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
@@ -190,7 +195,7 @@ export default function GoogleSignInButton({ onError, disabled, role }: Props) {
           <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
         </svg>
       )}
-      Google
+      {className ? null : 'Google'}
     </button>
   )
 }

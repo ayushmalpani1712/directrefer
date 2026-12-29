@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Requests · DirectRefer prototype</title>
+<!-- DirectRefer design tokens v3. LOCKED. This block is identical in every prototype file. Change it in one place and rebuild all five. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    fontFamily: { sans: ['Geist', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'] },
+    fontSize: {
+      xs: ['12px', '16px'],
+      sm: ['14px', '20px'],
+      base: ['16px', '24px'],
+      lg: ['20px', '28px'],
+      xl: ['24px', '32px'],
+    },
+    borderRadius: { none: '0', sm: '4px', DEFAULT: '6px', lg: '8px', full: '9999px' },
+    boxShadow: { none: 'none' },
+    extend: {
+      colors: {
+        canvas: 'var(--canvas)',
+        surface: 'var(--surface)',
+        raised: 'var(--raised)',
+        line: 'var(--line)',
+        edge: 'var(--edge)',
+        edgestrong: 'var(--edge-strong)',
+        ink: 'var(--ink)',
+        mute: 'var(--mute)',
+        faint: 'var(--faint)',
+        brand: 'var(--brand)',
+        brandhover: 'var(--brand-hover)',
+        brandpress: 'var(--brand-press)',
+        accent: 'var(--accent)',
+        warn: 'var(--warn)',
+        bad: 'var(--bad)',
+      },
+    },
+  },
+}
+</script>
+<style type="text/tailwindcss">
+  :root {
+    --canvas: #0a0d12;
+    --surface: #11151c;
+    --raised: #181d27;
+    --line: #1d232d;
+    --edge: #2a3240;
+    --edge-strong: #3c4656;
+    --ink: #e8ecf2;
+    --mute: #8f99aa;
+    --faint: #7b8596;
+    --brand: #4258b8;
+    --brand-hover: #4c63c4;
+    --brand-press: #3a4ea6;
+    --accent: #a3abf0;
+    --warn: #e0a23a;
+    --bad: #ea7f7a;
+  }
+  html { color-scheme: dark; }
+  body { @apply bg-canvas font-sans text-sm text-ink antialiased; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @layer components {
+    .page { @apply mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8; }
+    .t-title { @apply text-lg font-semibold tracking-tight text-ink sm:text-xl; }
+    .t-head { @apply text-sm font-semibold tracking-tight text-ink; }
+    .t-strong { @apply text-sm font-medium text-ink; }
+    .t-body { @apply text-sm font-normal text-ink; }
+    .t-sub { @apply text-sm font-normal text-mute; }
+    .t-meta { @apply text-xs font-normal tabular-nums text-mute; }
+    .num { @apply tabular-nums; }
+
+    .list { @apply divide-y divide-line border-y border-line; }
+    .item { @apply py-5; }
+    .rule { @apply h-px w-full bg-line; }
+
+    .btn { @apply inline-flex h-11 select-none items-center justify-center gap-2 whitespace-nowrap rounded px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed sm:h-10; }
+    .btn-primary { @apply btn bg-brand text-white hover:bg-brandhover active:bg-brandpress disabled:bg-raised disabled:text-mute; }
+    .btn-secondary { @apply btn border border-edge text-ink hover:border-edgestrong hover:bg-raised active:bg-surface disabled:border-line disabled:bg-transparent disabled:text-mute; }
+    .btn-ghost { @apply btn px-3 text-mute hover:bg-raised hover:text-ink active:bg-surface; }
+    .btn-edge { @apply -mr-3; }
+    .link { @apply text-mute underline decoration-edge underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-edgestrong; }
+    .link-tap { @apply link inline-flex min-h-11 items-center text-sm sm:min-h-0; }
+
+    .field { @apply h-11 w-full rounded border border-edge bg-canvas px-3 text-base text-ink transition-colors duration-150 placeholder:text-faint hover:border-edgestrong focus:border-accent focus:outline-none sm:h-10 sm:text-sm; }
+    .field[aria-invalid="true"] { @apply border-bad; }
+    .area { @apply w-full resize-none rounded border border-edge bg-canvas px-3 py-2.5 text-base text-ink transition-colors duration-150 placeholder:text-faint hover:border-edgestrong focus:border-accent focus:outline-none sm:text-sm; }
+    .field-label { @apply mb-1 block text-xs text-mute; }
+    .field-help { @apply mt-1 block text-xs tabular-nums text-mute; }
+    .field-error { @apply mt-1 block text-xs text-bad; }
+
+    .tabs { @apply flex gap-6 border-b border-line; }
+    .tab { @apply -mb-px h-11 whitespace-nowrap border-b-2 border-transparent text-sm text-mute transition-colors duration-150 hover:text-ink sm:h-10; }
+    .tab[aria-selected="true"] { @apply border-ink text-ink; }
+    .seg { @apply grid auto-cols-fr grid-flow-col rounded border border-edge p-0.5 sm:inline-grid; }
+    .seg > button { @apply h-11 rounded-sm px-3 text-sm text-mute transition-colors duration-150 hover:text-ink sm:h-8; }
+    .seg > button[aria-pressed="true"] { @apply bg-raised text-ink; }
+
+    .avatar { @apply grid size-9 shrink-0 place-items-center rounded-full bg-raised text-xs font-medium text-mute; }
+    .dot { @apply inline-block size-1.5 shrink-0 rounded-full bg-edgestrong; }
+    .dot-on { @apply bg-accent; }
+
+    .notice { @apply flex flex-col gap-3 border-y border-line py-4 sm:flex-row sm:items-center sm:gap-6; }
+    .notice-text { @apply min-w-0 flex-1 text-sm text-ink; }
+    .empty { @apply border-y border-line py-16 text-center; }
+    .skel { @apply block rounded-sm bg-raised; }
+
+    .navlink { @apply inline-flex h-14 items-center border-b-2 border-transparent text-sm text-mute transition-colors duration-150 hover:text-ink; }
+    .navlink[aria-current="page"] { @apply border-ink text-ink; }
+    .tablink { @apply grid h-14 place-items-center border-t-2 border-transparent text-xs text-mute; }
+    .tablink[aria-current="page"] { @apply border-ink text-ink; }
+    .protobar { @apply fixed inset-x-0 top-0 z-50 flex h-8 items-center gap-4 overflow-x-auto whitespace-nowrap border-b border-line bg-canvas px-4 text-xs text-mute; }
+    .protobar a[aria-current="true"] { @apply text-ink; }
+  }
+
+  @keyframes sheet-in { from { opacity: 0; transform: translate3d(var(--sheet-x, 0), var(--sheet-y, 12px), 0); } to { opacity: 1; transform: none; } }
+  .sheet-in { animation: sheet-in 200ms cubic-bezier(0.2, 0, 0, 1) both; }
+  @media (min-width: 640px) { .sheet-in { --sheet-x: 12px; --sheet-y: 0; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<!-- End of locked tokens -->
+</head>
+<body class="pt-8">
+<div class="protobar" data-proto>
+  <span class="hidden sm:inline">Prototype · made-up data · preview a state:</span>
+  <a href="#default" data-set="default">Default</a>
+  <a href="#loading" data-set="loading">Loading</a>
+  <a href="#empty" data-set="empty">Empty</a>
+  <a href="#error" data-set="error">Error</a>
+  <a href="#limit" data-set="limit">Limit or paused</a>
+  <span class="ml-auto hidden lg:inline"><a href="login.html">Login</a> · <a href="feed.html">Feed</a> · <a href="request-drawer.html">Request</a> · <a href="pipeline.html">Pipeline</a> · <a href="leaderboard.html">Top referrers</a></span>
+</div>
+<script>
+  window.proto = {
+    state: 'default',
+    skel(n) {
+      return Array.from({ length: n }, () => '<li class="item flex items-center gap-3" aria-hidden="true"><span class="skel size-9 rounded-full"></span><span class="flex-1"><span class="skel h-3 w-40"></span><span class="skel mt-2 h-3 w-56 max-w-full"></span></span><span class="skel hidden h-10 w-40 sm:block"></span></li>').join('')
+    },
+    apply() {
+      const links = [...document.querySelectorAll('.protobar [data-set]')]
+      const wanted = location.hash.replace('#', '')
+      this.state = links.some((a) => a.dataset.set === wanted) ? wanted : 'default'
+      links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.set === this.state)))
+      document.body.dataset.state = this.state
+      document.querySelectorAll('[data-state]').forEach((el) => { el.hidden = !el.dataset.state.split(' ').includes(this.state) })
+      document.dispatchEvent(new CustomEvent('protostate', { detail: this.state }))
+    },
+  }
+  window.addEventListener('hashchange', () => window.proto.apply())
+  window.addEventListener('DOMContentLoaded', () => window.proto.apply())
+</script>
+
+<header class="sticky top-8 z-20 border-b border-line bg-canvas">
+  <div class="page flex h-14 items-center gap-8">
+    <a href="feed.html" class="inline-flex h-14 items-center text-sm font-semibold tracking-tight text-ink">DirectRefer</a>
+    <nav class="-mb-px hidden items-center gap-6 sm:flex" aria-label="Main">
+      <a href="feed.html" class="navlink">Get a referral</a>
+      <a href="pipeline.html" class="navlink" aria-current="page">Requests</a>
+      <a href="leaderboard.html" class="navlink">Top referrers</a>
+    </nav>
+    <span class="avatar ml-auto size-8" aria-label="Your account">AK</span>
+  </div>
+</header>
+
+<main class="page pt-8 sm:pt-12">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="t-title">Requests</h1>
+      <p class="t-sub mt-1" id="lead"></p>
+    </div>
+    <div class="seg" role="group" aria-label="Whose requests">
+      <button type="button" aria-pressed="true" data-view="asked">I asked</button>
+      <button type="button" aria-pressed="false" data-view="received">Asked of me</button>
+    </div>
+  </div>
+
+  <div class="tabs mt-6" role="tablist" aria-label="Status">
+    <button type="button" role="tab" class="tab" aria-selected="true" data-tab="active">Active <span class="num text-mute" id="n-active"></span></button>
+    <button type="button" role="tab" class="tab" aria-selected="false" data-tab="done">Finished <span class="num text-mute" id="n-done"></span></button>
+  </div>
+
+  <div data-state="limit" class="notice border-t-0" role="status">
+    <p class="notice-text" id="limit-text"></p>
+    <button type="button" class="btn-secondary shrink-0" id="limit-action"></button>
+  </div>
+
+  <ul data-state="default limit" id="list" class="list border-t-0"></ul>
+  <ul data-state="loading" id="skeleton" class="list border-t-0" aria-busy="true" aria-label="Loading requests"></ul>
+
+  <div data-state="empty" class="empty border-t-0">
+    <p class="t-head" id="empty-head"></p>
+    <p class="t-sub mx-auto mt-1 max-w-sm" id="empty-sub"></p>
+    <a href="feed.html" class="btn-primary mt-6" id="empty-action"></a>
+  </div>
+
+  <div data-state="error" class="empty border-t-0" role="alert">
+    <p class="t-head">Your requests did not load</p>
+    <p class="t-sub mt-1">Check your connection. Your requests are safe.</p>
+    <a href="#default" class="btn-secondary mt-6">Try again</a>
+  </div>
+</main>
+<div class="h-24 sm:h-16" aria-hidden="true"></div>
+<nav class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas sm:hidden" aria-label="Main">
+  <div class="-mt-px grid grid-cols-3">
+    <a href="feed.html" class="tablink">Get a referral</a>
+    <a href="pipeline.html" class="tablink" aria-current="page">Requests</a>
+    <a href="leaderboard.html" class="tablink">Top referrers</a>
+  </div>
+</nav>
+
+<script>
+  const steps = ['Requested', 'Accepted', 'Submitted', 'Interviewing', 'Outcome']
+  const data = {
+    asked: [
+      { tab: 'active', job: 'Product Analyst', co: 'Lakeside Labs', who: 'Asked Rohan Mehta', when: '11 Dec', step: 3, state: 'Submitted', line: 'Rohan says your referral is submitted. Did Lakeside Labs email you?', action: 'Yes, I was referred', primary: true, extra: 'Not yet' },
+      { tab: 'active', job: 'Frontend Engineer', co: 'Harbor', who: 'Asked Kabir Sethi', when: '2 Dec', step: 4, state: 'Interviewing', line: 'You told us interviews started on 20 Dec. Add the result when you have it.', action: 'Add the result' },
+      { tab: 'active', job: 'Backend Engineer', co: 'Northwind', who: 'Asked Priya Sharma', when: '18 Dec', step: 2, state: 'Accepted', line: 'Priya accepted 2 days ago and will submit your referral. Nothing for you to do.', action: 'Message Priya' },
+      { tab: 'active', job: 'UX Designer', co: 'Paperkite', who: 'Asked Neha Verma', when: '21 Dec', step: 1, state: 'Requested', line: 'Seen, no reply yet. Closes in 5 days.', warn: true, action: 'Send a reminder', extra: 'Withdraw' },
+      { tab: 'done', job: 'Data Analyst', co: 'Brightwave', who: 'Asked Sara Thomas', when: '3 Nov', step: 5, state: 'Outcome · offer', line: 'You got an offer on 2 Dec.', action: 'Thank Sara' },
+      { tab: 'done', job: 'QA Engineer', co: 'Harbor', who: 'Asked Meera Nair', when: '9 Nov', step: 5, state: 'Outcome · not selected', line: 'Not selected after the interview on 28 Nov.', action: 'Ask at another company' },
+      { tab: 'done', job: 'Analyst', co: 'Northwind', who: 'Asked Dev Arora', when: '1 Dec', step: 0, state: 'Withdrawn', line: 'You withdrew on 4 Dec. This does not count against Dev.', action: 'Ask again' },
+      { tab: 'done', job: 'HR Associate', co: 'Coral Systems', who: 'Asked Imran Qureshi', when: '20 Oct', step: 0, state: 'Expired', line: 'Closed after 14 days with no reply.', action: 'Ask someone else' },
+    ],
+    received: [
+      { tab: 'active', job: 'Backend Engineer', co: 'Northwind', who: 'From Ishaan Rao', when: '28 Dec', step: 1, state: 'Requested', line: 'Job link, job ID and resume are attached. Reply within 12 days.', action: 'Review request', primary: true },
+      { tab: 'active', job: 'Data Engineer', co: 'Northwind', who: 'From Tara Menon', when: '22 Dec', step: 2, state: 'Accepted', line: 'You accepted 3 days ago. Refer Tara inside Northwind, then mark it here.', action: 'Mark as submitted', primary: true },
+      { tab: 'active', job: 'SRE', co: 'Northwind', who: 'From Kunal Shah', when: '14 Dec', step: 3, state: 'Submitted', line: 'Waiting for Kunal to confirm the referral reached them.', action: 'Message Kunal' },
+      { tab: 'active', job: 'Staff Engineer', co: 'Northwind', who: 'From Anika Bose', when: '30 Nov', step: 4, state: 'Interviewing', line: 'Anika is interviewing. Nothing for you to do.', action: 'Message Anika' },
+      { tab: 'done', job: 'Android Engineer', co: 'Northwind', who: 'From Farah Ali', when: '2 Nov', step: 5, state: 'Outcome · offer', line: 'Farah got an offer. This counts as a confirmed referral.', action: 'See your scorecard' },
+      { tab: 'done', job: 'Analyst', co: 'Northwind', who: 'From Dev Arora', when: '1 Dec', step: 0, state: 'Withdrawn', line: 'Dev withdrew on 4 Dec. This does not count against you.', action: 'Message Dev' },
+      { tab: 'done', job: 'Designer', co: 'Northwind', who: 'From Leela Iyer', when: '10 Nov', step: 0, state: 'Expired', line: 'Closed after 14 days with no reply from you. Three in a row pauses new requests.', warn: true, action: 'Set availability' },
+    ],
+  }
+  let view = 'asked', tab = 'active'
+  const $ = (id) => document.getElementById(id)
+  const stepper = (n) => n ? `
+    <ol class="mt-4 grid grid-cols-5 gap-1" aria-label="Step ${n} of 5, ${steps[n - 1]}">
+      ${steps.map((s, i) => `
+        <li ${i + 1 === n ? 'aria-current="step"' : ''}>
+          <span class="block h-0.5 rounded-full ${i + 1 <= n ? 'bg-accent' : 'bg-edge'}"></span>
+          <span class="mt-2 hidden text-xs sm:block ${i + 1 === n ? 'text-ink' : 'text-mute'}">${s}</span>
+        </li>`).join('')}
+    </ol>` : ''
+  const row = (r) => `
+    <li class="item">
+      <div class="flex items-baseline justify-between gap-4">
+        <p class="min-w-0 truncate"><span class="t-strong">${r.job}</span> <span class="t-sub">· ${r.co}</span></p>
+        <p class="shrink-0 text-xs ${r.step ? 'text-ink' : 'text-mute'}">${r.state}</p>
+      </div>
+      <p class="t-meta mt-1">${r.who} · sent ${r.when}${r.step ? `<span class="sm:hidden"> · step ${r.step} of 5</span>` : ''}</p>
+      ${stepper(r.step)}
+      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+        <p class="flex-1 text-sm ${r.warn ? 'text-warn' : 'text-ink'}">${r.line}</p>
+        <div class="flex items-center gap-1 sm:shrink-0">
+          <button type="button" class="${r.primary ? 'btn-primary' : 'btn-secondary'} flex-1 sm:flex-none">${r.action}</button>
+          ${r.extra ? `<button type="button" class="btn-ghost btn-edge">${r.extra}</button>` : ''}
+        </div>
+      </div>
+    </li>`
+  const render = () => {
+    const all = data[view], shown = all.filter((r) => r.tab === tab)
+    $('list').innerHTML = shown.map(row).join('')
+    $('n-active').textContent = all.filter((r) => r.tab === 'active').length
+    $('n-done').textContent = all.filter((r) => r.tab === 'done').length
+    const asked = view === 'asked'
+    $('lead').textContent = asked ? 'One request needs your answer.' : 'Two people are waiting on you.'
+    $('limit-text').textContent = asked ? 'You have sent 5 requests today, which is the daily limit. You can ask again tomorrow.' : 'New requests to you are paused, because 3 in a row closed without a reply. The requests below still work.'
+    $('limit-action').textContent = asked ? 'See who is active' : 'Take requests again'
+    $('empty-head').textContent = asked ? 'You have not asked anyone yet' : 'Nobody has asked you yet'
+    $('empty-sub').textContent = asked ? 'Pick a person at a company you want to join. A request takes about two minutes.' : 'Requests appear here when someone asks you. Check that your company and job title are filled in.'
+    $('empty-action').textContent = asked ? 'Find a person' : 'Check my profile'
+  }
+  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+    view = b.dataset.view
+    document.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    render()
+  }))
+  document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+    tab = b.dataset.tab
+    document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)))
+    render()
+  }))
+  $('skeleton').innerHTML = window.proto.skel(4)
+  render()
+</script>
+</body>
+</html>

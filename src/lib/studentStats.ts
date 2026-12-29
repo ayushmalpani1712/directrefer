@@ -5,7 +5,7 @@ export interface ReferralRow {
   pipeline_stage: string | null
 }
 
-const ACCEPTED = new Set(['accepted', 'referral_submitted', 'application_submitted'])
+const ACCEPTED = new Set(['accepted', 'referral_submitted', 'application_submitted', 'interviewing', 'hired', 'not_selected'])
 const WAITING = new Set(['requested', 'under_review'])
 
 export function studentReferralStats(rows: ReferralRow[]) {
