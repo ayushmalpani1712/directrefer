@@ -20,6 +20,7 @@ import { PROFESSIONAL_DIRECTORY_VIEW } from '@/lib/publicColumns'
 import { fetchResumePaths } from '@/lib/resumePaths'
 import { normalizeSkills } from '@/lib/skills'
 import { cleanReferralNeeds } from '@/lib/referralNeeds'
+import { daysSinceActive } from '@/lib/lastActive'
 import { referralFunnel } from '@/lib/admin/funnel'
 import { formatRelativeTime } from '@/lib/relativeTime'
 import {
@@ -159,7 +160,7 @@ function buildLocation(
 
 // ── Professionals ───────────────────────────────────────────────
 
-type ProUserRow = { id: string; full_name: string; city: string | null; state: string | null; country: string | null; verified: boolean; professional_verified?: boolean | null; work_email_verified?: boolean | null; created_at: string; linkedin: string | null; slug: string | null }
+type ProUserRow = { id: string; full_name: string; city: string | null; state: string | null; country: string | null; verified: boolean; professional_verified?: boolean | null; work_email_verified?: boolean | null; created_at: string; linkedin: string | null; slug: string | null; last_login_at?: string | null }
 
 type ProProfileRow = {
   company_name: string
@@ -188,7 +189,7 @@ type ProProfileRow = {
   experience?: unknown
 }
 
-const PRO_USER_JOIN = ', users!inner(id, full_name, city, state, country, verified, professional_verified, work_email_verified, created_at, linkedin, slug)'
+const PRO_USER_JOIN = ', users!inner(id, full_name, city, state, country, verified, professional_verified, work_email_verified, created_at, linkedin, slug, last_login_at)'
 
 async function professionalSelect(): Promise<{ select: string; showOnFind: boolean; hideCompany: boolean }> {
   const baseProfessionalSelect = 'user_id, company_name, job_title, department, years_experience, open_for_referrals, is_open_to_work, referral_capacity, referrals_used, referral_policy, bio, skills, open_positions, response_rate, avg_reply_hours, success_rate, rating, review_count, github_url, avatar_color'
@@ -240,6 +241,7 @@ function mapProfessionalRow(row: ProUserRow, profile: ProProfileRow | undefined,
     successRate: statValue(profile?.success_rate),
     followers: 0,
     joinedDaysAgo: daysSince(row.created_at),
+    lastActiveDays: daysSinceActive(row.last_login_at),
     activityScore: 0,
     referralPolicy: profile?.referral_policy ?? '',
     referralNeeds: cleanReferralNeeds(profile?.referral_needs),

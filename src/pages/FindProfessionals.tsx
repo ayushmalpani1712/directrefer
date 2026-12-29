@@ -6,6 +6,7 @@ import { LIST_CARD, LIST_STACK, Button, EmptyState, Modal, NativeSelect, Surface
 import { CompanyChip, GAvatar } from '@/components/ui-kit'
 import { companyLogo } from '@/lib/companyLogo'
 import { REFERRAL_NEED_LABEL } from '@/lib/referralNeeds'
+import { activeBucket, activeLabel } from '@/lib/lastActive'
 import { MatchScore } from '@/components/MatchScore'
 import { canTakeRequest, showMatchPill } from '@/lib/professionalRules'
 import { FacetPicker, facetOptions } from '@/components/search/FacetPicker'
@@ -105,6 +106,8 @@ const ProfessionalRow = memo(function ProfessionalRow({
   const pill = matchResult && showMatchPill(matchResult)
   const selectable = !!onSelect
   const hasMeta = !!p.location || p.yearsExp > 0 || p.referralsCompleted > 0 || p.trustScore != null
+  const active = activeLabel(p.lastActiveDays)
+  const activeNow = activeBucket(p.lastActiveDays) === 'week'
   const hasActions = pill || canRequest || (wide && matchColumn)
 
   return (
@@ -134,6 +137,12 @@ const ProfessionalRow = memo(function ProfessionalRow({
           <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
             {companyLogo(p.company) && <CompanyChip name={p.company} className="size-4 rounded" />}
             <span className="truncate">{role}</span>
+          </p>
+        )}
+        {active && (
+          <p className={cn('mt-0.5 flex items-center gap-1.5 text-xs', activeNow ? 'font-medium text-success' : 'text-muted-foreground')}>
+            <span className={cn('size-1.5 shrink-0 rounded-full', activeNow ? 'bg-success' : 'bg-muted-foreground/50')} aria-hidden />
+            {active}
           </p>
         )}
         {hasMeta && (
@@ -200,6 +209,12 @@ function DetailPanel({ p, matchResult }: { p: Professional; matchResult?: MatchR
       </div>
       <h2 className="mt-4 text-lg font-semibold leading-snug tracking-tight">{p.name}</h2>
       {line && <p className="mt-0.5 text-sm text-muted-foreground">{line}</p>}
+      {activeLabel(p.lastActiveDays) && (
+        <p className={cn('mt-2 flex items-center gap-1.5 text-[13px]', activeBucket(p.lastActiveDays) === 'week' ? 'font-medium text-success' : 'text-muted-foreground')}>
+          <span className={cn('size-1.5 shrink-0 rounded-full', activeBucket(p.lastActiveDays) === 'week' ? 'bg-success' : 'bg-muted-foreground/50')} aria-hidden />
+          {activeLabel(p.lastActiveDays)}
+        </p>
+      )}
       {p.verified && (
         <p className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-primary"><BadgeCheck className="size-4 shrink-0" aria-hidden /> Work email verified</p>
       )}

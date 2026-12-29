@@ -36,6 +36,7 @@ import { canTakeRequest, slotsLeft } from '@/lib/professionalRules'
 import { linksToSave } from '@/lib/linkSync'
 import { draftReferralNote } from '@/lib/referralNoteDraft'
 import { clearRequestDraft, readRequestDraft, writeRequestDraft } from '@/lib/requestDraft'
+import { activeBucket, activeLabel, activeRank } from '@/lib/lastActive'
 import { JOB_DESCRIPTION_MAX_LENGTH, REFERRAL_NEED_LABEL, hasJobPointer, missingNeeds, needMet, parseJobDescription } from '@/lib/referralNeeds'
 
 const STEPS = [
@@ -138,6 +139,7 @@ export default function RequestReferral() {
       : professionals.filter((p) => canTakeRequest(p) && [p.name, p.company, p.designation].join(' ').toLowerCase().includes(q.toLowerCase())),
     [q, professionals, pastedLink, linkMatches],
   )
+  const ordered = useMemo(() => [...filtered].sort((a, b) => activeRank(b.lastActiveDays) - activeRank(a.lastActiveDays)), [filtered])
 
   useEffect(() => {
     if (pastedLink) setDraft((d) => (d.jobLink === pastedLink ? d : { ...d, jobLink: pastedLink }))
@@ -421,7 +423,7 @@ export default function RequestReferral() {
                   <p className="mt-3 text-xs text-muted-foreground">{pro.name} has no referral slots left this month. Pick someone else.</p>
                 )}
                 <div className="mt-4 max-h-[380px] space-y-2.5 overflow-y-auto pr-1">
-                  {filtered.map((p) => (
+                  {ordered.map((p) => (
                     <button
                       key={p.id}
                       onClick={() => { setDraft((d) => ({ ...d, professionalId: p.id, message: d.message || DEFAULT_MSG(p, student), role: d.role || p.openPositions[0] || '' })); setStep(2) }}
@@ -436,6 +438,7 @@ export default function RequestReferral() {
                         <TrustLabel professionalId={p.id} linkedin={p.linkedinUrl} className="mb-1" />
                         {(p.designation || p.company) && <div className="truncate text-xs text-muted-foreground">{[p.designation, p.company].filter(Boolean).join(' · ')}</div>}
                         <div className="mt-0.5 text-xs text-muted-foreground sm:hidden"><span className="font-semibold text-success">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</span> · {slotsLeft(p)} slots left</div>
+                        {activeLabel(p.lastActiveDays) && <div className={cn('mt-0.5 text-xs', activeBucket(p.lastActiveDays) === 'week' ? 'font-medium text-success' : 'text-muted-foreground')}>{activeLabel(p.lastActiveDays)}</div>}
                       </div>
                       <div className="hidden text-right text-xs text-muted-foreground sm:block">
                         <div className="font-semibold text-success">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</div>
@@ -463,6 +466,15 @@ export default function RequestReferral() {
                 <p className="mt-1 text-sm text-muted-foreground">{firstName} has to find the exact opening inside {pro?.company?.replace(/[.\s]+$/, '') || 'their company'}. The more you give, the faster they can refer you.</p>
                 {pro && !canTakeRequest(pro) && (
                   <p className="mt-3 text-xs text-muted-foreground">{pro.name} has no referral slots left this month. Go back and pick someone else.</p>
+                )}
+                {pro && activeBucket(pro.lastActiveDays) === 'older' && (
+                  <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+                    <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" aria-hidden />
+                    <div>
+                      <div className="text-sm font-semibold">{firstName} has not opened DirectRefer for over a month</div>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">They will still get your request, but a reply may take longer. <button type="button" onClick={() => setStep(1)} className="font-semibold text-foreground underline">Pick someone else</button></p>
+                    </div>
+                  </div>
                 )}
                 {(needs.length > 0 || pro?.referralPolicy?.trim()) && (
                   <div className="mt-4 rounded-xl border border-border bg-muted/30 p-4">

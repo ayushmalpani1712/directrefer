@@ -90,6 +90,7 @@ export interface Professional {
   successRate: number | null
   followers: number
   joinedDaysAgo: number
+  lastActiveDays?: number | null
   activityScore: number
   referralPolicy: string
   referralNeeds?: ReferralNeed[]

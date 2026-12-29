@@ -37,6 +37,16 @@ describe('searchProfessionals', () => {
     expect(searchProfessionals(list, { ...none, sort: 'best_match' }, scores).map((p) => p.id)).toEqual(['b', 'a'])
   })
 
+  it('puts people who opened the app lately above people who have been away', () => {
+    const list = [pro('away', { lastActiveDays: 120 }), pro('unknown', { lastActiveDays: null }), pro('month', { lastActiveDays: 20 }), pro('week', { lastActiveDays: 2 })]
+    expect(searchProfessionals(list, { ...none, sort: 'best_match' }).map((p) => p.id)).toEqual(['week', 'month', 'unknown', 'away'])
+  })
+
+  it('still lets a better match win over a more recent visit', () => {
+    const list = [pro('recent', { lastActiveDays: 1 }), pro('match', { lastActiveDays: 120 })]
+    expect(searchProfessionals(list, { ...none, sort: 'best_match' }, new Map([['match', 90], ['recent', 10]])).map((p) => p.id)).toEqual(['match', 'recent'])
+  })
+
   it('puts people with a company and job title first when match scores are equal', () => {
     const list = [pro('a', { company: '', designation: '' }), pro('b', { company: 'Acme', designation: 'Engineer' })]
     expect(searchProfessionals(list, { ...none, sort: 'best_match' }).map((p) => p.id)).toEqual(['b', 'a'])

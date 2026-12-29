@@ -1,3 +1,5 @@
+import { activeRank } from '@/lib/lastActive'
+
 export type ProSort = 'best_match' | 'recommended' | 'top_rated' | 'fastest' | 'most_referrals' | 'recent'
 
 export const PRO_SORTS: { key: ProSort; label: string }[] = [
@@ -23,6 +25,7 @@ export interface ProSearchable {
   avgReplyHours: number | null
   referralsCompleted: number
   joinedDaysAgo: number
+  lastActiveDays?: number | null
 }
 
 export interface ProFilters {
@@ -46,7 +49,7 @@ export function searchProfessionals<T extends ProSearchable>(list: T[], f: ProFi
   const complete = (p: T) => (p.company.trim() && p.designation.trim() ? 1 : 0)
   const reply = (p: T) => (p.avgReplyHours !== null ? p.avgReplyHours : Number.POSITIVE_INFINITY)
   const by: Record<ProSort, (a: T, b: T) => number> = {
-    best_match: (a, b) => score(b) - score(a) || complete(b) - complete(a),
+    best_match: (a, b) => score(b) - score(a) || activeRank(b.lastActiveDays) - activeRank(a.lastActiveDays) || complete(b) - complete(a),
     recommended: (a, b) => (b.responseRate ?? 0) * (b.successRate ?? 0) - (a.responseRate ?? 0) * (a.successRate ?? 0),
     top_rated: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviews - a.reviews,
     fastest: (a, b) => reply(a) - reply(b),
