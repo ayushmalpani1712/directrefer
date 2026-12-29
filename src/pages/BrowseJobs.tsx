@@ -4,7 +4,8 @@ import { Bookmark, BookmarkCheck, Briefcase, CalendarClock, ChevronRight, Share2
 import { toast } from 'sonner'
 import { LIST_CARD, LIST_STACK, Button, EmptyState, FilterBar, NativeSelect, SkeletonRows } from '@/components/ds'
 import { cn } from '@/lib/utils'
-import { GAvatar } from '@/components/ui-kit'
+import { CompanyChip, GAvatar } from '@/components/ui-kit'
+import { companyLogo } from '@/lib/companyLogo'
 import { ShareSheet } from '@/components/ShareSheet'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { useApp } from '@/context/AppContext'
@@ -150,7 +151,7 @@ export default function BrowseJobs() {
                   <article className="relative flex items-start gap-3 px-4 py-4 transition-colors hover:bg-[hsl(var(--surface-hover))] sm:items-center sm:px-6">
                     {j.recruiterId && company ? (
                       <Link to={profileUrl('recruiter', j.recruiterId, j.recruiterSlug)} className="focus-ring relative z-10 shrink-0 rounded-full" aria-label={`${company} company page`}>
-                        <GAvatar name={company} userId={j.recruiterId} className="size-10 text-xs" />
+                        {companyLogo(company) ? <CompanyChip name={company} className="size-10 rounded-full" /> : <GAvatar name={company} userId={j.recruiterId} className="size-10 text-xs" />}
                       </Link>
                     ) : (
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[hsl(var(--surface-border))] text-muted-foreground" aria-hidden>

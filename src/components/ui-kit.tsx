@@ -7,6 +7,7 @@ import { EmptyState as DsEmptyState } from '@/components/ds/States'
 import { Button as DsButton } from '@/components/ds/Button'
 import { initials, avatarColor } from '@/data/constants'
 import { readableInk } from '@/lib/contrast'
+import { companyLogo } from '@/lib/companyLogo'
 
 // ── Avatar (initials-based, solid color from official palette) ─────────
 export function GAvatar({ name, userId, color, tint, className, ring }: { name: string; userId?: string; color?: string; tint?: string; className?: string; ring?: boolean }) {
@@ -29,6 +30,14 @@ export function GAvatar({ name, userId, color, tint, className, ring }: { name: 
 
 // ── Company chip ────────────────────────────────────────────
 export function CompanyChip({ name, className }: { name: string; className?: string }) {
+  const logo = companyLogo(name)
+  if (logo) {
+    return (
+      <div className={cn('flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-white', className)}>
+        <img src={logo} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain p-[12%]" />
+      </div>
+    )
+  }
   return (
     <div className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-slate-700 to-slate-900 text-xs font-bold text-white dark:from-slate-200 dark:to-slate-400 dark:text-slate-900', className)}>
       {name.replace(/[^A-Za-z ]/g, '').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}

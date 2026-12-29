@@ -336,7 +336,7 @@ export default function ReferralJobs() {
           description={activeCount > 0 ? 'Try fewer filters or a broader search.' : `You do not need an open role to ask for a referral. ${openProfessionals >= MIN_SHOWN_COUNT ? `${openProfessionals} verified professionals are open to referrals now.` : 'Choose a company, or find a professional who is open to referrals.'}`}
           action={activeCount > 0 ? <Button variant="secondary" size="sm" onClick={resetFilters}>Clear filters</Button> : (
             <div className="flex flex-wrap justify-center gap-2">
-              <Button size="sm" asChild><Link to={user ? '/dashboard' : '/login'}>Find a professional</Link></Button>
+              <Button size="sm" asChild><Link to={user ? '/dashboard' : '/login?mode=signup'}>Find a professional</Link></Button>
               <Button variant="secondary" size="sm" asChild><Link to="/referral">Browse companies</Link></Button>
             </div>
           )}

@@ -5,7 +5,7 @@ import { replyPromise } from '@/lib/proStats'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowLeft, ArrowRight, Info, Check, CheckCircle2, Clock, FileText, FileUp, Github, Globe, Briefcase, Link2, Linkedin, Loader2,
+  ArrowLeft, ArrowRight, Info, Check, CheckCircle2, Circle, Clock, FileText, FileUp, Github, Globe, Briefcase, Linkedin, Loader2,
   MessageSquare, PartyPopper, Save, Search, Send, ShieldCheck, Sparkles, User, UserX, Users, Handshake,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -35,12 +35,14 @@ import { TrustLabel } from '@/components/TrustLabel'
 import { canTakeRequest, slotsLeft } from '@/lib/professionalRules'
 import { linksToSave } from '@/lib/linkSync'
 import { draftReferralNote } from '@/lib/referralNoteDraft'
+import { clearRequestDraft, readRequestDraft, writeRequestDraft } from '@/lib/requestDraft'
+import { JOB_DESCRIPTION_MAX_LENGTH, REFERRAL_NEED_LABEL, hasJobPointer, missingNeeds, needMet, parseJobDescription } from '@/lib/referralNeeds'
 
 const STEPS = [
-  { id: 1, label: 'Professional', icon: User },
-  { id: 2, label: 'Relationship', icon: Users },
-  { id: 3, label: 'Resume', icon: FileUp },
-  { id: 4, label: 'Portfolio', icon: Link2 },
+  { id: 1, label: 'Person', icon: User },
+  { id: 2, label: 'Job', icon: Briefcase },
+  { id: 3, label: 'Connection', icon: Users },
+  { id: 4, label: 'Resume', icon: FileUp },
   { id: 5, label: 'Message', icon: MessageSquare },
   { id: 6, label: 'Review', icon: CheckCircle2 },
   { id: 7, label: 'Done', icon: PartyPopper },
@@ -62,6 +64,9 @@ interface Draft {
   role: string
   jobLink: string
   jobRef: string
+  jobDescription: string
+  noOpening: boolean
+  noticePeriod: string
 }
 
 const roleAt = (p: Professional) => {
@@ -86,8 +91,9 @@ export default function RequestReferral() {
   }, [])
   const { user } = useAuth()
   const loading = usePageLoading(350)
-  const [step, setStep] = useState(1)
-  const [draft, setDraft] = useState<Draft>({
+  const [restored] = useState(() => readRequestDraft<Draft>(user?.id, id))
+  const [step, setStep] = useState(restored?.step ?? (id ? 2 : 1))
+  const [draft, setDraft] = useState<Draft>(() => restored ? restored.draft : {
     professionalId: id ?? '',
     relationshipType: '',
     relationshipNote: '',
@@ -97,8 +103,10 @@ export default function RequestReferral() {
     linkedinUrl: student.links.linkedin || '',
     githubUrl: student.links.github || '',
     message: '', role: searchParams.get('role')?.trim() ?? '', jobLink: parseJobLink(searchParams.get('jobLink') ?? '').url ?? '', jobRef: '',
+    jobDescription: '', noOpening: false, noticePeriod: student.noticePeriod ?? '',
   })
   const [savedAt, setSavedAt] = useState<string | null>(null)
+  const userId = user?.id
   const [sending, setSending] = useState(false)
   const submittingRef = useRef(false)
   const [, setUploading] = useState(false)
@@ -106,13 +114,16 @@ export default function RequestReferral() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
+    if (step >= 7) return
     const t = setTimeout(() => {
-      if (draft.professionalId || draft.message || draft.resumeName) {
+      if (!userId) return
+      if (draft.professionalId || draft.message || draft.role || draft.jobLink || draft.jobRef || draft.jobDescription) {
+        writeRequestDraft(userId, id, { step, draft })
         setSavedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }))
       }
-    }, 900)
+    }, 600)
     return () => clearTimeout(t)
-  }, [draft])
+  }, [draft, step, userId, id])
 
   const pastedLink = useMemo(() => (looksLikeJobLink(q) ? parseJobLink(q).url : null), [q])
 
@@ -141,6 +152,11 @@ export default function RequestReferral() {
       portfolioUrl: d.portfolioUrl || website || '',
     }))
   }, [student.links])
+
+  useEffect(() => {
+    const notice = student.noticePeriod
+    if (notice) setDraft((d) => (d.noticePeriod ? d : { ...d, noticePeriod: notice }))
+  }, [student.noticePeriod])
 
   useEffect(() => {
     const file = student.resumeFile
@@ -193,13 +209,26 @@ export default function RequestReferral() {
 
   const jobLink = parseJobLink(draft.jobLink)
   const jobRef = parseJobRef(draft.jobRef)
+  const jobDescription = parseJobDescription(draft.jobDescription)
+  const firstName = pro?.name?.split(' ')[0] ?? 'They'
+  const needs = pro?.referralNeeds ?? []
+  const needsInput = { jobLink: jobLink.url, jobRef: jobRef.ref, jobDescription: jobDescription.text, linkedin: draft.linkedinUrl, noticePeriod: draft.noticePeriod }
+  const jobNeeds = needs.filter((n) => n === 'job_link' || n === 'job_id' || n === 'job_description')
+  const profileNeeds = needs.filter((n) => n === 'linkedin' || n === 'notice_period')
+  const mustPointAtJob = jobNeeds.includes('job_link') || jobNeeds.includes('job_id')
+  const noOpening = draft.noOpening && !mustPointAtJob
+  const jobStepReady = !!pro && canTakeRequest(pro)
+    && draft.role.trim().length > 1
+    && !jobLink.error && !jobRef.error && !jobDescription.error
+    && missingNeeds(jobNeeds, needsInput).length === 0
+    && (noOpening || hasJobPointer(needsInput))
 
   const canNext =
     step === 1 ? !!pro && canTakeRequest(pro)
-    : step === 2 ? !!draft.relationshipType && draft.policyAcknowledged
-    : step === 3 ? !!draft.resumeName
-    : step === 4 ? true
-    : step === 5 ? draft.message.trim().length >= 40 && !jobLink.error && !jobRef.error
+    : step === 2 ? jobStepReady
+    : step === 3 ? !!draft.relationshipType && draft.policyAcknowledged
+    : step === 4 ? !!draft.resumeName && missingNeeds(profileNeeds, needsInput).length === 0
+    : step === 5 ? draft.message.trim().length >= 40
     : true
 
   const fillDraftNote = () => {
@@ -259,7 +288,8 @@ export default function RequestReferral() {
         return
       }
       const snapshotParts: string[] = []
-      if (student.noticePeriod) snapshotParts.push(`Notice: ${student.noticePeriod}`)
+      const notice = draft.noticePeriod.trim() || student.noticePeriod
+      if (notice) snapshotParts.push(`Notice: ${notice}`)
       if (student.workPreference) snapshotParts.push(`Work: ${student.workPreference}`)
       if (student.whyFit) snapshotParts.push(`Why fit: ${student.whyFit}`)
       const structuredNote = snapshotParts.length > 0
@@ -271,9 +301,10 @@ export default function RequestReferral() {
         requesterId: user?.id,
         studentEmail: user?.email,
         professionalId: draft.professionalId,
-        role: draft.role || pro?.openPositions[0] || 'Open role',
+        role: draft.role.trim() || pro?.openPositions[0] || 'Open role',
         jobUrl: jobLink.url ?? undefined,
         jobRef: jobRef.ref ?? undefined,
+        jobDescription: jobDescription.text ?? undefined,
         status: 'requested',
         pipelineStage: 'requested',
         date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
@@ -289,6 +320,8 @@ export default function RequestReferral() {
       }
       const links = linksToSave({ linkedin: draft.linkedinUrl, github: draft.githubUrl, website: draft.portfolioUrl }, { linkedin: student.links.linkedin || '', github: student.links.github || '', website: student.links.website || '' })
       if (links) void updateStudent({ links: { ...student.links, ...links } }).catch(() => undefined)
+      if (draft.noticePeriod.trim() && draft.noticePeriod.trim() !== (student.noticePeriod ?? '')) void updateStudent({ noticePeriod: draft.noticePeriod.trim() }).catch(() => undefined)
+      clearRequestDraft(userId, id)
       setStep(7)
       toast.success(`Referral request sent to ${pro?.name ?? 'professional'} for ${draft.role || pro?.openPositions[0] || 'Open role'}`)
       void logAndCheckActivity('mass_referral', { professionalId: draft.professionalId })
@@ -354,7 +387,7 @@ export default function RequestReferral() {
             <Card className="">
               <CardContent className="p-4 sm:p-6">
                 <h2 className="font-display text-lg font-bold sm:text-xl">Who would you like a referral from?</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Pick a professional with open capacity. Every request shows their trust label.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Pick someone who works at the company you want to join.</p>
                 {isUnverified && (
                   <div className="mt-4 flex items-start gap-3 rounded-xl border border-border/60 bg-muted/40 p-4">
                     <Info className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
@@ -391,7 +424,7 @@ export default function RequestReferral() {
                   {filtered.map((p) => (
                     <button
                       key={p.id}
-                      onClick={() => setDraft((d) => ({ ...d, professionalId: p.id, message: d.message || DEFAULT_MSG(p, student), role: d.role || p.openPositions[0] || '' }))}
+                      onClick={() => { setDraft((d) => ({ ...d, professionalId: p.id, message: d.message || DEFAULT_MSG(p, student), role: d.role || p.openPositions[0] || '' })); setStep(2) }}
                       className={cn(
                         'flex w-full items-center gap-3.5 rounded-xl border border-border p-3.5 text-left transition-all hover:border-primary/40',
                         draft.professionalId === p.id && 'border-primary bg-primary/5',
@@ -424,6 +457,112 @@ export default function RequestReferral() {
           )}
 
           {step === 2 && (
+            <Card className="">
+              <CardContent className="p-4 sm:p-6">
+                <h2 className="font-display text-lg font-bold sm:text-xl">Which job is this for?</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{firstName} has to find the exact opening inside {pro?.company?.replace(/[.\s]+$/, '') || 'their company'}. The more you give, the faster they can refer you.</p>
+                {pro && !canTakeRequest(pro) && (
+                  <p className="mt-3 text-xs text-muted-foreground">{pro.name} has no referral slots left this month. Go back and pick someone else.</p>
+                )}
+                {(needs.length > 0 || pro?.referralPolicy?.trim()) && (
+                  <div className="mt-4 rounded-xl border border-border bg-muted/30 p-4">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">What {firstName} asks for</div>
+                    {needs.length > 0 && (
+                      <ul className="mt-2.5 grid gap-1.5 sm:grid-cols-2">
+                        <li className="flex items-center gap-2 text-sm">{draft.resumeName ? <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden /> : <Circle className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />} Resume</li>
+                        {needs.map((n) => (
+                          <li key={n} className="flex items-center gap-2 text-sm">
+                            {needMet(n, needsInput) ? <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden /> : <Circle className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
+                            {REFERRAL_NEED_LABEL[n]}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {pro?.referralPolicy?.trim() && <p className={cn('text-sm leading-relaxed text-muted-foreground', needs.length > 0 ? 'mt-3' : 'mt-2')}>“{pro.referralPolicy.trim()}”</p>}
+                  </div>
+                )}
+                <div className="mt-4 space-y-1.5">
+                  <Label htmlFor="role">Job title</Label>
+                  <Input id="role" value={draft.role} onChange={(e) => setDraft((d) => ({ ...d, role: e.target.value }))} className="h-12 rounded-xl" placeholder="e.g. Software Engineer II" />
+                </div>
+                <div className="mt-4 space-y-1.5">
+                  <Label htmlFor="job-link">Job link {jobNeeds.includes('job_link') ? <span className="font-normal text-primary">(needed)</span> : <span className="font-normal text-muted-foreground">(optional)</span>}</Label>
+                  <Input
+                    id="job-link"
+                    type="url"
+                    inputMode="url"
+                    autoComplete="off"
+                    maxLength={JOB_LINK_MAX_LENGTH}
+                    value={draft.jobLink}
+                    onChange={(e) => setDraft((d) => ({ ...d, jobLink: e.target.value }))}
+                    aria-invalid={!!jobLink.error}
+                    aria-describedby="job-link-help"
+                    className="h-12 rounded-xl"
+                    placeholder="https://company.com/careers/job-id"
+                  />
+                  <p id="job-link-help" role={jobLink.error ? 'alert' : undefined} className={cn('text-xs', jobLink.error ? 'text-destructive' : 'text-muted-foreground')}>
+                    {jobLink.error ?? 'Copy the address of the job posting from the company careers page.'}
+                  </p>
+                </div>
+                <div className="mt-4 space-y-1.5">
+                  <Label htmlFor="job-ref">Job ID {jobNeeds.includes('job_id') ? <span className="font-normal text-primary">(needed)</span> : <span className="font-normal text-muted-foreground">(optional)</span>}</Label>
+                  <Input
+                    id="job-ref"
+                    autoComplete="off"
+                    maxLength={JOB_REF_MAX_LENGTH}
+                    value={draft.jobRef}
+                    onChange={(e) => setDraft((d) => ({ ...d, jobRef: e.target.value }))}
+                    aria-invalid={!!jobRef.error}
+                    aria-describedby="job-ref-help"
+                    className="h-12 rounded-xl"
+                    placeholder="e.g. REQ-12345"
+                  />
+                  <p id="job-ref-help" role={jobRef.error ? 'alert' : undefined} className={cn('text-xs', jobRef.error ? 'text-destructive' : 'text-muted-foreground')}>
+                    {jobRef.error ?? 'The number on the job posting. Most referral forms inside a company ask for it.'}
+                  </p>
+                </div>
+                <div className="mt-4 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="job-desc">Job description {jobNeeds.includes('job_description') ? <span className="font-normal text-primary">(needed)</span> : <span className="font-normal text-muted-foreground">(optional)</span>}</Label>
+                    <span className={cn('text-xs tabular-nums', jobDescription.error ? 'text-destructive' : 'text-muted-foreground')}>{draft.jobDescription.length} / {JOB_DESCRIPTION_MAX_LENGTH}</span>
+                  </div>
+                  <Textarea
+                    id="job-desc"
+                    value={draft.jobDescription}
+                    onChange={(e) => setDraft((d) => ({ ...d, jobDescription: e.target.value }))}
+                    rows={5}
+                    aria-invalid={!!jobDescription.error}
+                    aria-describedby="job-desc-help"
+                    className="resize-none"
+                    placeholder="Paste the main part of the job posting here."
+                  />
+                  <p id="job-desc-help" role={jobDescription.error ? 'alert' : undefined} className={cn('text-xs', jobDescription.error ? 'text-destructive' : 'text-muted-foreground')}>
+                    {jobDescription.error ?? 'Job postings get taken down. Pasting it here keeps a copy for both of you.'}
+                  </p>
+                </div>
+                {!mustPointAtJob && (
+                  <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-border px-3.5 py-2.5">
+                    <input
+                      type="checkbox"
+                      checked={draft.noOpening}
+                      onChange={(e) => setDraft((d) => ({ ...d, noOpening: e.target.checked }))}
+                      className="h-4 w-4 shrink-0 accent-primary"
+                    />
+                    <span className="text-sm">I have not found a specific opening yet</span>
+                  </label>
+                )}
+                {!jobStepReady && draft.role.trim().length > 1 && (
+                  <p role="status" className="mt-3 text-xs text-muted-foreground">
+                    {missingNeeds(jobNeeds, needsInput).length > 0
+                      ? `Still needed: ${missingNeeds(jobNeeds, needsInput).map((n) => REFERRAL_NEED_LABEL[n]).join(', ')}.`
+                      : !noOpening && !hasJobPointer(needsInput) ? 'Add a job link or a job ID to continue, or tick the box above.' : ''}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {step === 3 && (
             <Card className="">
               <CardContent className="p-4 sm:p-6">
                 <h2 className="font-display text-lg font-bold sm:text-xl">How do you know {pro?.name?.split(' ')[0]}?</h2>
@@ -484,11 +623,11 @@ export default function RequestReferral() {
             </Card>
           )}
 
-          {step === 3 && (
+          {step === 4 && (
             <Card className="">
               <CardContent className="p-4 sm:p-6">
-                <h2 className="font-display text-lg font-bold sm:text-xl">Attach your resume</h2>
-                <p className="mt-1 text-sm text-muted-foreground">PDF up to 10MB. We'll attach your resume automatically.</p>
+                <h2 className="font-display text-lg font-bold sm:text-xl">Your resume and links</h2>
+                <p className="mt-1 text-sm text-muted-foreground">PDF up to 10MB. Your resume goes with the request.</p>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -518,18 +657,17 @@ export default function RequestReferral() {
                     <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>Replace file</Button>
                   </div>
                 )}
-              </CardContent>
-            </Card>
-          )}
-
-          {step === 4 && (
-            <Card className="">
-              <CardContent className="p-4 sm:p-6">
-                <h2 className="font-display text-lg font-bold sm:text-xl">Portfolio & links <span className="text-sm font-normal text-muted-foreground">(optional but recommended)</span></h2>
-                <p className="mt-1 text-sm text-muted-foreground">Pre-filled from your profile. Edit if needed.</p>
+                {profileNeeds.includes('notice_period') && (
+                  <div className="mt-6 space-y-1.5">
+                    <Label htmlFor="notice">Notice period <span className="font-normal text-primary">(needed)</span></Label>
+                    <Input id="notice" value={draft.noticePeriod} onChange={(e) => setDraft((d) => ({ ...d, noticePeriod: e.target.value }))} placeholder="e.g. 30 days, or can join now" className="h-12 rounded-xl" />
+                    <p className="text-xs text-muted-foreground">{firstName} asks for this. It is saved to your profile.</p>
+                  </div>
+                )}
+                <h3 className="mt-6 text-sm font-semibold">Your links <span className="font-normal text-muted-foreground">(filled from your profile)</span></h3>
                 <div className="mt-4 space-y-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="li">LinkedIn profile</Label>
+                    <Label htmlFor="li">LinkedIn profile {profileNeeds.includes('linkedin') && <span className="font-normal text-primary">(needed)</span>}</Label>
                     <Input id="li" value={draft.linkedinUrl} onChange={(e) => setDraft((d) => ({ ...d, linkedinUrl: e.target.value }))} placeholder="https://linkedin.com/in/yourname" className="h-12 rounded-xl" />
                   </div>
                   <div className="space-y-1.5">
@@ -562,9 +700,6 @@ export default function RequestReferral() {
                       </div>
                     </div>
                   )}
-                  <div className="rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
-                    Profiles with a portfolio link get <b className="text-foreground">2.3× more accepts</b> from {pro?.company ?? 'top'} professionals.
-                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -574,49 +709,7 @@ export default function RequestReferral() {
             <Card className="">
               <CardContent className="p-4 sm:p-6">
                 <h2 className="font-display text-lg font-bold sm:text-xl">Your referral message</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {pro?.referralPolicy?.trim() ? `${pro.name.split(' ')[0]}'s policy: "${pro.referralPolicy.trim()}"` : 'Be specific, be brief, be human.'}
-                </p>
-                <div className="mt-4 space-y-1.5">
-                  <Label htmlFor="role">Target role</Label>
-                  <Input id="role" value={draft.role} onChange={(e) => setDraft((d) => ({ ...d, role: e.target.value }))} className="h-12 rounded-xl" placeholder="e.g. Software Engineer III" />
-                </div>
-                <div className="mt-4 space-y-1.5">
-                  <Label htmlFor="job-link">Job link <span className="font-normal text-muted-foreground">(optional)</span></Label>
-                  <Input
-                    id="job-link"
-                    type="url"
-                    inputMode="url"
-                    autoComplete="off"
-                    maxLength={JOB_LINK_MAX_LENGTH}
-                    value={draft.jobLink}
-                    onChange={(e) => setDraft((d) => ({ ...d, jobLink: e.target.value }))}
-                    aria-invalid={!!jobLink.error}
-                    aria-describedby="job-link-help"
-                    className="h-12 rounded-xl"
-                    placeholder="https://company.com/careers/job-id"
-                  />
-                  <p id="job-link-help" role={jobLink.error ? 'alert' : undefined} className={cn('text-xs', jobLink.error ? 'text-destructive' : 'text-muted-foreground')}>
-                    {jobLink.error ?? 'Paste the job posting so they can refer you to the exact role.'}
-                  </p>
-                </div>
-                <div className="mt-4 space-y-1.5">
-                  <Label htmlFor="job-ref">Job ID <span className="font-normal text-muted-foreground">(optional)</span></Label>
-                  <Input
-                    id="job-ref"
-                    autoComplete="off"
-                    maxLength={JOB_REF_MAX_LENGTH}
-                    value={draft.jobRef}
-                    onChange={(e) => setDraft((d) => ({ ...d, jobRef: e.target.value }))}
-                    aria-invalid={!!jobRef.error}
-                    aria-describedby="job-ref-help"
-                    className="h-12 rounded-xl"
-                    placeholder="e.g. REQ-12345"
-                  />
-                  <p id="job-ref-help" role={jobRef.error ? 'alert' : undefined} className={cn('text-xs', jobRef.error ? 'text-destructive' : 'text-muted-foreground')}>
-                    {jobRef.error ?? 'The reference number on the job posting, if it has one. It helps them find the exact opening.'}
-                  </p>
-                </div>
+                <p className="mt-1 text-sm text-muted-foreground">Say who you are and why you fit this job. Keep it short.</p>
                 <div className="mt-4 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="msg">Message</Label>
@@ -659,7 +752,7 @@ export default function RequestReferral() {
                     <div className="rounded-xl border border-border p-4">
                       <div className="flex items-center justify-between">
                         <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Target role</div>
-                        <button onClick={() => setStep(5)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
+                        <button onClick={() => setStep(2)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
                       </div>
                       <div className="mt-1 text-sm font-medium">{draft.role || pro.openPositions[0] || 'Open role'}</div>
                       <JobLink url={jobLink.url} className="mt-1" />
@@ -668,16 +761,25 @@ export default function RequestReferral() {
                     <div className="rounded-xl border border-border p-4">
                       <div className="flex items-center justify-between">
                         <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Resume</div>
-                        <button onClick={() => setStep(3)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
+                        <button onClick={() => setStep(4)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
                       </div>
                       <div className="mt-1 flex items-center gap-1.5 text-sm font-medium"><FileText className="h-4 w-4 text-primary" /> {draft.resumeName}</div>
                     </div>
                   </div>
+                  {jobDescription.text && (
+                    <div className="rounded-xl border border-border p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Job description</div>
+                        <button onClick={() => setStep(2)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
+                      </div>
+                      <p className="mt-1.5 line-clamp-4 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{jobDescription.text}</p>
+                    </div>
+                  )}
                   {draft.relationshipType && (
                     <div className="rounded-xl border border-border p-4">
                       <div className="flex items-center justify-between">
-                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Relationship</div>
-                        <button onClick={() => setStep(2)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
+                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Connection</div>
+                        <button onClick={() => setStep(3)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
                       </div>
                       <div className="mt-1 text-sm font-medium">{REFERRAL_RELATIONSHIPS.find((r) => r.value === draft.relationshipType)?.label}</div>
                       {draft.relationshipNote && <div className="mt-0.5 text-xs text-muted-foreground">{draft.relationshipNote}</div>}
@@ -703,19 +805,19 @@ export default function RequestReferral() {
                     </div>
                     <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">"{draft.message}"</p>
                   </div>
-                  {(student.noticePeriod || student.workPreference || student.whyFit) && (
+                  {(draft.noticePeriod.trim() || student.noticePeriod || student.workPreference || student.whyFit) && (
                     <div className="rounded-xl border border-primary/20 bg-primary/[0.03] p-4">
                       <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Candidate snapshot</div>
                       <div className="mt-1.5 flex flex-wrap gap-2">
-                        {student.noticePeriod && <Chip tone="primary"><Clock className="mr-1 h-3 w-3" /> {student.noticePeriod}</Chip>}
+                        {(draft.noticePeriod.trim() || student.noticePeriod) && <Chip tone="primary"><Clock className="mr-1 h-3 w-3" /> {draft.noticePeriod.trim() || student.noticePeriod}</Chip>}
                         {student.workPreference && <Chip tone="primary"><Briefcase className="mr-1 h-3 w-3" /> {student.workPreference}</Chip>}
                         {student.whyFit && <Chip tone="primary"><Sparkles className="mr-1 h-3 w-3" /> Fit: {student.whyFit.length > 60 ? `${student.whyFit.slice(0, 60)}…` : student.whyFit}</Chip>}
                       </div>
                     </div>
                   )}
-                  {!student.noticePeriod && (
-                    <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 text-sm text-amber-600 dark:text-amber-400">
-                      <b>Tip:</b> Add your notice period to your profile — professionals are far more likely to accept when they know when you can start. <button onClick={() => navigate('/app/profile')} className="font-semibold underline">Add now</button>
+                  {!draft.noticePeriod.trim() && !student.noticePeriod && (
+                    <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
+                      Tip: add your notice period to your profile so they know when you can start. <button onClick={() => navigate('/app/profile')} className="font-semibold text-foreground underline">Add now</button>
                     </div>
                   )}
                 </div>

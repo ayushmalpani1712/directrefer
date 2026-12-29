@@ -776,6 +776,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (patch.isOpenToWork !== undefined) profilePatch.is_open_to_work = patch.isOpenToWork
       if (patch.maxPerMonth !== undefined) profilePatch.referral_capacity = patch.maxPerMonth
       if (patch.referralPolicy !== undefined) profilePatch.referral_policy = patch.referralPolicy
+      if (patch.referralNeeds !== undefined) profilePatch.referral_needs = patch.referralNeeds
       if (patch.bio !== undefined) profilePatch.bio = patch.bio
       if (patch.skills) profilePatch.skills = patch.skills
       if (patch.openPositions) profilePatch.open_positions = patch.openPositions
@@ -1225,6 +1226,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       job_title: r.role,
       job_url: r.jobUrl ?? null,
       job_ref: r.jobRef ?? null,
+      job_description: r.jobDescription ?? null,
       note: r.note,
       relationship_type: r.relationshipType,
       relationship_note: r.relationshipNote,

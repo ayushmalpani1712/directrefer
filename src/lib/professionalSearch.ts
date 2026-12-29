@@ -43,9 +43,10 @@ export function searchProfessionals<T extends ProSearchable>(list: T[], f: ProFi
     return true
   })
   const score = (p: T) => matchScores?.get(p.id) ?? 0
+  const complete = (p: T) => (p.company.trim() && p.designation.trim() ? 1 : 0)
   const reply = (p: T) => (p.avgReplyHours !== null ? p.avgReplyHours : Number.POSITIVE_INFINITY)
   const by: Record<ProSort, (a: T, b: T) => number> = {
-    best_match: (a, b) => score(b) - score(a),
+    best_match: (a, b) => score(b) - score(a) || complete(b) - complete(a),
     recommended: (a, b) => (b.responseRate ?? 0) * (b.successRate ?? 0) - (a.responseRate ?? 0) * (a.successRate ?? 0),
     top_rated: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviews - a.reviews,
     fastest: (a, b) => reply(a) - reply(b),

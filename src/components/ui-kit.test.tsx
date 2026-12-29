@@ -13,13 +13,19 @@ vi.mock('react-router', () => ({
 
 describe('CompanyChip', () => {
   it('renders single initial from a single word', () => {
-    render(<CompanyChip name="Google" />)
-    expect(screen.getByText('G')).toBeInTheDocument()
+    render(<CompanyChip name="Zorblat" />)
+    expect(screen.getByText('Z')).toBeInTheDocument()
   })
 
   it('renders initials from multi-word name', () => {
-    render(<CompanyChip name="Meta AI" />)
-    expect(screen.getByText('MA')).toBeInTheDocument()
+    render(<CompanyChip name="Zorblat Works" />)
+    expect(screen.getByText('ZW')).toBeInTheDocument()
+  })
+
+  it('shows the company logo in place of initials when we have one', () => {
+    const { container } = render(<CompanyChip name="Google India" />)
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('/company-logos/google.png')
+    expect(screen.queryByText('GI')).not.toBeInTheDocument()
   })
 
   it('strips non-alpha characters before extracting initials', () => {

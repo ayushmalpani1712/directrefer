@@ -238,7 +238,7 @@ export default function Landing() {
               <>
                 <Button variant="ghost" size="sm" className="hidden h-9 text-[14px] text-muted-foreground sm:inline-flex" asChild><Link to="/login">Sign in</Link></Button>
                 <Button size="sm" className="h-10 rounded-[22px] px-3.5 text-[13px] shadow-none hover:shadow-none sm:h-9" asChild>
-                  <Link to="/login">Get started</Link>
+                  <Link to="/login?mode=signup">Get started</Link>
                 </Button>
               </>
             )}
@@ -528,7 +528,7 @@ export default function Landing() {
                   <p className="mt-1.5 text-[15px] opacity-80">Your next role can start with one introduction.</p>
                 </div>
                 <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
-                  <Link to={user ? '/dashboard' : '/login'} className="next-panel-btn justify-center">
+                  <Link to={user ? '/dashboard' : '/login?mode=signup'} className="next-panel-btn justify-center">
                     {user ? 'Go to Dashboard' : 'Find a professional'} <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link to="/referral-jobs" className="flex h-11 items-center justify-center rounded-[22px] border border-white/25 px-4 text-[14px] font-medium transition-colors duration-150 hover:bg-white/10">

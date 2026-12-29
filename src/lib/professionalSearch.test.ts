@@ -36,4 +36,9 @@ describe('searchProfessionals', () => {
     const scores = new Map([['b', 80], ['a', 10]])
     expect(searchProfessionals(list, { ...none, sort: 'best_match' }, scores).map((p) => p.id)).toEqual(['b', 'a'])
   })
+
+  it('puts people with a company and job title first when match scores are equal', () => {
+    const list = [pro('a', { company: '', designation: '' }), pro('b', { company: 'Acme', designation: 'Engineer' })]
+    expect(searchProfessionals(list, { ...none, sort: 'best_match' }).map((p) => p.id)).toEqual(['b', 'a'])
+  })
 })

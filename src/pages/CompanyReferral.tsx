@@ -32,7 +32,7 @@ function ReferralHeader() {
           <Link to="/login" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
             Sign in
           </Link>
-          <Link to="/login" className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
+          <Link to="/login?mode=signup" className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
             Get started
           </Link>
         </div>
@@ -213,13 +213,13 @@ export default function CompanyReferral() {
           <p className="max-w-2xl text-lg text-muted-foreground leading-relaxed">{description}</p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
-              to="/login"
+              to="/login?mode=signup"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               Find {companyData.name} Professionals <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              to="/login"
+              to="/login?mode=signup"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium text-foreground hover:bg-muted transition-colors"
             >
               Become a professional
@@ -265,7 +265,7 @@ export default function CompanyReferral() {
           <p className="text-muted-foreground max-w-lg mx-auto">Sign up free and search for {companyData.name} professionals who are open to referrals.</p>
           <p className="text-xs text-muted-foreground">DirectRefer is not affiliated with {companyData.name}. Company names belong to their owners.</p>
           <Link
-            to="/login"
+            to="/login?mode=signup"
             className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             Get started <ArrowRight className="h-4 w-4" />

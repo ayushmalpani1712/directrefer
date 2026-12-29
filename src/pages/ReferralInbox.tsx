@@ -218,6 +218,16 @@ export default function ReferralInbox() {
                         )}
                         <JobLink url={r.jobUrl} />
                         {r.jobRef && <p className="text-sm"><span className="text-muted-foreground">Job ID: </span><span className="break-all font-mono text-[13px]">{r.jobRef}</span></p>}
+                        {r.jobDescription && (
+                          <details className="group rounded-xl border border-border">
+                            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                              Job description
+                              <span className="text-xs font-normal text-muted-foreground group-open:hidden">Show</span>
+                              <span className="hidden text-xs font-normal text-muted-foreground group-open:inline">Hide</span>
+                            </summary>
+                            <p className="whitespace-pre-line break-words border-t border-border px-3.5 py-3 text-sm leading-relaxed text-muted-foreground">{r.jobDescription}</p>
+                          </details>
+                        )}
                         {r.note && (
                           <div>
                             <p className="text-xs text-muted-foreground">Their note</p>

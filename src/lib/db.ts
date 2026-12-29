@@ -19,6 +19,7 @@ import { supabase } from '@/lib/supabase'
 import { PROFESSIONAL_DIRECTORY_VIEW } from '@/lib/publicColumns'
 import { fetchResumePaths } from '@/lib/resumePaths'
 import { normalizeSkills } from '@/lib/skills'
+import { cleanReferralNeeds } from '@/lib/referralNeeds'
 import { referralFunnel } from '@/lib/admin/funnel'
 import { formatRelativeTime } from '@/lib/relativeTime'
 import {
@@ -106,6 +107,14 @@ export function listedSupported(): Promise<boolean> {
   return columnProbe(PROFESSIONAL_DIRECTORY_VIEW, 'listed')
 }
 
+export function referralNeedsSupported(): Promise<boolean> {
+  return columnProbe(PROFESSIONAL_DIRECTORY_VIEW, 'referral_needs')
+}
+
+export function jobDescriptionSupported(): Promise<boolean> {
+  return columnProbe('referrals', 'job_description')
+}
+
 export function showOnFindSupported(): Promise<boolean> {
   return columnProbe('profiles_professional', 'show_on_find')
 }
@@ -164,6 +173,7 @@ type ProProfileRow = {
   referral_capacity: number
   referrals_used: number
   referral_policy: string | null
+  referral_needs?: string[] | null
   bio: string | null
   skills: string[]
   open_positions: string[] | string | null
@@ -186,10 +196,12 @@ async function professionalSelect(): Promise<{ select: string; showOnFind: boole
   const showOnFind = await showOnFindSupported()
   const hideCompany = await hideCompanySupported()
   const experience = await professionalExperienceSupported()
+  const needs = await referralNeedsSupported()
   const select = (collegeSupported ? baseProfessionalSelect + ', college' : baseProfessionalSelect)
     + (showOnFind ? ', show_on_find' : '')
     + (experience ? ', experience' : '')
     + (hideCompany ? ', hide_company' : '')
+    + (needs ? ', referral_needs' : '')
   return { select: select + PRO_USER_JOIN, showOnFind, hideCompany }
 }
 
@@ -230,6 +242,7 @@ function mapProfessionalRow(row: ProUserRow, profile: ProProfileRow | undefined,
     joinedDaysAgo: daysSince(row.created_at),
     activityScore: 0,
     referralPolicy: profile?.referral_policy ?? '',
+    referralNeeds: cleanReferralNeeds(profile?.referral_needs),
     openPositions,
     bio: profile?.bio ?? '',
     experience: normalizeExperience(profile?.experience),
@@ -353,6 +366,16 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
     if (error) throw error
     if (!data) return []
 
+    const descriptions = new Map<string, string>()
+    if (data.length > 0 && (await jobDescriptionSupported())) {
+      const { data: jdRows } = await supabase
+        .from('referrals')
+        .select('id, job_description')
+        .or(`requester_id.eq.${userId},professional_id.eq.${userId}`)
+        .not('job_description', 'is', null) as { data: { id: string; job_description: string | null }[] | null }
+      for (const j of jdRows ?? []) if (j.job_description) descriptions.set(j.id, j.job_description)
+    }
+
     const userMap = new Map<string, { full_name: string }>()
     for (const r of data as unknown as { requester: { id: string; full_name: string } | null; professional: { id: string; full_name: string } | null }[]) {
       if (r.requester) userMap.set(r.requester.id, r.requester)
@@ -404,6 +427,7 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
         policyAcknowledged: (row.policy_acknowledged as boolean) ?? false,
         jobUrl: (row.job_url as string | null) ?? undefined,
         jobRef: (row.job_ref as string | null) ?? undefined,
+        jobDescription: descriptions.get(row.id as string),
         declineReason: (row.pass_reason as string | null) ?? undefined,
         candidate: {
           headline: (sp?.headline as string) || undefined,
@@ -431,15 +455,18 @@ export async function createReferral(params: {
   job_title: string
   job_url?: string | null
   job_ref?: string | null
+  job_description?: string | null
   note?: string
   relationship_type?: string
   relationship_note?: string
   policy_acknowledged?: boolean
 }): Promise<ReferralRequest | null> {
   try {
+    const jd = params.job_description && (await jobDescriptionSupported()) ? { job_description: params.job_description } : {}
     const { data, error } = await supabase
       .from('referrals')
       .insert({
+        ...jd,
         requester_id: params.requester_id,
         professional_id: params.professional_id,
         job_title: params.job_title,
@@ -483,6 +510,7 @@ export async function createReferral(params: {
       policyAcknowledged: data.policy_acknowledged as boolean ?? false,
       jobUrl: (data.job_url as string | null) ?? undefined,
       jobRef: (data.job_ref as string | null) ?? undefined,
+      jobDescription: params.job_description ?? undefined,
     }
   } catch (err) {
     if (err instanceof FriendlyDbError) throw err

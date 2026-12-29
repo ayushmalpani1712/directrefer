@@ -1,5 +1,6 @@
 import type { ExperienceEntry } from '@/lib/proExperience'
 import { statusLabel } from '@/lib/statusLabels'
+import type { ReferralNeed } from '@/lib/referralNeeds'
 // ─────────────────────────────────────────────────────────────
 // DirectRefer — types, constants & helpers
 // All data now lives in Supabase. This file only exports
@@ -91,6 +92,7 @@ export interface Professional {
   joinedDaysAgo: number
   activityScore: number
   referralPolicy: string
+  referralNeeds?: ReferralNeed[]
   openPositions: string[]
   bio: string
   badges: string[]
@@ -312,6 +314,7 @@ export interface ReferralRequest {
   policyAcknowledged?: boolean
   jobUrl?: string
   jobRef?: string
+  jobDescription?: string
   candidate?: {
     headline?: string
     location?: string

@@ -102,7 +102,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [isSignUp, setIsSignUp] = useState(false)
+  const [isSignUp, setIsSignUp] = useState(() => new URLSearchParams(window.location.search).get('mode') === 'signup')
   const [fullName, setFullName] = useState('')
   const [isAdult, setIsAdult] = useState(false)
   const [inviteCode, setInviteCode] = useState<string | null>(null)
@@ -275,47 +275,119 @@ export default function Login() {
           </Link>
         </div>
 
-        <div className="flex flex-1 items-center justify-center py-8 lg:py-10">
+        <div className="flex flex-1 items-start justify-center py-6 sm:items-center sm:py-8 lg:py-10">
           <div className="w-full max-w-[440px]">
-            <div className="mb-7">
+            <div className="mb-5">
               <h2 className="text-[25px] font-semibold leading-tight tracking-tight text-foreground">
                 {isSignUp ? 'Create your account' : 'Welcome back'}
               </h2>
               <p className="mt-1.5 text-sm text-muted-foreground">
-                {isSignUp ? 'Join the referral network and start connecting.' : 'Sign in to your workspace to continue'}
+                {isSignUp ? 'Free to join. Continue with Google or use your email.' : 'Sign in to carry on where you left off.'}
               </p>
             </div>
 
-            <form onSubmit={submit} className="space-y-4">
-              {error && (
-                <div className="flex items-start gap-2 rounded-[22px] border border-[hsl(var(--error)/0.35)] bg-[hsl(var(--error)/0.08)] px-3.5 py-3 text-sm text-[hsl(var(--error))]">
-                  <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="15" y1="9" x2="9" y2="15" />
-                    <line x1="9" y1="9" x2="15" y2="15" />
+            <div className="space-y-4">
+            {error && (
+              <div className="flex items-start gap-2 rounded-[22px] border border-[hsl(var(--error)/0.35)] bg-[hsl(var(--error)/0.08)] px-3.5 py-3 text-sm text-[hsl(var(--error))]">
+                <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="15" y1="9" x2="9" y2="15" />
+                  <line x1="9" y1="9" x2="15" y2="15" />
+                </svg>
+                <span className="flex-1">{error}</span>
+                <button
+                  type="button"
+                  onClick={() => setError(null)}
+                  className="-my-2.5 -mr-2.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg opacity-70 transition-opacity duration-150 hover:opacity-100"
+                  aria-label="Dismiss error"
+                >
+                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
                   </svg>
-                  <span className="flex-1">{error}</span>
-                  <button
-                    type="button"
-                    onClick={() => setError(null)}
-                    className="-my-2.5 -mr-2.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg opacity-70 transition-opacity duration-150 hover:opacity-100"
-                    aria-label="Dismiss error"
-                  >
-                    <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <line x1="18" y1="6" x2="6" y2="18" />
-                      <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                  </button>
-                </div>
-              )}
+                </button>
+              </div>
+            )}
 
-              {lockoutRemaining > 0 && !error && (
-                <div className="flex items-center gap-2 rounded-[22px] border border-[hsl(var(--warning)/0.35)] bg-[hsl(var(--warning)/0.08)] px-3.5 py-3 text-sm text-[hsl(var(--warning))]">
-                  <Clock className="h-4 w-4 shrink-0" />
-                  <span>Account locked due to too many attempts. Try again in {formatTimeRemaining(lockoutRemaining)}.</span>
-                </div>
-              )}
+            {lockoutRemaining > 0 && !error && (
+              <div className="flex items-center gap-2 rounded-[22px] border border-[hsl(var(--warning)/0.35)] bg-[hsl(var(--warning)/0.08)] px-3.5 py-3 text-sm text-[hsl(var(--warning))]">
+                <Clock className="h-4 w-4 shrink-0" />
+                <span>Account locked due to too many attempts. Try again in {formatTimeRemaining(lockoutRemaining)}.</span>
+              </div>
+            )}
 
+            <div className="space-y-2">
+              <Label className={LABEL_CLASS}>{isSignUp ? 'This account is' : 'Sign in'}</Label>
+              <div className={cn('grid gap-2', ROLE_CARDS.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : ROLE_CARDS.length === 2 ? 'grid-cols-2' : 'grid-cols-1')}>
+                {ROLE_CARDS.map((card) => {
+                  const active = selected === card.role
+                  return (
+                    <button
+                      key={card.role}
+                      type="button"
+                      onClick={() => { setSelected(card.role); setPickerTouched(true) }}
+                      className={cn(
+                        'group flex items-center gap-2.5 rounded-[22px] border px-3 py-2.5 text-left transition-colors duration-150',
+                        active
+                          ? 'border-primary bg-primary/[0.06]'
+                          : 'border-[hsl(var(--surface-border))] bg-card hover:border-foreground/25',
+                      )}
+                    >
+                      <div className={cn(
+                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150',
+                        active
+                          ? 'border-primary/30 text-primary'
+                          : 'border-[hsl(var(--surface-border))] text-muted-foreground group-hover:text-foreground',
+                      )}>
+                        <card.icon className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <span className={cn(
+                          'block text-[13px] font-semibold leading-tight',
+                          active ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground',
+                        )}>
+                          {card.label}
+                        </span>
+                        <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+                          {card.description}
+                        </p>
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="text-xs text-muted-foreground">One personal account lets you ask for referrals and give them.</p>
+            </div>
+
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className={GOOGLE_WRAP_CLASS}>
+                <GoogleSignInButton onError={setError} disabled={loading || !selected} role={selected ?? undefined} />
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleLinkedIn}
+                disabled={loading || !selected}
+                className="h-11 rounded-[22px] border border-[hsl(var(--surface-border))] bg-card font-medium text-foreground shadow-none transition-colors duration-150 hover:border-foreground/25 hover:bg-card hover:text-foreground"
+              >
+                <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24" fill="#0A66C2">
+                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                </svg>
+                LinkedIn
+              </Button>
+            </div>
+
+
+            <div className="my-5 flex items-center gap-3">
+              <Separator className="flex-1 bg-[hsl(var(--surface-border))]" />
+              <span className="text-xs text-muted-foreground">or use your email</span>
+              <Separator className="flex-1 bg-[hsl(var(--surface-border))]" />
+            </div>
+
+
+            <form onSubmit={submit} className="space-y-4">
               {isSignUp && (
                 <div className="space-y-1.5">
                   <Label className={LABEL_CLASS}>Full name</Label>
@@ -376,49 +448,6 @@ export default function Login() {
                 </div>
               </div>
 
-              <div className="space-y-2 pt-1">
-                <Label className={LABEL_CLASS}>I want to…</Label>
-                <div className={cn('grid grid-cols-1 gap-2', ROLE_CARDS.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
-                  {ROLE_CARDS.map((card) => {
-                    const active = selected === card.role
-                    return (
-                      <button
-                        key={card.role}
-                        type="button"
-                        onClick={() => { setSelected(card.role); setPickerTouched(true) }}
-                        className={cn(
-                          'group flex items-center gap-3 rounded-[22px] border px-3 py-2.5 text-left transition-colors duration-150 sm:flex-col sm:items-start sm:gap-2 sm:p-3',
-                          active
-                            ? 'border-primary bg-primary/[0.06]'
-                            : 'border-[hsl(var(--surface-border))] bg-card hover:border-foreground/25',
-                        )}
-                      >
-                        <div className={cn(
-                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150',
-                          active
-                            ? 'border-primary/30 text-primary'
-                            : 'border-[hsl(var(--surface-border))] text-muted-foreground group-hover:text-foreground',
-                        )}>
-                          <card.icon className="h-4 w-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className={cn(
-                            'block text-[13px] font-semibold leading-tight',
-                            active ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground',
-                          )}>
-                            {card.label}
-                          </span>
-                          <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
-                            {card.description}
-                          </p>
-                        </div>
-                      </button>
-                    )
-                  })}
-                </div>
-                <p className="text-xs text-muted-foreground">One personal account lets you ask for referrals and, once you are verified, give them.</p>
-              </div>
-
               {isSignUp && (
                 <label className="flex items-start gap-2.5 text-[13px] leading-relaxed text-muted-foreground">
                   <input
@@ -453,30 +482,6 @@ export default function Login() {
                 </Button>
               </div>
             </form>
-
-            <div className="mt-6 flex items-center gap-3">
-              <Separator className="flex-1 bg-[hsl(var(--surface-border))]" />
-              <span className="text-xs text-muted-foreground">or continue with</span>
-              <Separator className="flex-1 bg-[hsl(var(--surface-border))]" />
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className={GOOGLE_WRAP_CLASS}>
-                <GoogleSignInButton onError={setError} disabled={loading || !selected} role={selected ?? undefined} />
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleLinkedIn}
-                disabled={loading || !selected}
-                className="h-11 rounded-[22px] border border-[hsl(var(--surface-border))] bg-card font-medium text-foreground shadow-none transition-colors duration-150 hover:border-foreground/25 hover:bg-card hover:text-foreground"
-              >
-                <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24" fill="#0A66C2">
-                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-                </svg>
-                LinkedIn
-              </Button>
-            </div>
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
               {isSignUp ? 'Already have an account?' : 'New to DirectRefer?'}{' '}

@@ -3,7 +3,9 @@ import { Link, useLocation } from 'react-router'
 import { ArrowRight, BadgeCheck, Bookmark, BookmarkCheck, Building2, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { LIST_CARD, LIST_STACK, Button, EmptyState, Modal, NativeSelect, Surface, TextInput } from '@/components/ds'
-import { GAvatar } from '@/components/ui-kit'
+import { CompanyChip, GAvatar } from '@/components/ui-kit'
+import { companyLogo } from '@/lib/companyLogo'
+import { REFERRAL_NEED_LABEL } from '@/lib/referralNeeds'
 import { MatchScore } from '@/components/MatchScore'
 import { canTakeRequest, showMatchPill } from '@/lib/professionalRules'
 import { FacetPicker, facetOptions } from '@/components/search/FacetPicker'
@@ -128,7 +130,12 @@ const ProfessionalRow = memo(function ProfessionalRow({
           </Link>
           {p.verified && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label="Work email verified" />}
         </h3>
-        {role && <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{role}</p>}
+        {role && (
+          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
+            {companyLogo(p.company) && <CompanyChip name={p.company} className="size-4 rounded" />}
+            <span className="truncate">{role}</span>
+          </p>
+        )}
         {hasMeta && (
           <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
             {p.location && <span className="truncate">{p.location}</span>}
@@ -214,6 +221,12 @@ function DetailPanel({ p, matchResult }: { p: Professional; matchResult?: MatchR
         <>
           <h3 className={cn(heading, 'mt-6')}>Skills</h3>
           <SkillTags skills={p.skills} max={8} wrap className="mt-2.5" />
+        </>
+      )}
+      {(p.referralNeeds?.length ?? 0) > 0 && (
+        <>
+          <h3 className={cn(heading, 'mt-6')}>What they ask for</h3>
+          <p className="mt-2 text-sm leading-relaxed">{['Resume', ...(p.referralNeeds ?? []).map((n) => REFERRAL_NEED_LABEL[n])].join(' · ')}</p>
         </>
       )}
       {policy && (

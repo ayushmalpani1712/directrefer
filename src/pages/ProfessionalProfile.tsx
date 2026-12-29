@@ -41,6 +41,8 @@ import { cn } from '@/lib/utils'
 import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { HIDDEN } from '@/config/features'
+import { REFERRAL_NEEDS, REFERRAL_NEED_LABEL, type ReferralNeed } from '@/lib/referralNeeds'
+import { referralNeedsSupported } from '@/lib/db'
 
 export default function ProfessionalProfile() {
   const { professionals, updateProfessional, student, toggleProfessionalOpenForReferrals, ownProfileLoaded, requests, requestsLoaded } = useApp()
@@ -97,6 +99,20 @@ export default function ProfessionalProfile() {
   const [editingAbout, setEditingAbout] = useState(false)
   const [bio, setBio] = useState(ME.bio)
   const [referralPolicy, setReferralPolicy] = useState(ME.referralPolicy)
+  const [needs, setNeeds] = useState<ReferralNeed[]>(ME.referralNeeds ?? [])
+  const [needsReady, setNeedsReady] = useState(false)
+  const needsKey = (ME.referralNeeds ?? []).join(',')
+  useEffect(() => { setNeeds(needsKey ? needsKey.split(',') as ReferralNeed[] : []) }, [needsKey])
+  useEffect(() => { let on = true; void referralNeedsSupported().then((ok) => { if (on) setNeedsReady(ok) }); return () => { on = false } }, [])
+  const toggleNeed = (need: ReferralNeed) => {
+    const next = REFERRAL_NEEDS.filter((n) => (n === need ? !needs.includes(n) : needs.includes(n)))
+    const before = needs
+    setNeeds(next)
+    void updateProfessional(ME.id, { referralNeeds: next }).then((ok) => {
+      if (ok) toast.success('Saved')
+      else setNeeds(before)
+    }).catch(() => setNeeds(before))
+  }
   const [editName, setEditName] = useState(ME.name)
   const [editDesignation, setEditDesignation] = useState(ME.designation)
   const [editCompany, setEditCompany] = useState(ME.company)
@@ -449,8 +465,33 @@ export default function ProfessionalProfile() {
                 <Slider value={[capacity]} min={1} max={20} step={1} aria-label="Most referrals in a month" onValueChange={([v]) => { setCapacity(v); capacityRef.current = v }} className="mt-3" onValueCommit={() => { const v = capacityRef.current; void updateProfessional(ME.id, { maxPerMonth: v }).then((ok) => { if (ok) toast.success(`Capacity set to ${v}/month`) }) }} />
                 <p className="mt-2 text-xs text-muted-foreground">{p.usedThisMonth} used this month, {slotsLeft} left.</p>
               </div>}
+              {needsReady && (
+                <div className="space-y-2">
+                  <div className="text-sm font-medium">What you need from people</div>
+                  <p className="text-xs text-muted-foreground">Tick what you need to refer someone. They cannot send a request without it. A resume is always sent.</p>
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="What you need from people">
+                    {REFERRAL_NEEDS.map((n) => {
+                      const on = needs.includes(n)
+                      return (
+                        <button
+                          key={n}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => toggleNeed(n)}
+                          className={cn(
+                            'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors',
+                            on ? 'border-primary bg-primary/[0.08] text-primary' : 'border-border text-muted-foreground hover:border-foreground/25 hover:text-foreground',
+                          )}
+                        >
+                          {on && <Check className="h-3.5 w-3.5" aria-hidden />} {REFERRAL_NEED_LABEL[n]}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
               <div className="space-y-1.5">
-                <label htmlFor="referral-policy" className="text-sm font-medium">Your referral policy</label>
+                <label htmlFor="referral-policy" className="text-sm font-medium">Anything else they should know</label>
                 <p className="text-xs text-muted-foreground">People read this before they send you a request.</p>
                 <Textarea id="referral-policy" aria-label="Referral policy" value={referralPolicy} onChange={(e) => setReferralPolicy(e.target.value)} rows={3} placeholder="For example: send your resume and the job link." className="resize-none" />
                 <div className="flex justify-end">
