@@ -55,6 +55,7 @@ const Help = lazyWithRetry(() => import('@/pages/Help'))
 const AdminShell = lazyWithRetry(() => import('@/pages/admin/AdminShell'))
 const AdminOverview = lazyWithRetry(() => import('@/pages/admin/Overview'))
 const AdminUsers = lazyWithRetry(() => import('@/pages/admin/Users'))
+const AdminUserEdit = lazyWithRetry(() => import('@/pages/admin/UserEdit'))
 const AdminApprovals = lazyWithRetry(() => import('@/pages/admin/Approvals'))
 const AdminModeration = lazyWithRetry(() => import('@/pages/admin/Moderation'))
 const AdminSettingsPage = lazyWithRetry(() => import('@/pages/admin/Settings'))
@@ -441,6 +442,7 @@ export default function App() {
                     <Route index element={<Navigate to="overview" replace />} />
                     <Route path="overview" element={<AdminOverview />} />
                     <Route path="users" element={<AdminUsers />} />
+                    <Route path="users/:id" element={<AdminUserEdit />} />
                     <Route path="approvals" element={<AdminApprovals />} />
                     <Route path="moderation" element={<AdminModeration />} />
                     <Route path="analytics" element={<AdminAnalyticsPage />} />

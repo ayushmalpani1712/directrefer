@@ -39,10 +39,14 @@ function navFor(role: Role): NavGroup[] {
     )
   } else {
     items.push(
-      { label: 'Admin dashboard', icon: Search, href: '/admin/overview' },
-      { label: 'Workspaces', icon: Search, href: '/admin/users' },
+      { label: 'Admin home', icon: Search, href: '/admin/overview' },
+      { label: 'People', icon: Search, href: '/admin/users' },
+      { label: 'Approvals', icon: Search, href: '/admin/approvals' },
+      { label: 'Reports', icon: Search, href: '/admin/moderation' },
+      { label: 'Referrals', icon: Search, href: '/admin/referrals' },
+      { label: 'Numbers', icon: Search, href: '/admin/growth' },
       { label: 'Messages', icon: Search, href: getMessagesPath(role) },
-      { label: 'Settings', icon: Search, href: '/admin/settings' },
+      { label: 'Site settings', icon: Search, href: '/admin/settings' },
     )
   }
   return [{ group: 'Pages', items: items.filter((i) => !isHiddenPath(i.href, role)) }]

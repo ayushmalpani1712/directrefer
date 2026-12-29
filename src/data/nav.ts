@@ -1,6 +1,6 @@
 import {
   Activity, Bell, Bookmark, Briefcase, ClipboardList, FileText, Inbox, LayoutDashboard,
-  LineChart, MessageSquare, Search, Send, Shield, User, Users, BadgeCheck, Building2,
+  LineChart, MessageSquare, Search, Send, Settings, User, Users, Building2,
   type LucideIcon,
 } from 'lucide-react'
 import { ADMIN_GROUPS } from '@/data/admin-nav'
@@ -51,10 +51,11 @@ function fullNavFor(role: Role, counts: NavCounts, options: NavOptions): { prima
   const messages: NavItem = { label: 'Messages', href: getMessagesPath(role), icon: MessageSquare, badge: counts.unreadMessages || undefined }
 
   if (role === 'admin') {
+    const side = ADMIN_GROUPS.find((g) => g.id === 'more')
     return {
       primary: [],
-      more: [],
-      groups: ADMIN_GROUPS.map((g) => ({ label: g.label, items: g.items.map((i) => ({ label: i.label, href: i.to, icon: i.icon })) })),
+      more: (side?.items ?? []).filter((i) => i.to !== '/admin/settings').map((i) => ({ label: i.label, href: i.to, icon: i.icon })),
+      groups: ADMIN_GROUPS.filter((g) => g.id !== 'more').map((g) => ({ label: g.label, items: g.items.map((i) => ({ label: i.label, href: i.to, icon: i.icon })) })),
     }
   }
 
@@ -105,11 +106,11 @@ function fullNavFor(role: Role, counts: NavCounts, options: NavOptions): { prima
 export function bottomNavFor(role: Role, counts: NavCounts, options: NavOptions = {}): NavItem[] {
   if (role === 'admin') {
     return [
-      { label: 'Overview', href: '/admin/overview', icon: LayoutDashboard },
-      { label: 'Users', href: '/admin/users', icon: Users },
-      { label: 'Approvals', href: '/admin/approvals', icon: BadgeCheck },
+      { label: 'Home', href: '/admin/overview', icon: LayoutDashboard },
+      { label: 'People', href: '/admin/users', icon: Users, match: ['/admin/approvals', '/admin/moderation'] },
       { label: 'Referrals', href: '/admin/referrals', icon: Send },
-      { label: 'Trust', href: '/admin/screening', icon: Shield },
+      { label: 'Numbers', href: '/admin/growth', icon: LineChart, match: ['/admin/visitors', '/admin/time-spent'] },
+      { label: 'More', href: '/admin/settings', icon: Settings, match: ['/admin/outreach', '/admin/audit-log'] },
     ].filter((i) => !isHiddenPath(i.href, 'admin'))
   }
   const { primary } = navFor(role, counts, options)

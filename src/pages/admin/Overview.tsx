@@ -19,6 +19,12 @@ import {
 } from '@/lib/db'
 import { cn } from '@/lib/utils'
 
+const WEEKLY = [
+  { to: '/admin/growth', label: 'Numbers', hint: 'Are more people joining and asking for referrals?' },
+  { to: '/admin/referrals', label: 'Referrals', hint: 'Are requests getting an answer?' },
+  { to: '/admin/outreach', label: 'Invite people', hint: 'Bring in more people who can give referrals.' },
+]
+
 function when(iso: string): string {
   return new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 }
@@ -122,8 +128,14 @@ export default function AdminOverview() {
           <ProfileSheet>
             <div className="flex items-center justify-between gap-3 p-5 sm:p-6">
               <div>
-                <h2 className="text-[15px] font-semibold">Needs you now</h2>
-                <p className="mt-1 text-[13px] text-muted-foreground">{waiting > 0 ? `${waiting} ${waiting === 1 ? 'item is' : 'items are'} waiting for a decision.` : 'Nothing is waiting for a decision.'}</p>
+                <h2 className="text-[15px] font-semibold">What to do today</h2>
+                <p className="mt-1 text-[13px] text-muted-foreground">
+                  {!loaded
+                    ? 'Checking what is waiting for you.'
+                    : waiting > 0
+                      ? `${waiting} ${waiting === 1 ? 'thing needs' : 'things need'} your yes or no. Open each row below and decide.`
+                      : 'Nothing needs a decision. You are done for today.'}
+                </p>
               </div>
               <Button variant="secondary" size="sm" loading={refreshing.busy} onClick={() => refreshing.run(load)}>
                 <RefreshCw className="mr-1.5 h-3.5 w-3.5" />Refresh
@@ -132,6 +144,19 @@ export default function AdminOverview() {
             <QueueRow icon={<BadgeCheck />} label="Work verifications" hint="Professionals waiting for their work email or company to be checked" count={queue.verifications} to="/admin/approvals" />
             <QueueRow icon={<UserCog />} label="Role change requests" hint="People asking to switch between job seeker, professional and recruiter" count={queue.roleChanges} to="/admin/approvals" />
             <QueueRow icon={<Flag />} label="Open reports" hint="Reports from users that have not been resolved or dismissed" count={queue.reports} to="/admin/moderation" />
+            <div className="border-t border-[hsl(var(--surface-border))] p-5 sm:p-6">
+              <h3 className="text-[13px] font-semibold">Once a week</h3>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+                {WEEKLY.map((w) => (
+                  <li key={w.to}>
+                    <Link to={w.to} className="group flex h-full flex-col rounded-2xl border border-[hsl(var(--surface-border))] p-3.5 transition-colors hover:bg-muted/40">
+                      <span className="flex items-center justify-between gap-2 text-[13px] font-medium">{w.label}<ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
+                      <span className="mt-1 text-xs text-muted-foreground">{w.hint}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </ProfileSheet>
 
           <ProfileSheet>

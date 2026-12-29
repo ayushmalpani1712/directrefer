@@ -160,7 +160,9 @@ function Topbar() {
       <Logo />
       <nav aria-label="Main navigation" className="flex h-full min-w-0 items-stretch">
         {groups
-          ? groups.map((g) => <NavMenu key={g.label} label={g.label} items={g.items} active={g.items.some((i) => isNavActive(i, pathname))} />)
+          ? groups.map((g) => g.items.length === 1
+              ? <NavTab key={g.label} item={{ ...g.items[0], label: g.label }} active={isNavActive(g.items[0], pathname)} />
+              : <NavMenu key={g.label} label={g.label} items={g.items} active={g.items.some((i) => isNavActive(i, pathname))} />)
           : primary.map((item) => <NavTab key={item.href} item={item} active={isNavActive(item, pathname)} />)}
         <NavMenu label="More" items={extra} active={extra.some((i) => isNavActive(i, pathname))} />
       </nav>

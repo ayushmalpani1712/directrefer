@@ -1,10 +1,10 @@
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { Button, FilterBar, SegmentedTabs, IconButton, BrandLoader } from '@/components/ds'
+import { Button, FilterBar, SegmentedTabs, IconButton } from '@/components/ds'
 import { Link, useSearchParams } from 'react-router'
 import {
   Ban, CheckCircle2, Trash2, Download, RefreshCw, Pencil, LogOut,
-  Users, Eye, BadgeCheck, UserSquare,
+  Users, Eye, UserSquare,
 } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { GAvatar } from '@/components/ui-kit'
@@ -12,9 +12,9 @@ import { RECRUITER_VISIBLE } from '@/data/constants'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import {
-  fetchAllUsersFull, banUser, unbanUser, deleteUser, updateUserRole, adminUpdateUser, type AdminUserChanges,
-  fetchUserDetail, logAdminAction, toggleShowOnFind, adminToggleProfessionalField, adminToggleJobSeekerField,
-  type AdminUserFull, type AdminUserDetail,
+  fetchAllUsersFull, banUser, unbanUser, deleteUser, updateUserRole,
+  logAdminAction, toggleShowOnFind, adminToggleProfessionalField, adminToggleJobSeekerField,
+  type AdminUserFull,
 } from '@/lib/db'
 import { exportUsersCSV } from '@/lib/export'
 import { invalidateUserSession } from '@/lib/sessionInvalidation'
@@ -43,16 +43,6 @@ export default function AdminUsers() {
   const [editUserRole, setEditUserRole] = useState('')
   const [deleteUserId, setDeleteUserId] = useState<string | null>(null)
   const [suspendUserId, setSuspendUserId] = useState<string | null>(null)
-  const [masterEditorUser, setMasterEditorUser] = useState<AdminUserDetail | null>(null)
-  const [masterEditorLoading, setMasterEditorLoading] = useState(false)
-  const [masterEditName, setMasterEditName] = useState('')
-  const [masterEditRole, setMasterEditRole] = useState('')
-  const [masterEditBio, setMasterEditBio] = useState('')
-  const [masterEditCity, setMasterEditCity] = useState('')
-  const [masterEditLinkedin, setMasterEditLinkedin] = useState('')
-  const [masterEditVerified, setMasterEditVerified] = useState(false)
-  const [masterEditStatus, setMasterEditStatus] = useState('active')
-  const [masterSaving, setMasterSaving] = useState(false)
   const [suspendedIds, setSuspendedIds] = useState<Set<string>>(new Set())
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false)
   const [bulkSuspendOpen, setBulkSuspendOpen] = useState(false)
@@ -151,58 +141,6 @@ export default function AdminUsers() {
     } catch {
       toast.error('Failed to sign out user')
     }
-  }
-
-  const openMasterEditor = async (userId: string) => {
-    setMasterEditorLoading(true)
-    setMasterEditorUser(null)
-    try {
-      const detail = await fetchUserDetail(userId)
-      if (detail) {
-        setMasterEditorUser(detail)
-        setMasterEditName(detail.full_name)
-        setMasterEditRole(detail.role)
-        setMasterEditBio(detail.bio || '')
-        setMasterEditCity(detail.city || '')
-        setMasterEditLinkedin(detail.linkedin || '')
-        setMasterEditVerified(detail.verified)
-        setMasterEditStatus(detail.status)
-      }
-    } catch {
-      toast.error('Failed to load user details')
-    }
-    setMasterEditorLoading(false)
-  }
-
-  const saveMasterEditor = async () => {
-    if (!masterEditorUser) return
-    setMasterSaving(true)
-    try {
-      const before = masterEditorUser
-      const changes: AdminUserChanges = {}
-      if (masterEditName.trim() && masterEditName.trim() !== before.full_name) changes.full_name = masterEditName.trim()
-      if (masterEditCity.trim() !== (before.city || '')) changes.city = masterEditCity.trim() || null
-      if (masterEditLinkedin.trim() !== (before.linkedin || '')) changes.linkedin = masterEditLinkedin.trim() || null
-      if (masterEditVerified !== before.verified) changes.verified = masterEditVerified
-      if (masterEditStatus !== before.status) changes.status = masterEditStatus
-      const roleChanged = masterEditRole !== before.role
-      const fieldsOk = Object.keys(changes).length === 0 || await adminUpdateUser(before.id, changes)
-      const roleOk = !roleChanged || await updateUserRole(before.id, masterEditRole as 'student' | 'professional' | 'recruiter' | 'admin')
-      const ok = fieldsOk && roleOk
-      if (ok) {
-        toast.success('User profile updated')
-        logAdminAction('updated_user_profile', before.id, { fields: [...Object.keys(changes), ...(roleChanged ? ['role'] : [])].join(',') || 'none' })
-        const users = await fetchAllUsersFull()
-        setAllUsers(users)
-        setSuspendedIds(new Set(users.filter((u) => u.status === 'suspended').map((u) => u.id)))
-      } else {
-        toast.error('Failed to update user')
-      }
-    } catch {
-      toast.error('Failed to update user')
-    }
-    setMasterSaving(false)
-    setMasterEditorUser(null)
   }
 
   const handleToggleShowOnFind = async (userId: string, currentValue: boolean) => {
@@ -426,9 +364,9 @@ export default function AdminUsers() {
                             <Eye className="h-3.5 w-3.5" />
                           </Link>
                         )}
-                        <IconButton label={`Edit ${u.name}`} variant="ghost" size="icon" onClick={() => openMasterEditor(u.id)}>
+                        <Link to={`/admin/users/${u.id}`} aria-label={`Edit ${u.name}'s profile`} title="Edit profile" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                           <Pencil className="h-3.5 w-3.5" />
-                        </IconButton>
+                        </Link>
                         <IconButton label={u.status === 'suspended' ? `Reactivate ${u.name}` : `Suspend ${u.name}`} variant="ghost" size="icon" className={u.status === 'suspended' ? 'text-success' : 'text-destructive'} disabled={working.busy} onClick={() => (u.status === 'suspended' ? working.run(() => handleSuspendAccount(u.id), u.id) : setSuspendUserId(u.id))}>
                           {u.status === 'suspended' ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Ban className="h-3.5 w-3.5" />}
                         </IconButton>
@@ -483,88 +421,6 @@ export default function AdminUsers() {
         confirmLabel={`Suspend ${selectedIds.size} user(s)`}
         onConfirm={handleBatchSuspend}
       />
-
-      <ConfirmDialog
-        open={masterEditorUser !== null}
-        onOpenChange={(o) => { if (!o) setMasterEditorUser(null) }}
-        title="Edit user"
-        description={masterEditorLoading ? 'Loading user data...' : `Editing ${masterEditorUser?.full_name}`}
-        confirmLabel={masterSaving ? 'Saving…' : 'Save changes'}
-        pending={masterSaving}
-        variant="default"
-        onConfirm={saveMasterEditor}
-      >
-        {masterEditorLoading ? (
-          <div className="flex items-center justify-center py-8"><BrandLoader /></div>
-        ) : masterEditorUser ? (
-          <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
-            <div className="flex items-center gap-4">
-              <GAvatar name={masterEditName} userId={masterEditorUser.id} className="h-14 w-14 text-lg" />
-              <div>
-                <div className="text-sm font-semibold">{masterEditorUser.email}</div>
-                <div className="text-xs text-muted-foreground">ID: {masterEditorUser.id.slice(0, 8)}...</div>
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Full name</label>
-                <input value={masterEditName} onChange={(e) => setMasterEditName(e.target.value)} className="mt-1 w-full rounded-full border border-border bg-background px-4 py-2 text-sm" />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Role</label>
-                <select value={masterEditRole} onChange={(e) => setMasterEditRole(e.target.value)} className="mt-1 w-full rounded-full border border-border bg-background px-4 py-2 text-sm">
-                  <option value="student">Job seeker</option>
-                  <option value="professional">Professional</option>
-                  {RECRUITER_VISIBLE && <option value="recruiter">Recruiter</option>}
-                  <option value="admin">Admin</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Bio or headline</label>
-              <textarea value={masterEditBio} readOnly rows={3} className="mt-1 w-full rounded-2xl border border-border bg-muted/40 px-4 py-2 text-sm resize-none text-muted-foreground" />
-              <p className="mt-1 text-xs text-muted-foreground">Only the user can change their bio.</p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">City</label>
-                <input value={masterEditCity} onChange={(e) => setMasterEditCity(e.target.value)} className="mt-1 w-full rounded-full border border-border bg-background px-4 py-2 text-sm" />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">LinkedIn</label>
-                <input value={masterEditLinkedin} onChange={(e) => setMasterEditLinkedin(e.target.value)} className="mt-1 w-full rounded-full border border-border bg-background px-4 py-2 text-sm" />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-6">
-              <label className="flex items-center gap-2">
-                <Switch checked={masterEditVerified} onCheckedChange={setMasterEditVerified} />
-                <span className="text-sm font-medium"><BadgeCheck className="mr-1 inline h-3.5 w-3.5 text-primary" />Verified</span>
-              </label>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Status</label>
-                <select value={masterEditStatus} onChange={(e) => setMasterEditStatus(e.target.value)} className="mt-1 rounded-full border border-border bg-background px-4 py-2 text-sm">
-                  <option value="active">Active</option>
-                  <option value="suspended">Suspended</option>
-                  <option value="deactivated">Deactivated</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-[hsl(var(--surface-border))] p-3 text-xs text-muted-foreground">
-              <div className="grid grid-cols-2 gap-2">
-                <div>Created: {new Date(masterEditorUser.created_at).toLocaleDateString()}</div>
-                <div>Last login: {masterEditorUser.last_login_at ? new Date(masterEditorUser.last_login_at).toLocaleDateString() : 'Never'}</div>
-                {masterEditorUser.company_name && <div>Company: {masterEditorUser.company_name}</div>}
-                {masterEditorUser.designation && <div>Title: {masterEditorUser.designation}</div>}
-              </div>
-            </div>
-          </div>
-        ) : null}
-      </ConfirmDialog>
     </div>
   )
 }
