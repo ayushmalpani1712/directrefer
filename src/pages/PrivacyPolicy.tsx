@@ -9,12 +9,12 @@ export default function PrivacyPolicy() {
   return (
     <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl space-y-8">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+        <Link to="/" className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="h-4 w-4" /> Back to home
         </Link>
 
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Privacy Policy</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Privacy Policy</h1>
           <p className="text-sm text-muted-foreground">Effective from December 2026. Last updated: {LAST_UPDATED}</p>
         </div>
 
@@ -114,14 +114,14 @@ export default function PrivacyPolicy() {
             <ul className="list-disc pl-5 space-y-1">
               <li><strong>Correct:</strong> edit your details on your profile page or in Settings.</li>
               <li><strong>Delete:</strong> delete your account from Settings. This removes your personal data as described in section 5.</li>
-              <li><strong>Access, or anything you cannot do yourself:</strong> email <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">{SUPPORT_EMAIL}</a> from the address on your account and tell us what you need. We may ask you to confirm that the account is yours before we act.</li>
+              <li><strong>Access, or anything you cannot do yourself:</strong> email <a href={`mailto:${SUPPORT_EMAIL}`} className="tap-target text-primary hover:underline">{SUPPORT_EMAIL}</a> from the address on your account and tell us what you need. We may ask you to confirm that the account is yours before we act.</li>
             </ul>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">8. Cookies</h2>
             <p>
-              {COOKIE_SUMMARY} See our <Link to="/cookies" className="text-primary hover:underline">Cookie Policy</Link> for details.
+              {COOKIE_SUMMARY} See our <Link to="/cookies" className="tap-target text-primary hover:underline">Cookie Policy</Link> for details.
             </p>
           </section>
 
@@ -147,12 +147,12 @@ export default function PrivacyPolicy() {
             <p>
               {LEGAL.grievanceOfficer && (
                 <>
-                  <strong>Grievance Officer:</strong> {LEGAL.grievanceOfficer.name}, <a href={`mailto:${LEGAL.grievanceOfficer.email}`} className="text-primary hover:underline">{LEGAL.grievanceOfficer.email}</a>. Replies within {LEGAL.grievanceOfficer.responseTime}.<br />
+                  <strong>Grievance Officer:</strong> {LEGAL.grievanceOfficer.name}, <a href={`mailto:${LEGAL.grievanceOfficer.email}`} className="tap-target text-primary hover:underline">{LEGAL.grievanceOfficer.email}</a>. Replies within {LEGAL.grievanceOfficer.responseTime}.<br />
                 </>
               )}
               <strong>{operatorLine()}</strong><br />
-              Email: <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">{SUPPORT_EMAIL}</a><br />
-              Website: <a href="https://www.directrefer.in" className="text-primary hover:underline">www.directrefer.in</a>
+              Email: <a href={`mailto:${SUPPORT_EMAIL}`} className="tap-target text-primary hover:underline">{SUPPORT_EMAIL}</a><br />
+              Website: <a href="https://www.directrefer.in" className="tap-target text-primary hover:underline">www.directrefer.in</a>
             </p>
           </section>
         </div>

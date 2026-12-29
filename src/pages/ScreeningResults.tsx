@@ -129,7 +129,7 @@ export default function ScreeningResults() {
   }
 
   const tierConfig: Record<string, { label: string; color: string; bgClass: string }> = {
-    premium: { label: 'Premium', color: 'text-amber-500', bgClass: 'bg-amber-500/10 border-amber-500/25' },
+    premium: { label: 'Premium', color: 'text-warning', bgClass: 'bg-warning/10 border-warning/25' },
     standard: { label: 'Standard', color: 'text-success', bgClass: 'bg-success/10 border-success/25' },
     unscreened: { label: 'Unscreened', color: 'text-muted-foreground', bgClass: 'bg-muted border-border' },
   }
@@ -180,33 +180,33 @@ export default function ScreeningResults() {
           <CardContent className="p-6 text-center space-y-4">
             <div className={cn(
               'mx-auto flex h-20 w-20 items-center justify-center rounded-full',
-              results.passed ? 'bg-success/10' : 'bg-amber-500/10',
+              results.passed ? 'bg-success/10' : 'bg-warning/10',
             )}>
               {results.passed ? (
                 <CheckCircle2 className="h-10 w-10 text-success" />
               ) : results.awaitingReview ? (
-                <Clock className="h-10 w-10 text-amber-500" />
+                <Clock className="h-10 w-10 text-warning" />
               ) : (
-                <XCircle className="h-10 w-10 text-amber-500" />
+                <XCircle className="h-10 w-10 text-warning" />
               )}
             </div>
 
             <div>
-              <h1 className="text-lg font-bold">Screening Results</h1>
+              <h1 className="text-lg font-semibold">Screening Results</h1>
               <p className="text-sm text-muted-foreground">{jobTitle}</p>
             </div>
 
             <div className="flex items-center justify-center gap-4">
               <div className="text-center">
                 <div className="flex items-center gap-1.5">
-                  <Trophy className={cn('h-5 w-5', results.passed ? 'text-success' : 'text-amber-500')} />
-                  <span className="text-3xl font-bold">{results.bestScore !== null ? `${results.bestScore}%` : '–'}</span>
+                  <Trophy className={cn('h-5 w-5', results.passed ? 'text-success' : 'text-warning')} />
+                  <span className="text-3xl font-semibold">{results.bestScore !== null ? `${results.bestScore}%` : '–'}</span>
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">Best Score</p>
               </div>
               <div className="h-8 w-px bg-border" />
               <div className="text-center">
-                <p className="text-3xl font-bold">{results.totalAttempts}</p>
+                <p className="text-3xl font-semibold">{results.totalAttempts}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">Attempts</p>
               </div>
             </div>
@@ -218,7 +218,7 @@ export default function ScreeningResults() {
 
             <p className={cn(
               'text-sm font-medium',
-              results.passed ? 'text-success dark:text-success' : 'text-amber-600 dark:text-amber-400',
+              results.passed ? 'text-success dark:text-success' : 'text-warning dark:text-warning',
             )}>
               {results.passed
                 ? 'Congratulations! You passed the screening.'

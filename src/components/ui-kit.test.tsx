@@ -40,10 +40,10 @@ describe('GAvatar', () => {
     expect(screen.getByText('JD')).toBeInTheDocument()
   })
 
-  it('applies the background color', () => {
+  it('uses the one neutral avatar surface', () => {
     render(<GAvatar name="Jane Smith" color="#4258B8" />)
     const el = screen.getByText('JS')
-    expect(el.closest('div')).toHaveStyle({ backgroundColor: '#4258B8' })
+    expect(el.closest('div')?.className).toContain('bg-v3-raised')
   })
 
   it('applies ring class when ring prop is true', () => {
@@ -58,11 +58,10 @@ describe('GAvatar', () => {
     expect(el.className).toContain('h-16')
   })
 
-  it('auto-assigns color from userId', () => {
+  it('does not colour avatars by user', () => {
     render(<GAvatar name="Test User" userId="abc-123" />)
     const el = screen.getByText('TU')
-    const bg = el.closest('div')?.getAttribute('style')
-    expect(bg).toContain('background-color')
+    expect(el.closest('div')?.getAttribute('style')).toBeNull()
   })
 })
 
@@ -75,7 +74,7 @@ describe('Stars', () => {
 
   it('fills stars up to the rounded value', () => {
     const { container } = render(<Stars value={4} />)
-    const filled = container.querySelectorAll('.fill-amber-400')
+    const filled = container.querySelectorAll('.fill-warning')
     expect(filled.length).toBe(4)
   })
 

@@ -20,9 +20,9 @@ export function MobileBottomNav() {
 
   return (
     <>
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[calc(58px+max(0.625rem,env(safe-area-inset-bottom,0px))+1.5rem)] bg-gradient-to-t from-background from-[78%] to-transparent md:hidden" />
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[calc(58px+max(0.625rem,env(safe-area-inset-bottom,0px))+1.5rem)] md:hidden" />
     <nav
-      className="fixed inset-x-3 bottom-[max(0.625rem,env(safe-area-inset-bottom,0px))] z-40 rounded-[29px] border border-[hsl(var(--surface-border))] bg-card shadow-[0_8px_24px_-14px_rgba(18,21,20,0.45)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-v3-line bg-v3-canvas pb-[env(safe-area-inset-bottom,0px)] md:hidden"
       aria-label="Main navigation"
     >
       <ul className="flex h-[58px] items-stretch px-1">
@@ -40,15 +40,15 @@ export function MobileBottomNav() {
                   active ? 'text-foreground' : 'text-muted-foreground active:text-foreground',
                 )}
               >
-                <span className={cn('relative flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-base', active && 'bg-primary/10')}>
-                  <Icon className={cn('size-5', active && 'text-primary')} strokeWidth={active ? 2.25 : 1.85} aria-hidden />
+                <span className={cn('relative flex h-7 w-12 items-center justify-center')}>
+                  <Icon className={cn('size-5', active && 'text-foreground')} strokeWidth={active ? 2.25 : 1.85} aria-hidden />
                   {item.badge ? (
-                    <span className="tabular absolute right-2 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground ring-2 ring-background" aria-hidden>
+                    <span className="tabular absolute right-2 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-v3-brand px-1 text-[10px] font-semibold text-white ring-2 ring-background" aria-hidden>
                       {item.badge > 9 ? '9+' : item.badge}
                     </span>
                   ) : null}
                 </span>
-                <span className={cn('w-full truncate px-0.5 text-center text-[11px] leading-none', active && 'font-semibold')}>{item.short ?? item.label}</span>
+                <span className={cn('w-full truncate px-0.5 text-center text-[11px] leading-none', active && 'font-medium text-foreground')}>{item.short ?? item.label}</span>
               </Link>
             </li>
           )

@@ -252,7 +252,7 @@ export default function RecruiterScreening() {
             <Button
               variant="secondary"
               size="sm"
-              className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400"
+              className="gap-1 text-error hover:text-error hover:bg-error/10 dark:text-error"
               onClick={() => { setBulkAction('fail'); setBulkDialogOpen(true) }}
             >
               <XCircle className="h-3.5 w-3.5" /> Fail
@@ -315,8 +315,8 @@ export default function RecruiterScreening() {
                             <Badge variant="outline" className={cn(
                               'text-xs capitalize',
                               attempt.passed && 'border-success/25 bg-success/10 text-success',
-                              !attempt.passed && attempt.reviewed_at && 'border-rose-500/25 bg-rose-500/10 text-rose-500',
-                              !attempt.reviewed_at && 'border-amber-500/25 bg-amber-500/10 text-amber-500',
+                              !attempt.passed && attempt.reviewed_at && 'border-error/25 bg-error/10 text-error',
+                              !attempt.reviewed_at && 'border-warning/25 bg-warning/10 text-warning',
                             )}>
                               {!attempt.reviewed_at ? 'pending' : attempt.passed ? 'pass' : 'fail'}
                             </Badge>
@@ -354,7 +354,7 @@ export default function RecruiterScreening() {
                             <Button
                               variant="secondary"
                               size="sm"
-                              className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400"
+                              className="gap-1 text-error hover:text-error hover:bg-error/10 dark:text-error"
                               loading={reviewing.busyKey === `${attempt.id}:fail`}
                               disabled={reviewing.busy}
                               onClick={() => reviewing.run(() => reviewAttempt(attempt.id, false), `${attempt.id}:fail`)}

@@ -27,12 +27,12 @@ const SCORE_LABELS: Record<number, string> = {
 }
 
 const SCORE_COLORS: Record<number, string> = {
-  1: 'bg-red-500 text-white',
-  2: 'bg-red-400 text-white',
-  3: 'bg-orange-400 text-white',
-  4: 'bg-orange-300 text-white',
-  5: 'bg-yellow-400 text-white',
-  6: 'bg-yellow-300 text-white',
+  1: 'bg-error text-white',
+  2: 'bg-error text-white',
+  3: 'bg-warning text-white',
+  4: 'bg-warning text-white',
+  5: 'bg-warning text-white',
+  6: 'bg-warning text-white',
   7: 'bg-primary text-white',
   8: 'bg-primary text-white',
   9: 'bg-primary text-white',
@@ -95,7 +95,7 @@ export function NPSSurveyModal({ open, onOpenChange, userId }: NPSSurveyModalPro
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
+        className="absolute inset-0 bg-black/50 animate-in fade-in duration-200"
         onClick={handleSkip}
       />
 

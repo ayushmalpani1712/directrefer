@@ -17,22 +17,22 @@ export default function ServerError() {
           animate={{ y: [0, -4, 0] }}
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
         >
-          <div className="flex size-20 items-center justify-center rounded-2xl bg-amber-500/10">
-            <AlertTriangle className="size-10 text-amber-500" />
+          <div className="flex size-20 items-center justify-center rounded-2xl bg-warning/10">
+            <AlertTriangle className="size-10 text-warning" />
           </div>
           <motion.div
-            className="absolute -inset-2 rounded-3xl border-2 border-amber-500/20"
+            className="absolute -inset-2 rounded-3xl border-2 border-warning/20"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.2, duration: 0.4 }}
           />
         </motion.div>
 
-        <div className="font-display text-[72px] font-extrabold leading-none text-muted-foreground/20">
+        <div className="text-[64px] font-semibold leading-none tracking-tight tabular-nums text-v3-mute">
           500
         </div>
 
-        <h1 className="font-display mt-2 text-2xl font-bold">Something went wrong</h1>
+        <h1 className="font-display mt-2 text-2xl font-semibold">Something went wrong</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
           Our servers encountered an error. Please try again or contact support
           if the problem persists.

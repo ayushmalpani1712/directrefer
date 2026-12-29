@@ -58,7 +58,7 @@ export default function ForgotPassword() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
             <Mail className="h-8 w-8 text-success" />
           </div>
-          <h1 className="mt-6 text-center text-2xl font-bold text-foreground">Check your email</h1>
+          <h1 className="mt-6 text-center text-2xl font-semibold text-foreground">Check your email</h1>
           <p className="mt-2 text-center text-sm text-muted-foreground">
             We sent a password reset link to<br />
             <span className="font-medium text-foreground">{email}</span>
@@ -92,7 +92,7 @@ export default function ForgotPassword() {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
           <Send className="h-8 w-8 text-primary" />
         </div>
-        <h1 className="mt-6 text-center text-2xl font-bold text-foreground">Forgot your password?</h1>
+        <h1 className="mt-6 text-center text-2xl font-semibold text-foreground">Forgot your password?</h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
           Enter your email and we'll send you a reset link.
         </p>

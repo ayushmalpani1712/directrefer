@@ -49,7 +49,7 @@ export function ProfessionalStep({ existingPositions, existingPolicy, importedTi
         {positions.length > 0 && (
           <ul aria-label="Open positions" className="flex flex-wrap gap-2">
             {positions.map((p) => (
-              <li key={p} className="inline-flex max-w-full items-center rounded-full bg-muted pl-3 text-sm">
+              <li key={p} className="inline-flex max-w-full items-center rounded-md bg-muted pl-3 text-sm">
                 <span className="truncate">{p}</span>
                 <button
                   type="button"

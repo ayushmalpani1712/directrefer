@@ -59,7 +59,7 @@ export default function Outreach() {
                     aria-pressed={c.id === channelId}
                     onClick={() => setChannelId(c.id)}
                     className={cn(
-                      'h-9 rounded-full border px-3.5 text-[13px] font-medium transition-colors',
+                      'h-9 rounded-md border px-3.5 text-[13px] font-medium transition-colors',
                       c.id === channelId
                         ? 'border-primary/40 bg-primary/10 text-foreground'
                         : 'border-[hsl(var(--surface-border))] text-muted-foreground hover:text-foreground',

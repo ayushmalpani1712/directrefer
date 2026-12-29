@@ -34,11 +34,11 @@ export default function Forbidden() {
           />
         </motion.div>
 
-        <div className="font-display text-[72px] font-extrabold leading-none text-destructive/20">
+        <div className="text-[64px] font-semibold leading-none tracking-tight tabular-nums text-v3-mute">
           403
         </div>
 
-        <h1 className="font-display mt-2 text-2xl font-bold">Access Denied</h1>
+        <h1 className="font-display mt-2 text-2xl font-semibold">Access Denied</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
           You don't have permission to view this page. If you believe this is a
           mistake, contact your administrator.

@@ -29,7 +29,7 @@ export function CookieConsentBanner() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom,0px))] z-30 border-t border-border bg-card px-4 py-4 shadow-[0_-8px_24px_rgba(0,0,0,0.25)] sm:px-6 md:bottom-0 [[data-action-bar]_&]:bottom-[calc(130px+env(safe-area-inset-bottom,0px))] md:[[data-action-bar]_&]:bottom-[66px]">
+    <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom,0px))] z-30 border-t border-border bg-card px-4 py-4 sm:px-6 md:bottom-0 [[data-action-bar]_&]:bottom-[calc(130px+env(safe-area-inset-bottom,0px))] md:[[data-action-bar]_&]:bottom-[66px]">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <Cookie className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
@@ -37,7 +37,7 @@ export function CookieConsentBanner() {
             <p>{COOKIE_SUMMARY_PARTS[0]}</p>
             <p>
               {COOKIE_SUMMARY_PARTS[1]}
-              <Link to="/cookies" className="ml-1 underline hover:text-foreground">Learn more about cookies</Link>
+              <Link to="/cookies" className="tap-target ml-1 underline hover:text-foreground">Learn more about cookies</Link>
             </p>
           </div>
         </div>

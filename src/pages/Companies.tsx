@@ -29,12 +29,12 @@ function CompanyCard({ c, prefix }: { c: CompanyEntry; prefix: string }) {
   return (
     <article className="surface surface-interactive group relative flex h-full flex-col rounded-xl p-5">
       <div className="flex items-start gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-foreground font-mono text-xs font-bold text-background" aria-hidden>
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-foreground font-mono text-xs font-semibold text-background" aria-hidden>
           {monogram(c.name)}
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="flex items-center gap-1.5 text-[15px] font-semibold tracking-[-0.01em] text-foreground">
-            <Link to={href} className="truncate after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none">{c.name}</Link>
+            <Link to={href} className="tap-target truncate after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none">{c.name}</Link>
             {c.verified > 0 && <BadgeCheck className="size-4 shrink-0 text-success" aria-label="Has verified professionals" />}
           </h2>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">

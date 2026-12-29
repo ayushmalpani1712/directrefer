@@ -43,7 +43,7 @@ function WorkspaceSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="tap-target relative flex size-9 items-center justify-center rounded-full transition-transform hover:bg-muted active:scale-95"
+          className="tap-target relative flex size-9 items-center justify-center rounded-full transition-transform hover:bg-muted "
           aria-label="Account menu"
         >
           <GAvatar name={student?.name ?? 'U'} tint={student?.gradient} className="h-8 w-8 text-[10px]" ring />
@@ -95,7 +95,7 @@ function NavTab({ item, active }: { item: NavItem; active: boolean }) {
     >
       {item.label}
       {item.badge ? (
-        <span className="tabular rounded-full bg-primary px-1.5 py-px text-2xs font-semibold text-primary-foreground" aria-label={`${item.badge} new`}>
+        <span className="tabular rounded-md bg-primary px-1.5 py-px text-2xs font-semibold text-primary-foreground" aria-label={`${item.badge} new`}>
           {item.badge > 99 ? '99+' : item.badge}
         </span>
       ) : null}
@@ -125,7 +125,7 @@ function NavMenu({ label, items, active }: { label: string; items: NavItem[]; ac
       <DropdownMenuContent align="start" sideOffset={6} className="w-56 p-1.5">
         {items.map((item) => (
           <DropdownMenuItem key={item.href} asChild>
-            <Link to={item.href} aria-current={isNavActive(item, pathname) ? 'page' : undefined} className={cn('flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm', isNavActive(item, pathname) && 'bg-foreground/[0.05] font-medium')}>
+            <Link to={item.href} aria-current={isNavActive(item, pathname) ? 'page' : undefined} className={cn('tap-target flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm', isNavActive(item, pathname) && 'bg-foreground/[0.05] font-medium')}>
               <item.icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               {item.label}
             </Link>
@@ -156,7 +156,7 @@ function Topbar() {
     { label: 'Help', href: `${prefix}/help`, icon: CircleHelp, match: ['/help'] },
   ]
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-6 border-b border-[hsl(var(--surface-border))] bg-background/85 px-5 backdrop-blur-xl lg:px-7">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-6 border-b border-[hsl(var(--surface-border))] bg-background px-5 lg:px-7">
       <Logo />
       <nav aria-label="Main navigation" className="flex h-full min-w-0 items-stretch">
         {groups
@@ -197,7 +197,7 @@ function IconLink({ onClick, label, count, icon: Icon, tone = 'primary' }: { onC
     >
       <Icon className="size-[18px]" aria-hidden />
       {count > 0 && (
-        <span className={cn('tabular absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-background', tone === 'alert' ? 'bg-rose-500' : 'bg-primary-strong')} aria-hidden>
+        <span className={cn('tabular absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white ring-2 ring-background', tone === 'alert' ? 'bg-v3-brand' : 'bg-v3-brand')} aria-hidden>
           {count > 9 ? '9+' : count}
         </span>
       )}
@@ -259,7 +259,7 @@ function AppShellInner() {
       <div className="flex min-h-dvh w-full min-w-0 flex-col bg-background">
         <AnnouncementBanner />
         <Topbar />
-        <main id="main-content" className="mx-auto w-full min-w-0 max-w-[1320px] overflow-x-clip px-5 pb-28 pt-6 md:pb-16 lg:px-7 lg:pt-7">
+        <main id="main-content" className="mx-auto w-full min-w-0 max-w-[calc(64rem+3.5rem)] overflow-x-clip px-5 pb-28 pt-6 md:pb-16 lg:px-7 lg:pt-7">
           <IsThisYouCard />
           <WelcomePanel />
           <AnimatedOutlet />

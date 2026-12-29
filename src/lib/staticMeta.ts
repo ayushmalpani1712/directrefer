@@ -74,7 +74,7 @@ export function pageHtml(html: string, meta: PageMeta): string {
   }
   if (meta.fonts?.length) {
     const links = meta.fonts.map((href) => `<link rel="preload" href="${esc(href)}" as="font" type="font/woff2" crossorigin />`).join('\n    ')
-    out = out.replace('<script src="/theme-init.js">', () => `${links}\n    <script src="/theme-init.js">`)
+    out = out.replace('<script src="/theme-init.js">', () => `${links}\n <script src="/theme-init.js">`)
   }
   if (meta.body !== undefined) {
     out = out

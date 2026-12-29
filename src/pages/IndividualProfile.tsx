@@ -25,7 +25,7 @@ function ProfileLoading() {
         <div className="min-w-0 flex-1 space-y-2.5"><Skeleton className="h-5 w-48 max-w-[70%]" /><Skeleton className="h-4 w-64 max-w-[90%]" /></div>
       </div>
       <Skeleton className="h-[72px] w-full rounded-2xl" />
-      <Skeleton className="h-[320px] w-full rounded-[24px]" />
+      <Skeleton className="h-[320px] w-full rounded-lg" />
     </div>
   )
 }
@@ -57,7 +57,7 @@ export default function IndividualProfile() {
               <li
                 key={i.key}
                 className={cn(
-                  'rounded-full border px-2.5 py-1 text-xs font-medium',
+                  'rounded-md border px-2.5 py-1 text-xs font-medium',
                   i.tone === 'primary' ? 'border-primary/30 bg-primary/10 text-foreground' : 'border-success/30 bg-success/10 text-foreground',
                 )}
               >

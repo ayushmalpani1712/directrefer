@@ -106,7 +106,7 @@ function linkify(text: string): (string | React.JSX.Element)[] {
     if (urlRegex.test(part)) {
       urlRegex.lastIndex = 0
       return (
-        <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 opacity-90 hover:opacity-100">
+        <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="tap-target underline underline-offset-2 opacity-90 hover:opacity-100">
           {part}
         </a>
       )
@@ -184,7 +184,7 @@ function FileAttachment({ fileInfo, isMe }: { fileInfo: FileInfo; isMe: boolean 
       <div
         className={cn(
           'flex items-center gap-1 rounded-2xl border p-1.5 transition-all max-w-[85vw] sm:max-w-[300px]',
-          hasUrl ? 'hover:scale-[1.01] hover:shadow-md' : 'opacity-80',
+          hasUrl ? ' hover:shadow-md' : 'opacity-80',
           isMe ? 'border-primary/30 bg-primary/10 hover:bg-primary/15' : 'border-border bg-muted/60 hover:bg-muted/80'
         )}
       >
@@ -353,7 +353,7 @@ export default function Messages() {
   }
   const olderButton = active?.hasMore ? (
     <div className="flex justify-center py-2">
-      <button type="button" onClick={loadOlder} disabled={loadingOlder} className="focus-ring rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground disabled:opacity-60">
+      <button type="button" onClick={loadOlder} disabled={loadingOlder} className="tap-target focus-ring rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground disabled:opacity-60">
         {loadingOlder ? 'Loading…' : 'Earlier messages'}
       </button>
     </div>
@@ -455,7 +455,7 @@ export default function Messages() {
             <div className="sticky top-[calc(var(--header-height)+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-[hsl(var(--surface-border))] bg-background px-4 pb-3 pt-1">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations..." aria-label="Search conversations" className="w-full h-11 rounded-full border border-[hsl(var(--surface-border))] bg-transparent pl-9 pr-4 text-sm outline-none" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations..." aria-label="Search conversations" className="w-full h-11 rounded-md border border-[hsl(var(--surface-border))] bg-transparent pl-9 pr-4 text-sm outline-none" />
               </div>
             </div>
             <div className="pb-2">
@@ -478,7 +478,7 @@ export default function Messages() {
                 <ArrowLeft className="h-5 w-5" />
               </button>
               {profilePath ? (
-                <Link to={profilePath} className="flex items-center gap-2.5 min-w-0 flex-1">
+                <Link to={profilePath} className="tap-target flex items-center gap-2.5 min-w-0 flex-1">
                   <GAvatar name={active!.name} tint={active!.gradient} className="h-8 w-8 text-[10px] shrink-0" />
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold">{active!.name}</div>
@@ -509,7 +509,7 @@ export default function Messages() {
                           {fileInfo ? (
                             <FileAttachment fileInfo={fileInfo} isMe={m.from === 'me'} />
                           ) : (
-                            <div className={cn('rounded-[20px] px-4 py-2.5 text-sm leading-relaxed', m.from === 'me' ? 'rounded-br-md bg-primary text-white' : 'rounded-bl-md border border-[hsl(var(--surface-border))] bg-card')}>
+                            <div className={cn('rounded-lg px-4 py-2.5 text-sm leading-relaxed', m.from === 'me' ? 'rounded-br-md bg-primary text-white' : 'rounded-bl-md border border-[hsl(var(--surface-border))] bg-card')}>
                               {linkify(m.text)}
                             </div>
                           )}
@@ -553,9 +553,9 @@ export default function Messages() {
                   onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()}
                   placeholder={`Message ${active!.name.split(' ')[0]}...`}
                   aria-label="Message"
-                  className="h-11 min-w-0 flex-1 rounded-full border border-[hsl(var(--surface-border))] bg-transparent px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                  className="h-11 min-w-0 flex-1 rounded-md border border-[hsl(var(--surface-border))] bg-transparent px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                 />
-                <button type="button" onClick={() => send()} disabled={!draft.trim() || uploading} aria-label="Send message" className="tap-target relative flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-white disabled:opacity-50 active:scale-95 transition-transform">
+                <button type="button" onClick={() => send()} disabled={!draft.trim() || uploading} aria-label="Send message" className="tap-target relative flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-white disabled:opacity-50 transition-transform">
                   <Send className="h-4 w-4" />
                 </button>
               </div></fieldset>
@@ -567,7 +567,7 @@ export default function Messages() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-var(--header-height)-6rem)] min-h-[480px] flex-col overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card lg:flex-row">
+    <div className="flex h-[calc(100dvh-var(--header-height)-6rem)] min-h-[480px] flex-col overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card lg:flex-row">
       {/* Conversation list */}
       <aside className={cn('w-full flex-1 flex-col bg-card lg:flex lg:w-80 lg:flex-none lg:border-r lg:border-[hsl(var(--surface-border))] xl:w-[360px]', activeId && 'hidden lg:flex')}>
         <div className="border-b border-[hsl(var(--surface-border))] px-5 pb-4 pt-5">
@@ -577,7 +577,7 @@ export default function Messages() {
           </p>
           <div className="relative mt-4">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations…" aria-label="Search conversations" className="h-10 rounded-full bg-transparent pl-9 text-sm" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations…" aria-label="Search conversations" className="h-10 rounded-md bg-transparent pl-9 text-sm" />
           </div>
         </div>
         <ScrollArea className="[&>[data-radix-scroll-area-viewport]>div]:!block flex-1">
@@ -610,7 +610,7 @@ export default function Messages() {
           )}
           <div className="min-w-0 flex-1">
             {profilePath ? (
-              <Link to={profilePath} className="truncate text-sm font-semibold hover:text-primary transition-colors">{active.name}</Link>
+              <Link to={profilePath} className="tap-target truncate text-sm font-semibold hover:text-primary transition-colors">{active.name}</Link>
             ) : (
               <div className="truncate text-sm font-semibold">{active.name}</div>
             )}
@@ -645,7 +645,7 @@ export default function Messages() {
                           <FileAttachment fileInfo={fileInfo} isMe={m.from === 'me'} />
                         ) : (
                           <div className={cn(
-                            'rounded-[20px] px-4 py-2.5 text-sm leading-relaxed',
+                            'rounded-lg px-4 py-2.5 text-sm leading-relaxed',
                             m.from === 'me' ? 'rounded-br-md bg-primary text-white' : 'rounded-bl-md border border-[hsl(var(--surface-border))] bg-card text-foreground',
                           )}>
                             {linkify(displayText)}
@@ -700,7 +700,7 @@ export default function Messages() {
               onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()}
               placeholder={`Message ${active.name.split(' ')[0]}…`}
               aria-label="Message"
-              className="h-11 rounded-full bg-transparent px-4"
+              className="h-11 rounded-md bg-transparent px-4"
             />
             <IconButton label="Send message" variant="primary" size="icon" className="size-11 shrink-0 rounded-full" onClick={() => send()} disabled={!draft.trim() || uploading}>
               <Send className="h-4 w-4" aria-hidden="true" />

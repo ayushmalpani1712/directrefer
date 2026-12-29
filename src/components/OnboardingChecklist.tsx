@@ -44,7 +44,7 @@ export function OnboardingChecklist({ role, data, className }: { role: ProfileKi
           <h2 id="onboarding-title" className="text-base font-semibold">Finish setting up</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">{done} of {items.length} done</p>
         </div>
-        <button type="button" onClick={hide} className="focus-ring rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground">
+        <button type="button" onClick={hide} className="tap-target focus-ring rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground">
           Hide
         </button>
       </div>

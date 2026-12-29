@@ -258,7 +258,7 @@ export function VideoUpload({
   return (
     <div className="space-y-4">
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-sm text-rose-600 dark:text-rose-400">
+        <div className="flex items-center gap-2 rounded-lg border border-error/25 bg-error/5 p-3 text-sm text-error dark:text-error">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {error}
         </div>
@@ -269,7 +269,7 @@ export function VideoUpload({
           <CardContent className="p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="h-2.5 w-2.5 rounded-full bg-rose-500 animate-pulse" />
+                <div className="h-2.5 w-2.5 rounded-full bg-error animate-pulse" />
                 <span className="text-sm font-medium">Recording</span>
               </div>
               <span className="text-sm font-mono text-muted-foreground">{formatTime(recordingTime)}</span>

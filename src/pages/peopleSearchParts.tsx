@@ -11,7 +11,7 @@ export const Chip = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttribut
         ref={ref}
         type="button"
         className={cn(
-          'focus-ring tap-target relative inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[13px] font-medium transition-colors duration-150',
+          'focus-ring tap-target relative inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-3 text-[13px] font-medium transition-colors duration-150',
           active
             ? 'border-primary/40 bg-primary/[0.08] text-foreground'
             : 'border-[hsl(var(--surface-border))] bg-transparent text-muted-foreground hover:border-foreground/20 hover:text-foreground',
@@ -53,7 +53,7 @@ export function PeopleSearchBar({
             onChange={(e) => onSearch(e.target.value)}
             placeholder={placeholder}
             aria-label={placeholder}
-            className="h-[46px] w-full rounded-full border border-[hsl(var(--surface-border))] bg-card pl-11 pr-11 text-[15px] text-foreground text-ellipsis outline-none placeholder:text-ellipsis transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground hover:border-foreground/15 focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="h-[46px] w-full rounded-md border border-[hsl(var(--surface-border))] bg-card pl-11 pr-11 text-[15px] text-foreground text-ellipsis outline-none placeholder:text-ellipsis transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground hover:border-foreground/15 focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
           {search && (
             <button type="button" onClick={() => onSearch('')} className="focus-ring absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:text-foreground" aria-label="Clear search">

@@ -119,7 +119,7 @@ const ProfessionalRow = memo(function ProfessionalRow({
         'group relative flex flex-wrap items-center gap-x-3.5 gap-y-3 px-4 py-4 transition-colors duration-150 hover:bg-[hsl(var(--surface-hover))]',
         wide && 'lg:flex-nowrap lg:gap-x-4',
         selectable && 'xl:cursor-pointer',
-        selectable && selected && 'xl:bg-primary/[0.05] xl:shadow-[inset_2px_0_0_hsl(var(--primary))] xl:hover:bg-primary/[0.05]',
+        selectable && selected && 'xl:bg-primary/[0.05] xl:hover:bg-primary/[0.05]',
       )}
     >
       <GAvatar name={p.name} userId={p.id} className={cn('size-10 self-start text-xs', wide && 'lg:self-center')} />
@@ -176,7 +176,7 @@ const ProfessionalRow = memo(function ProfessionalRow({
 
 export const ProfessionalCard = memo(function ProfessionalCard({ p, matchResult }: { p: Professional; index?: number; matchResult?: MatchResult }) {
   return (
-    <div className="h-full overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+    <div className="h-full overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card">
       <ProfessionalRow p={p} matchResult={matchResult} wide={false} />
     </div>
   )
@@ -201,7 +201,7 @@ function DetailPanel({ p, matchResult }: { p: Professional; matchResult?: MatchR
   return (
     <aside
       aria-label={`About ${p.name}`}
-      className="sticky top-[calc(var(--header-height)+7.75rem)] hidden max-h-[calc(100dvh-var(--header-height)-9rem)] w-[400px] shrink-0 self-start overflow-y-auto rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-6 xl:block"
+      className="sticky top-[calc(var(--header-height)+7.75rem)] hidden max-h-[calc(100dvh-var(--header-height)-9rem)] w-[400px] shrink-0 self-start overflow-y-auto rounded-lg border border-[hsl(var(--surface-border))] bg-card p-6 xl:block"
     >
       <div className="flex items-start justify-between">
         <GAvatar name={p.name} userId={p.id} className="size-14 text-base" />

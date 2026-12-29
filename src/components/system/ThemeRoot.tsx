@@ -1,32 +1,26 @@
 import { useEffect, type ReactNode } from 'react'
-import { useLocation } from 'react-router'
-import { ThemeProvider, useTheme } from 'next-themes'
+import { ThemeProvider } from 'next-themes'
 
-export const DARK_ONLY_PATHS = new Set<string>()
+const THEME_COLOR = '#0a0d12'
 
-const THEME_COLORS: Record<string, string> = { light: '#FAFAFA', dark: '#0A0A0F' }
-
-export function forcedThemeFor(pathname: string): 'dark' | undefined {
-  return DARK_ONLY_PATHS.has(pathname) ? 'dark' : undefined
+export function forcedThemeFor(): 'dark' {
+  return 'dark'
 }
 
 function ThemeColorSync() {
-  const { resolvedTheme } = useTheme()
   useEffect(() => {
-    const color = THEME_COLORS[resolvedTheme ?? 'dark'] ?? THEME_COLORS.dark
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color))
-  }, [resolvedTheme])
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', THEME_COLOR))
+  }, [])
   return null
 }
 
 export function ThemeRoot({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation()
   return (
     <ThemeProvider
       attribute="class"
       defaultTheme="dark"
       enableSystem={false}
-      forcedTheme={forcedThemeFor(pathname)}
+      forcedTheme={forcedThemeFor()}
       disableTransitionOnChange
     >
       <ThemeColorSync />

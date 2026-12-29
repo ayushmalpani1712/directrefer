@@ -128,7 +128,7 @@ export default function ReferralInbox() {
         onClear={() => { setQ(''); setTab('all') }}
       />
 
-      <section className={cn((loading || filtered.length === 0) && 'overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card')}>
+      <section className={cn((loading || filtered.length === 0) && 'overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card')}>
         {loading ? (
           <div className="p-5"><SkeletonRows rows={5} /></div>
         ) : filtered.length === 0 ? (
@@ -186,7 +186,7 @@ export default function ReferralInbox() {
                   </div>
 
                   {scr && (
-                    <p className={cn('mx-4 mb-4 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs sm:mx-6', scr === 'loading' ? 'border-[hsl(var(--surface-border))] text-muted-foreground' : scr.passed ? 'border-success/30 text-success' : 'border-warning/40 text-warning')}>
+                    <p className={cn('mx-4 mb-4 flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs sm:mx-6', scr === 'loading' ? 'border-[hsl(var(--surface-border))] text-muted-foreground' : scr.passed ? 'border-success/30 text-success' : 'border-warning/40 text-warning')}>
                       <ShieldCheck className="size-3.5 shrink-0" aria-hidden />
                       {scr === 'loading' ? 'Running screening…' : `Screening: ${scr.passed ? 'passed' : 'needs a look'}${scr.summary ? ` · ${scr.summary}` : ''}`}
                     </p>
@@ -199,12 +199,12 @@ export default function ReferralInbox() {
                         {(relationship || r.status === 'requested' || r.status === 'under_review') && (
                           <div className="flex flex-wrap gap-1.5">
                             {relationship && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-[hsl(var(--surface-border))] px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                              <span className="inline-flex items-center gap-1 rounded-md border border-[hsl(var(--surface-border))] px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                                 <Users className="size-3" aria-hidden /> {relationship}
                               </span>
                             )}
                             {(r.status === 'requested' || r.status === 'under_review') && (
-                              <span className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium', r.policyAcknowledged ? 'border-success/30 text-success' : 'border-warning/40 text-warning')}>
+                              <span className={cn('inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-xs font-medium', r.policyAcknowledged ? 'border-success/30 text-success' : 'border-warning/40 text-warning')}>
                                 <ShieldCheck className="size-3" aria-hidden /> {r.policyAcknowledged ? 'Read your referral policy' : 'Hasn’t confirmed your policy'}
                               </span>
                             )}

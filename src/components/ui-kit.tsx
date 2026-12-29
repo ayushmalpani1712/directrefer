@@ -5,23 +5,18 @@ import { Star, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EmptyState as DsEmptyState } from '@/components/ds/States'
 import { Button as DsButton } from '@/components/ds/Button'
-import { initials, avatarColor } from '@/data/constants'
-import { readableInk } from '@/lib/contrast'
+import { initials } from '@/data/constants'
 import { companyLogo } from '@/lib/companyLogo'
 
 // ── Avatar (initials-based, solid color from official palette) ─────────
-export function GAvatar({ name, userId, color, tint, className, ring }: { name: string; userId?: string; color?: string; tint?: string; className?: string; ring?: boolean }) {
-  const valid = (c?: string) => (c && /^(#|rgb|hsl|oklch|var\()/i.test(c.trim()) ? c : undefined)
-  const usable = valid(color)
-  const bg = usable ?? valid(tint) ?? (userId ? avatarColor(userId) : avatarColor(name))
+export function GAvatar({ name, className, ring }: { name: string; userId?: string; color?: string; tint?: string; className?: string; ring?: boolean }) {
   return (
     <div
       className={cn(
-        'flex shrink-0 select-none items-center justify-center rounded-full border font-semibold',
+        'flex shrink-0 select-none items-center justify-center rounded-full bg-v3-raised font-medium text-v3-mute',
         ring && 'ring-2 ring-background',
         className ?? 'h-10 w-10 text-sm',
       )}
-      style={usable ? { backgroundColor: bg, color: readableInk(bg), borderColor: 'transparent' } : { backgroundColor: `color-mix(in srgb, ${bg} 14%, hsl(var(--card)))`, color: `color-mix(in srgb, ${bg} 62%, hsl(var(--foreground)))`, borderColor: `color-mix(in srgb, ${bg} 22%, transparent)` }}
     >
       {initials(name)}
     </div>
@@ -39,7 +34,7 @@ export function CompanyChip({ name, className }: { name: string; className?: str
     )
   }
   return (
-    <div className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-slate-700 to-slate-900 text-xs font-bold text-white dark:from-slate-200 dark:to-slate-400 dark:text-slate-900', className)}>
+    <div className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-semibold text-muted-foreground', className)}>
       {name.replace(/[^A-Za-z ]/g, '').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
     </div>
   )
@@ -50,7 +45,7 @@ export function Stars({ value, className }: { value: number; className?: string 
   return (
     <span className={cn('inline-flex items-center gap-0.5', className)}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} className={cn('h-3.5 w-3.5', i <= Math.round(value) ? 'fill-amber-400 text-amber-400' : 'fill-muted text-muted')} />
+        <Star key={i} className={cn('h-3.5 w-3.5', i <= Math.round(value) ? 'fill-warning text-warning' : 'fill-muted text-muted')} />
       ))}
     </span>
   )
@@ -158,7 +153,7 @@ export function ProgressRing({ value, size = 64, stroke = 5, label }: { value: n
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xs font-bold">{value}%</span>
+        <span className="text-xs font-semibold">{value}%</span>
         {label && <span className="text-[8px] text-muted-foreground">{label}</span>}
       </div>
     </div>
@@ -169,7 +164,7 @@ export function ProgressRing({ value, size = 64, stroke = 5, label }: { value: n
 export function Chip({ children, tone = 'default' }: { children: ReactNode; tone?: 'default' | 'primary' | 'outline' }) {
   return (
     <span className={cn(
-      'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
+      'inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium',
       tone === 'default' && 'border border-[hsl(var(--surface-border))] text-muted-foreground',
       tone === 'primary' && 'border border-primary/30 text-primary',
       tone === 'outline' && 'border border-border text-muted-foreground',
@@ -240,7 +235,7 @@ export function ReportDialog({ targetUserId, targetUserName }: { targetUserId: s
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-rose-500">
+        <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-error">
           <Flag className="h-3.5 w-3.5" /> Report
         </Button>
       </DialogTrigger>
@@ -257,7 +252,7 @@ export function ReportDialog({ targetUserId, targetUserName }: { targetUserId: s
                 onClick={() => setReason(r)}
                 className={cn(
                   'rounded-lg border px-3 py-2 text-left text-sm transition-all',
-                  reason === r ? 'border-rose-500 bg-rose-500/10 text-rose-500' : 'border-border hover:border-muted-foreground/30',
+                  reason === r ? 'border-error/30 bg-error/10 text-error' : 'border-border hover:border-muted-foreground/30',
                 )}
               >
                 {r}
@@ -273,7 +268,7 @@ export function ReportDialog({ targetUserId, targetUserName }: { targetUserId: s
         </div>
         <DialogFooter>
           <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button className="bg-rose-500 hover:bg-rose-600" onClick={handleSubmit} disabled={loading || !reason}>
+          <Button variant="danger" onClick={handleSubmit} disabled={loading || !reason}>
             {loading ? 'Submitting…' : 'Submit report'}
           </Button>
         </DialogFooter>

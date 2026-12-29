@@ -15,8 +15,8 @@ export function CertificationList({ items }: { items: string[] }) {
           {c.status && (
             <span
               className={cn(
-                'rounded-full px-2 py-0.5 text-[11px] font-medium',
-                c.status === 'In progress' ? 'bg-amber-500/10 text-amber-600' : 'bg-success/10 text-success',
+                'rounded-md px-2 py-0.5 text-[11px] font-medium',
+                c.status === 'In progress' ? 'bg-warning/10 text-warning' : 'bg-success/10 text-success',
               )}
             >
               {c.status}
@@ -37,7 +37,7 @@ export function LanguageTags({ items, empty }: { items: string[]; empty?: ReactN
         return (
           <li
             key={`${l.name}-${i}`}
-            className="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-foreground"
+            className="inline-flex items-center rounded-md border border-border px-2.5 py-0.5 text-xs font-medium text-foreground"
           >
             {l.name}
             {l.proficiency && <span className="text-muted-foreground">{` — ${l.proficiency}`}</span>}

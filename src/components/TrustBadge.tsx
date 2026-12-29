@@ -31,8 +31,8 @@ const TIER_CONFIG: Record<TrustTier, {
   provisional: {
     label: 'Provisional',
     icon: ShieldAlert,
-    colors: 'text-amber-500',
-    bgColor: 'bg-amber-500/10 border-amber-500/30',
+    colors: 'text-warning',
+    bgColor: 'bg-warning/10 border-warning/30',
   },
   unverified: {
     label: 'Unverified',
@@ -49,7 +49,7 @@ export function TrustBadge({ tier, score, className, showScore = false }: TrustB
 
   return (
     <div className={cn(
-      'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium shrink-0',
+      'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium shrink-0',
       config.bgColor,
       config.colors,
       className,
@@ -65,7 +65,7 @@ export function TrustBadge({ tier, score, className, showScore = false }: TrustB
  */
 export function TrustScoreBar({ score, className }: { score: number; className?: string }) {
   const tier = score >= 80 ? 'verified' : score >= 50 ? 'provisional' : 'unverified'
-  const color = tier === 'verified' ? 'bg-primary' : tier === 'provisional' ? 'bg-amber-500' : 'bg-muted-foreground/40'
+  const color = tier === 'verified' ? 'bg-primary' : tier === 'provisional' ? 'bg-warning' : 'bg-muted-foreground/40'
 
   return (
     <div className={cn('flex items-center gap-2', className)}>

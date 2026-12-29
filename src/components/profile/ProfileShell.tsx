@@ -80,7 +80,7 @@ export function ProfileColumns({ main, aside }: { main: ReactNode; aside?: React
 export function ProfileSheet({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <ProfileSheetContext.Provider value>
-      <div className={cn('divide-y divide-[hsl(var(--surface-border))] overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card empty:hidden', className)}>{children}</div>
+      <div className={cn('divide-y divide-[hsl(var(--surface-border))] overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card empty:hidden', className)}>{children}</div>
     </ProfileSheetContext.Provider>
   )
 }
@@ -154,8 +154,8 @@ export function ProfileSkeleton() {
         </div>
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]" aria-hidden>
-        <div className="h-72 animate-pulse rounded-[24px] bg-muted" />
-        <div className="h-48 animate-pulse rounded-[24px] bg-muted" />
+        <div className="h-72 animate-pulse rounded-lg bg-muted" />
+        <div className="h-48 animate-pulse rounded-lg bg-muted" />
       </div>
       <span className="sr-only" role="status">Loading profile</span>
     </ProfilePage>
@@ -169,7 +169,7 @@ export function MetaItem({ icon, children }: { icon?: ReactNode; children: React
 export function ProfileBadge({ tone = 'muted', children }: { tone?: 'muted' | 'success'; children: ReactNode }) {
   return (
     <span className={cn(
-      'inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium [&>svg]:size-3',
+      'inline-flex h-6 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium [&>svg]:size-3',
       tone === 'success' ? 'border-success/30 text-success' : 'border-[hsl(var(--surface-border))] text-muted-foreground',
     )}>{children}</span>
   )
@@ -181,7 +181,7 @@ export function ProfilePanel({ children, className }: { children: ReactNode; cla
 }
 
 export function ProfileEditor({ children }: { children: ReactNode }) {
-  return <div className="rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-5 sm:p-6">{children}</div>
+  return <div className="rounded-lg border border-[hsl(var(--surface-border))] bg-card p-5 sm:p-6">{children}</div>
 }
 
 export function OwnerColumns({ main, rail, railAfter, railLabel, stickyRail = true }: { main: ReactNode; rail: ReactNode; railAfter?: ReactNode; railLabel: string; stickyRail?: boolean }) {

@@ -36,7 +36,7 @@ import { cn } from '@/lib/utils'
 
 const WRAP = 'mx-auto w-full max-w-[1240px] px-4 sm:px-7'
 const LINE = 'border-[hsl(var(--surface-border))]'
-const CARD = 'rounded-[24px] border border-[hsl(var(--surface-border))] bg-card'
+const CARD = 'rounded-lg border border-[hsl(var(--surface-border))] bg-card'
 const SECTION = 'landing-deferred py-12 sm:py-16'
 const H2 = 'font-display text-[22px] font-semibold leading-tight tracking-tight text-foreground sm:text-[26px]'
 const LEAD = 'mt-2.5 max-w-[52ch] text-[15px] leading-relaxed text-muted-foreground'
@@ -45,7 +45,6 @@ const MENU_LINK = 'flex min-h-[44px] items-center rounded-lg px-3 py-3 text-left
 const FOOT_LINK = 'flex min-h-[40px] items-center text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground'
 const FOOT_HEAD = 'mb-1 text-[12px] font-semibold text-foreground'
 const SOCIAL = 'flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground'
-const DOTS = { backgroundImage: 'radial-gradient(hsl(var(--border)) 1px, transparent 1px)', backgroundSize: '18px 18px' }
 
 const FEATURE_GROUPS = [
   {
@@ -141,7 +140,7 @@ function HeroPreview() {
   return (
     <div className="min-w-0">
       <div className="relative">
-        <div aria-hidden className="absolute bottom-8 left-6 right-0 top-0 rounded-[28px] bg-primary/[0.06] lg:bottom-10 lg:left-10" style={DOTS} />
+        <div aria-hidden className="absolute bottom-8 left-6 right-0 top-0 rounded-lg border border-v3-line bg-v3-surface lg:bottom-10 lg:left-10" />
         <div className="relative flex min-h-[380px] flex-col justify-between gap-6 pt-9 lg:min-h-[500px] lg:pt-11">
           <div className={cn(CARD, 'w-[94%] overflow-hidden lg:w-[86%]')}>
             {SAMPLE_PROS.map((p, i) => (
@@ -150,7 +149,7 @@ function HeroPreview() {
                 className={cn(
                   'flex items-center gap-3 px-4 py-3.5 sm:px-[18px]',
                   i > 0 && 'border-t border-[hsl(var(--surface-border))]',
-                  i === 0 && 'bg-primary/[0.05] shadow-[inset_2px_0_0_hsl(var(--primary))]',
+                  i === 0 && 'bg-primary/[0.05] ',
                 )}
               >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-[12px] font-semibold text-primary">{p.initials}</div>
@@ -175,7 +174,7 @@ function HeroPreview() {
           <div className={cn(CARD, 'ml-auto w-[88%] px-4 py-4 sm:px-5 lg:mr-5 lg:w-[74%]')}>
             <div className="mb-3 flex items-center justify-between gap-3">
               <span className="text-[14px] font-semibold text-foreground">Where your request is</span>
-              <span className="flex h-[22px] shrink-0 items-center rounded-full border border-primary/30 px-2.5 text-[11.5px] font-medium text-primary">{SAMPLE_STEPS[SAMPLE_REACHED]}</span>
+              <span className="flex h-[22px] shrink-0 items-center rounded-md border border-primary/30 px-2.5 text-[11.5px] font-medium text-primary">{SAMPLE_STEPS[SAMPLE_REACHED]}</span>
             </div>
             <div className="flex gap-1.5" aria-hidden>
               {SAMPLE_STEPS.map((step, i) => (
@@ -231,13 +230,13 @@ export default function Landing() {
           </nav>
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             {user ? (
-              <Button size="sm" className="h-10 rounded-[22px] px-3.5 text-[13px] shadow-none hover:shadow-none sm:h-9" asChild>
+              <Button size="sm" className="h-10 rounded-lg px-3.5 text-[13px] shadow-none hover:shadow-none sm:h-9" asChild>
                 <Link to="/dashboard">Go to Dashboard <ArrowRight className="h-3.5 w-3.5" /></Link>
               </Button>
             ) : (
               <>
                 <Button variant="ghost" size="sm" className="hidden h-9 text-[14px] text-muted-foreground sm:inline-flex" asChild><Link to="/login">Sign in</Link></Button>
-                <Button size="sm" className="h-10 rounded-[22px] px-3.5 text-[13px] shadow-none hover:shadow-none sm:h-9" asChild>
+                <Button size="sm" className="h-10 rounded-lg px-3.5 text-[13px] shadow-none hover:shadow-none sm:h-9" asChild>
                   <Link to="/login?mode=signup">Get started</Link>
                 </Button>
               </>
@@ -272,16 +271,16 @@ export default function Landing() {
         <section className="pb-12 pt-8 sm:pb-16 lg:pt-12">
           <div className={cn(WRAP, 'grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14')}>
             <div className="min-w-0">
-              <h1 className="font-display text-[34px] font-semibold leading-[1.06] tracking-[-0.03em] text-foreground sm:text-[46px] xl:text-[54px]">
-                Get referred by someone who <span className="text-primary">works there.</span>
+              <h1 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-4xl sm:leading-[1.12]">
+                Get referred by someone who works there.
               </h1>
-              <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-muted-foreground sm:text-[17px]">
+              <p className="mt-4 max-w-[46ch] text-base leading-6 text-muted-foreground">
                 Find a professional at the company you want, send one short request, and track it until you hear back.
               </p>
               <form
                 role="search"
                 onSubmit={onSearch}
-                className={cn('mt-7 flex max-w-[520px] flex-col gap-2 rounded-[24px] border bg-card p-2 sm:flex-row', LINE)}
+                className={cn('mt-7 flex max-w-[520px] flex-col gap-2 rounded-lg border bg-card p-2 sm:flex-row', LINE)}
               >
                 <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 px-3">
                   <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -297,13 +296,13 @@ export default function Landing() {
                     className="h-full w-full min-w-0 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground sm:text-[15px] [&::-webkit-search-cancel-button]:appearance-none"
                   />
                 </label>
-                <Button type="submit" size="lg" className="h-11 rounded-[22px] px-5 text-[15px] shadow-none hover:shadow-none">
+                <Button type="submit" size="lg" className="h-11 rounded-lg px-5 text-[15px] shadow-none hover:shadow-none">
                   Search <ArrowRight className="h-4 w-4" />
                 </Button>
               </form>
               <p className="mt-3 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted-foreground">
                 <span>Or</span>
-                <Link to="/referral-jobs" className={cn('inline-flex min-h-[40px] items-center border-b font-semibold text-foreground transition-colors duration-150 hover:text-primary sm:min-h-0', LINE)}>
+                <Link to="/referral-jobs" className={cn('tap-target inline-flex min-h-[40px] items-center border-b font-semibold text-foreground transition-colors duration-150 hover:text-primary sm:min-h-0', LINE)}>
                   browse referral jobs and companies
                 </Link>
                 <span aria-hidden>·</span>
@@ -333,7 +332,7 @@ export default function Landing() {
             <div className="mt-7 grid gap-4 md:grid-cols-[1.4fr_1fr_1fr]">
               {STEPS.map((s, i) => (
                 <FadeIn key={s.step} delay={i * 0.08} className="h-full">
-                  <div className={cn('flex h-full flex-col rounded-[24px] p-5 sm:p-[22px]', i === 0 ? 'bg-primary/[0.06]' : cn('border bg-card', LINE))}>
+                  <div className={cn('flex h-full flex-col rounded-lg p-5 sm:p-[22px]', i === 0 ? 'bg-primary/[0.06]' : cn('border bg-card', LINE))}>
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[12px] tabular-nums text-muted-foreground">0{s.step}</span>
                       <s.icon className="h-4 w-4 text-primary" aria-hidden />
@@ -528,10 +527,10 @@ export default function Landing() {
                   <p className="mt-1.5 text-[15px] opacity-80">Your next role can start with one introduction.</p>
                 </div>
                 <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
-                  <Link to={user ? '/dashboard' : '/login?mode=signup'} className="next-panel-btn justify-center">
+                  <Link to={user ? '/dashboard' : '/login?mode=signup'} className="tap-target next-panel-btn justify-center">
                     {user ? 'Go to Dashboard' : 'Find a professional'} <ArrowRight className="h-4 w-4" />
                   </Link>
-                  <Link to="/referral-jobs" className="flex h-11 items-center justify-center rounded-[22px] border border-white/25 px-4 text-[14px] font-medium transition-colors duration-150 hover:bg-white/10">
+                  <Link to="/referral-jobs" className="flex h-11 items-center justify-center rounded-lg border border-foreground/25 px-4 text-[14px] font-medium transition-colors duration-150 hover:bg-foreground/10">
                     Browse referral jobs
                   </Link>
                 </div>
@@ -545,11 +544,11 @@ export default function Landing() {
         <div className={WRAP}>
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
             <div className="col-span-2 flex flex-col items-start gap-3 lg:col-span-1">
-              <Link to="/" className="flex min-h-[40px] items-center gap-2.5" aria-label="DirectRefer — Home">
+              <Link to="/" className="tap-target flex min-h-[40px] items-center gap-2.5" aria-label="DirectRefer — Home">
                 <svg viewBox="0 0 512 385" className="logo-mark h-7 w-auto" aria-hidden="true">
                   <image href="/logo-emblem.webp" width="512" height="385" />
                 </svg>
-                <span className="font-display text-base font-bold text-foreground">DirectRefer</span>
+                <span className="font-display text-base font-semibold text-foreground">DirectRefer</span>
               </Link>
               <p className="max-w-[240px] text-[13px] leading-relaxed text-muted-foreground">Ask for the referral, without the awkward cold DM.</p>
               <div className="-ml-3 flex items-center gap-1">
@@ -593,7 +592,7 @@ export default function Landing() {
             </div>
           </div>
           <div className={cn('mt-9 flex flex-col items-start justify-between gap-2 border-t pt-5 sm:flex-row sm:items-center', LINE)}>
-            <p className="text-[12px] text-muted-foreground">&copy; {new Date().getFullYear()} {operatorLine()}. <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-foreground hover:underline">{SUPPORT_EMAIL}</a></p>
+            <p className="text-[12px] text-muted-foreground">&copy; {new Date().getFullYear()} {operatorLine()}. <a href={`mailto:${SUPPORT_EMAIL}`} className="tap-target hover:text-foreground hover:underline">{SUPPORT_EMAIL}</a></p>
             <p className="text-[12px] text-muted-foreground">Made with care in India</p>
           </div>
         </div>

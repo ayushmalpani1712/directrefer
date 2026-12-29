@@ -45,7 +45,7 @@ function Capacity({ used, max }: { used: number; max: number }) {
 function PendingRow({ r, onAccept, onDecline, busy }: { r: ReferralRequest; onAccept: () => void; onDecline: () => void; busy: boolean }) {
   return (
     <li className="flex flex-col gap-2 py-1.5 sm:flex-row sm:items-center sm:gap-3">
-      <Link to="/app/requests" className="focus-ring -mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
+      <Link to="/app/requests" className="tap-target focus-ring -mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
         <GAvatar name={r.student || '?'} userId={r.requesterId} className="size-10 text-xs" />
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold">{r.student || 'Candidate'}</span>
@@ -131,7 +131,7 @@ export default function ProfessionalDashboard() {
   const name = firstName(me?.name || student.name)
   const linkedin = me?.linkedinUrl ? profileLink(me.linkedinUrl, 'linkedin') : ''
   const github = me?.githubUrl ? profileLink(me.githubUrl, 'github') : ''
-  const linkClass = 'focus-ring inline-flex h-9 items-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium transition-colors hover:border-primary/40 hover:text-primary'
+  const linkClass = 'focus-ring inline-flex h-9 items-center gap-2 rounded-md border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium transition-colors hover:border-primary/40 hover:text-primary'
   const profileFacts = [
     me?.location ? { label: 'Location', value: me.location } : null,
     me && me.yearsExp > 0 ? { label: 'Experience', value: `${me.yearsExp} year${me.yearsExp === 1 ? '' : 's'}` } : null,
@@ -185,7 +185,7 @@ export default function ProfessionalDashboard() {
             <div key={s.label} className="flex min-w-0 flex-col-reverse px-1 text-center sm:px-0" title={s.hint}>
               <dt className="truncate text-xs text-muted-foreground">{s.label}</dt>
               <dd className="font-mono text-xl font-semibold tabular-nums">
-                {s.href ? <Link to={s.href} className="focus-ring rounded hover:text-primary" aria-label={`${s.value} waiting on you. Open referral requests`}>{s.value}</Link> : s.value}
+                {s.href ? <Link to={s.href} className="tap-target focus-ring rounded hover:text-primary" aria-label={`${s.value} waiting on you. Open referral requests`}>{s.value}</Link> : s.value}
               </dd>
             </div>
           ))}
@@ -198,7 +198,7 @@ export default function ProfessionalDashboard() {
           <h2 id="next-title" className="mt-1 font-display text-[19px] font-semibold leading-snug tracking-tight">{next.title}</h2>
           <p className="mt-1 text-sm opacity-75">{next.body}</p>
         </div>
-        <Link to={next.to} className="next-panel-btn focus-ring">
+        <Link to={next.to} className="tap-target next-panel-btn focus-ring">
           {next.to === '/app/talent' ? <Search className="size-4" aria-hidden /> : next.to === '/app/requests' ? <Inbox className="size-4" aria-hidden /> : null}
           {next.label}
           <ArrowRight className="size-4" aria-hidden />
@@ -268,7 +268,7 @@ export default function ProfessionalDashboard() {
             <Surface as="section" aria-labelledby="profile-title">
               <SectionHeading
                 title={<span id="profile-title">Your profile</span>}
-                action={<Link to="/app/profile?section=work" className="focus-ring rounded text-sm text-primary hover:underline">Edit</Link>}
+                action={<Link to="/app/profile?section=work" className="tap-target focus-ring rounded text-sm text-primary hover:underline">Edit</Link>}
               />
               <div className="mt-4 flex items-center gap-3">
                 <GAvatar name={me.name || '?'} userId={me.id} className="size-12 text-sm" />
@@ -292,7 +292,7 @@ export default function ProfessionalDashboard() {
                   <p className="text-xs text-muted-foreground">Roles you refer for</p>
                   <ul className="mt-2 flex flex-wrap gap-1.5">
                     {me.openPositions.slice(0, 6).map((p) => (
-                      <li key={p} className="inline-flex h-6 max-w-full items-center truncate rounded-full border border-[hsl(var(--surface-border))] px-2.5 text-xs text-muted-foreground">{p}</li>
+                      <li key={p} className="inline-flex h-6 max-w-full items-center truncate rounded-md border border-[hsl(var(--surface-border))] px-2.5 text-xs text-muted-foreground">{p}</li>
                     ))}
                   </ul>
                 </div>
@@ -313,7 +313,7 @@ export default function ProfessionalDashboard() {
           <Surface as="section" aria-labelledby="messages-title">
             <SectionHeading
               title={<span id="messages-title">Messages</span>}
-              action={<Link to={messagesPath} className="focus-ring rounded text-sm text-primary hover:underline">Open</Link>}
+              action={<Link to={messagesPath} className="tap-target focus-ring rounded text-sm text-primary hover:underline">Open</Link>}
             />
             {conversations.length === 0 ? (
               <EmptyState compact icon={MessageSquare} title="No messages" description="Conversations with candidates show up here." />
@@ -321,7 +321,7 @@ export default function ProfessionalDashboard() {
               <ul className="mt-2 space-y-1">
                 {conversations.slice(0, 3).map((c) => (
                   <li key={c.id}>
-                    <Link to={`${messagesPath}?conversation=${c.id}`} className="focus-ring -mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
+                    <Link to={`${messagesPath}?conversation=${c.id}`} className="tap-target focus-ring -mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
                       <GAvatar name={c.name} userId={c.otherUserId} className="size-8 text-xs" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">{c.name}</span>

@@ -130,11 +130,11 @@ export default function IncentiveAdmin() {
   function getStatusBadge(status: string) {
     switch (status) {
       case 'pending':
-        return <Badge variant="outline" className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-600"><Clock className="h-3 w-3" />Pending</Badge>
+        return <Badge variant="outline" className="gap-1 border-warning/30 bg-warning/10 text-warning"><Clock className="h-3 w-3" />Pending</Badge>
       case 'approved':
         return <Badge variant="outline" className="gap-1 border-success/30 bg-success/10 text-success"><CheckCircle className="h-3 w-3" />Approved</Badge>
       case 'rejected':
-        return <Badge variant="outline" className="gap-1 border-rose-500/30 bg-rose-500/10 text-rose-600"><XCircle className="h-3 w-3" />Rejected</Badge>
+        return <Badge variant="outline" className="gap-1 border-error/30 bg-error/10 text-error"><XCircle className="h-3 w-3" />Rejected</Badge>
       default:
         return <Badge variant="outline">{status}</Badge>
     }
@@ -143,7 +143,7 @@ export default function IncentiveAdmin() {
   function getTypeIcon(type: string) {
     switch (type) {
       case 'points':
-        return <Coins className="h-4 w-4 text-amber-500" />
+        return <Coins className="h-4 w-4 text-warning" />
       case 'badge':
         return <Trophy className="h-4 w-4 text-brand-purple" />
       case 'monetary':
@@ -241,7 +241,7 @@ export default function IncentiveAdmin() {
               <Button
                 size="sm"
                 variant="secondary"
-                className="gap-1 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                className="gap-1 text-error hover:bg-error/10 hover:text-error"
                 onClick={() => handleReject(r.id)}
                 disabled={updatingId === r.id}
               >
@@ -264,28 +264,28 @@ export default function IncentiveAdmin() {
             <Coins className="h-4 w-4" />
             Total Points
           </div>
-          <div className="mt-2 text-3xl font-bold">{stats.total_points.toLocaleString()}</div>
+          <div className="mt-2 text-3xl font-semibold">{stats.total_points.toLocaleString()}</div>
         </div>
         <div className="rounded-lg border bg-card p-4">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="h-4 w-4" />
             Pending
           </div>
-          <div className="mt-2 text-3xl font-bold text-amber-600">{stats.pending_count}</div>
+          <div className="mt-2 text-3xl font-semibold text-warning">{stats.pending_count}</div>
         </div>
         <div className="rounded-lg border bg-card p-4">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <CheckCircle className="h-4 w-4" />
             Approved
           </div>
-          <div className="mt-2 text-3xl font-bold text-success">{stats.approved_count}</div>
+          <div className="mt-2 text-3xl font-semibold text-success">{stats.approved_count}</div>
         </div>
         <div className="rounded-lg border bg-card p-4">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <XCircle className="h-4 w-4" />
             Rejected
           </div>
-          <div className="mt-2 text-3xl font-bold text-rose-600">{stats.rejected_count}</div>
+          <div className="mt-2 text-3xl font-semibold text-error">{stats.rejected_count}</div>
         </div>
       </div>
 

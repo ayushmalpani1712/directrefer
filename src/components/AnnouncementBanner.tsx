@@ -8,8 +8,8 @@ import { useApp } from '@/context/AppContext'
 
 const typeStyles: Record<string, { bg: string; border: string; icon: typeof Info }> = {
   info: { bg: 'bg-primary/5', border: 'border-primary/20', icon: Info },
-  warning: { bg: 'bg-amber-500/5', border: 'border-amber-500/20', icon: AlertTriangle },
-  maintenance: { bg: 'bg-rose-500/5', border: 'border-rose-500/20', icon: Wrench },
+  warning: { bg: 'bg-warning/5', border: 'border-warning/20', icon: AlertTriangle },
+  maintenance: { bg: 'bg-error/5', border: 'border-error/20', icon: Wrench },
 }
 
 export function AnnouncementBanner() {

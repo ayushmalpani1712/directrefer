@@ -209,7 +209,7 @@ export default function AdminUserEdit() {
     return (
       <div className="space-y-4">
         <BackButton to="/admin/users" label="All people" />
-        <p className="rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-8 text-center text-sm text-muted-foreground" role="status">This person could not be found.</p>
+        <p className="rounded-lg border border-[hsl(var(--surface-border))] bg-card p-8 text-center text-sm text-muted-foreground" role="status">This person could not be found.</p>
       </div>
     )
   }
@@ -235,7 +235,7 @@ export default function AdminUserEdit() {
           </div>
         </div>
         {publicHref && (
-          <Link to={publicHref} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+          <Link to={publicHref} className="tap-target inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
             See their profile<ExternalLink className="h-3.5 w-3.5" aria-hidden />
           </Link>
         )}
@@ -286,7 +286,7 @@ export default function AdminUserEdit() {
         </p>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[hsl(var(--surface-border))] bg-background/95 backdrop-blur max-md:bottom-[calc(78px+env(safe-area-inset-bottom,0px))]">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[hsl(var(--surface-border))] bg-background/95 max-md:bottom-[calc(78px+env(safe-area-inset-bottom,0px))]">
         <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 px-5 py-3 lg:px-7">
           <p className="min-w-0 truncate text-[13px] text-muted-foreground" role="status">
             {dirty ? `${labels.length} ${labels.length === 1 ? 'change' : 'changes'} not saved` : 'No changes yet'}

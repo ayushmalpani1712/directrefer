@@ -2,7 +2,7 @@ import * as React from 'react'
 import { cn } from '@/lib/utils'
 
 export const fieldControlClass =
-  'w-full rounded-field border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-3.5 text-[15px] text-foreground placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-fast ease-out outline-none hover:border-foreground/15 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-error/60 aria-[invalid=true]:focus:ring-error/20 md:text-sm'
+  'w-full rounded-field border border-v3-edge bg-v3-canvas px-3 text-base sm:text-sm text-foreground placeholder:text-v3-faint transition-colors duration-fast outline-none hover:border-v3-edge-strong focus:border-v3-accent disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-error/60 aria-[invalid=true]:focus:ring-error/20 md:text-sm'
 
 interface FieldProps {
   label: React.ReactNode
@@ -20,7 +20,7 @@ export function Field({ label, hint, error, required, className, children }: Fie
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
   return (
     <div className={cn('space-y-1.5', className)}>
-      <label htmlFor={id} className="block text-body-sm font-medium text-foreground/90">
+      <label htmlFor={id} className="block text-xs text-muted-foreground">
         {label}
         {required && <span className="ml-0.5 text-error" aria-hidden>*</span>}
       </label>

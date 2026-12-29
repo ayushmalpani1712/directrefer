@@ -37,17 +37,17 @@ export default function Help() {
         <Card className="overflow-hidden border-0 bg-primary text-white ">
           <CardContent className="flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center">
             <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-foreground/15">
                 <Mail className="h-7 w-7" />
               </div>
               <div>
-                <h2 className="font-display text-xl font-bold">Email support</h2>
+                <h2 className="font-display text-xl font-semibold">Email support</h2>
                 <p className="mt-1 text-sm text-white/90">{SUPPORT_EMAIL} · replies on business days</p>
               </div>
             </div>
             <Button
               variant="secondary"
-              className="border-white/30 bg-transparent text-white hover:bg-white/10 shrink-0"
+              className="border-foreground/30 bg-transparent text-white hover:bg-foreground/10 shrink-0"
               onClick={() => window.location.href = `mailto:${SUPPORT_EMAIL}?subject=Support%20Request`}
             >
               Send email <ChevronRight className="ml-1 h-4 w-4" />

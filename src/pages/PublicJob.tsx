@@ -82,8 +82,8 @@ export default function PublicJob() {
         <div className="mx-auto flex h-14 w-full max-w-[1320px] items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
           <Logo />
           <div className="flex items-center gap-4 text-sm font-medium">
-            <Link to="/login" className="text-muted-foreground transition-colors hover:text-foreground">Sign in</Link>
-            <Link to="/login" className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-[13px] text-primary-foreground transition-opacity hover:opacity-90">Get started</Link>
+            <Link to="/login" className="tap-target text-muted-foreground transition-colors hover:text-foreground">Sign in</Link>
+            <Link to="/login" className="tap-target inline-flex h-9 items-center rounded-md bg-primary px-4 text-[13px] text-primary-foreground transition-opacity hover:opacity-90">Get started</Link>
           </div>
         </div>
       </header>
@@ -117,7 +117,7 @@ export default function PublicJob() {
               {postedLabel(job.posted_at) && <p className="mt-2 text-[13px] text-muted-foreground">{postedLabel(job.posted_at)}</p>}
             </div>
 
-            <div className="flex flex-col gap-3 rounded-[24px] border border-[hsl(var(--surface-border))] bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-lg border border-[hsl(var(--surface-border))] bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm leading-relaxed">Sign in to apply, or to ask a professional at the company for a referral. An account is free.</p>
               <Button asChild className="shrink-0"><Link to="/login">Sign in to apply</Link></Button>
             </div>

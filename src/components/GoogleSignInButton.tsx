@@ -1,5 +1,6 @@
 import { useEffect, useRef, useCallback, useState } from 'react'
 import { Loader2 } from 'lucide-react'
+import { GoogleIcon } from '@/components/v3/brandIcons'
 import { useAuth, stashSignupRole } from '@/context/AuthContext'
 import { useApp } from '@/context/AppContext'
 import type { Role } from '@/data/constants'
@@ -183,9 +184,9 @@ export default function GoogleSignInButton({ onError, disabled, role, className,
       type="button"
       onClick={handleClick}
       disabled={disabled || loading}
-      className={className ?? "h-11 w-full rounded-xl border border-white/[0.08] bg-white/[0.02] font-medium text-slate-300 transition-[border-color,background-color] duration-200 hover:bg-white/[0.06] hover:border-white/[0.15] flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"}
+      className={className ?? "h-11 w-full rounded-xl border border-foreground/[0.08] bg-foreground/[0.02] font-medium text-muted-foreground transition-[border-color,background-color] duration-200 hover:bg-foreground/[0.06] hover:border-foreground/[0.15] flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"}
     >
-      {className ? (loading && busyLabel ? busyLabel : label ?? 'Google') : loading ? (
+      {className ? <><GoogleIcon />{loading && busyLabel ? busyLabel : label ?? 'Google'}</> : loading ? (
         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
       ) : (
         <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">

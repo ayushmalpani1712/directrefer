@@ -74,7 +74,7 @@ export default function AdminNotifications() {
   if (loading || notifications.length === 0) return null
 
   return (
-    <div className="overflow-hidden rounded-[20px] border border-[hsl(var(--surface-border))] bg-card">
+    <div className="overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card">
       <button
         onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded}

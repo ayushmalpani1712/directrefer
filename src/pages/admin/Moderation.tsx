@@ -102,7 +102,7 @@ export default function AdminModeration() {
   ]
 
   const statusBadge = (status: string) => {
-    const pill = 'inline-flex items-center gap-1 rounded-full border px-2 py-px text-[11px] font-medium'
+    const pill = 'inline-flex items-center gap-1 rounded-md border px-2 py-px text-[11px] font-medium'
     switch (status) {
       case 'open':
       case 'under_review':
@@ -126,9 +126,9 @@ export default function AdminModeration() {
       />
 
       {loading ? (
-        <div className="rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-8 text-center text-sm text-muted-foreground" role="status">Loading reports</div>
+        <div className="rounded-lg border border-[hsl(var(--surface-border))] bg-card p-8 text-center text-sm text-muted-foreground" role="status">Loading reports</div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-10 text-center">
+        <div className="rounded-lg border border-[hsl(var(--surface-border))] bg-card p-10 text-center">
           <Flag className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden />
           <h2 className="mt-3 text-[15px] font-semibold">No reports here</h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -136,7 +136,7 @@ export default function AdminModeration() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-[hsl(var(--surface-border))] overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+        <ul className="divide-y divide-[hsl(var(--surface-border))] overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card">
           {filtered.map(report => (
             <li key={report.id} className="flex flex-wrap items-start gap-x-4 gap-y-3 px-5 py-4 sm:px-6">
               <GAvatar name={report.reporter_name} userId={report.reporter_id} className="h-10 w-10 shrink-0 text-xs" />
@@ -144,8 +144,8 @@ export default function AdminModeration() {
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="text-sm font-semibold">{report.reporter_name}</span>
                   <span className="text-xs text-muted-foreground">reported</span>
-                  <Link to={`/admin/users?q=${encodeURIComponent(report.target_email || report.target_name)}`} className="text-sm font-semibold hover:underline">{report.target_name}</Link>
-                  <span className="rounded-full border border-[hsl(var(--surface-border))] px-2 py-px text-[11px] text-muted-foreground">{ROLE_NAME[report.target_role] ?? report.target_role}</span>
+                  <Link to={`/admin/users?q=${encodeURIComponent(report.target_email || report.target_name)}`} className="tap-target text-sm font-semibold hover:underline">{report.target_name}</Link>
+                  <span className="rounded-md border border-[hsl(var(--surface-border))] px-2 py-px text-[11px] text-muted-foreground">{ROLE_NAME[report.target_role] ?? report.target_role}</span>
                   {statusBadge(report.status)}
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">

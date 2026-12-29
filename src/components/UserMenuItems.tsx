@@ -1,10 +1,8 @@
 import { useNavigate, useLocation } from 'react-router'
 import {
-  User, Settings, Bell, Sun, Moon, LogOut, ChevronRight, Shield, ShieldCheck, Eye,
+  User, Settings, Bell, LogOut, ChevronRight, Shield, ShieldCheck, Eye,
   type LucideIcon,
 } from 'lucide-react'
-import { useTheme } from 'next-themes'
-import { useEffect, useState } from 'react'
 import { GAvatar } from '@/components/ui-kit'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -25,14 +23,8 @@ export function useUserMenu() {
   const { pathname } = useLocation()
   const { isAdmin, student, logout, viewingAs, setViewingAs, role } = useApp()
   const { signOut } = useAuth()
-  const { theme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
   const urlRole = getRoleFromPath(pathname) ?? role
   const prefix = ROLE_ROUTE[urlRole]
-
-  useEffect(() => setMounted(true), [])
-
-  const isDark = mounted && theme !== 'light'
 
   const switchViewAs = (target: Role) => {
     setViewingAs(target)
@@ -102,12 +94,6 @@ export function useUserMenu() {
       label: 'Notifications',
       icon: Bell,
       onClick: () => navigate(`${prefix}/notifications`),
-    },
-    {
-      key: 'theme',
-      label: mounted ? (isDark ? 'Light mode' : 'Dark mode') : 'Theme',
-      icon: mounted && !isDark ? Moon : Sun,
-      onClick: () => setTheme(isDark ? 'light' : 'dark'),
     },
   ]
 

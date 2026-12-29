@@ -7,9 +7,8 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        "bg-card text-card-foreground flex min-w-0 flex-col gap-4 border border-border py-5 shadow-xs transition-all duration-200",
-        "hover:shadow-[var(--card-shadow-hover)] hover:border-border/80",
-        "dark:hover:border-border/60",
+        "bg-card text-card-foreground flex min-w-0 flex-col gap-4 rounded-lg border border-border py-5",
+
         className
       )}
       style={{ borderRadius: "var(--card-radius)" } as React.CSSProperties}
@@ -35,7 +34,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
-      className={cn("leading-none font-semibold tracking-tight", className)}
+      className={cn("text-sm leading-5 font-semibold tracking-tight", className)}
       {...props}
     />
   )

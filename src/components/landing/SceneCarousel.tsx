@@ -29,7 +29,7 @@ function TheProblemScene({ active }: { active: boolean }) {
       </motion.div>
       <div className="w-full max-w-sm space-y-2">
         {rows.map((label, i) => (
-          <motion.div key={i} initial={{ opacity: 0, x: -12 }} animate={{ opacity: active ? 1 : 0, x: active ? 0 : -12 }} transition={{ delay: 0.3 + i * 0.15 }} className="flex items-center justify-between rounded-[22px] border border-[hsl(var(--surface-border))] bg-card px-3 py-2.5 text-[13px]">
+          <motion.div key={i} initial={{ opacity: 0, x: -12 }} animate={{ opacity: active ? 1 : 0, x: active ? 0 : -12 }} transition={{ delay: 0.3 + i * 0.15 }} className="flex items-center justify-between rounded-lg border border-[hsl(var(--surface-border))] bg-card px-3 py-2.5 text-[13px]">
             <span className="text-foreground">{label}</span>
             <span className="text-muted-foreground">No reply yet</span>
           </motion.div>
@@ -53,14 +53,14 @@ function DiscoverScene({ active }: { active: boolean }) {
   const typed = useTypewriter('Your target company', 60, active)
   return (
     <div className="flex flex-col gap-4 px-2 sm:px-4 py-4 sm:py-8">
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 8 }} transition={{ delay: 0.2 }} className="flex items-center gap-2 rounded-[22px] border border-[hsl(var(--surface-border))] bg-background px-3 py-2.5">
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 8 }} transition={{ delay: 0.2 }} className="flex items-center gap-2 rounded-lg border border-[hsl(var(--surface-border))] bg-background px-3 py-2.5">
         <Search className="h-4 w-4 text-muted-foreground shrink-0" />
         <span className="text-sm text-foreground">{typed}<span className="animate-pulse text-primary">|</span></span>
         <Badge variant="outline" className="ml-auto shrink-0 border-primary/30 bg-transparent text-xs font-medium text-primary"><ShieldCheck className="mr-1 h-3 w-3" /> Verified</Badge>
       </motion.div>
       <div className="space-y-2.5">
         {MOCK_PROS.map((p, i) => (
-          <motion.div key={p.role} initial={{ opacity: 0, x: 30 }} animate={{ opacity: active ? 1 : 0, x: active ? 0 : 30 }} transition={{ delay: 0.6 + i * 0.2, type: 'spring', stiffness: 120 }} className="flex items-center gap-3 rounded-[20px] border border-[hsl(var(--surface-border))] bg-card p-3">
+          <motion.div key={p.role} initial={{ opacity: 0, x: 30 }} animate={{ opacity: active ? 1 : 0, x: active ? 0 : 30 }} transition={{ delay: 0.6 + i * 0.2, type: 'spring', stiffness: 120 }} className="flex items-center gap-3 rounded-lg border border-[hsl(var(--surface-border))] bg-card p-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-xs font-semibold text-primary">{p.initials}</div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-foreground">{p.role} {p.verified && <ShieldCheck className="h-3 w-3 shrink-0 text-primary" aria-label="Verified" />}</div>
@@ -94,7 +94,7 @@ function RequestScene({ active }: { active: boolean }) {
 
   return (
     <div className="flex flex-col gap-4 px-2 sm:px-4 py-4 sm:py-8">
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 8 }} transition={{ delay: 0.15 }} className="space-y-3 rounded-[20px] border border-[hsl(var(--surface-border))] bg-card p-4">
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 8 }} transition={{ delay: 0.15 }} className="space-y-3 rounded-lg border border-[hsl(var(--surface-border))] bg-card p-4">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-xs font-semibold text-primary">PS</div>
           <div>
@@ -102,11 +102,11 @@ function RequestScene({ active }: { active: boolean }) {
             <div className="text-xs text-muted-foreground">Sample professional</div>
           </div>
         </div>
-        <div className="min-h-[60px] rounded-[22px] border border-[hsl(var(--surface-border))] bg-background p-3">
+        <div className="min-h-[60px] rounded-lg border border-[hsl(var(--surface-border))] bg-background p-3">
           <p className="text-xs text-foreground leading-relaxed">{typed}<span className="animate-pulse text-primary">|</span></p>
         </div>
         {showResume && (
-          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 rounded-[22px] border border-[hsl(var(--surface-border))] px-3 py-2">
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 rounded-lg border border-[hsl(var(--surface-border))] px-3 py-2">
             <FileText className="h-3.5 w-3.5 text-primary" />
             <span className="text-xs sm:text-xs text-muted-foreground">resume.pdf</span>
             <CheckCircle2 className="ml-auto h-3.5 w-3.5 text-primary" aria-hidden />
@@ -141,7 +141,7 @@ function TrackScene({ active }: { active: boolean }) {
 
   return (
     <div className="flex flex-col gap-5 px-2 sm:px-4 py-6 sm:py-10">
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 8 }} transition={{ delay: 0.2 }} className="rounded-[20px] border border-[hsl(var(--surface-border))] bg-card p-4">
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 8 }} transition={{ delay: 0.2 }} className="rounded-lg border border-[hsl(var(--surface-border))] bg-card p-4">
         <div className="mb-3 text-xs font-medium text-muted-foreground">Referral Pipeline</div>
         <div className="flex gap-2">
           {PIPELINE_STEPS.map((label, i) => (
@@ -158,7 +158,7 @@ function TrackScene({ active }: { active: boolean }) {
         </div>
       </motion.div>
       {step >= 3 && (
-        <motion.div initial={{ opacity: 0, y: -10, x: 10 }} animate={{ opacity: 1, y: 0, x: 0 }} transition={{ type: 'spring', stiffness: 100 }} className="mx-auto flex items-center gap-3 rounded-[20px] border border-primary/20 bg-primary/[0.05] p-3">
+        <motion.div initial={{ opacity: 0, y: -10, x: 10 }} animate={{ opacity: 1, y: 0, x: 0 }} transition={{ type: 'spring', stiffness: 100 }} className="mx-auto flex items-center gap-3 rounded-lg border border-primary/20 bg-primary/[0.05] p-3">
           <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" aria-hidden />
           <div>
             <p className="text-xs font-semibold text-foreground">Referral submitted</p>
@@ -180,7 +180,7 @@ function GetReferredScene({ active }: { active: boolean }) {
       <motion.h3 initial={{ opacity: 0, y: 10 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 10 }} transition={{ delay: 0.5 }} className="text-center font-display text-lg font-semibold tracking-tight text-foreground sm:text-xl">Stop applying into the void.</motion.h3>
       <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 8 }} transition={{ delay: 0.8 }} className="text-sm text-muted-foreground text-center max-w-xs">Get referred into your next role. It&rsquo;s free for job seekers.</motion.p>
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: active ? 1 : 0, y: active ? 0 : 8 }} transition={{ delay: 1.1 }}>
-        <Button size="lg" className="h-10 rounded-[22px] px-6 text-sm shadow-none hover:shadow-none">Find a professional, it&rsquo;s free</Button>
+        <Button size="lg" className="h-10 rounded-lg px-6 text-sm shadow-none hover:shadow-none">Find a professional, it&rsquo;s free</Button>
       </motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: active ? 1 : 0 }} transition={{ delay: 1.5 }}>
         <Badge variant="outline" className="border-[hsl(var(--surface-border))] bg-transparent text-xs font-medium text-muted-foreground">Free for job seekers</Badge>
@@ -216,7 +216,7 @@ export default function SceneCarousel() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="mx-auto w-full max-w-3xl">
-      <div className="overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+      <div className="overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card">
         <div className="flex items-center justify-between gap-3 border-b border-[hsl(var(--surface-border))] px-4 py-2.5">
           <span className="flex items-center gap-2.5 text-[13px] font-semibold text-foreground">
             <span className="font-mono text-xs font-normal tabular-nums text-muted-foreground">{idx + 1}/{SCENE_COUNT}</span>

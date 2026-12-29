@@ -262,10 +262,10 @@ export default function JobDetailPage() {
                 <CompanyChip name={job.recruiter_name || 'Co'} className="h-12 w-12 rounded-xl text-sm" />
               )}
               <div className="min-w-0 flex-1">
-                <h1 className="text-xl font-bold">{job.title}</h1>
+                <h1 className="text-xl font-semibold">{job.title}</h1>
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                   {job.recruiter_name && (
-                    <Link to={profileUrl('recruiter', job.recruiter_id, job.recruiter_slug)} className="hover:text-foreground transition-colors">
+                    <Link to={profileUrl('recruiter', job.recruiter_id, job.recruiter_slug)} className="tap-target hover:text-foreground transition-colors">
                       {job.recruiter_name}
                     </Link>
                   )}
@@ -311,9 +311,9 @@ export default function JobDetailPage() {
               return (
                 <div className={`mt-4 flex items-center gap-2 rounded-lg border px-4 py-3 text-sm ${
                   isExpired
-                    ? 'border-rose-500/25 bg-rose-500/5 text-rose-500'
+                    ? 'border-error/25 bg-error/5 text-error'
                     : isUrgent
-                    ? 'border-amber-500/25 bg-amber-500/5 text-amber-500'
+                    ? 'border-warning/25 bg-warning/5 text-warning'
                     : 'border-border bg-muted/30 text-foreground'
                 }`}>
                   {isExpired ? <AlertTriangle className="h-4 w-4 shrink-0" /> : <CalendarClock className="h-4 w-4 shrink-0" />}
@@ -453,7 +453,7 @@ export default function JobDetailPage() {
                   <Separator />
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Match score</span>
-                    <span className={`font-bold ${skillGap.gap_score >= 70 ? 'text-success' : skillGap.gap_score >= 40 ? 'text-amber-500' : 'text-rose-500'}`}>
+                    <span className={`font-semibold ${skillGap.gap_score >= 70 ? 'text-success' : skillGap.gap_score >= 40 ? 'text-amber-500' : 'text-rose-500'}`}>
                       {skillGap.gap_score}%
                     </span>
                   </div>
@@ -475,10 +475,10 @@ export default function JobDetailPage() {
                   )}
                   {skillGap.missing.length > 0 && (
                     <div>
-                      <div className="text-xs font-medium text-rose-600 mb-1.5">Missing skills</div>
+                      <div className="text-xs font-medium text-error mb-1.5">Missing skills</div>
                       <div className="flex flex-wrap gap-1">
                         {skillGap.missing.map((s) => (
-                          <span key={s} className="rounded-md bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-600">{s}</span>
+                          <span key={s} className="rounded-md bg-error/10 px-2 py-0.5 text-[11px] font-medium text-error">{s}</span>
                         ))}
                       </div>
                     </div>
@@ -493,7 +493,7 @@ export default function JobDetailPage() {
               <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
                 <CardContent className="p-4 sm:p-6">
                   <h2 className="text-base font-semibold mb-3">Posted by</h2>
-                  <Link to={profileUrl('recruiter', job.recruiter_id, job.recruiter_slug)} className="flex items-center gap-3 group">
+                  <Link to={profileUrl('recruiter', job.recruiter_id, job.recruiter_slug)} className="tap-target flex items-center gap-3 group">
                     <CompanyChip name={job.recruiter_name || 'Co'} className="h-10 w-10 rounded-xl text-xs group-hover:ring-2 group-hover:ring-primary/30 transition-all" />
                     <div>
                       <p className="text-sm font-medium group-hover:text-primary transition-colors">{job.recruiter_name || 'Recruiter'}</p>
@@ -508,7 +508,7 @@ export default function JobDetailPage() {
       </div>
 
       {primaryActions && (
-        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-border/40 bg-background/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-lg lg:hidden">
+        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-border/40 bg-background/95 pb-[env(safe-area-inset-bottom,0px)] lg:hidden">
           <div className="grid grid-cols-2 gap-2 p-3 [&>*:only-child]:col-span-2 [&_button]:h-11 [&_a]:h-11">
             {primaryActions}
           </div>

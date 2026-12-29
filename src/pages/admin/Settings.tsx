@@ -375,7 +375,7 @@ export default function AdminSettings() {
                         onChange={(e) => setMaintenanceMessage(e.target.value)}
                         onBlur={() => handleSaveSetting('maintenance_message', maintenanceMessage)}
                         placeholder="Message shown to users during maintenance"
-                        className="w-full max-w-md rounded-full border border-destructive/30 bg-background px-4 py-1.5 text-xs"
+                        className="w-full max-w-md rounded-md border border-destructive/30 bg-background px-4 py-1.5 text-xs"
                       />
                     </div>
                   )}
@@ -413,16 +413,16 @@ export default function AdminSettings() {
             <Card className="border-primary/20">
               <CardHeader><CardTitle className="text-base">New announcement</CardTitle></CardHeader>
               <CardContent className="space-y-3">
-                <input type="text" placeholder="Title" value={newAnnTitle} onChange={(e) => setNewAnnTitle(e.target.value)} className="w-full rounded-full border border-border bg-background px-4 py-2 text-sm" />
+                <input type="text" placeholder="Title" value={newAnnTitle} onChange={(e) => setNewAnnTitle(e.target.value)} className="w-full rounded-md border border-border bg-background px-4 py-2 text-sm" />
                 <textarea placeholder="Message" value={newAnnBody} onChange={(e) => setNewAnnBody(e.target.value)} rows={3} className="w-full rounded-2xl border border-border bg-background px-4 py-2 text-sm resize-none" />
                 <div className="flex flex-wrap items-center gap-3">
-                  <select value={newAnnType} onChange={(e) => setNewAnnType(e.target.value)} className="rounded-full border border-border bg-background px-4 py-2 text-sm">
+                  <select value={newAnnType} onChange={(e) => setNewAnnType(e.target.value)} className="rounded-md border border-border bg-background px-4 py-2 text-sm">
                     <option value="info">Info</option>
                     <option value="warning">Warning</option>
                     <option value="maintenance">Maintenance</option>
                     <option value="update">Update</option>
                   </select>
-                  <select value={newAnnTarget} onChange={(e) => setNewAnnTarget(e.target.value)} className="rounded-full border border-border bg-background px-4 py-2 text-sm">
+                  <select value={newAnnTarget} onChange={(e) => setNewAnnTarget(e.target.value)} className="rounded-md border border-border bg-background px-4 py-2 text-sm">
                     <option value="all">All users</option>
                     <option value="student" disabled={!targetSupported}>Job seekers only</option>
                     <option value="professional" disabled={!targetSupported}>Professionals only</option>
@@ -520,7 +520,7 @@ export default function AdminSettings() {
                         else if (v >= 50) setOverrideTier('provisional')
                         else setOverrideTier('unverified')
                       }}
-                      className="w-24 rounded-full border border-border bg-background px-4 py-2 text-sm"
+                      className="w-24 rounded-md border border-border bg-background px-4 py-2 text-sm"
                     />
                   </div>
                   <div>
@@ -528,7 +528,7 @@ export default function AdminSettings() {
                     <select
                       value={overrideTier}
                       onChange={(e) => setOverrideTier(e.target.value as TrustTier)}
-                      className="rounded-full border border-border bg-background px-4 py-2 text-sm"
+                      className="rounded-md border border-border bg-background px-4 py-2 text-sm"
                     >
                       <option value="verified">Verified</option>
                       <option value="provisional">Provisional</option>
@@ -592,7 +592,7 @@ export default function AdminSettings() {
                   <select
                     value={templateJobId}
                     onChange={(e) => setTemplateJobId(e.target.value)}
-                    className="w-full max-w-md rounded-full border border-border bg-background px-4 py-2 text-sm"
+                    className="w-full max-w-md rounded-md border border-border bg-background px-4 py-2 text-sm"
                   >
                     <option value="">All jobs (global criteria)</option>
                     {screeningJobs.map((j) => (

@@ -114,12 +114,12 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
 
       {/* Header */}
-      <header className="border-b border-border/50 bg-background/80 backdrop-blur-md">
+      <header className="border-b border-border/50 bg-background/80 ">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
           <Logo />
           <div className="flex items-center gap-3">
-            <Link to="/login" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Sign in</Link>
-            <Link to="/login?mode=signup" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">Sign up free</Link>
+            <Link to="/login" className="tap-target text-sm text-muted-foreground hover:text-foreground transition-colors">Sign in</Link>
+            <Link to="/login?mode=signup" className="tap-target rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">Sign up free</Link>
           </div>
         </div>
       </header>
@@ -127,13 +127,13 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
       {/* Hero */}
       <section className="px-4 py-16 text-center sm:py-24">
         <div className="mx-auto max-w-3xl">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{config.hero}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{config.hero}</h1>
           <p className="mt-4 text-lg text-muted-foreground sm:text-xl">{config.subhero}</p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-            <Link to={config.ctaLink} className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
+            <Link to={config.ctaLink} className="tap-target inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
               {config.cta} <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link to="/about" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 text-sm font-medium hover:bg-accent transition-colors">
+            <Link to="/about" className="tap-target inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 text-sm font-medium hover:bg-accent transition-colors">
               How it works
             </Link>
           </div>
@@ -145,7 +145,7 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
         <div className="mx-auto grid max-w-3xl gap-8 text-center sm:grid-cols-3">
           {FACTS.map((stat) => (
             <div key={stat.label}>
-              <div className="text-3xl font-bold text-primary">{stat.value}</div>
+              <div className="text-3xl font-semibold text-primary">{stat.value}</div>
               <div className="mt-1 text-sm text-muted-foreground">{stat.label}</div>
             </div>
           ))}
@@ -155,7 +155,7 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
       {/* Benefits */}
       <section className="px-4 py-16">
         <div className="mx-auto max-w-5xl">
-          <h2 className="text-center text-2xl font-bold sm:text-3xl">Why referrals work for {audience.replace('-', ' ')}</h2>
+          <h2 className="text-center text-2xl font-semibold sm:text-3xl">Why referrals work for {audience.replace('-', ' ')}</h2>
           <div className="mt-10 grid gap-8 sm:grid-cols-3 items-stretch">
             {config.benefits.map((b) => (
               <div key={b.title} className="rounded-xl border border-border/50 bg-card p-6 ">
@@ -173,7 +173,7 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
       {/* How it works */}
       <section className="border-y border-border/50 bg-muted/30 px-4 py-16">
         <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-2xl font-bold sm:text-3xl">How it works</h2>
+          <h2 className="text-2xl font-semibold sm:text-3xl">How it works</h2>
           <div className="mt-10 grid gap-6 sm:grid-cols-3 items-stretch">
             {[
               { step: '1', title: 'Create your profile', text: 'Sign up and complete your profile with skills, experience, and target roles.' },
@@ -181,7 +181,7 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
               { step: '3', title: 'Request a referral', text: 'Send a personalized request. Your professional contact reviews and submits an internal referral.' },
             ].map((s) => (
               <div key={s.step}>
-                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{s.step}</div>
+                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{s.step}</div>
                 <h3 className="mt-3 font-semibold">{s.title}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
               </div>
@@ -193,7 +193,7 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
       {/* FAQs */}
       <section className="px-4 py-16">
         <div className="mx-auto max-w-2xl">
-          <h2 className="text-center text-2xl font-bold sm:text-3xl">Frequently asked questions</h2>
+          <h2 className="text-center text-2xl font-semibold sm:text-3xl">Frequently asked questions</h2>
           <div className="mt-8 space-y-4">
             {config.faqs.map((faq) => (
               <details key={faq.q} className="group rounded-xl border border-border/50 bg-card p-5 [&_summary]:cursor-pointer">
@@ -208,9 +208,9 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
       {/* Final CTA */}
       <section className="border-t border-border/50 bg-muted/30 px-4 py-16 text-center">
         <div className="mx-auto max-w-xl">
-          <h2 className="text-2xl font-bold sm:text-3xl">Ready to get referred?</h2>
+          <h2 className="text-2xl font-semibold sm:text-3xl">Ready to get referred?</h2>
           <p className="mt-3 text-muted-foreground">Create your profile and send your first referral request.</p>
-          <Link to="/login?mode=signup" className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
+          <Link to="/login?mode=signup" className="tap-target mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
             Get started — it's free <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -218,8 +218,8 @@ export default function AudiencePage({ audience }: AudiencePageProps) {
 
       {/* Footer */}
       <footer className="border-t border-border/50 px-4 py-8 text-center text-sm text-muted-foreground">
-        <p><Link to="/" className="hover:text-foreground transition-colors">DirectRefer</Link> &copy; {new Date().getFullYear()}</p>
-        <p className="mt-2 text-xs">{operatorLine()}. <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-foreground hover:underline">{SUPPORT_EMAIL}</a></p>
+        <p><Link to="/" className="tap-target hover:text-foreground transition-colors">DirectRefer</Link> &copy; {new Date().getFullYear()}</p>
+        <p className="mt-2 text-xs">{operatorLine()}. <a href={`mailto:${SUPPORT_EMAIL}`} className="tap-target hover:text-foreground hover:underline">{SUPPORT_EMAIL}</a></p>
       </footer>
     </div>
   )

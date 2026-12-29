@@ -17,9 +17,9 @@ import {
 
 const TIER_THRESHOLDS = [
   { label: 'Starter', min: 0, color: 'text-muted-foreground' },
-  { label: 'Bronze', min: 300, color: 'text-amber-600' },
-  { label: 'Silver', min: 700, color: 'text-slate-400' },
-  { label: 'Gold', min: 1500, color: 'text-yellow-500' },
+  { label: 'Bronze', min: 300, color: 'text-warning' },
+  { label: 'Silver', min: 700, color: 'text-muted-foreground' },
+  { label: 'Gold', min: 1500, color: 'text-warning' },
   { label: 'Platinum', min: 3000, color: 'text-brand-purple' },
 ]
 
@@ -32,7 +32,7 @@ function getNextTier(points: number) {
 
 function typeIcon(t: string) {
   switch (t) {
-    case 'points': return <Star className="h-4 w-4 text-amber-500" />
+    case 'points': return <Star className="h-4 w-4 text-warning" />
     case 'badge': return <Trophy className="h-4 w-4 text-brand-purple" />
     case 'monetary': return <CircleDollarSign className="h-4 w-4 text-success" />
     default: return <Gift className="h-4 w-4" />
@@ -91,11 +91,11 @@ export function IncentiveTracker() {
           <Card>
             <CardContent className="p-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10">
-                  <Star className="h-5 w-5 text-amber-500" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-warning/10">
+                  <Star className="h-5 w-5 text-warning" />
                 </div>
                 <div>
-                  <div className="text-2xl font-bold">{totalPoints}</div>
+                  <div className="text-2xl font-semibold">{totalPoints}</div>
                   <div className="text-xs text-muted-foreground">Total Points</div>
                 </div>
               </div>
@@ -111,7 +111,7 @@ export function IncentiveTracker() {
                   <Trophy className="h-5 w-5 text-brand-purple" />
                 </div>
                 <div>
-                  <div className="text-2xl font-bold">{summary.total_badges}</div>
+                  <div className="text-2xl font-semibold">{summary.total_badges}</div>
                   <div className="text-xs text-muted-foreground">Badges Earned</div>
                 </div>
               </div>
@@ -127,7 +127,7 @@ export function IncentiveTracker() {
                   <CircleDollarSign className="h-5 w-5 text-success" />
                 </div>
                 <div>
-                  <div className="text-2xl font-bold">${summary.total_monetary}</div>
+                  <div className="text-2xl font-semibold">${summary.total_monetary}</div>
                   <div className="text-xs text-muted-foreground">Monetary Earned</div>
                 </div>
               </div>

@@ -44,18 +44,18 @@ export function IsThisYouCard() {
               className="h-12 w-12 shrink-0 rounded-full object-cover"
             />
           ) : (
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
               {name.charAt(0).toUpperCase() || '?'}
             </div>
           )}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-sm font-semibold">Is this you?</span>
-              <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+              <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                 {ROLE_LABELS[roleKey] ?? ''}
               </span>
             </div>
-            <p className="truncate text-base font-bold">{name}</p>
+            <p className="truncate text-base font-semibold">{name}</p>
             <p className="truncate text-xs text-muted-foreground">
               {user.email} · only you can see this
             </p>
@@ -63,7 +63,7 @@ export function IsThisYouCard() {
               <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                 <BadgeCheck className="h-3.5 w-3.5 text-success" />
                 <span className="font-medium">{companyGuess}</span>
-                <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600">
+                <span className="rounded-md bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-warning">
                   Self-declared
                 </span>
                 <span className="text-muted-foreground">suggested from your work email</span>

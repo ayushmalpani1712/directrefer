@@ -168,7 +168,7 @@ export default function ProfessionalPublic() {
           location: locationParts || '',
           yearsExp: data.years_experience || 0,
           verified: isProfessionalVerified(userData),
-          gradient: 'from-[var(--logo)] to-[var(--logo-fallback)]',
+          gradient: ' ',
           bio: data.bio || '',
           skills: Array.isArray(data.skills) ? data.skills : [],
           openPositions: Array.isArray(data.open_positions) ? data.open_positions : [],
@@ -218,7 +218,7 @@ export default function ProfessionalPublic() {
     { icon: MessageSquare, label: 'WhatsApp', value: pro.whatsapp },
     { icon: Mail, label: 'Email', value: pro.email },
   ]
-  const linkClass = 'focus-ring inline-flex h-9 items-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium transition-colors'
+  const linkClass = 'focus-ring inline-flex h-9 items-center gap-2 rounded-md border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium transition-colors'
 
   return (
     <ProfilePage>
@@ -269,7 +269,7 @@ export default function ProfessionalPublic() {
       />
 
       {companyRequests > 0 && (
-        <p className="flex items-center gap-2 rounded-full border border-warning/30 px-4 py-2.5 text-[13px] text-muted-foreground">
+        <p className="flex items-center gap-2 rounded-md border border-warning/30 px-4 py-2.5 text-[13px] text-muted-foreground">
           <TrendingUp className="h-4 w-4 shrink-0 text-warning" aria-hidden />
           <span>
             <strong className="font-semibold text-foreground">{companyRequests} candidate{companyRequests !== 1 ? 's' : ''}</strong> {companyRequests === 1 ? 'is' : 'are'} looking for referrals at {pro.company} right now
@@ -316,7 +316,7 @@ export default function ProfessionalPublic() {
             <ProfileSection title={<>Trust badges <span className="font-mono text-xs font-normal tabular-nums text-muted-foreground">{rep.score}/100 reputation</span></>} empty={repBadges.length === 0}>
               <div className="flex flex-wrap gap-2">
                 {repBadges.map((def) => (
-                  <span key={def.id} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[hsl(var(--surface-border))] px-3 text-xs font-medium" title={def.description}>
+                  <span key={def.id} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[hsl(var(--surface-border))] px-3 text-xs font-medium" title={def.description}>
                     <span aria-hidden>{def.icon}</span> {def.label}
                   </span>
                 ))}

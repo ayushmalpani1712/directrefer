@@ -33,8 +33,8 @@ interface DiagnosticRule {
 
 function DiagnosticBadge({ status }: { status: DiagnosticRule['status'] }) {
   if (status === 'healthy') return <Badge className="bg-success/10 text-success border-success/25"><CheckCircle2 className="mr-1 h-3 w-3" /> Healthy</Badge>
-  if (status === 'warning') return <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/25"><AlertTriangle className="mr-1 h-3 w-3" /> Warning</Badge>
-  return <Badge className="bg-rose-500/10 text-rose-600 border-rose-500/25"><XCircle className="mr-1 h-3 w-3" /> Critical</Badge>
+  if (status === 'warning') return <Badge className="bg-warning/10 text-warning border-warning/25"><AlertTriangle className="mr-1 h-3 w-3" /> Warning</Badge>
+  return <Badge className="bg-error/10 text-error border-error/25"><XCircle className="mr-1 h-3 w-3" /> Critical</Badge>
 }
 
 export default function AcquisitionDashboard() {
@@ -199,7 +199,7 @@ export default function AcquisitionDashboard() {
                   <Users className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <div className="text-2xl font-bold">{metrics.totalUsers}</div>
+                  <div className="text-2xl font-semibold">{metrics.totalUsers}</div>
                   <div className="text-xs text-muted-foreground">Registered Users</div>
                 </div>
               </CardContent>
@@ -214,7 +214,7 @@ export default function AcquisitionDashboard() {
                   <Target className="h-5 w-5 text-success" />
                 </div>
                 <div>
-                  <div className="text-2xl font-bold">{metrics.activatedCandidates}</div>
+                  <div className="text-2xl font-semibold">{metrics.activatedCandidates}</div>
                   <div className="text-xs text-muted-foreground">Activated Candidates</div>
                 </div>
               </CardContent>
@@ -229,7 +229,7 @@ export default function AcquisitionDashboard() {
                   <Users className="h-5 w-5 text-brand-purple" />
                 </div>
                 <div>
-                  <div className="text-2xl font-bold">{metrics.verifiedReferrers}</div>
+                  <div className="text-2xl font-semibold">{metrics.verifiedReferrers}</div>
                   <div className="text-xs text-muted-foreground">Verified Professionals</div>
                 </div>
               </CardContent>
@@ -240,11 +240,11 @@ export default function AcquisitionDashboard() {
           <Link to="/admin/referrals">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10">
-                  <TrendingUp className="h-5 w-5 text-amber-500" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-warning/10">
+                  <TrendingUp className="h-5 w-5 text-warning" />
                 </div>
                 <div>
-                  <div className="text-2xl font-bold">{metrics.referralRequests}</div>
+                  <div className="text-2xl font-semibold">{metrics.referralRequests}</div>
                   <div className="text-xs text-muted-foreground">Referral Requests</div>
                 </div>
               </CardContent>
@@ -256,7 +256,7 @@ export default function AcquisitionDashboard() {
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
                 <div>
-                  <div className="text-2xl font-bold text-success">{metrics.acceptedRequests}</div>
+                  <div className="text-2xl font-semibold text-success">{metrics.acceptedRequests}</div>
                   <div className="text-xs text-muted-foreground">Accepted Requests</div>
                 </div>
               </CardContent>
@@ -268,7 +268,7 @@ export default function AcquisitionDashboard() {
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
                 <div>
-                  <div className="text-2xl font-bold text-primary">{metrics.completedReferrals}</div>
+                  <div className="text-2xl font-semibold text-primary">{metrics.completedReferrals}</div>
                   <div className="text-xs text-muted-foreground">Completed Referrals</div>
                 </div>
               </CardContent>
@@ -279,7 +279,7 @@ export default function AcquisitionDashboard() {
           <Card className="cursor-default">
             <CardContent className="flex items-center gap-4 p-4">
               <div>
-                <div className="text-2xl font-bold">{metrics.referrerRepeatRate}%</div>
+                <div className="text-2xl font-semibold">{metrics.referrerRepeatRate}%</div>
                 <div className="text-xs text-muted-foreground">Professional Repeat Rate</div>
               </div>
             </CardContent>
@@ -289,7 +289,7 @@ export default function AcquisitionDashboard() {
           <Card className="cursor-default">
             <CardContent className="flex items-center gap-4 p-4">
               <div>
-                <div className="text-2xl font-bold">{metrics.organicTrafficPages}</div>
+                <div className="text-2xl font-semibold">{metrics.organicTrafficPages}</div>
                 <div className="text-xs text-muted-foreground">SEO Pages (Jobs)</div>
               </div>
             </CardContent>
@@ -315,7 +315,7 @@ export default function AcquisitionDashboard() {
                     <div key={w.week} className="flex-1 flex flex-col items-center gap-1 min-w-0">
                       <span className="text-xs font-medium text-muted-foreground">{w.count > 0 ? w.count : ''}</span>
                       <div
-                        className="w-full rounded-t bg-gradient-to-t from-primary/70 to-primary"
+                        className="w-full rounded-t bg-v3-brand"
                         style={{ height: `${height}%` }}
                         title={`${w.week}: ${w.count}`}
                       />
@@ -413,14 +413,14 @@ export default function AcquisitionDashboard() {
                       <span className="text-muted-foreground">{c.demand} demand · {c.supply} professionals</span>
                     </div>
                     <div className="mt-1 flex h-2 overflow-hidden rounded-full bg-muted">
-                      <div className="bg-amber-500" style={{ width: `${demandPct}%` }} />
+                      <div className="bg-warning" style={{ width: `${demandPct}%` }} />
                       <div className="bg-primary" style={{ width: `${supplyPct}%` }} />
                     </div>
                   </div>
                 )
               })}
               <div className="flex items-center gap-4 text-xs text-muted-foreground pt-1">
-                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-amber-500" /> Demand</span>
+                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-warning" /> Demand</span>
                 <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-primary" /> Supply</span>
               </div>
             </div>

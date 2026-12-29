@@ -14,7 +14,7 @@ export function ReviewLists({ lists, onToggle }: ReviewListsProps) {
           <div className="mb-1 flex items-center justify-between gap-2">
             <span aria-hidden="true" className="text-xs font-semibold">{row.label}</span>
             {row.confidence === 'low' && (
-              <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-600">
+              <span className="rounded-md bg-warning/10 px-2 py-0.5 text-[10px] font-medium text-warning">
                 Check this
               </span>
             )}

@@ -201,7 +201,7 @@ export function AdminVideoReview({
               {processingAction === 'pass' ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
               Approve
             </Button>
-            <Button variant="secondary" className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400" disabled={saving} onClick={() => saveReview(false)}>
+            <Button variant="secondary" className="gap-1 text-error hover:text-error hover:bg-error/10 dark:text-error" disabled={saving} onClick={() => saveReview(false)}>
               {processingAction === 'fail' ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <XCircle className="h-3.5 w-3.5" />}
               Reject
             </Button>

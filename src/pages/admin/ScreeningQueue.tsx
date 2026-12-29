@@ -321,7 +321,7 @@ export default function ScreeningQueue() {
           <Button variant="secondary" size="sm" className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success" onClick={() => { setBulkAction('pass'); setBulkDialogOpen(true) }}>
             <CheckCircle2 className="h-3.5 w-3.5" /> Pass
           </Button>
-          <Button variant="secondary" size="sm" className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400" onClick={() => { setBulkAction('fail'); setBulkDialogOpen(true) }}>
+          <Button variant="secondary" size="sm" className="gap-1 text-error hover:text-error hover:bg-error/10 dark:text-error" onClick={() => { setBulkAction('fail'); setBulkDialogOpen(true) }}>
             <XCircle className="h-3.5 w-3.5" /> Fail
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())}>Clear</Button>
@@ -365,7 +365,7 @@ export default function ScreeningQueue() {
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
                               <h3 className="text-sm font-semibold truncate">{attempt.candidate_name}</h3>
-                              <Badge variant="outline" className={cn('text-xs capitalize', attempt.passed && attempt.reviewed_at && 'border-success/25 bg-success/10 text-success', attempt.passed === false && attempt.reviewed_at && 'border-rose-500/25 bg-rose-500/10 text-rose-500', !attempt.reviewed_at && 'border-amber-500/25 bg-amber-500/10 text-amber-500')}>
+                              <Badge variant="outline" className={cn('text-xs capitalize', attempt.passed && attempt.reviewed_at && 'border-success/25 bg-success/10 text-success', attempt.passed === false && attempt.reviewed_at && 'border-error/25 bg-error/10 text-error', !attempt.reviewed_at && 'border-warning/25 bg-warning/10 text-warning')}>
                                 {attempt.status}
                               </Badge>
                             </div>
@@ -397,7 +397,7 @@ export default function ScreeningQueue() {
                               <Button variant="secondary" size="sm" className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success" disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, true)}>
                                 {processingId === attempt.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />} Pass
                               </Button>
-                              <Button variant="secondary" size="sm" className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400" disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, false)}>
+                              <Button variant="secondary" size="sm" className="gap-1 text-error hover:text-error hover:bg-error/10 dark:text-error" disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, false)}>
                                 {processingId === attempt.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />} Fail
                               </Button>
                             </>

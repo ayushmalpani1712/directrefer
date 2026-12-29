@@ -23,11 +23,11 @@ import { dateGroup } from '@/lib/notificationGroups'
 
 const ICONS: Record<string, { icon: typeof Bell; cls: string }> = {
   accepted: { icon: CheckCheck, cls: 'bg-success/10 text-success' },
-  rejected: { icon: Mail, cls: 'bg-rose-500/10 text-rose-500' },
-  declined: { icon: Mail, cls: 'bg-rose-500/10 text-rose-500' },
+  rejected: { icon: Mail, cls: 'bg-error/10 text-error' },
+  declined: { icon: Mail, cls: 'bg-error/10 text-error' },
   message: { icon: MessageSquare, cls: 'bg-primary/10 text-primary' },
   view: { icon: Search, cls: 'bg-primary/10 text-primary' },
-  reminder: { icon: Bell, cls: 'bg-amber-500/10 text-amber-500' },
+  reminder: { icon: Bell, cls: 'bg-warning/10 text-warning' },
   system: { icon: Sparkles, cls: 'bg-brand-purple/10 text-brand-purple' },
 }
 
@@ -165,9 +165,9 @@ export function NotificationsPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="truncate text-sm font-semibold">{n.title}</span>
-                        <span className="hidden items-center rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground sm:inline-flex">{TYPE_LABELS[n.type] ?? 'Other'}</span>
+                        <span className="hidden items-center rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground sm:inline-flex">{TYPE_LABELS[n.type] ?? 'Other'}</span>
                         {n.entity_type && n.entity_type.toLowerCase() !== (TYPE_LABELS[n.type] ?? '').toLowerCase() && (
-                          <span className="hidden items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary capitalize sm:inline-flex">{n.entity_type}</span>
+                          <span className="hidden items-center rounded-md bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary capitalize sm:inline-flex">{n.entity_type}</span>
                         )}
                         {!n.read && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
                       </div>
@@ -221,7 +221,7 @@ export function BookmarksPage() {
 const ACT_ICON: Record<string, { icon: typeof Bell; cls: string }> = {
   referral: { icon: Send, cls: 'bg-primary/10 text-primary' },
   profile: { icon: User, cls: 'bg-success/10 text-success' },
-  bookmark: { icon: BookmarkCheck, cls: 'bg-amber-500/10 text-amber-500' },
+  bookmark: { icon: BookmarkCheck, cls: 'bg-warning/10 text-warning' },
   message: { icon: MessageSquare, cls: 'bg-primary/10 text-primary' },
 }
 

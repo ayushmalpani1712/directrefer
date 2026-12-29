@@ -65,7 +65,7 @@ export function Empty({ children }: { children: React.ReactNode }) {
 
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-6">
+    <div className="rounded-lg border border-[hsl(var(--surface-border))] bg-card p-6">
       <h2 className="text-[15px] font-semibold">{title}</h2>
       <p className="mt-1.5 max-w-[60ch] text-sm text-muted-foreground">{children}</p>
     </div>
@@ -133,7 +133,7 @@ export default function Visitors() {
               aria-pressed={days === p.days}
               onClick={() => setDays(p.days)}
               className={cn(
-                'h-9 rounded-full border px-3.5 text-[13px] font-medium transition-colors',
+                'h-9 rounded-md border px-3.5 text-[13px] font-medium transition-colors',
                 days === p.days
                   ? 'border-primary/40 bg-primary/10 text-foreground'
                   : 'border-[hsl(var(--surface-border))] text-muted-foreground hover:text-foreground',
@@ -182,7 +182,7 @@ export default function Visitors() {
       {stats && t && t.visits > 0 && (
         <>
           <div className="space-y-2">
-            <p className="max-w-[75ch] text-[15px] leading-relaxed">{summary({ ...t, median_seconds: 0 }, period.text)} How long people stay is on the <Link to="/admin/time-spent" className="font-medium text-primary hover:underline">Time spent</Link> page.</p>
+            <p className="max-w-[75ch] text-[15px] leading-relaxed">{summary({ ...t, median_seconds: 0 }, period.text)} How long people stay is on the <Link to="/admin/time-spent" className="tap-target font-medium text-primary hover:underline">Time spent</Link> page.</p>
             {partial && stats.range?.first_event && (
               <div className="max-w-[75ch] rounded-2xl border border-warning/40 px-4 py-3 text-[13px] leading-relaxed text-muted-foreground">
                 <p className="font-medium text-foreground">

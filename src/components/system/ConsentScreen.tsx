@@ -30,8 +30,8 @@ export function ConsentScreen({ onAccept, onSignOut }: { onAccept: () => Promise
           <Checkbox id={boxId} checked={agreed} onCheckedChange={(v) => setAgreed(v === true)} className="mt-0.5" />
           <label htmlFor={boxId} className="text-sm leading-relaxed text-foreground">
             I am 18 or older and I agree to the{' '}
-            <Link to="/terms" target="_blank" rel="noopener" className="focus-ring rounded text-primary underline underline-offset-2">Terms</Link>{' '}and{' '}
-            <Link to="/privacy" target="_blank" rel="noopener" className="focus-ring rounded text-primary underline underline-offset-2">Privacy Policy</Link>.
+            <Link to="/terms" target="_blank" rel="noopener" className="tap-target focus-ring rounded text-primary underline underline-offset-2">Terms</Link>{' '}and{' '}
+            <Link to="/privacy" target="_blank" rel="noopener" className="tap-target focus-ring rounded text-primary underline underline-offset-2">Privacy Policy</Link>.
           </label>
         </div>
 

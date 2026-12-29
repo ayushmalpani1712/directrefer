@@ -653,10 +653,10 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
             )}
 
             {error && (
-              <div role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+              <div role="alert" className="rounded-xl border border-warning/30 bg-warning/5 p-3">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                   <div className="flex flex-1 items-start gap-2">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
                     <p className="text-xs leading-relaxed text-foreground">{error}</p>
                   </div>
                   {pasteFallback && mode !== 'text' && mode !== 'linkedin' && (
@@ -700,7 +700,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                     <label htmlFor={`sf-field-${f.key}`} className="text-xs font-semibold">{f.label}</label>
                     <div className="flex items-center gap-1">
                       {f.confidence === 'low' && (
-                        <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-600">
+                        <span className="rounded-md bg-warning/10 px-2 py-0.5 text-[10px] font-medium text-warning">
                           Check this
                         </span>
                       )}
@@ -810,8 +810,8 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
             </label>
 
             {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/5 p-3">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+              <div className="flex items-start gap-2 rounded-xl border border-error/30 bg-error/5 p-3">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-error" />
                 <p className="text-xs leading-relaxed text-muted-foreground">{error}</p>
               </div>
             )}
@@ -855,8 +855,8 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
               onSkip={() => handleClose(false)}
             />
             {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/5 p-3">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+              <div className="flex items-start gap-2 rounded-xl border border-error/30 bg-error/5 p-3">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-error" />
                 <p className="text-xs leading-relaxed text-muted-foreground">{error}</p>
               </div>
             )}

@@ -74,7 +74,7 @@ export function ProfileHeader({
           </a>
         ) : undefined}
         actions={!editing ? <>
-          <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3 text-xs font-medium" title={openToWork ? 'Professionals and recruiters can find you.' : 'Hidden. Nobody can find you in search.'}>
+          <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-[hsl(var(--surface-border))] px-3 text-xs font-medium" title={openToWork ? 'Professionals and recruiters can find you.' : 'Hidden. Nobody can find you in search.'}>
             <Switch checked={openToWork} disabled={openToWorkState === 'saving'} onCheckedChange={onToggleOpenToWork} aria-label="Open to work" />
             <span className={openToWork ? 'text-success' : 'text-muted-foreground'}>Open to work</span>
             {openToWorkState !== 'idle' && <SaveNote state={openToWorkState} className="min-w-0" />}

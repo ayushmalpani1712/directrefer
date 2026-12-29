@@ -126,7 +126,7 @@ export function EducationTab({ education, onAdd, onEdit, onDelete }: EducationTa
                           }}>
                             <Pencil className="h-3.5 w-3.5" />
                           </IconButton>
-                          <IconButton label={`Remove ${e.school}`} variant="ghost" size="sm" className="h-7 w-7 p-0 text-rose-500" onClick={() => setDeleteIndex(i)}>
+                          <IconButton label={`Remove ${e.school}`} variant="ghost" size="sm" className="h-7 w-7 p-0 text-error" onClick={() => setDeleteIndex(i)}>
                             <Trash2 className="h-3.5 w-3.5" />
                           </IconButton>
                         </div>
@@ -148,7 +148,7 @@ export function EducationTab({ education, onAdd, onEdit, onDelete }: EducationTa
               <p className="text-sm text-muted-foreground">This will permanently remove this education entry.</p>
               <div className="flex gap-2 justify-end">
                 <Button size="sm" variant="ghost" onClick={() => setDeleteIndex(null)}>Cancel</Button>
-                <Button size="sm" className="bg-rose-500 hover:bg-rose-600 text-white" onClick={handleConfirmDelete}>Remove</Button>
+                <Button size="sm" className="bg-error hover:bg-error text-white" onClick={handleConfirmDelete}>Remove</Button>
               </div>
             </div>
           </div>

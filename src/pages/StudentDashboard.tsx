@@ -106,7 +106,7 @@ export default function StudentDashboard() {
               : 'Search by company, pick someone open to referrals, and send one short request.'}
           </p>
         </div>
-        <Link to={step ? '/app/referrals' : '/app/professionals'} className="next-panel-btn focus-ring">
+        <Link to={step ? '/app/referrals' : '/app/professionals'} className="tap-target next-panel-btn focus-ring">
           {step ? 'Mark as applied' : <><Search className="size-4" aria-hidden /> Get a referral</>}
           <ArrowRight className="size-4" aria-hidden />
         </Link>
@@ -117,7 +117,7 @@ export default function StudentDashboard() {
           <Surface as="section" aria-labelledby="referrals-title">
             <SectionHeading
               title={<span id="referrals-title">Your referrals</span>}
-              action={mine.length > 0 ? <Link to="/app/referrals" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">View all <ArrowRight className="size-3.5" aria-hidden /></Link> : undefined}
+              action={mine.length > 0 ? <Link to="/app/referrals" className="tap-target focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">View all <ArrowRight className="size-3.5" aria-hidden /></Link> : undefined}
             />
             {loading ? (
               <SkeletonRows rows={4} className="mt-4" />
@@ -144,12 +144,12 @@ export default function StudentDashboard() {
             <Surface as="section" aria-labelledby="suggest-title">
               <SectionHeading
                 title={<span id="suggest-title">People you could ask next</span>}
-                action={<Link to="/app/professionals" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">See all <ArrowRight className="size-3.5" aria-hidden /></Link>}
+                action={<Link to="/app/professionals" className="tap-target focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">See all <ArrowRight className="size-3.5" aria-hidden /></Link>}
               />
               <ul className="-mt-2 divide-y divide-[hsl(var(--surface-border))]">
                 {suggestions.map((p) => (
                   <li key={p.id} className="flex items-center gap-3 py-3">
-                    <Link to={profileUrl('professional', p.id, p.slug)} className="focus-ring flex min-w-0 flex-1 items-center gap-3 rounded-lg">
+                    <Link to={profileUrl('professional', p.id, p.slug)} className="tap-target focus-ring flex min-w-0 flex-1 items-center gap-3 rounded-lg">
                       <GAvatar name={p.name} userId={p.id} className="size-10 text-xs" />
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-semibold">{p.name}</span>
@@ -168,7 +168,7 @@ export default function StudentDashboard() {
           {!HIDDEN.jobBoard && <Surface as="section" aria-labelledby="jobs-title">
             <SectionHeading
               title={<span id="jobs-title">Jobs that match your skills</span>}
-              action={<Link to="/app/browse-jobs" className="focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">Browse jobs <ArrowRight className="size-3.5" aria-hidden /></Link>}
+              action={<Link to="/app/browse-jobs" className="tap-target focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">Browse jobs <ArrowRight className="size-3.5" aria-hidden /></Link>}
             />
             {jobRecs === null ? (
               <SkeletonRows rows={3} className="mt-4" />
@@ -178,7 +178,7 @@ export default function StudentDashboard() {
               <ul className="mt-2 divide-y divide-[hsl(var(--surface-border))]">
                 {jobRecs.map((j) => (
                   <li key={j.job_id}>
-                    <Link to={`/jobs/${j.job_id}`} className="focus-ring -mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-[hsl(var(--surface-hover))]">
+                    <Link to={`/jobs/${j.job_id}`} className="tap-target focus-ring -mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-[hsl(var(--surface-hover))]">
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted"><Briefcase className="size-4 text-muted-foreground" aria-hidden /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">{j.title}</span>
@@ -199,7 +199,7 @@ export default function StudentDashboard() {
           <Surface as="section" aria-labelledby="saved-title">
             <SectionHeading
               title={<span id="saved-title">Saved professionals</span>}
-              action={saved.length > 0 && !HIDDEN.jobBoard ? <Link to="/app/bookmarks" className="focus-ring rounded text-sm text-primary hover:underline">All</Link> : undefined}
+              action={saved.length > 0 && !HIDDEN.jobBoard ? <Link to="/app/bookmarks" className="tap-target focus-ring rounded text-sm text-primary hover:underline">All</Link> : undefined}
             />
             {saved.length === 0 ? (
               <EmptyState compact icon={Bookmark} title="Nothing saved" description="Save professionals to come back to them." />
@@ -207,7 +207,7 @@ export default function StudentDashboard() {
               <ul className="mt-2 space-y-1">
                 {saved.map((p) => (
                   <li key={p.id}>
-                    <Link to={profileUrl('professional', p.id, p.slug)} className="focus-ring -mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
+                    <Link to={profileUrl('professional', p.id, p.slug)} className="tap-target focus-ring -mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
                       <GAvatar name={p.name} userId={p.id} className="size-8 text-xs" />
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-medium">{p.name}</span>

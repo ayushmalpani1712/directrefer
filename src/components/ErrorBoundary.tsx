@@ -129,8 +129,8 @@ export function ErrorFallback({
       role="alert"
       aria-live="assertive"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-red-500/20 bg-red-500/5 p-8 text-center">
-        <AlertTriangle className="mx-auto h-10 w-10 text-red-500" aria-hidden="true" />
+      <div className="w-full max-w-lg rounded-2xl border border-error/20 bg-error/5 p-8 text-center">
+        <AlertTriangle className="mx-auto h-10 w-10 text-error" aria-hidden="true" />
 
         <h2 className="mt-4 text-lg font-semibold text-foreground">
           Something went wrong
@@ -145,7 +145,7 @@ export function ErrorFallback({
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
               Error Details (dev only)
             </p>
-            <pre className="whitespace-pre-wrap break-all text-xs text-red-500 font-mono">
+            <pre className="whitespace-pre-wrap break-all text-xs text-error font-mono">
               {error.message}
             </pre>
             {error.stack && (
@@ -229,9 +229,9 @@ export function LazyErrorFallback({ error, resetErrorBoundary }: { error: Error;
       role="alert"
       aria-live="assertive"
     >
-      <div className="max-w-lg rounded-2xl border border-red-500/20 bg-red-500/5 p-8 text-center">
-        <AlertTriangle className="mx-auto h-10 w-10 text-red-500" aria-hidden="true" />
-        <h2 className="mt-4 text-lg font-semibold text-red-500">Failed to load page</h2>
+      <div className="max-w-lg rounded-2xl border border-error/20 bg-error/5 p-8 text-center">
+        <AlertTriangle className="mx-auto h-10 w-10 text-error" aria-hidden="true" />
+        <h2 className="mt-4 text-lg font-semibold text-error">Failed to load page</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {error.message || 'An unexpected error occurred while loading this page.'}
         </p>

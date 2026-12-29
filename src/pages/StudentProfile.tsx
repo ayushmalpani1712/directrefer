@@ -558,7 +558,7 @@ export default function StudentProfile() {
             action={<Button variant="ghost" size="sm" className="h-8 text-primary" asChild><Link to="/app/referrals">View all</Link></Button>}
           >
             {myRequests.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No referral requests yet. <Link to="/app/professionals" className="text-primary hover:underline">Find a professional</Link></p>
+              <p className="text-sm text-muted-foreground">No referral requests yet. <Link to="/app/professionals" className="tap-target text-primary hover:underline">Find a professional</Link></p>
             ) : (
               <ul className="divide-y divide-border">
                 {myRequests.slice(0, 5).map((r) => {
@@ -622,16 +622,16 @@ export default function StudentProfile() {
             <ul className="space-y-2 text-sm">
               <li>
                 {s.links.linkedin
-                  ? <a href={profileLink(s.links.linkedin, 'linkedin')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a>
-                  : <button type="button" onClick={startEditing} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
+                  ? <a href={profileLink(s.links.linkedin, 'linkedin')} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a>
+                  : <button type="button" onClick={startEditing} className="tap-target inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
               </li>
               <li>
                 {s.links.github
-                  ? <a href={profileLink(s.links.github, 'github')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-primary"><Github className="h-4 w-4" /> GitHub</a>
-                  : <button type="button" onClick={startEditing} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Github className="h-4 w-4" /> Add GitHub</button>}
+                  ? <a href={profileLink(s.links.github, 'github')} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 hover:text-primary"><Github className="h-4 w-4" /> GitHub</a>
+                  : <button type="button" onClick={startEditing} className="tap-target inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Github className="h-4 w-4" /> Add GitHub</button>}
               </li>
               {s.links.website && (
-                <li><a href={profileLink(s.links.website, 'web')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-primary"><Globe className="h-4 w-4" /> Website</a></li>
+                <li><a href={profileLink(s.links.website, 'web')} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 hover:text-primary"><Globe className="h-4 w-4" /> Website</a></li>
               )}
             </ul>
           </ProfileSection>

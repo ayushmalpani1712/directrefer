@@ -257,7 +257,7 @@ export default function ReviewerScoring() {
                           <p className="text-xs text-muted-foreground truncate">{attempt.criteria_name}</p>
                         </div>
                         <div className="text-right shrink-0">
-                          <Badge variant="outline" className="text-xs border-amber-500/25 bg-amber-500/10 text-amber-500">
+                          <Badge variant="outline" className="text-xs border-warning/25 bg-warning/10 text-warning">
                             <Clock className="mr-1 h-2.5 w-2.5" /> Pending
                           </Badge>
                         </div>
@@ -345,7 +345,7 @@ export default function ReviewerScoring() {
                     <Button variant="secondary" className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success" disabled={saving} onClick={() => handleReview(true)}>
                       {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />} Approve
                     </Button>
-                    <Button variant="secondary" className="gap-1 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400" disabled={saving} onClick={() => handleReview(false)}>
+                    <Button variant="secondary" className="gap-1 text-error hover:text-error hover:bg-error/10 dark:text-error" disabled={saving} onClick={() => handleReview(false)}>
                       {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />} Reject
                     </Button>
                   </div>
@@ -357,7 +357,7 @@ export default function ReviewerScoring() {
                     <div className="space-y-1">
                       {reviewHistory.map((h, i) => (
                         <div key={i} className="flex items-center gap-3 text-xs rounded-lg bg-muted/30 px-3 py-2">
-                          <Badge variant="outline" className={cn('text-xs', h.passed ? 'border-success/25 bg-success/10 text-success' : 'border-rose-500/25 bg-rose-500/10 text-rose-500')}>
+                          <Badge variant="outline" className={cn('text-xs', h.passed ? 'border-success/25 bg-success/10 text-success' : 'border-error/25 bg-error/10 text-error')}>
                             {h.passed ? 'Passed' : 'Failed'}
                           </Badge>
                           <span className="font-mono">{h.score}/100</span>

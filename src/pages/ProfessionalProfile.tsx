@@ -78,7 +78,7 @@ export default function ProfessionalProfile() {
     openPositions: [],
     bio: '',
     badges: [],
-    gradient: 'from-[var(--logo)] to-[var(--logo-fallback)]',
+    gradient: ' ',
     phone: '',
     whatsapp: '',
     email: user?.email ?? '',
@@ -393,7 +393,7 @@ export default function ProfessionalProfile() {
             {p.skills.length > 0 ? (
               <ul className="flex flex-wrap gap-2">
                 {p.skills.map((s) => (
-                  <li key={s} className="inline-flex max-w-full items-center gap-1 rounded-full border border-border bg-muted py-1 pl-3 pr-1.5 text-xs font-medium text-muted-foreground">
+                  <li key={s} className="inline-flex max-w-full items-center gap-1 rounded-md border border-border bg-muted py-1 pl-3 pr-1.5 text-xs font-medium text-muted-foreground">
                     <span className="break-words">{s}</span>
                     <button type="button" aria-label={`Remove ${s}`} className="tap-target relative inline-flex h-5 w-5 items-center justify-center rounded-full hover:bg-foreground/10 hover:text-foreground" onClick={() => setDeleteConfirm({ open: true, type: 'skill', value: s })}>
                       <X className="h-3 w-3" />
@@ -430,7 +430,7 @@ export default function ProfessionalProfile() {
           <ProfileSection title="Referral settings" icon={<ShieldCheck className="h-4 w-4 text-primary" />}>
             <div className="space-y-6">
               {!approved && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[hsl(var(--surface-border))] bg-muted/40 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[hsl(var(--surface-border))] bg-muted/40 px-4 py-3">
                   <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-muted-foreground">
                     <span className="font-medium text-foreground">Nobody can find you or send you requests yet.</span>{' '}
                     Add your company and job title above, then switch on Open to referrals. No work email or document is needed.
@@ -479,7 +479,7 @@ export default function ProfessionalProfile() {
                           aria-pressed={on}
                           onClick={() => toggleNeed(n)}
                           className={cn(
-                            'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors',
+                            'inline-flex min-h-9 items-center gap-1.5 rounded-md border px-3 text-[13px] font-medium transition-colors',
                             on ? 'border-primary bg-primary/[0.08] text-primary' : 'border-border text-muted-foreground hover:border-foreground/25 hover:text-foreground',
                           )}
                         >
@@ -566,7 +566,7 @@ export default function ProfessionalProfile() {
                         <Button variant="ghost" size="sm" className="h-9 text-xs" onClick={() => { setNewPosition(''); setShowPositionInput(false) }}>Cancel</Button>
                       </div>
                     ) : (
-                      <button type="button" className="flex min-h-8 items-center gap-1.5 text-sm font-medium text-primary hover:underline" onClick={() => setShowPositionInput(true)}><Plus className="h-3.5 w-3.5" /> Add a role</button>
+                      <button type="button" className="tap-target flex min-h-8 items-center gap-1.5 text-sm font-medium text-primary hover:underline" onClick={() => setShowPositionInput(true)}><Plus className="h-3.5 w-3.5" /> Add a role</button>
                     )}
                   </li>
                 </ul>
@@ -588,17 +588,17 @@ export default function ProfessionalProfile() {
             <ul className="space-y-2 text-sm">
               <li className="flex items-center justify-between gap-2">
                 {linkedinHref
-                  ? <><a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a><button type="button" aria-label="Remove LinkedIn link" className="tap-target rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" onClick={() => setDeleteConfirm({ open: true, type: 'link', value: 'LinkedIn' })}><X className="h-3.5 w-3.5" /></button></>
-                  : <button type="button" onClick={startHeaderEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
+                  ? <><a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a><button type="button" aria-label="Remove LinkedIn link" className="tap-target rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" onClick={() => setDeleteConfirm({ open: true, type: 'link', value: 'LinkedIn' })}><X className="h-3.5 w-3.5" /></button></>
+                  : <button type="button" onClick={startHeaderEdit} className="tap-target inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
               </li>
               <li className="flex items-center justify-between gap-2">
                 {githubHref
-                  ? <><a href={githubHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Github className="h-4 w-4" /> GitHub</a><button type="button" aria-label="Remove GitHub link" className="tap-target rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" onClick={() => setDeleteConfirm({ open: true, type: 'link', value: 'GitHub' })}><X className="h-3.5 w-3.5" /></button></>
-                  : <button type="button" onClick={startHeaderEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Github className="h-4 w-4" /> Add GitHub</button>}
+                  ? <><a href={githubHref} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 text-foreground hover:text-primary"><Github className="h-4 w-4" /> GitHub</a><button type="button" aria-label="Remove GitHub link" className="tap-target rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" onClick={() => setDeleteConfirm({ open: true, type: 'link', value: 'GitHub' })}><X className="h-3.5 w-3.5" /></button></>
+                  : <button type="button" onClick={startHeaderEdit} className="tap-target inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Github className="h-4 w-4" /> Add GitHub</button>}
               </li>
               {user?.id && (
                 <li>
-                  <Link to={profileUrl('professional', user.id, p.slug)} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Eye className="h-4 w-4" /> See your public profile</Link>
+                  <Link to={profileUrl('professional', user.id, p.slug)} className="tap-target inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Eye className="h-4 w-4" /> See your public profile</Link>
                 </li>
               )}
             </ul>

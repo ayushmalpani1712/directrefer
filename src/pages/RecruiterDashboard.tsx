@@ -171,7 +171,7 @@ export default function RecruiterDashboard() {
               <div key={s.label} className="flex min-w-0 flex-col-reverse px-1 text-center sm:px-0" title={s.hint}>
                 <dt className="truncate text-xs text-muted-foreground">{s.label}</dt>
                 <dd className="font-mono text-xl font-semibold tabular-nums">
-                  {s.href ? <Link to={s.href} className="focus-ring rounded hover:text-primary" aria-label={`${s.value} open jobs. Manage jobs`}>{s.value}</Link> : s.value}
+                  {s.href ? <Link to={s.href} className="tap-target focus-ring rounded hover:text-primary" aria-label={`${s.value} open jobs. Manage jobs`}>{s.value}</Link> : s.value}
                 </dd>
               </div>
             ))}
@@ -185,7 +185,7 @@ export default function RecruiterDashboard() {
           <h2 id="next-title" className="mt-1 font-display text-[19px] font-semibold leading-snug tracking-tight">{next.title}</h2>
           <p className="mt-1 text-sm opacity-75">{next.body}</p>
         </div>
-        <Link to={next.to} className="next-panel-btn focus-ring">
+        <Link to={next.to} className="tap-target next-panel-btn focus-ring">
           <NextIcon className="size-4" aria-hidden />
           {next.label}
           <ArrowRight className="size-4" aria-hidden />
@@ -218,7 +218,7 @@ export default function RecruiterDashboard() {
               <ul className="mt-1 divide-y divide-[hsl(var(--surface-border))]">
                 {live.slice(0, 6).map((j) => (
                   <li key={j.id} className="flex items-center gap-3 py-1.5">
-                    <Link to={`/jobs/${j.id}`} className="focus-ring -mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
+                    <Link to={`/jobs/${j.id}`} className="tap-target focus-ring -mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted"><Briefcase className="size-4 text-muted-foreground" aria-hidden /></span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2">
@@ -297,7 +297,7 @@ export default function RecruiterDashboard() {
               <ul className="mt-2 space-y-1">
                 {saved.map((c) => (
                   <li key={c.id}>
-                    <Link to={profileUrl('job-seeker', c.id, c.slug)} className="focus-ring -mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
+                    <Link to={profileUrl('job-seeker', c.id, c.slug)} className="tap-target focus-ring -mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
                       <GAvatar name={c.name} userId={c.id} className="size-8 text-xs" />
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-medium">{c.name}</span>

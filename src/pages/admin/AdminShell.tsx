@@ -7,14 +7,14 @@ import AdminNotifications from '@/components/AdminNotifications'
 import { adminGroupForPath, adminItemForPath } from '@/data/admin-nav'
 import { EMPTY_ADMIN_QUEUE, adminQueueCount, fetchAdminQueue, type AdminQueue } from '@/lib/admin/queue'
 
-const pill = 'inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium transition-colors'
+const pill = 'inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-md border px-3.5 text-[13px] font-medium transition-colors'
 const pillOn = 'border-primary/40 bg-primary/10 text-foreground'
 const pillOff = 'border-[hsl(var(--surface-border))] text-muted-foreground hover:text-foreground'
 const scroller = '-mx-4 overflow-x-auto px-4 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden'
 
 function Count({ value }: { value: number }) {
   if (value <= 0) return null
-  return <span className="rounded-full bg-primary px-1.5 font-mono text-[11px] leading-[18px] tabular-nums text-primary-foreground" aria-label={`${value} waiting`}>{value}</span>
+  return <span className="rounded-md bg-primary px-1.5 font-mono text-[11px] leading-[18px] tabular-nums text-primary-foreground" aria-label={`${value} waiting`}>{value}</span>
 }
 
 export default function AdminShell() {

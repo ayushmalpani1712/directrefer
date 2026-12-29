@@ -16,15 +16,15 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon: Icon, title, description, action, className, compact, illustration, bordered = true }: EmptyStateProps) {
   return (
-    <div className={cn('flex flex-col items-center justify-center text-center', compact ? 'px-4 py-6' : cn('rounded-card px-6 py-14', bordered && 'border border-dashed border-[hsl(var(--surface-border))]'), className)}>
+    <div className={cn('flex flex-col items-center justify-center text-center', compact ? 'px-4 py-6' : cn('rounded-card px-6 py-14', bordered && 'border border-[hsl(var(--surface-border))]'), className)}>
       {illustration ? (
         <div className="mb-4">{illustration}</div>
       ) : Icon && (
-        <div className={cn('flex items-center justify-center', compact ? 'mb-3 size-9 rounded-xl bg-muted' : 'mb-4 size-12 rounded-2xl bg-primary/10 ring-1 ring-inset ring-primary/20')}>
-          <Icon className={cn(compact ? 'size-4 text-muted-foreground' : 'size-5 text-primary')} aria-hidden />
+        <div className={cn('flex items-center justify-center', compact ? 'mb-3 size-9 rounded-md bg-muted' : 'mb-4 size-10 rounded-md bg-muted')}>
+          <Icon className={cn(compact ? 'size-4 text-muted-foreground' : 'size-5 text-muted-foreground')} aria-hidden />
         </div>
       )}
-      <h3 className={cn('font-display font-semibold tracking-tight text-foreground', compact ? 'text-sm' : 'text-base')}>{title}</h3>
+      <h3 className={cn('font-semibold tracking-tight text-foreground', 'text-sm')}>{title}</h3>
       {description && <p className={`max-w-sm text-body-sm leading-relaxed text-muted-foreground ${compact ? 'mt-1' : 'mt-1.5'}`}>{description}</p>}
       {action && <div className="mt-4 flex flex-wrap items-center justify-center gap-2">{action}</div>}
     </div>
@@ -41,11 +41,11 @@ interface ErrorStateProps {
 
 export function ErrorState({ title = 'Something went wrong', message = 'We couldn’t load this. Check your connection and try again.', onRetry, retrying, className }: ErrorStateProps) {
   return (
-    <div role="alert" className={cn('flex flex-col items-center justify-center rounded-card border border-error/20 bg-error/[0.04] px-6 py-12 text-center', className)}>
-      <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-error/10">
+    <div role="alert" className={cn('flex flex-col items-center justify-center rounded-card border border-border px-6 py-12 text-center', className)}>
+      <div className="mb-4 flex size-10 items-center justify-center rounded-md bg-muted">
         <AlertTriangle className="size-5 text-error" aria-hidden />
       </div>
-      <h3 className="font-display text-base font-semibold tracking-tight text-foreground">{title}</h3>
+      <h3 className="text-sm font-semibold tracking-tight text-foreground">{title}</h3>
       <p className="mt-1.5 max-w-sm text-body-sm text-muted-foreground">{message}</p>
       <Button variant="secondary" size="sm" className="mt-5" onClick={onRetry} loading={retrying}>
         {!retrying && <RotateCw aria-hidden />}
@@ -56,7 +56,7 @@ export function ErrorState({ title = 'Something went wrong', message = 'We could
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-md bg-foreground/[0.06] motion-reduce:animate-none', className)} aria-hidden />
+  return <div className={cn('rounded bg-v3-raised', className)} aria-hidden />
 }
 
 export function SkeletonRows({ rows = 4, className }: { rows?: number; className?: string }) {

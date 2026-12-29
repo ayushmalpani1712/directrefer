@@ -93,7 +93,7 @@ export default function AdminAuditLog() {
           empty={<EmptyState icon={History} title={logs.length ? 'No entries match these filters' : 'No admin actions yet'} compact />}
           columns={[
             { key: 'admin', header: 'Admin', primary: true, cell: (l) => <span className="font-medium">{l.admin_name}</span> },
-            { key: 'action', header: 'Action', cell: (l) => <span className={cn('inline-flex rounded-full px-2 py-0.5 text-2xs font-medium ring-1 ring-inset', KIND_TONE[actionKind(l.action)])}>{l.action.replace(/_/g, ' ')}</span> },
+            { key: 'action', header: 'Action', cell: (l) => <span className={cn('inline-flex rounded-md px-2 py-0.5 text-2xs font-medium ring-1 ring-inset', KIND_TONE[actionKind(l.action)])}>{l.action.replace(/_/g, ' ')}</span> },
             { key: 'target', header: 'Target', cell: (l) => <span className="text-muted-foreground">{l.target_name || '—'}</span> },
             { key: 'details', header: 'Details', hideOnMobile: true, className: 'max-w-xs', cell: (l) => <span className="line-clamp-2 text-xs text-muted-foreground">{details(l)}</span> },
             { key: 'time', header: 'Time', className: 'whitespace-nowrap tabular text-xs text-muted-foreground', cell: (l) => new Date(l.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) },

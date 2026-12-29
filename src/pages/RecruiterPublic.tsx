@@ -108,7 +108,7 @@ export default function RecruiterPublic() {
     c.office_locations.length > 0 ? { label: 'Offices', value: c.office_locations.join(', ') } : null,
     c.company_website ? {
       label: 'Website',
-      value: <a href={`https://${c.company_website}`} target="_blank" rel="noopener noreferrer" className="break-all text-primary hover:underline">{c.company_website}</a>,
+      value: <a href={`https://${c.company_website}`} target="_blank" rel="noopener noreferrer" className="tap-target break-all text-primary hover:underline">{c.company_website}</a>,
     } : null,
   ].filter((f) => f !== null)
 
@@ -124,7 +124,7 @@ export default function RecruiterPublic() {
           meta={(c.company_size || c.company_website) ? <>
             {c.company_size && <MetaItem icon={<Users aria-hidden="true" />}>{c.company_size} employees</MetaItem>}
             {c.company_website && (
-              <a href={`https://${c.company_website}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1.5 text-primary hover:underline">
+              <a href={`https://${c.company_website}`} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex min-w-0 items-center gap-1.5 text-primary hover:underline">
                 <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden /> <span className="truncate">{c.company_website}</span>
               </a>
             )}
@@ -177,7 +177,7 @@ export default function RecruiterPublic() {
             <ProfileSection title="Benefits and perks" empty={recruiter.benefits.length === 0}>
               <div className="flex flex-wrap gap-2">
                 {recruiter.benefits.map((b) => (
-                  <span key={b} className="inline-flex min-h-7 items-center rounded-full border border-[hsl(var(--surface-border))] px-3 py-0.5 text-xs font-medium text-muted-foreground">{b}</span>
+                  <span key={b} className="inline-flex min-h-7 items-center rounded-md border border-[hsl(var(--surface-border))] px-3 py-0.5 text-xs font-medium text-muted-foreground">{b}</span>
                 ))}
               </div>
             </ProfileSection>

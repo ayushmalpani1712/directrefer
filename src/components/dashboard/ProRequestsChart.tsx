@@ -22,7 +22,7 @@ export function ProRequestsChart() {
       <SectionHeading
         title={<span id="pro-chart-title">Requests over time</span>}
         description="Received vs accepted, last 6 months"
-        action={HIDDEN.analyticsPages ? undefined : <Link to="/app/analytics" className="focus-ring rounded text-sm text-primary hover:underline">Details</Link>}
+        action={HIDDEN.analyticsPages ? undefined : <Link to="/app/analytics" className="tap-target focus-ring rounded text-sm text-primary hover:underline">Details</Link>}
       />
       {empty ? (
         <p className="mt-3 text-sm text-muted-foreground">Your chart appears once you receive referral requests.</p>

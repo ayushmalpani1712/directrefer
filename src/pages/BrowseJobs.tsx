@@ -125,7 +125,7 @@ export default function BrowseJobs() {
         }
       />
 
-      <section className={cn((loading || results.length === 0) && 'overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card')}>
+      <section className={cn((loading || results.length === 0) && 'overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card')}>
         {loading ? (
           <div className="p-5"><SkeletonRows rows={6} /></div>
         ) : results.length === 0 ? (
@@ -150,7 +150,7 @@ export default function BrowseJobs() {
                 <li key={j.id} className={LIST_CARD}>
                   <article className="relative flex items-start gap-3 px-4 py-4 transition-colors hover:bg-[hsl(var(--surface-hover))] sm:items-center sm:px-6">
                     {j.recruiterId && company ? (
-                      <Link to={profileUrl('recruiter', j.recruiterId, j.recruiterSlug)} className="focus-ring relative z-10 shrink-0 rounded-full" aria-label={`${company} company page`}>
+                      <Link to={profileUrl('recruiter', j.recruiterId, j.recruiterSlug)} className="tap-target focus-ring relative z-10 shrink-0 rounded-full" aria-label={`${company} company page`}>
                         {companyLogo(company) ? <CompanyChip name={company} className="size-10 rounded-full" /> : <GAvatar name={company} userId={j.recruiterId} className="size-10 text-xs" />}
                       </Link>
                     ) : (
@@ -160,7 +160,7 @@ export default function BrowseJobs() {
                     )}
                     <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-semibold leading-snug">
-                        <Link to={`/jobs/${j.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">{j.title}</Link>
+                        <Link to={`/jobs/${j.id}`} className="tap-target after:absolute after:inset-0 focus-visible:outline-none">{j.title}</Link>
                       </h3>
                       {facts.length > 0 && <p className="mt-0.5 text-[13px] text-muted-foreground">{facts.join(' · ')}</p>}
                       <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">

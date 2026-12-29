@@ -105,14 +105,14 @@ export function MobileHeader() {
       <header
         className={cn(
           'sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between px-2 pt-[env(safe-area-inset-top)]',
-          'border-b border-[hsl(var(--surface-border))] bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70'
+          'border-b border-[hsl(var(--surface-border))] bg-background/85 supports-[backdrop-filter]:bg-background/70'
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
           {isBranded ? (
-            <Link to={ROLE_ROUTE[navRole]} className="focus-ring flex items-center gap-2 rounded-lg px-2 py-1" aria-label="DirectRefer home">
+            <Link to={ROLE_ROUTE[navRole]} className="tap-target focus-ring flex items-center gap-2 rounded-lg px-2 py-1" aria-label="DirectRefer home">
               <LogoMark className="h-7" />
-              <span className="font-display text-base font-bold tracking-tight text-foreground">DirectRefer</span>
+              <span className="font-display text-base font-semibold tracking-tight text-foreground">DirectRefer</span>
             </Link>
           ) : (
             <>
@@ -140,14 +140,14 @@ export function MobileHeader() {
           >
             <Bell className="h-5 w-5" />
             {unreadNotificationCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-semibold text-primary-foreground">
                 {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
               </span>
             )}
           </button>
           <button
             onClick={() => setMenuOpen(true)}
-            className="tap-target relative flex size-9 items-center justify-center rounded-lg transition-transform active:scale-95"
+            className="tap-target relative flex size-9 items-center justify-center rounded-lg transition-transform "
             aria-label="Account menu"
           >
             <GAvatar name={student?.name ?? 'U'} tint={student?.gradient} className="h-8 w-8 text-[10px]" ring />

@@ -120,7 +120,7 @@ function WorkEmailDialog({ open, onOpenChange, userId, onDone }: { open: boolean
           </Field>
         )}
         {sent && (
-          <button type="button" className="text-xs font-medium text-primary underline-offset-2 hover:underline" onClick={() => { setSent(false); setCode(''); setError(null); setNote(null) }}>
+          <button type="button" className="tap-target text-xs font-medium text-primary underline-offset-2 hover:underline" onClick={() => { setSent(false); setCode(''); setError(null); setNote(null) }}>
             Use a different email
           </button>
         )}

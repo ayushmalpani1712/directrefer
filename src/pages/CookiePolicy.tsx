@@ -9,12 +9,12 @@ export default function CookiePolicy() {
   return (
     <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl space-y-8">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+        <Link to="/" className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="h-4 w-4" /> Back to home
         </Link>
 
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Cookie Policy</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Cookie Policy</h1>
           <p className="text-sm text-muted-foreground">Last updated: {LAST_UPDATED}</p>
         </div>
 
@@ -97,7 +97,7 @@ export default function CookiePolicy() {
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">8. Contact</h2>
             <p>
-              Questions about our cookie usage? Contact us at <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">{SUPPORT_EMAIL}</a>.
+              Questions about our cookie usage? Contact us at <a href={`mailto:${SUPPORT_EMAIL}`} className="tap-target text-primary hover:underline">{SUPPORT_EMAIL}</a>.
             </p>
           </section>
         </div>

@@ -13,7 +13,7 @@ export function ListingNotice({ company, designation, ready, linkToProfile = fal
           {HIDE_INCOMPLETE_PROFESSIONALS ? 'Your profile shows in Get a referral once it has your company and job title.' : 'Add your company and job title so they know who they are asking.'}
           {linkToProfile ? ' ' : ' Use Edit profile or Import from resume above.'}
         </span>
-        {linkToProfile && <Link to="/app/profile?section=work" className="font-medium text-primary hover:underline">Add them on your profile</Link>}
+        {linkToProfile && <Link to="/app/profile?section=work" className="tap-target font-medium text-primary hover:underline">Add them on your profile</Link>}
       </p>
     </div>
   )

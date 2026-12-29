@@ -188,13 +188,13 @@ export function VideoPlayer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-12"
+            className="absolute inset-x-0 bottom-0 bg-black/70 p-4"
           >
             {/* Note markers on progress bar */}
             <div
               ref={progressBarRef}
               onClick={handleProgressClick}
-              className="relative h-1.5 bg-white/20 rounded-full cursor-pointer mb-3 group/progress"
+              className="relative h-1.5 bg-foreground/20 rounded-full cursor-pointer mb-3 group/progress"
             >
               <div
                 className="absolute inset-y-0 left-0 bg-primary rounded-full transition-all"
@@ -204,7 +204,7 @@ export function VideoPlayer({
                 <button
                   key={note.id}
                   onClick={(e) => { e.stopPropagation(); seekTo(note.timestamp) }}
-                  className="absolute top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-amber-400 border-2 border-black hover:scale-150 transition-transform"
+                  className="absolute top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-warning border-2 border-black hover:scale-150 transition-transform"
                   style={{ left: `${duration > 0 ? (note.timestamp / duration) * 100 : 0}%` }}
                   title={note.text}
                   aria-label={`Go to note at ${formatTime(note.timestamp)}`}
@@ -221,7 +221,7 @@ export function VideoPlayer({
                   onClick={togglePlay}
                   aria-label={playing ? 'Pause' : 'Play'}
                   title={playing ? 'Pause' : 'Play'}
-                  className="text-white hover:bg-white/20"
+                  className="text-white hover:bg-foreground/20"
                 >
                   {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 </Button>
@@ -232,7 +232,7 @@ export function VideoPlayer({
                   onClick={() => seek(-10)}
                   aria-label="Back 10 seconds"
                   title="Back 10 seconds"
-                  className="text-white hover:bg-white/20"
+                  className="text-white hover:bg-foreground/20"
                 >
                   <SkipBack className="h-4 w-4" />
                 </Button>
@@ -243,7 +243,7 @@ export function VideoPlayer({
                   onClick={() => seek(10)}
                   aria-label="Forward 10 seconds"
                   title="Forward 10 seconds"
-                  className="text-white hover:bg-white/20"
+                  className="text-white hover:bg-foreground/20"
                 >
                   <SkipForward className="h-4 w-4" />
                 </Button>
@@ -254,7 +254,7 @@ export function VideoPlayer({
                   onClick={toggleMute}
                   aria-label={muted ? 'Unmute' : 'Mute'}
                   title={muted ? 'Unmute' : 'Mute'}
-                  className="text-white hover:bg-white/20"
+                  className="text-white hover:bg-foreground/20"
                 >
                   {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
                 </Button>
@@ -273,7 +273,7 @@ export function VideoPlayer({
                     aria-label="Notes"
                     title="Notes"
                     aria-pressed={showNotes}
-                    className={cn('text-white hover:bg-white/20', showNotes && 'bg-white/20')}
+                    className={cn('text-white hover:bg-foreground/20', showNotes && 'bg-foreground/20')}
                   >
                     <MessageSquare className="h-4 w-4" />
                   </Button>
@@ -285,7 +285,7 @@ export function VideoPlayer({
                   onClick={changeSpeed}
                   aria-label={`Playback speed ${playbackSpeed}x`}
                   title={`Playback speed ${playbackSpeed}x`}
-                  className="text-white hover:bg-white/20 text-xs font-mono h-7 px-2"
+                  className="text-white hover:bg-foreground/20 text-xs font-mono h-7 px-2"
                 >
                   {playbackSpeed}x
                 </Button>
@@ -296,7 +296,7 @@ export function VideoPlayer({
                   onClick={toggleFullscreen}
                   aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}
                   title={fullscreen ? 'Exit full screen' : 'Full screen'}
-                  className="text-white hover:bg-white/20"
+                  className="text-white hover:bg-foreground/20"
                 >
                   {fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
                 </Button>
@@ -314,7 +314,7 @@ export function VideoPlayer({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="absolute top-0 right-0 bottom-0 w-72 bg-card/95 backdrop-blur-sm border-l border-border/60 flex flex-col"
+            className="absolute top-0 right-0 bottom-0 w-72 bg-card/95 border-l border-border/60 flex flex-col"
           >
             <div className="flex items-center justify-between p-3 border-b border-border/60">
               <span className="text-xs font-semibold">Timestamp Notes</span>

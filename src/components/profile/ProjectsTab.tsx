@@ -114,7 +114,7 @@ export function ProjectsTab({ projects, onAdd, onEdit, onDelete }: ProjectsTabPr
                       }}>
                         <Pencil className="h-3.5 w-3.5" />
                       </IconButton>
-                      <IconButton label={`Remove ${p.name}`} variant="ghost" size="sm" className="h-7 w-7 p-0 text-rose-500" onClick={() => setDeleteName(p.name)}>
+                      <IconButton label={`Remove ${p.name}`} variant="ghost" size="sm" className="h-7 w-7 p-0 text-error" onClick={() => setDeleteName(p.name)}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </IconButton>
                     </div>
@@ -134,7 +134,7 @@ export function ProjectsTab({ projects, onAdd, onEdit, onDelete }: ProjectsTabPr
               <p className="text-sm text-muted-foreground">This will permanently remove "{deleteName}".</p>
               <div className="flex gap-2 justify-end">
                 <Button size="sm" variant="ghost" onClick={() => setDeleteName(null)}>Cancel</Button>
-                <Button size="sm" className="bg-rose-500 hover:bg-rose-600 text-white" onClick={handleConfirmDelete}>Remove</Button>
+                <Button size="sm" className="bg-error hover:bg-error text-white" onClick={handleConfirmDelete}>Remove</Button>
               </div>
             </div>
           </div>

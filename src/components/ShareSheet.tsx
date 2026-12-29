@@ -15,7 +15,7 @@ interface ShareSheetProps {
   notice?: string
 }
 
-const LINK = 'inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-4 text-sm font-medium transition-colors hover:bg-[hsl(var(--surface-hover))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30'
+const LINK = 'inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[hsl(var(--surface-border))] px-4 text-sm font-medium transition-colors hover:bg-[hsl(var(--surface-hover))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30'
 
 function opened(n: number): string {
   if (n === 0) return 'Not opened yet'
@@ -92,7 +92,7 @@ export function ShareSheet({ open, onOpenChange, kind, path, title, label, text,
               readOnly
               value={ready ? url : 'Preparing your link'}
               onFocus={(e) => e.currentTarget.select()}
-              className="h-10 min-w-0 flex-1 rounded-full border border-[hsl(var(--surface-border))] bg-transparent px-4 text-[13px] text-muted-foreground"
+              className="h-10 min-w-0 flex-1 rounded-md border border-[hsl(var(--surface-border))] bg-transparent px-4 text-[13px] text-muted-foreground"
             />
             <Button onClick={copy} disabled={!ready}>
               {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />} Copy

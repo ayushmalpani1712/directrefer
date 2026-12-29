@@ -19,23 +19,23 @@ interface SegmentedTabsProps<K extends string> {
 }
 
 const listClass = {
-  segmented: 'flex min-h-[46px] items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted/50 p-1',
+  segmented: 'flex items-center gap-6 overflow-x-auto border-b border-border',
   pill: '-mx-1 flex gap-1 overflow-x-auto px-1 pb-1',
 }
 
 const tabClass = {
-  segmented: 'focus-ring tap-target relative flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-all',
-  pill: 'focus-ring tap-target relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors',
+  segmented: 'focus-ring relative -mb-px flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 text-sm transition-colors sm:h-10',
+  pill: 'focus-ring tap-target relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-3 text-sm transition-colors',
 }
 
 const stateClass = {
-  segmented: { on: 'bg-background text-foreground shadow-sm', off: 'text-muted-foreground hover:text-foreground' },
-  pill: { on: 'border-primary/40 bg-primary/10 text-foreground', off: 'border-[hsl(var(--surface-border))] text-muted-foreground hover:text-foreground' },
+  segmented: { on: 'border-foreground text-foreground', off: 'border-transparent text-muted-foreground hover:text-foreground' },
+  pill: { on: 'border-v3-edge bg-v3-raised text-foreground', off: 'border-v3-line text-muted-foreground hover:text-foreground' },
 }
 
 const countClass = {
-  segmented: 'ml-1 rounded-md border border-border px-1.5 py-0.5 text-xs font-medium tabular-nums',
-  pill: 'font-mono text-[11px] tabular-nums text-muted-foreground',
+  segmented: 'text-xs tabular-nums text-muted-foreground',
+  pill: 'text-xs tabular-nums text-muted-foreground',
 }
 
 export function SegmentedTabs<K extends string>({ label, tabs, value, onChange, variant = 'segmented', stretch = false, className }: SegmentedTabsProps<K>) {

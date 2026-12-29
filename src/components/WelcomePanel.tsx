@@ -174,13 +174,13 @@ export function WelcomePanel() {
             {confirmCard.pending && (
               <section aria-label="Is this you?" className="rounded-xl border border-primary/25 bg-primary/[0.04] p-3">
                 <p className="text-sm font-semibold">Is this you?</p>
-                <p className="truncate text-base font-bold">{confirmCard.name}</p>
+                <p className="truncate text-base font-semibold">{confirmCard.name}</p>
                 <p className="truncate text-xs text-muted-foreground">{user?.email} · only you can see this</p>
                 {confirmCard.companyGuess && (
                   <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                     <BadgeCheck className="h-3.5 w-3.5 text-success" />
                     <span className="font-medium">{confirmCard.companyGuess}</span>
-                    <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600">
+                    <span className="rounded-md bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-warning">
                       Self-declared
                     </span>
                     <span className="text-muted-foreground">suggested from your work email</span>

@@ -5,23 +5,23 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export const dsButtonVariants = cva(
-  'focus-ring tap-target relative inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-fast ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4',
+  'focus-ring tap-target relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors duration-fast disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4',
   {
     variants: {
       variant: {
-        primary: 'bg-primary text-white hover:bg-primary/90',
-        secondary: 'border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] text-foreground hover:bg-[hsl(var(--surface-hover))]',
-        ghost: 'text-muted-foreground hover:bg-[hsl(var(--surface-hover))] hover:text-foreground',
-        danger: 'border border-error/30 bg-error/10 text-error hover:bg-error/15',
-        link: 'h-auto px-0 text-primary underline-offset-4 hover:underline active:scale-100',
+        primary: 'bg-v3-brand text-white hover:bg-v3-brand-hover',
+        secondary: 'border border-v3-edge bg-transparent text-foreground hover:border-v3-edge-strong hover:bg-v3-raised',
+        ghost: 'text-v3-mute hover:bg-v3-raised hover:text-foreground',
+        danger: 'border border-v3-edge bg-transparent text-v3-bad hover:border-v3-edge-strong hover:bg-v3-raised',
+        link: 'h-auto px-0 text-v3-mute underline decoration-v3-edge underline-offset-4 hover:text-foreground',
       },
       size: {
-        sm: 'h-8 px-3 text-xs',
-        md: 'h-9 px-3.5 text-[13px]',
-        lg: 'h-10 px-4 text-sm',
-        icon: 'size-9',
-        'icon-sm': 'size-8',
-        'icon-lg': 'size-10',
+        sm: 'h-9 px-3 text-sm',
+        md: 'h-10 px-4 text-sm',
+        lg: 'h-11 px-5 text-sm',
+        icon: 'size-10',
+        'icon-sm': 'size-9',
+        'icon-lg': 'size-11',
       },
       block: { true: 'w-full' },
     },

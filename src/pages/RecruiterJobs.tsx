@@ -194,7 +194,7 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
                 <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7" onClick={() => setBulkConfirmAction('shortlist')}>
                   <CheckSquare className="mr-1 h-3 w-3" /> Shortlist all
                 </Button>
-                <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7 text-rose-600 border-rose-500/30" onClick={() => setBulkConfirmAction('reject')}>
+                <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7 text-error border-error/30" onClick={() => setBulkConfirmAction('reject')}>
                   <Trash2 className="mr-1 h-3 w-3" /> Reject all
                 </Button>
                 <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7" onClick={() => setBulkConfirmAction('export')}>
@@ -253,7 +253,7 @@ function ApplicationsPanel({ jobs, user }: { jobs: { id: string; title: string }
                       </Button>
                     )}
                     {!['rejected', 'withdrawn', 'accepted'].includes(app.status) && (
-                      <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7 text-rose-600 border-rose-500/30 hover:bg-rose-500/10" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'rejected')}>
+                      <Button size="sm" variant="secondary" className="h-10 text-[11px] sm:h-7 text-error border-error/30 hover:bg-error/10" disabled={updatingId === app.id} onClick={() => handleStatusUpdate(app.id, 'rejected')}>
                         Reject
                       </Button>
                     )}
@@ -402,7 +402,7 @@ function RecruiterJobsManager() {
       stage,
       rating: 0,
       source: 'Manual',
-      gradient: pro.gradient || 'from-[var(--logo)] to-[var(--logo-fallback)]',
+      gradient: pro.gradient || ' ',
       skills: pro.skills || [],
       location: pro.location || '',
       exp: pro.yearsExp || 0,
@@ -596,17 +596,17 @@ function RecruiterJobsManager() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-<Link to={`/jobs/${j.id}`} className="font-semibold hover:text-primary transition-colors">{j.title}</Link>
+<Link to={`/jobs/${j.id}`} className="tap-target font-semibold hover:text-primary transition-colors">{j.title}</Link>
                         <Badge variant="outline" className={cn(
                           j.stage === 'Active' && 'border-success/25 bg-success/10 text-success',
-                          j.stage === 'Paused' && 'border-amber-500/25 bg-amber-500/10 text-amber-500',
+                          j.stage === 'Paused' && 'border-warning/25 bg-warning/10 text-warning',
                           j.stage === 'Draft' && 'text-muted-foreground',
                         )}>{j.stage}</Badge>
                         {j.expires_at && (() => {
                           const daysLeft = Math.ceil((new Date(j.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
                           if (daysLeft <= 7 && daysLeft > 0) {
                             return (
-                              <Badge variant="outline" className="border-amber-500/25 bg-amber-500/10 text-amber-500 text-xs gap-1">
+                              <Badge variant="outline" className="border-warning/25 bg-warning/10 text-warning text-xs gap-1">
                                 <AlertTriangle className="h-2.5 w-2.5" /> Expiring in {daysLeft}d
                               </Badge>
                             )
@@ -621,8 +621,8 @@ function RecruiterJobsManager() {
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                      <div className="text-center"><div className="text-lg font-bold">{j.applicants}</div><div className="text-[11px] text-muted-foreground">applicants</div></div>
-                      <div className="text-center"><div className="text-lg font-bold text-primary">{j.referrals}</div><div className="text-[11px] text-muted-foreground">referrals</div></div>
+                      <div className="text-center"><div className="text-lg font-semibold">{j.applicants}</div><div className="text-[11px] text-muted-foreground">applicants</div></div>
+                      <div className="text-center"><div className="text-lg font-semibold text-primary">{j.referrals}</div><div className="text-[11px] text-muted-foreground">referrals</div></div>
                       <div className="ml-auto flex items-center gap-1 sm:ml-0">
                         {(
                           <>
@@ -636,7 +636,7 @@ function RecruiterJobsManager() {
                             )}
                             {j.stage === 'Active' && (
                               <IconButton label={`Pause job ${j.title}`} variant="ghost" size="icon" onClick={() => setPauseTargetId(j.id)}>
-                                <Pause className="h-4 w-4 text-amber-500" />
+                                <Pause className="h-4 w-4 text-warning" />
                               </IconButton>
                             )}
                             {(j.stage === 'Paused' || j.stage === 'Closed') && (
@@ -786,7 +786,7 @@ function RecruiterJobsManager() {
                       <div className="max-h-48 space-y-1.5 overflow-y-auto rounded-lg border border-border bg-background p-1.5">
                         {pool.length === 0 && <p className="py-3 text-center text-[11px] text-muted-foreground">No available candidates</p>}
                         {pool.slice(0, 8).map((p) => (
-                          <button key={p.id} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-muted/50 transition-colors" onClick={() => addCandidateToStage(p, stage)}>
+                          <button key={p.id} className="tap-target flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-muted/50 transition-colors" onClick={() => addCandidateToStage(p, stage)}>
                             <GAvatar name={p.name} tint={p.gradient} className="h-7 w-7 text-[9px]" />
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-xs font-semibold">{p.name}</div>
@@ -809,12 +809,12 @@ function RecruiterJobsManager() {
                                 <div className="truncate text-sm font-semibold">{c.name}</div>
                                 <div className="truncate text-[11px] text-muted-foreground">{c.role} · {c.exp}y</div>
                               </div>
-                              <span className="flex items-center gap-0.5 text-xs font-semibold"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{c.rating}</span>
+                              <span className="flex items-center gap-0.5 text-xs font-semibold"><Star className="h-3 w-3 fill-warning text-warning" />{c.rating}</span>
                             </div>
                             <div className="mt-2 truncate text-[11px] text-muted-foreground">for {c.company}</div>
                             <div className="mt-2 flex items-center justify-between">
                               <Chip tone={c.source === 'Referral' ? 'primary' : 'default'}>{c.source}</Chip>
-                              <button className="flex items-center text-[11px] font-medium text-primary hover:underline" onClick={() => advanceCandidate(c.id)}>
+                              <button className="tap-target flex items-center text-[11px] font-medium text-primary hover:underline" onClick={() => advanceCandidate(c.id)}>
                                 Advance <ChevronRight className="h-3 w-3" />
                               </button>
                             </div>

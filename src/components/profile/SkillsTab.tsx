@@ -68,7 +68,7 @@ export function SkillsTab({ skills, onAdd, onRemove }: SkillsTabProps) {
           {skills.map((sk) => (
             <div key={sk} className="group relative inline-flex">
               <span className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border transition-colors',
+                'inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium border transition-colors',
                 sk.includes('verified') || sk.includes('Verified')
                   ? 'bg-success/10 text-success border-success/30'
                   : 'bg-muted text-muted-foreground border-border'

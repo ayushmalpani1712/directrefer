@@ -186,7 +186,7 @@ export default function Applications() {
                     transition={{ duration: 0.2, delay: idx * 0.03 }}
                   >
                     <Card
-                      className="cursor-pointer transition-all duration-200 hover:border-border/80 active:scale-[0.99]"
+                      className="cursor-pointer transition-all duration-200 hover:border-border/80 "
                       onClick={() => navigate(`/jobs/${app.job_id ?? ''}`)}
                     >
                       <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -205,7 +205,7 @@ export default function Applications() {
                               </span>
                               {job?.location && (
                                 <>
-                                  <span className="text-slate-600">·</span>
+                                  <span className="text-muted-foreground">·</span>
                                   <span>{job.location}</span>
                                 </>
                               )}
@@ -235,7 +235,7 @@ export default function Applications() {
                               loading={withdrawing.busyKey === app.id}
                               disabled={withdrawing.busy}
                               onClick={(e) => { e.stopPropagation(); setWithdrawId(app.id) }}
-                              className="h-10 rounded-lg sm:h-8 border-rose-500/30 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
+                              className="h-10 rounded-lg sm:h-8 border-error/30 text-error hover:bg-error/10 hover:text-error"
                             >
                               <XCircle className="mr-1 h-3.5 w-3.5" />
                               Withdraw

@@ -80,7 +80,7 @@ export function VerificationQueue() {
 
   if (failed) {
     return (
-      <div className="rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-6">
+      <div className="rounded-lg border border-[hsl(var(--surface-border))] bg-card p-6">
         <p className="text-sm">We could not load the verification queue.</p>
         <Button variant="secondary" size="sm" className="mt-3" onClick={() => void load()}>Try again</Button>
       </div>
@@ -92,7 +92,7 @@ export function VerificationQueue() {
   const decided = items.filter((i) => i.status !== 'pending_review' && i.status !== 'needs_info')
 
   return (
-    <section className="overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+    <section className="overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card">
       <div className="p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -150,7 +150,7 @@ export function VerificationQueue() {
                   )}
                   <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                     {item.level === 'profile_review' && href && (
-                      <a href={href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary hover:underline">
+                      <a href={href} target="_blank" rel="noopener noreferrer" className="tap-target flex items-center gap-1 text-primary hover:underline">
                         <ExternalLink className="h-3 w-3" /> Open LinkedIn profile
                       </a>
                     )}

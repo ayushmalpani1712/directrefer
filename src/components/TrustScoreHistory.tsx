@@ -65,7 +65,7 @@ export function TrustScoreHistory({ userId }: Props) {
 
   const trendIcon = {
     up: <TrendingUp className="h-4 w-4 text-success" />,
-    down: <TrendingDown className="h-4 w-4 text-red-500" />,
+    down: <TrendingDown className="h-4 w-4 text-error" />,
     stable: <Minus className="h-4 w-4 text-muted-foreground" />,
   }[trend]
 
@@ -84,13 +84,13 @@ export function TrustScoreHistory({ userId }: Props) {
           <div>
             <h3 className="text-sm font-semibold">Trust Score History</h3>
             <div className="mt-1 flex items-center gap-2">
-              <span className="text-2xl font-bold">{current.score}</span>
+              <span className="text-2xl font-semibold">{current.score}</span>
               <span className={cn('text-sm font-medium', getTierColor(current.tier))}>
                 {getTierLabel(current.tier)}
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium">
+          <div className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium">
             {trendIcon}
             <span>{trendLabel}</span>
           </div>

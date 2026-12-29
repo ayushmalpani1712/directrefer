@@ -70,7 +70,7 @@ export function MobileSheet({ open, onClose, children, title }: MobileSheetProps
     <div className="fixed inset-0 z-[100]">
       <div
         className={cn(
-          'absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300',
+          'absolute inset-0 bg-black/50 transition-opacity duration-300',
           isVisible ? 'opacity-100' : 'opacity-0'
         )}
         onClick={onClose}

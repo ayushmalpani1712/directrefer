@@ -388,7 +388,7 @@ export default function RequestReferral() {
           {step === 1 && (
             <Card className="">
               <CardContent className="p-4 sm:p-6">
-                <h2 className="font-display text-lg font-bold sm:text-xl">Who would you like a referral from?</h2>
+                <h2 className="font-display text-lg font-semibold sm:text-xl">Who would you like a referral from?</h2>
                 <p className="mt-1 text-sm text-muted-foreground">Pick someone who works at the company you want to join.</p>
                 {isUnverified && (
                   <div className="mt-4 flex items-start gap-3 rounded-xl border border-border/60 bg-muted/40 p-4">
@@ -462,14 +462,14 @@ export default function RequestReferral() {
           {step === 2 && (
             <Card className="">
               <CardContent className="p-4 sm:p-6">
-                <h2 className="font-display text-lg font-bold sm:text-xl">Which job is this for?</h2>
+                <h2 className="font-display text-lg font-semibold sm:text-xl">Which job is this for?</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{firstName} has to find the exact opening inside {pro?.company?.replace(/[.\s]+$/, '') || 'their company'}. The more you give, the faster they can refer you.</p>
                 {pro && !canTakeRequest(pro) && (
                   <p className="mt-3 text-xs text-muted-foreground">{pro.name} has no referral slots left this month. Go back and pick someone else.</p>
                 )}
                 {pro && activeBucket(pro.lastActiveDays) === 'older' && (
-                  <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
-                    <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" aria-hidden />
+                  <div className="mt-4 flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/5 p-4">
+                    <Clock className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden />
                     <div>
                       <div className="text-sm font-semibold">{firstName} has not opened DirectRefer for over a month</div>
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">They will still get your request, but a reply may take longer. <button type="button" onClick={() => setStep(1)} className="font-semibold text-foreground underline">Pick someone else</button></p>
@@ -577,7 +577,7 @@ export default function RequestReferral() {
           {step === 3 && (
             <Card className="">
               <CardContent className="p-4 sm:p-6">
-                <h2 className="font-display text-lg font-bold sm:text-xl">How do you know {pro?.name?.split(' ')[0]}?</h2>
+                <h2 className="font-display text-lg font-semibold sm:text-xl">How do you know {pro?.name?.split(' ')[0]}?</h2>
                 <p className="mt-1 text-sm text-muted-foreground">This helps the professional understand your connection and decide faster.</p>
                 <div className="mt-4 space-y-2">
                   {REFERRAL_RELATIONSHIPS.map((rel) => (
@@ -613,18 +613,18 @@ export default function RequestReferral() {
                     placeholder="e.g. Worked together at Acme Corp on the payments team"
                   />
                 </div>
-                <div className="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+                <div className="mt-5 rounded-xl border border-warning/30 bg-warning/5 p-4">
                   <div className="flex items-start gap-3">
-                    <Handshake className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+                    <Handshake className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
                     <div>
-                      <div className="text-sm font-semibold text-amber-700 dark:text-amber-400">Referral etiquette</div>
+                      <div className="text-sm font-semibold text-warning dark:text-warning">Referral etiquette</div>
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{POLICY_ACKNOWLEDGMENT}</p>
                       <label className="mt-1.5 flex min-h-11 cursor-pointer items-center gap-2 md:mt-2.5 md:min-h-0 md:items-start">
                         <input
                           type="checkbox"
                           checked={draft.policyAcknowledged}
                           onChange={(e) => setDraft((d) => ({ ...d, policyAcknowledged: e.target.checked }))}
-                          className="h-4 w-4 accent-amber-500 md:mt-0.5"
+                          className="h-4 w-4 accent-warning md:mt-0.5"
                         />
                         <span className="text-xs font-medium text-foreground">I acknowledge and agree</span>
                       </label>
@@ -638,7 +638,7 @@ export default function RequestReferral() {
           {step === 4 && (
             <Card className="">
               <CardContent className="p-4 sm:p-6">
-                <h2 className="font-display text-lg font-bold sm:text-xl">Your resume and links</h2>
+                <h2 className="font-display text-lg font-semibold sm:text-xl">Your resume and links</h2>
                 <p className="mt-1 text-sm text-muted-foreground">PDF up to 10MB. Your resume goes with the request.</p>
                 <input
                   ref={fileInputRef}
@@ -695,17 +695,17 @@ export default function RequestReferral() {
                       <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Preview — what the professional will see</div>
                       <div className="flex flex-wrap gap-2">
                         {draft.linkedinUrl && (
-                          <a href={profileLink(draft.linkedinUrl, 'linkedin')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
+                          <a href={profileLink(draft.linkedinUrl, 'linkedin')} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
                             <Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn
                           </a>
                         )}
                         {draft.githubUrl && (
-                          <a href={profileLink(draft.githubUrl, 'github')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
+                          <a href={profileLink(draft.githubUrl, 'github')} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
                             <Github className="h-4 w-4" /> GitHub
                           </a>
                         )}
                         {draft.portfolioUrl && (
-                          <a href={profileLink(draft.portfolioUrl, 'web')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
+                          <a href={profileLink(draft.portfolioUrl, 'web')} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
                             <Globe className="h-4 w-4 text-primary" /> Portfolio
                           </a>
                         )}
@@ -720,7 +720,7 @@ export default function RequestReferral() {
           {step === 5 && (
             <Card className="">
               <CardContent className="p-4 sm:p-6">
-                <h2 className="font-display text-lg font-bold sm:text-xl">Your referral message</h2>
+                <h2 className="font-display text-lg font-semibold sm:text-xl">Your referral message</h2>
                 <p className="mt-1 text-sm text-muted-foreground">Say who you are and why you fit this job. Keep it short.</p>
                 <div className="mt-4 space-y-1.5">
                   <div className="flex items-center justify-between">
@@ -749,7 +749,7 @@ export default function RequestReferral() {
           {step === 6 && pro && (
             <Card className="">
               <CardContent className="p-4 sm:p-6">
-                <h2 className="font-display text-lg font-bold sm:text-xl">Review & send</h2>
+                <h2 className="font-display text-lg font-semibold sm:text-xl">Review & send</h2>
                 <p className="mt-1 text-sm text-muted-foreground">Make sure everything looks right — this lands directly in {pro.name.split(' ')[0]}'s inbox.</p>
                 <div className="mt-5 space-y-4">
                   <div className="flex items-center gap-3.5 rounded-xl border border-border p-4">
@@ -840,7 +840,7 @@ export default function RequestReferral() {
            {step === 7 && pro && (
              <Card className="overflow-hidden">
                <CardContent className="relative flex flex-col items-center px-6 py-14 text-center">
-                 <div className="absolute inset-0 bg-gradient-to-b from-success/10 to-transparent" />
+                 <div className="absolute inset-0 " />
                  <motion.div
                    initial={{ scale: 0 }}
                    animate={{ scale: 1 }}
@@ -850,7 +850,7 @@ export default function RequestReferral() {
                    <Check className="h-10 w-10" strokeWidth={3} />
                  </motion.div>
                  <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="relative">
-                   <h2 className="font-display mt-6 text-2xl font-bold">Referral request sent</h2>
+                   <h2 className="font-display mt-6 text-2xl font-semibold">Referral request sent</h2>
                    <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
                      {replyPromise(pro.name, pro.avgReplyHours)} We'll notify you the moment they respond, and you can track progress in My Referrals.
                    </p>
@@ -890,7 +890,7 @@ export default function RequestReferral() {
       </AnimatePresence>
 
       {step < 7 && (
-        <div className="fixed inset-x-0 bottom-[var(--dock-space,calc(64px+env(safe-area-inset-bottom,0px)))] z-30 border-t border-border bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:sticky md:inset-x-auto md:bottom-0 md:z-20 md:px-0">
+        <div className="fixed inset-x-0 bottom-[var(--dock-space,calc(64px+env(safe-area-inset-bottom,0px)))] z-30 border-t border-border bg-background/95 px-4 py-3 supports-[backdrop-filter]:bg-background/60 md:sticky md:inset-x-auto md:bottom-0 md:z-20 md:px-0">
           <div className="flex items-center justify-between gap-3">
             <div className="shrink-0 text-xs text-muted-foreground tabular-nums">Step {step} of {STEPS.length - 1}</div>
             {step < 6 ? (

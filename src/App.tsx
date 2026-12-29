@@ -257,8 +257,8 @@ function ProfileFrame() {
           <Logo />
           {!user && (
             <div className="flex items-center gap-4 text-sm font-medium">
-              <Link to="/login" className="text-muted-foreground transition-colors hover:text-foreground">Sign in</Link>
-              <Link to="/login" className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-[13px] text-primary-foreground transition-opacity hover:opacity-90">Get started</Link>
+              <Link to="/login" className="tap-target text-muted-foreground transition-colors hover:text-foreground">Sign in</Link>
+              <Link to="/login" className="tap-target inline-flex h-9 items-center rounded-md bg-primary px-4 text-[13px] text-primary-foreground transition-opacity hover:opacity-90">Get started</Link>
             </div>
           )}
         </div>

@@ -17,16 +17,16 @@ export function StatTile({ label, value, hint, icon: Icon, href, className, delt
   const body = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-body-sm text-muted-foreground">{label}</p>
+        <p className="truncate text-xs text-muted-foreground">{label}</p>
         {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
       </div>
       <div className="mt-2 flex items-baseline gap-2">
-        <p className="tabular font-mono text-2xl font-semibold text-foreground">{value}</p>
+        <p className="tabular text-xl font-semibold tracking-tight text-foreground">{value}</p>
         {delta !== undefined && (
           <span
             role="img"
             aria-label={`${delta >= 0 ? 'Up' : 'Down'} ${Math.abs(delta)}%`}
-            className={cn('inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-2xs font-medium', delta >= 0 ? 'bg-success/10 text-success' : 'bg-error/10 text-error')}
+            className={cn('inline-flex items-center gap-0.5 text-xs tabular-nums', delta >= 0 ? 'text-v3-accent' : 'text-v3-bad')}
           >
             {delta >= 0 ? <ArrowUpRight className="size-3" aria-hidden /> : <ArrowDownRight className="size-3" aria-hidden />}
             {Math.abs(delta)}%

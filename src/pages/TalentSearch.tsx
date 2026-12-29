@@ -116,7 +116,7 @@ export default function TalentSearch() {
           sort={
             <>
               <label className="sr-only" htmlFor="talent-sort">Sort by</label>
-              <NativeSelect id="talent-sort" value={f.sort} onChange={(e) => setFilters({ sort: e.target.value })} className="h-[46px] w-[8.25rem] min-w-0 shrink-0 sm:w-auto rounded-full font-medium sm:min-w-[10rem]">
+              <NativeSelect id="talent-sort" value={f.sort} onChange={(e) => setFilters({ sort: e.target.value })} className="h-[46px] w-[8.25rem] min-w-0 shrink-0 sm:w-auto rounded-md font-medium sm:min-w-[10rem]">
                 {TALENT_SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
               </NativeSelect>
             </>
@@ -152,12 +152,12 @@ export default function TalentSearch() {
                         <GAvatar name={c.name} userId={c.id} className="size-10 self-start text-xs lg:self-center" />
                         <div className="min-w-0 flex-1">
                           <h3 className="line-clamp-2 break-words text-[14.5px] font-semibold leading-snug tracking-tight lg:line-clamp-1">
-                            <Link to={profileUrl(c.profileRole || 'job-seeker', c.id, c.slug)} className="after:absolute after:inset-0 focus-visible:underline focus-visible:outline-none">{c.name}</Link>
+                            <Link to={profileUrl(c.profileRole || 'job-seeker', c.id, c.slug)} className="tap-target after:absolute after:inset-0 focus-visible:underline focus-visible:outline-none">{c.name}</Link>
                           </h3>
                           {sub && <p className="mt-0.5 line-clamp-2 break-words text-[13px] text-muted-foreground lg:line-clamp-1">{sub}</p>}
                           <p className="mt-1 flex min-w-0 items-center gap-2 text-xs text-muted-foreground empty:hidden">
                             {c.location && <span className="truncate">{c.location}</span>}
-                            {f.source === 'all' && <span className={cn('inline-flex h-[21px] shrink-0 items-center rounded-full border px-2 text-[11px]', c.source === 'Referral' ? 'border-primary/40 text-primary' : 'border-[hsl(var(--surface-border))]')}>{c.source}</span>}
+                            {f.source === 'all' && <span className={cn('inline-flex h-[21px] shrink-0 items-center rounded-md border px-2 text-[11px]', c.source === 'Referral' ? 'border-primary/40 text-primary' : 'border-[hsl(var(--surface-border))]')}>{c.source}</span>}
                           </p>
                           {c.matchReasons.length > 0 && (
                             <p className="mt-1 line-clamp-2 text-xs text-muted-foreground lg:line-clamp-1">{c.matchReasons.slice(0, 2).join(' · ')}</p>

@@ -27,7 +27,7 @@ interface FilterBarProps {
 export function FilterBar({ search, onSearch, placeholder = 'Search', chips = [], count, noun = ['result', 'results'], onClear, trailing, sticky = true, className }: FilterBarProps) {
   const anyActive = search.trim().length > 0 || chips.some((c) => c.active)
   return (
-    <div className={cn(sticky && 'sticky top-[calc(var(--header-height)+env(safe-area-inset-top))] z-20 -mx-4 bg-background/85 px-4 py-3 backdrop-blur-md md:top-[var(--header-height)] md:-mx-8 md:px-8', className)}>
+    <div className={cn(sticky && 'sticky top-[calc(var(--header-height)+env(safe-area-inset-top))] z-20 -mx-4 bg-background/85 px-4 py-3 md:top-[var(--header-height)] md:-mx-8 md:px-8', className)}>
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -57,7 +57,7 @@ export function FilterBar({ search, onSearch, placeholder = 'Search', chips = []
                 aria-pressed={chip.active}
                 onClick={chip.onToggle}
                 className={cn(
-                  'focus-ring tap-target relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-fast',
+                  'focus-ring tap-target relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors duration-fast',
                   chip.active
                     ? 'border-primary/50 bg-primary/15 text-foreground'
                     : 'border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] text-muted-foreground hover:text-foreground',
@@ -74,7 +74,7 @@ export function FilterBar({ search, onSearch, placeholder = 'Search', chips = []
             </p>
           )}
           {anyActive && onClear && (
-            <button type="button" onClick={onClear} className="focus-ring shrink-0 rounded-md px-2 py-1 text-xs font-medium text-primary hover:underline">
+            <button type="button" onClick={onClear} className="tap-target focus-ring shrink-0 rounded-md px-2 py-1 text-xs font-medium text-primary hover:underline">
               Clear
             </button>
           )}

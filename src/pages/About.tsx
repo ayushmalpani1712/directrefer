@@ -9,7 +9,7 @@ export default function About() {
 
         {/* Hero */}
         <div className="space-y-4">
-          <h1 className="text-3xl font-bold tracking-tight">About DirectRefer</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">About DirectRefer</h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
             We believe getting referred should be as easy as sending a message. DirectRefer connects job seekers with professionals who can refer them at the companies they want to join — making the hiring process fairer, faster, and more transparent.
           </p>
@@ -60,21 +60,21 @@ export default function About() {
           <h2 className="text-xl font-semibold">How It Works</h2>
           <div className="space-y-3">
             <div className="flex items-start gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">1</span>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">1</span>
               <div>
                 <p className="font-medium text-foreground">Create your profile</p>
                 <p className="text-sm text-muted-foreground">Sign up once. The same account lets you ask for a referral and give one. Build your profile with skills, experience, and preferences.</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">2</span>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">2</span>
               <div>
                 <p className="font-medium text-foreground">Find or get found</p>
                 <p className="text-sm text-muted-foreground">Job seekers search for professionals at the companies they want to join. Professionals can also discover open-to-work candidates.</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">3</span>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">3</span>
               <div>
                 <p className="font-medium text-foreground">Request & manage referrals</p>
                 <p className="text-sm text-muted-foreground">Send referral requests, track pipeline stages, and message each other, all in one place.</p>
@@ -87,11 +87,11 @@ export default function About() {
         <section className="space-y-4">
           <h2 className="text-xl font-semibold">Built by</h2>
           <div className="flex items-center gap-4 rounded-xl border border-border p-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-primary/20 to-primary/5 text-lg font-bold text-primary">AM</div>
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted text-lg font-semibold text-muted-foreground">AM</div>
             <div>
               <p className="font-semibold text-foreground">Ayush Malpani</p>
               <p className="text-sm text-muted-foreground">Founder & Developer</p>
-              <a href="https://linkedin.com/in/direct-refer" target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm text-primary hover:underline">
+              <a href="https://linkedin.com/in/direct-refer" target="_blank" rel="noopener noreferrer" className="tap-target mt-1 inline-flex items-center gap-1 text-sm text-primary hover:underline">
                 <Linkedin className="h-3.5 w-3.5" /> LinkedIn
               </a>
             </div>
@@ -102,7 +102,7 @@ export default function About() {
         <section className="rounded-xl border border-border bg-muted/30 p-6 text-center space-y-3">
           <h2 className="text-lg font-semibold">Get in Touch</h2>
           <p className="text-sm text-muted-foreground">Have questions, feedback, or want to partner with us?</p>
-          <a href="mailto:support@directrefer.in" className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
+          <a href="mailto:support@directrefer.in" className="tap-target inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
             <Mail className="h-4 w-4" /> support@directrefer.in
           </a>
         </section>

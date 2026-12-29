@@ -229,7 +229,7 @@ export default function JobAnalytics() {
               <div className="space-y-3">
                 {[...jobStats].sort((a, b) => b.total - a.total).slice(0, 5).map((j, i) => (
                   <div key={j.job_id} className="flex items-center gap-3 rounded-lg border border-border/60 p-3 transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
                       {i + 1}
                     </div>
                     <div className="min-w-0 flex-1">

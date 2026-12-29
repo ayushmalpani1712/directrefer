@@ -61,7 +61,7 @@ function Section({ title, action, empty, children }: { title: string; action?: R
 
 function QueueRow({ icon, label, hint, count, to }: { icon: React.ReactNode; label: string; hint: string; count: number; to: string }) {
   return (
-    <Link to={to} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-muted/40 sm:px-6">
+    <Link to={to} className="tap-target group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-muted/40 sm:px-6">
       <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full border [&>svg]:h-4 [&>svg]:w-4', count > 0 ? 'border-primary/30 text-primary' : 'border-[hsl(var(--surface-border))] text-muted-foreground')}>{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium">{label}</span>
@@ -148,7 +148,7 @@ export default function AdminOverview() {
               <ul className="mt-3 grid gap-2 sm:grid-cols-3">
                 {WEEKLY.map((w) => (
                   <li key={w.to}>
-                    <Link to={w.to} className="group flex h-full flex-col rounded-2xl border border-[hsl(var(--surface-border))] p-3.5 transition-colors hover:bg-muted/40">
+                    <Link to={w.to} className="tap-target group flex h-full flex-col rounded-2xl border border-[hsl(var(--surface-border))] p-3.5 transition-colors hover:bg-muted/40">
                       <span className="flex items-center justify-between gap-2 text-[13px] font-medium">{w.label}<ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
                       <span className="mt-1 text-xs text-muted-foreground">{w.hint}</span>
                     </Link>
@@ -197,7 +197,7 @@ export default function AdminOverview() {
           </ProfileSheet>
 
           <ProfileSheet>
-            <Section title="Recent admin actions" action={<Link to="/admin/audit-log" className="text-xs font-medium text-primary hover:underline">View all</Link>} empty="No admin actions logged yet.">
+            <Section title="Recent admin actions" action={<Link to="/admin/audit-log" className="tap-target text-xs font-medium text-primary hover:underline">View all</Link>} empty="No admin actions logged yet.">
               {actions.length > 0 && (
                 <ul className="space-y-3">
                   {actions.map((a) => (
@@ -209,7 +209,7 @@ export default function AdminOverview() {
                 </ul>
               )}
             </Section>
-            <Section title="Live announcements" action={<Link to="/admin/settings" className="text-xs font-medium text-primary hover:underline">Manage</Link>} empty="No announcement is showing to users.">
+            <Section title="Live announcements" action={<Link to="/admin/settings" className="tap-target text-xs font-medium text-primary hover:underline">Manage</Link>} empty="No announcement is showing to users.">
               {liveAnnouncements.length > 0 && (
                 <ul className="space-y-3">
                   {liveAnnouncements.map((a) => (

@@ -267,7 +267,7 @@ export default function Settings() {
 
   return (
     <>
-    <div className="mx-auto w-full max-w-[1040px] min-w-0 space-y-6 pb-20 [--card-radius:24px] sm:pb-0">
+    <div className="mx-auto w-full max-w-[1040px] min-w-0 space-y-6 pb-20 sm:pb-0">
 
       <header>
         <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px] [.mobile-shell_&]:sr-only">Settings</h1>
@@ -443,4 +443,4 @@ function WorkspaceVerificationCard() {
   return <VerificationCard userId={user.id} role={role} signInMethod={signInMethod} onChanged={() => void refreshWorkspaceStatus()} />
 }
 
-const TAB_TRIGGER = "h-9 flex-none justify-start gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-primary/40 data-[state=active]:bg-primary/10 data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary/40 dark:data-[state=active]:bg-primary/10 lg:h-10 lg:w-full lg:border-transparent lg:px-3 lg:text-sm lg:data-[state=active]:border-transparent dark:lg:data-[state=active]:border-transparent"
+const TAB_TRIGGER = "h-11 flex-none justify-start gap-2 rounded-md border border-transparent px-3 text-sm text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-transparent data-[state=active]:bg-v3-raised data-[state=active]:text-foreground sm:h-10"

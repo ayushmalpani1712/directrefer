@@ -268,11 +268,11 @@ export default function AdminUsers() {
       </div>
 
       {filteredUsers.length === 0 ? (
-        <div className="rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-8 text-center text-sm text-muted-foreground" role="status">
+        <div className="rounded-lg border border-[hsl(var(--surface-border))] bg-card p-8 text-center text-sm text-muted-foreground" role="status">
           {usersLoading ? 'Loading people' : 'Nobody matches these filters.'}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+        <div className="overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card">
           <label className="flex items-center gap-3 border-b border-[hsl(var(--surface-border))] px-4 py-3 text-xs font-medium text-muted-foreground sm:px-5">
             <input
               type="checkbox"
@@ -299,9 +299,9 @@ export default function AdminUsers() {
                     <div className="min-w-0">
                       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="truncate text-sm font-semibold">{u.name}</span>
-                        {!isPersonal(u) && <span className="rounded-full border border-[hsl(var(--surface-border))] px-2 py-px text-[11px] font-medium text-muted-foreground">{ROLE_NAME[u.role] ?? u.role}</span>}
-                        {givesReferrals(u) && <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-px text-[11px] font-medium text-foreground">Gives referrals</span>}
-                        {u.status === 'suspended' && <span className="rounded-full border border-destructive/30 px-2 py-px text-[11px] font-medium text-destructive">Suspended</span>}
+                        {!isPersonal(u) && <span className="rounded-md border border-[hsl(var(--surface-border))] px-2 py-px text-[11px] font-medium text-muted-foreground">{ROLE_NAME[u.role] ?? u.role}</span>}
+                        {givesReferrals(u) && <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-px text-[11px] font-medium text-foreground">Gives referrals</span>}
+                        {u.status === 'suspended' && <span className="rounded-md border border-destructive/30 px-2 py-px text-[11px] font-medium text-destructive">Suspended</span>}
                       </div>
                       <div className="truncate text-xs text-muted-foreground">
                         {u.email}
@@ -335,11 +335,11 @@ export default function AdminUsers() {
 
                   <div className="ml-auto flex shrink-0 items-center gap-0.5">
                         {profileHref && (
-                          <Link to={profileHref} aria-label={`Open ${u.name}'s profile`} title="Open profile" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                          <Link to={profileHref} aria-label={`Open ${u.name}'s profile`} title="Open profile" className="tap-target inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                             <Eye className="h-3.5 w-3.5" />
                           </Link>
                         )}
-                        <Link to={`/admin/users/${u.id}`} aria-label={`Edit ${u.name}'s profile`} title="Edit profile" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                        <Link to={`/admin/users/${u.id}`} aria-label={`Edit ${u.name}'s profile`} title="Edit profile" className="tap-target inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                           <Pencil className="h-3.5 w-3.5" />
                         </Link>
                         <IconButton label={u.status === 'suspended' ? `Reactivate ${u.name}` : `Suspend ${u.name}`} variant="ghost" size="icon" className={u.status === 'suspended' ? 'text-success' : 'text-destructive'} disabled={working.busy} onClick={() => (u.status === 'suspended' ? working.run(() => handleSuspendAccount(u.id), u.id) : setSuspendUserId(u.id))}>

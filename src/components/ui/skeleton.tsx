@@ -196,7 +196,7 @@ function MessagesSkeleton({ className }: { className?: string }) {
     <div className={cn("flex h-[calc(100dvh-13rem)] min-h-[480px] overflow-hidden rounded-2xl border border-border bg-card", className)}>
       <div className="w-80 border-r border-border p-4 space-y-4 hidden sm:block">
         <Skeleton className="h-6 w-28" />
-        <Skeleton className="h-9 w-full rounded-full" />
+        <Skeleton className="h-9 w-full rounded-md" />
         <div className="space-y-1 mt-2">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="flex items-center gap-3 py-3">

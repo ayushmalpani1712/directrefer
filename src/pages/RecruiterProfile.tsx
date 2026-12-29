@@ -248,7 +248,7 @@ export default function RecruiterProfile() {
           title={<span className="break-words">{c.name || 'Your company'}</span>}
           meta={(c.industry || websiteHref) ? <>
             {c.industry && <MetaItem icon={<Briefcase />}>{c.industry}</MetaItem>}
-            {websiteHref && <a href={websiteHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1.5 text-primary hover:underline"><Globe className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{c.website}</span></a>}
+            {websiteHref && <a href={websiteHref} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex min-w-0 items-center gap-1.5 text-primary hover:underline"><Globe className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{c.website}</span></a>}
           </> : undefined}
           actions={!editing ? <>
             <Button size="sm" variant="secondary" onClick={startEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit profile</Button>
@@ -392,7 +392,7 @@ export default function RecruiterProfile() {
             action={<Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Post a job" onClick={() => navigate('/recruiter/jobs')}><Plus className="h-3.5 w-3.5" /></Button>}
           >
             {activeJobs.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No active jobs. <button type="button" className="text-primary hover:underline" onClick={() => navigate('/recruiter/jobs')}>Post a job</button></p>
+              <p className="text-sm text-muted-foreground">No active jobs. <button type="button" className="tap-target text-primary hover:underline" onClick={() => navigate('/recruiter/jobs')}>Post a job</button></p>
             ) : (
               <ul className="divide-y divide-border">
                 {activeJobs.map((j) => (
@@ -456,13 +456,13 @@ export default function RecruiterProfile() {
             <ul className="space-y-2 text-sm">
               <li>
                 {websiteHref
-                  ? <a href={websiteHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Globe className="h-4 w-4" /> Website</a>
-                  : <button type="button" onClick={startEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Globe className="h-4 w-4" /> Add website</button>}
+                  ? <a href={websiteHref} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 text-foreground hover:text-primary"><Globe className="h-4 w-4" /> Website</a>
+                  : <button type="button" onClick={startEdit} className="tap-target inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Globe className="h-4 w-4" /> Add website</button>}
               </li>
               <li>
                 {linkedinHref
-                  ? <a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a>
-                  : <button type="button" onClick={startEdit} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
+                  ? <a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a>
+                  : <button type="button" onClick={startEdit} className="tap-target inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
               </li>
             </ul>
           </ProfileSection>

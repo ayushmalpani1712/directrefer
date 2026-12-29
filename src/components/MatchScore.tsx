@@ -16,12 +16,12 @@ interface MatchScoreProps {
 
 export function MatchScore({ score, confidence, className, showLabel = true }: MatchScoreProps) {
   const tier = score >= 70 ? 'high' : score >= 45 ? 'medium' : 'low'
-  const color = tier === 'high' ? 'text-success' : tier === 'medium' ? 'text-amber-500' : 'text-muted-foreground'
-  const bgColor = tier === 'high' ? 'bg-success/10 border-success/30' : tier === 'medium' ? 'bg-amber-500/10 border-amber-500/30' : 'bg-muted/50 border-border'
+  const color = tier === 'high' ? 'text-success' : tier === 'medium' ? 'text-warning' : 'text-muted-foreground'
+  const bgColor = tier === 'high' ? 'bg-success/10 border-success/30' : tier === 'medium' ? 'bg-warning/10 border-warning/30' : 'bg-muted/50 border-border'
 
   return (
     <div className={cn(
-      'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium',
+      'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium',
       bgColor,
       color,
       className,
@@ -41,7 +41,7 @@ export function MatchScore({ score, confidence, className, showLabel = true }: M
  */
 export function MatchScoreBar({ score, className }: { score: number; className?: string }) {
   const tier = score >= 70 ? 'high' : score >= 45 ? 'medium' : 'low'
-  const color = tier === 'high' ? 'bg-primary' : tier === 'medium' ? 'bg-amber-500' : 'bg-muted-foreground/40'
+  const color = tier === 'high' ? 'bg-primary' : tier === 'medium' ? 'bg-warning' : 'bg-muted-foreground/40'
 
   return (
     <div className={cn('flex items-center gap-1.5', className)}>

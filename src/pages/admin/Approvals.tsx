@@ -99,7 +99,7 @@ function RoleChangeRequestsSection() {
   const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 
   return (
-    <section className="overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
+    <section className="overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card">
       <div className="p-5 sm:p-6">
         <h2 className="text-[15px] font-semibold tracking-tight">Role change requests</h2>
         <p className="mt-1 text-[13px] text-muted-foreground">{loading ? 'Loading' : `${pending.length} waiting, ${reviewed.length} reviewed`}</p>
@@ -118,9 +118,9 @@ function RoleChangeRequestsSection() {
                   <span className="truncate text-xs text-muted-foreground">{r.email}</span>
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <span className="rounded-full border border-[hsl(var(--surface-border))] px-2 py-px">{ROLE_LABELS[r.from_role] ?? r.from_role}</span>
+                  <span className="rounded-md border border-[hsl(var(--surface-border))] px-2 py-px">{ROLE_LABELS[r.from_role] ?? r.from_role}</span>
                   <span aria-hidden="true">→</span>
-                  <span className="rounded-full border border-primary/30 px-2 py-px text-primary">{ROLE_LABELS[r.to_role] ?? r.to_role}</span>
+                  <span className="rounded-md border border-primary/30 px-2 py-px text-primary">{ROLE_LABELS[r.to_role] ?? r.to_role}</span>
                   <span className="tabular-nums">Asked {day(r.created_at)}</span>
                   {r.reviewed_at && <span className="tabular-nums">Reviewed {day(r.reviewed_at)}</span>}
                 </div>
@@ -136,7 +136,7 @@ function RoleChangeRequestsSection() {
                     </Button>
                   </>
                 ) : (
-                  <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${r.status === 'approved' ? 'border-success/30 text-success' : 'border-destructive/30 text-destructive'}`}>
+                  <span className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-xs font-medium ${r.status === 'approved' ? 'border-success/30 text-success' : 'border-destructive/30 text-destructive'}`}>
                     {r.status === 'approved' ? <><CheckCircle2 className="h-3 w-3" />Approved</> : <><XCircle className="h-3 w-3" />Rejected</>}
                   </span>
                 )}

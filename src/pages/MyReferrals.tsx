@@ -92,7 +92,7 @@ export default function MyReferrals() {
         onChange={setTab}
       />
 
-      <section className={cn((loading || filtered.length === 0) && 'overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card')}>
+      <section className={cn((loading || filtered.length === 0) && 'overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card')}>
         {loading ? (
           <div className="p-5"><SkeletonRows rows={5} /></div>
         ) : filtered.length === 0 ? (
@@ -148,12 +148,12 @@ export default function MyReferrals() {
                         {(relationship || r.policyAcknowledged) && (
                           <div className="flex flex-wrap gap-1.5">
                             {relationship && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-[hsl(var(--surface-border))] px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                              <span className="inline-flex items-center gap-1 rounded-md border border-[hsl(var(--surface-border))] px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                                 <Users className="size-3" aria-hidden /> {relationship}
                               </span>
                             )}
                             {r.policyAcknowledged && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-success/30 px-2.5 py-0.5 text-xs font-medium text-success">
+                              <span className="inline-flex items-center gap-1 rounded-md border border-success/30 px-2.5 py-0.5 text-xs font-medium text-success">
                                 <ShieldCheck className="size-3" aria-hidden /> Policy read
                               </span>
                             )}

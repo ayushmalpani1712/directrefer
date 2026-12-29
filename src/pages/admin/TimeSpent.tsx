@@ -100,7 +100,7 @@ export default function TimeSpent() {
               aria-pressed={days === p.days}
               onClick={() => setDays(p.days)}
               className={cn(
-                'h-9 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium transition-colors',
+                'h-9 whitespace-nowrap rounded-md border px-3.5 text-[13px] font-medium transition-colors',
                 days === p.days ? 'border-primary/40 bg-primary/10 text-foreground' : 'border-[hsl(var(--surface-border))] text-muted-foreground hover:text-foreground',
               )}
             >

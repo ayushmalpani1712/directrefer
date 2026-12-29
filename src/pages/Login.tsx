@@ -88,9 +88,9 @@ const PANEL_POINTS = [
 
 const LABEL_CLASS = 'text-[13px] font-medium text-foreground'
 
-const FIELD_CLASS = 'h-11 rounded-[22px] border border-input bg-card text-foreground shadow-none placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15'
+const FIELD_CLASS = 'h-11 rounded-lg border border-input bg-card text-foreground shadow-none placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15'
 
-const GOOGLE_WRAP_CLASS = '[&>button]:rounded-[22px] [&>button]:border-[hsl(var(--surface-border))] [&>button]:bg-card [&>button]:text-foreground [&>button]:transition-colors [&>button]:duration-150 [&>button:hover]:border-foreground/25 [&>button:hover]:bg-card'
+const GOOGLE_WRAP_CLASS = '[&>button]:rounded-lg [&>button]:border-[hsl(var(--surface-border))] [&>button]:bg-card [&>button]:text-foreground [&>button]:transition-colors [&>button]:duration-150 [&>button:hover]:border-foreground/25 [&>button:hover]:bg-card'
 
 export default function Login() {
   const { signIn, signUp, signInWithLinkedIn } = useAuth()
@@ -267,11 +267,11 @@ export default function Login() {
 
       <div className="flex min-h-screen flex-col px-5 py-5 sm:px-8 lg:px-12 lg:py-8">
         <div>
-          <Link to="/" className="inline-flex items-center gap-3 rounded-lg" aria-label="DirectRefer — Go to homepage">
+          <Link to="/" className="tap-target inline-flex items-center gap-3 rounded-lg" aria-label="DirectRefer — Go to homepage">
             <svg viewBox="0 0 512 385" className="logo-mark h-8 w-auto shrink-0" aria-hidden="true">
               <image href="/logo-emblem.webp" width="512" height="385" />
             </svg>
-            <span className="font-display text-[19px] font-bold tracking-tight text-foreground">DirectRefer</span>
+            <span className="font-display text-[19px] font-semibold tracking-tight text-foreground">DirectRefer</span>
           </Link>
         </div>
 
@@ -288,7 +288,7 @@ export default function Login() {
 
             <div className="space-y-4">
             {error && (
-              <div className="flex items-start gap-2 rounded-[22px] border border-[hsl(var(--error)/0.35)] bg-[hsl(var(--error)/0.08)] px-3.5 py-3 text-sm text-[hsl(var(--error))]">
+              <div className="flex items-start gap-2 rounded-lg border border-[hsl(var(--error)/0.35)] bg-[hsl(var(--error)/0.08)] px-3.5 py-3 text-sm text-[hsl(var(--error))]">
                 <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="15" y1="9" x2="9" y2="15" />
@@ -310,7 +310,7 @@ export default function Login() {
             )}
 
             {lockoutRemaining > 0 && !error && (
-              <div className="flex items-center gap-2 rounded-[22px] border border-[hsl(var(--warning)/0.35)] bg-[hsl(var(--warning)/0.08)] px-3.5 py-3 text-sm text-[hsl(var(--warning))]">
+              <div className="flex items-center gap-2 rounded-lg border border-[hsl(var(--warning)/0.35)] bg-[hsl(var(--warning)/0.08)] px-3.5 py-3 text-sm text-[hsl(var(--warning))]">
                 <Clock className="h-4 w-4 shrink-0" />
                 <span>Account locked due to too many attempts. Try again in {formatTimeRemaining(lockoutRemaining)}.</span>
               </div>
@@ -327,7 +327,7 @@ export default function Login() {
                       type="button"
                       onClick={() => { setSelected(card.role); setPickerTouched(true) }}
                       className={cn(
-                        'group flex items-center gap-2.5 rounded-[22px] border px-3 py-2.5 text-left transition-colors duration-150',
+                        'group flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors duration-150',
                         active
                           ? 'border-primary bg-primary/[0.06]'
                           : 'border-[hsl(var(--surface-border))] bg-card hover:border-foreground/25',
@@ -370,7 +370,7 @@ export default function Login() {
                 variant="outline"
                 onClick={handleLinkedIn}
                 disabled={loading || !selected}
-                className="h-11 rounded-[22px] border border-[hsl(var(--surface-border))] bg-card font-medium text-foreground shadow-none transition-colors duration-150 hover:border-foreground/25 hover:bg-card hover:text-foreground"
+                className="h-11 rounded-lg border border-[hsl(var(--surface-border))] bg-card font-medium text-foreground shadow-none transition-colors duration-150 hover:border-foreground/25 hover:bg-card hover:text-foreground"
               >
                 <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24" fill="#0A66C2">
                   <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
@@ -423,7 +423,7 @@ export default function Login() {
                 <div className="flex items-center justify-between">
                   <Label className={LABEL_CLASS}>Password</Label>
                   {!isSignUp && (
-                    <Link to="/forgot-password" className="inline-flex items-center text-[13px] font-medium text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline">
+                    <Link to="/forgot-password" className="tap-target inline-flex items-center text-[13px] font-medium text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline">
                       Forgot password?
                     </Link>
                   )}
@@ -441,7 +441,7 @@ export default function Login() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[22px] text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                    className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:text-foreground"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -458,8 +458,8 @@ export default function Login() {
                   />
                   <span>
                     I am 18 or older and I agree to the{' '}
-                    <Link to="/terms" className="text-foreground underline underline-offset-2 hover:text-primary">Terms</Link>{' '}and{' '}
-                    <Link to="/privacy" className="text-foreground underline underline-offset-2 hover:text-primary">Privacy Policy</Link>.
+                    <Link to="/terms" className="tap-target text-foreground underline underline-offset-2 hover:text-primary">Terms</Link>{' '}and{' '}
+                    <Link to="/privacy" className="tap-target text-foreground underline underline-offset-2 hover:text-primary">Privacy Policy</Link>.
                   </span>
                 </label>
               )}
@@ -469,7 +469,7 @@ export default function Login() {
                   type="submit"
                   disabled={loading || !selected || (!isSignUp && lockoutRemaining > 0)}
                   className={cn(
-                    'h-11 w-full rounded-[22px] bg-primary text-[14.5px] font-semibold text-primary-foreground shadow-none',
+                    'h-11 w-full rounded-lg bg-primary text-[14.5px] font-semibold text-primary-foreground shadow-none',
                     'hover:bg-primary/90 hover:shadow-none',
                     'disabled:cursor-not-allowed disabled:opacity-50',
                   )}
@@ -507,7 +507,7 @@ export default function Login() {
                   <span>{label}</span>
                 </div>
               ))}
-              <a href="mailto:support@directrefer.in" className="inline-flex items-center text-xs font-medium text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline">
+              <a href="mailto:support@directrefer.in" className="tap-target inline-flex items-center text-xs font-medium text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline">
                 Support
               </a>
             </div>
@@ -517,7 +517,7 @@ export default function Login() {
 
       <div className="hidden p-4 pl-0 lg:flex">
         <aside
-          className="flex flex-1 flex-col justify-between gap-10 rounded-[22px] border border-[hsl(var(--surface-border))] bg-primary/[0.06] p-10 xl:p-14"
+          className="flex flex-1 flex-col justify-between gap-10 rounded-lg border border-[hsl(var(--surface-border))] bg-primary/[0.06] p-10 xl:p-14"
           style={{
             backgroundImage: 'radial-gradient(hsl(var(--border)) 1px, transparent 1px)',
             backgroundSize: '18px 18px',
@@ -541,13 +541,13 @@ export default function Login() {
             ))}
           </ul>
 
-          <div className="max-w-[460px] rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-5">
+          <div className="max-w-[460px] rounded-lg border border-[hsl(var(--surface-border))] bg-card p-5">
             <p className="text-[13px] font-semibold tracking-tight text-foreground">Referral pipeline</p>
             <div className="mt-4 flex items-start">
               {PIPELINE_STEPS.map((step, i) => (
                 <div key={step.label} className="flex flex-1 items-start">
                   <div className="flex flex-1 flex-col items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-[22px] border border-[hsl(var(--surface-border))] text-muted-foreground">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[hsl(var(--surface-border))] text-muted-foreground">
                       <step.icon className="h-4 w-4" />
                     </div>
                     <span className="text-center text-xs font-medium leading-tight text-muted-foreground">{step.label}</span>

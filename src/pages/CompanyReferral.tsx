@@ -25,14 +25,14 @@ async function loadCompanyStats(company: CompanyData): Promise<CompanyStats> {
 
 function ReferralHeader() {
   return (
-    <header className="border-b border-border/50 bg-background/80 backdrop-blur-sm sticky top-0 z-20">
+    <header className="border-b border-border/50 bg-background/80 sticky top-0 z-20">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Logo />
         <div className="flex items-center gap-3">
-          <Link to="/login" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <Link to="/login" className="tap-target text-sm text-muted-foreground hover:text-foreground transition-colors">
             Sign in
           </Link>
-          <Link to="/login?mode=signup" className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
+          <Link to="/login?mode=signup" className="tap-target rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
             Get started
           </Link>
         </div>
@@ -72,22 +72,22 @@ function ReferralFooter() {
           </div>
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Product</p>
-            <Link to="/about" className="text-sm text-muted-foreground hover:text-foreground">About</Link>
-            <Link to="/help" className="text-sm text-muted-foreground hover:text-foreground">Help & Support</Link>
+            <Link to="/about" className="tap-target text-sm text-muted-foreground hover:text-foreground">About</Link>
+            <Link to="/help" className="tap-target text-sm text-muted-foreground hover:text-foreground">Help & Support</Link>
           </div>
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Legal</p>
-            <Link to="/privacy" className="text-sm text-muted-foreground hover:text-foreground">Privacy Policy</Link>
-            <Link to="/terms" className="text-sm text-muted-foreground hover:text-foreground">Terms of Service</Link>
+            <Link to="/privacy" className="tap-target text-sm text-muted-foreground hover:text-foreground">Privacy Policy</Link>
+            <Link to="/terms" className="tap-target text-sm text-muted-foreground hover:text-foreground">Terms of Service</Link>
           </div>
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Account</p>
-            <Link to="/login" className="text-sm text-muted-foreground hover:text-foreground">Sign in</Link>
-            <Link to="/contact" className="text-sm text-muted-foreground hover:text-foreground">Contact Us</Link>
+            <Link to="/login" className="tap-target text-sm text-muted-foreground hover:text-foreground">Sign in</Link>
+            <Link to="/contact" className="tap-target text-sm text-muted-foreground hover:text-foreground">Contact Us</Link>
           </div>
         </div>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-1.5 text-center text-xs text-muted-foreground sm:justify-start sm:border-t sm:border-border/50 sm:pt-6 sm:text-left">
-          <FileText className="h-3.5 w-3.5" aria-hidden="true" /> © {new Date().getFullYear()} {operatorLine()}. <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-foreground hover:underline">{SUPPORT_EMAIL}</a>
+          <FileText className="h-3.5 w-3.5" aria-hidden="true" /> © {new Date().getFullYear()} {operatorLine()}. <a href={`mailto:${SUPPORT_EMAIL}`} className="tap-target hover:text-foreground hover:underline">{SUPPORT_EMAIL}</a>
         </div>
       </div>
     </footer>
@@ -141,7 +141,7 @@ export default function CompanyReferral() {
         <ReferralHeader />
         <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-10 space-y-4">
-            <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Ask for a referral by company</h1>
+            <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Ask for a referral by company</h1>
             <p className="max-w-2xl text-lg text-muted-foreground leading-relaxed">Choose the company you want to join. Each page explains what to put in your request and shows if a verified professional there is open to referrals.</p>
           </div>
           <CompanyGrid companies={COMPANIES} />
@@ -158,9 +158,9 @@ export default function CompanyReferral() {
         <div className="mx-auto max-w-3xl space-y-8">
           <BackButton to="/" label="Back to home" />
           <div className="text-center space-y-4">
-            <h1 className="font-display text-3xl font-bold tracking-tight">Company Not Found</h1>
+            <h1 className="font-display text-3xl font-semibold tracking-tight">Company Not Found</h1>
             <p className="text-muted-foreground">The company you're looking for doesn't exist on our platform yet.</p>
-            <Link to="/referral" className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+            <Link to="/referral" className="tap-target inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90">
               Browse All Companies
             </Link>
           </div>
@@ -178,9 +178,9 @@ export default function CompanyReferral() {
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-          <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
+          <Link to="/" className="tap-target hover:text-foreground transition-colors">Home</Link>
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          <Link to="/referral" className="hover:text-foreground transition-colors">Referrals</Link>
+          <Link to="/referral" className="tap-target hover:text-foreground transition-colors">Referrals</Link>
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="text-foreground font-medium">{companyData.name}</span>
           {roleData && (
@@ -202,7 +202,7 @@ export default function CompanyReferral() {
           <div className="flex items-center gap-4">
             <span className="text-5xl" aria-hidden="true">{companyData.logo}</span>
             <div>
-              <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+              <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
               <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                 <span>{companyData.industry}</span>
                 <span aria-hidden="true">•</span>
@@ -214,13 +214,13 @@ export default function CompanyReferral() {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               to="/login?mode=signup"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               Find {companyData.name} Professionals <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/login?mode=signup"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-md border border-border px-6 py-3 text-sm font-medium text-foreground hover:bg-muted transition-colors"
             >
               Become a professional
             </Link>
@@ -228,7 +228,7 @@ export default function CompanyReferral() {
         </div>
 
         <section className="mb-12 space-y-4">
-          <h2 className="text-2xl font-bold tracking-tight">{companyData.name} on DirectRefer today</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">{companyData.name} on DirectRefer today</h2>
           <p className="text-muted-foreground leading-relaxed">
             {stats.open > 0
               ? `${stats.open} verified ${stats.open === 1 ? 'professional' : 'professionals'} at ${companyData.name} ${stats.open === 1 ? 'is' : 'are'} open to referral requests.`
@@ -242,7 +242,7 @@ export default function CompanyReferral() {
             <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
               {stats.roles.slice(0, 8).map((r) => (
                 <li key={r.id}>
-                  <Link to="/referral-jobs" className="text-primary hover:underline">{r.title}</Link>{r.location ? `, ${r.location}` : ''}
+                  <Link to="/referral-jobs" className="tap-target text-primary hover:underline">{r.title}</Link>{r.location ? `, ${r.location}` : ''}
                 </li>
               ))}
             </ul>
@@ -253,27 +253,27 @@ export default function CompanyReferral() {
         </section>
 
         <section className="mb-12 space-y-4">
-          <h2 className="text-2xl font-bold tracking-tight">What to put in a referral request for {companyData.name}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">What to put in a referral request for {companyData.name}</h2>
           {advice.map((para) => <p key={para} className="text-muted-foreground leading-relaxed">{para}</p>)}
           <p className="text-muted-foreground leading-relaxed">
-            Our guides show the full method: <Link to="/guides/how-to-get-a-referral" className="text-primary hover:underline">how to get a referral</Link> and <Link to="/guides/referral-request-email-templates" className="text-primary hover:underline">request templates you can adapt</Link>.
+            Our guides show the full method: <Link to="/guides/how-to-get-a-referral" className="tap-target text-primary hover:underline">how to get a referral</Link> and <Link to="/guides/referral-request-email-templates" className="tap-target text-primary hover:underline">request templates you can adapt</Link>.
           </p>
         </section>
 
         <section className="mb-12 rounded-xl border border-border bg-muted/30 p-8 text-center space-y-4">
-          <h2 className="text-2xl font-bold tracking-tight">Ready to Get Referred at {companyData.name}?</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Ready to Get Referred at {companyData.name}?</h2>
           <p className="text-muted-foreground max-w-lg mx-auto">Sign up free and search for {companyData.name} professionals who are open to referrals.</p>
           <p className="text-xs text-muted-foreground">DirectRefer is not affiliated with {companyData.name}. Company names belong to their owners.</p>
           <Link
             to="/login?mode=signup"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             Get started <ArrowRight className="h-4 w-4" />
           </Link>
         </section>
 
         <section className="mb-12 space-y-6">
-          <h2 className="text-2xl font-bold tracking-tight">Other Companies</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Other Companies</h2>
           <CompanyGrid companies={relatedCompanies} />
         </section>
       </main>

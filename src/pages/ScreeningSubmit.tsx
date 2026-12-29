@@ -238,8 +238,8 @@ export default function ScreeningSubmit() {
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
             <CardContent className="p-6 text-center space-y-4">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-500/10">
-                <Clock className="h-8 w-8 text-amber-500" />
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-warning/10">
+                <Clock className="h-8 w-8 text-warning" />
               </div>
               <h2 className="text-lg font-semibold">Cooldown Period</h2>
               <p className="text-sm text-muted-foreground text-center max-w-sm">
@@ -339,7 +339,7 @@ export default function ScreeningSubmit() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <h1 className="text-lg font-bold">Screening: {jobTitle}</h1>
+                  <h1 className="text-lg font-semibold">Screening: {jobTitle}</h1>
                   {attemptNumber > 1 && (
                     <Badge variant="outline" className="text-xs gap-1">
                       <RotateCcw className="h-2.5 w-2.5" /> Attempt #{attemptNumber}
@@ -456,7 +456,7 @@ export default function ScreeningSubmit() {
                     {allAnswered ? (
                       <><CheckCircle2 className="h-4 w-4 text-success" /> All questions answered</>
                     ) : (
-                      <><AlertCircle className="h-4 w-4 text-amber-500" /> {answers.filter(a => !a.answer.trim()).length} questions remaining</>
+                      <><AlertCircle className="h-4 w-4 text-warning" /> {answers.filter(a => !a.answer.trim()).length} questions remaining</>
                     )}
                   </div>
                   <Button
@@ -536,14 +536,14 @@ export default function ScreeningSubmit() {
                   {skillsResults ? (
                     <><CheckCircle2 className="h-3.5 w-3.5 text-success" /><span>Skills assessment completed</span></>
                   ) : (
-                    <><AlertCircle className="h-3.5 w-3.5 text-amber-500" /><span>Skills assessment skipped</span></>
+                    <><AlertCircle className="h-3.5 w-3.5 text-warning" /><span>Skills assessment skipped</span></>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
                   {videoUrl ? (
                     <><CheckCircle2 className="h-3.5 w-3.5 text-success" /><span>Video recorded ({videoDuration ?? 0}s)</span></>
                   ) : (
-                    <><AlertCircle className="h-3.5 w-3.5 text-amber-500" /><span>{isFeatureEnabled('videoScreening') ? 'Video interview skipped' : 'Video interview not required'}</span></>
+                    <><AlertCircle className="h-3.5 w-3.5 text-warning" /><span>{isFeatureEnabled('videoScreening') ? 'Video interview skipped' : 'Video interview not required'}</span></>
                   )}
                 </div>
               </div>

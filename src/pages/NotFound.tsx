@@ -24,10 +24,10 @@ export default function NotFound({ standalone = false }: { standalone?: boolean 
   return (
     <Wrapper className="flex min-h-[60vh] flex-col items-center justify-center text-center">
       <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4 }}>
-        <div className="font-display bg-primary bg-clip-text text-[96px] font-extrabold leading-none text-transparent">
+        <div className="text-[64px] font-semibold leading-none tracking-tight tabular-nums text-v3-mute">
           404
         </div>
-        <h1 className="font-display mt-4 text-2xl font-bold">This page took a wrong turn</h1>
+        <h1 className="font-display mt-4 text-2xl font-semibold">This page took a wrong turn</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved. Let's get you back on track.
         </p>
@@ -40,7 +40,7 @@ export default function NotFound({ standalone = false }: { standalone?: boolean 
           </Button>
         </div>
         <div className="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-          <Compass className="h-3.5 w-3.5" /> If you believe this is a bug, <Link to="/help" className="text-primary hover:underline">let us know</Link>
+          <Compass className="h-3.5 w-3.5" /> If you believe this is a bug, <Link to="/help" className="tap-target text-primary hover:underline">let us know</Link>
         </div>
       </motion.div>
     </Wrapper>

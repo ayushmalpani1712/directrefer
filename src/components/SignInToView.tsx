@@ -14,7 +14,7 @@ export function SignInToView() {
       <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
         <Lock className="size-5" aria-hidden />
       </div>
-      <h1 className="font-display mt-4 text-2xl font-bold">Sign in to view this profile</h1>
+      <h1 className="font-display mt-4 text-2xl font-semibold">Sign in to view this profile</h1>
       <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
         Profiles like this one are only shown to signed-in members.
       </p>

@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 export const LIST_STACK = 'space-y-3'
-export const LIST_CARD = 'overflow-hidden rounded-[20px] border border-[hsl(var(--surface-border))] bg-card'
+export const LIST_CARD = 'overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card'
 
 const surfaceVariants = cva('rounded-card', {
   variants: {
@@ -11,7 +11,7 @@ const surfaceVariants = cva('rounded-card', {
       default: 'surface',
       raised: 'surface-raised',
       plain: 'border border-[hsl(var(--surface-border))]',
-      accent: 'rounded-card border border-primary/25 bg-primary/[0.06]',
+      accent: 'rounded-card border border-v3-edge bg-v3-surface',
     },
     padding: {
       none: '',
@@ -36,7 +36,7 @@ export function SectionHeading({ title, description, action, className }: { titl
   return (
     <div className={cn('mb-4 flex justify-between gap-4', description ? 'items-end' : 'items-center', className)}>
       <div className="min-w-0">
-        <h2 className="font-display text-base font-semibold tracking-tight text-foreground">{title}</h2>
+        <h2 className="text-sm font-semibold tracking-tight text-foreground">{title}</h2>
         {description && <p className="mt-0.5 text-body-sm text-muted-foreground">{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}

@@ -17,8 +17,8 @@ function getPasswordStrength(pw: string): { score: number; label: string; color:
   if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++
   if (/\d/.test(pw)) score++
   if (/[^a-zA-Z0-9]/.test(pw)) score++
-  if (score <= 1) return { score, label: 'Weak', color: 'bg-rose-500' }
-  if (score <= 2) return { score, label: 'Fair', color: 'bg-amber-500' }
+  if (score <= 1) return { score, label: 'Weak', color: 'bg-error' }
+  if (score <= 2) return { score, label: 'Fair', color: 'bg-warning' }
   if (score <= 3) return { score, label: 'Good', color: 'bg-primary' }
   return { score, label: 'Strong', color: 'bg-primary' }
 }
@@ -116,7 +116,7 @@ export default function ResetPassword() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
             <AlertCircle className="h-8 w-8 text-destructive" />
           </div>
-          <h2 className="mt-6 text-xl font-bold text-foreground">Reset link invalid</h2>
+          <h2 className="mt-6 text-xl font-semibold text-foreground">Reset link invalid</h2>
           <p className="mt-2 text-sm text-muted-foreground">{error}</p>
           <div className="mt-6 flex flex-col gap-2">
             <Link
@@ -145,7 +145,7 @@ export default function ResetPassword() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
             <CheckCircle2 className="h-8 w-8 text-success" />
           </div>
-          <h2 className="mt-6 text-xl font-bold text-foreground">Password updated!</h2>
+          <h2 className="mt-6 text-xl font-semibold text-foreground">Password updated!</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Your password has been changed. Redirecting to sign in…
           </p>
@@ -162,7 +162,7 @@ export default function ResetPassword() {
       <div className="flex min-h-screen items-center justify-center bg-background p-4">
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md rounded-2xl border border-border bg-card p-10 text-center shadow-lg">
           <div className="flex justify-center"><BrandLoader size="lg" label="Verifying reset link" /></div>
-          <h2 className="mt-6 text-xl font-bold text-foreground">Verifying reset link…</h2>
+          <h2 className="mt-6 text-xl font-semibold text-foreground">Verifying reset link…</h2>
           <p className="mt-2 text-sm text-muted-foreground">This won't take long.</p>
         </motion.div>
       </div>
@@ -176,7 +176,7 @@ export default function ResetPassword() {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
           <KeyRound className="h-8 w-8 text-primary" />
         </div>
-        <h1 className="mt-6 text-center text-2xl font-bold text-foreground">Set new password</h1>
+        <h1 className="mt-6 text-center text-2xl font-semibold text-foreground">Set new password</h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
           Choose a strong password for your account.
         </p>
@@ -238,13 +238,13 @@ export default function ResetPassword() {
                   {passwordsMatch ? (
                     <CheckCircle2 className="h-4 w-4 text-success" />
                   ) : (
-                    <AlertCircle className="h-4 w-4 text-rose-500" />
+                    <AlertCircle className="h-4 w-4 text-error" />
                   )}
                 </div>
               )}
             </div>
             {confirmPassword.length > 0 && !passwordsMatch && (
-              <p className="text-xs text-rose-500">Passwords do not match</p>
+              <p className="text-xs text-error">Passwords do not match</p>
             )}
           </div>
           <Button

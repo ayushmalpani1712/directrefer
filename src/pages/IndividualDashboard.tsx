@@ -55,7 +55,7 @@ export default function IndividualDashboard() {
         {caps.approvedProfessional && <Skeleton className="h-[46px] w-full rounded-lg sm:max-w-md" />}
         <div className="space-y-2.5"><Skeleton className="h-7 w-56 max-w-[70%]" /><Skeleton className="h-4 w-72 max-w-[90%]" /></div>
         <Skeleton className="h-[74px] w-full rounded-card sm:hidden" />
-        <Skeleton className="h-[112px] w-full rounded-[24px]" />
+        <Skeleton className="h-[112px] w-full rounded-lg" />
         <Skeleton className="h-[280px] w-full rounded-card" />
       </div>
     )
@@ -68,7 +68,7 @@ export default function IndividualDashboard() {
         {view === 'referring' ? <ProfessionalDashboard /> : <StudentDashboard />}
       </Suspense>
       {!refers && (
-        <Link to="/app/talent" className="flex items-center justify-between gap-3 rounded-card border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-4 py-3.5 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link to="/app/talent" className="tap-target flex items-center justify-between gap-3 rounded-card border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-4 py-3.5 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <span className="min-w-0">
             <span className="block text-sm font-medium text-foreground">Working somewhere? Give a referral</span>
             <span className="mt-0.5 block text-[13px] text-muted-foreground">Add your company and job title. No work email needed.</span>

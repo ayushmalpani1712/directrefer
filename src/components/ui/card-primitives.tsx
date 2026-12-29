@@ -34,7 +34,7 @@ export function DataCard({
   return (
     <Card
       className={cn(
-        "transition-all duration-200 hover:shadow-md hover:-translate-y-0.5",
+        "transition-all duration-200 hover:shadow-md ",
         className
       )}
     >
@@ -42,7 +42,7 @@ export function DataCard({
         <div className="flex items-start justify-between">
           <div className={compact ? "space-y-0.5" : "space-y-1"}>
             <p className={compact ? "text-[13px] font-medium text-muted-foreground" : "text-sm text-muted-foreground"}>{title}</p>
-            <p className={cn("tracking-tight tabular-nums", compact ? "text-2xl font-semibold" : "text-2xl font-bold")}>{value}</p>
+            <p className={cn("tracking-tight tabular-nums", compact ? "text-2xl font-semibold" : "text-2xl font-semibold")}>{value}</p>
             {subtitle && (
               <p className={compact ? "text-[11px] text-muted-foreground" : "text-xs text-muted-foreground"}>{subtitle}</p>
             )}
@@ -52,7 +52,7 @@ export function DataCard({
                   "flex items-center gap-1 text-xs font-medium",
                   trend.direction === "up"
                     ? "text-success"
-                    : "text-red-500"
+                    : "text-error"
                 )}
               >
                 <TrendIcon direction={trend.direction} />
@@ -91,9 +91,9 @@ export function ActionCard({
   const content = (
     <Card
       className={cn(
-        "transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 cursor-pointer group",
+        "transition-all duration-200 hover:shadow-md cursor-pointer group",
         variant === "gradient" &&
-          "bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20",
+          " border-primary/20",
         className
       )}
     >
@@ -159,7 +159,7 @@ export function ProfileCard({
   return (
     <Card
       className={cn(
-        "transition-all duration-200 hover:shadow-md hover:-translate-y-0.5",
+        "transition-all duration-200 hover:shadow-md ",
         className
       )}
     >

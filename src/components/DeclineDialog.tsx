@@ -35,7 +35,7 @@ export function DeclineDialog({ open, name, busy = false, onCancel, onConfirm }:
               aria-pressed={on}
               onClick={() => setReason(on ? '' : x.value)}
               className={cn(
-                'min-h-11 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'min-h-11 rounded-md border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 on ? 'border-primary bg-primary text-primary-foreground' : 'border-[hsl(var(--surface-border))] bg-card text-foreground hover:bg-[hsl(var(--surface-hover))]',
               )}
             >

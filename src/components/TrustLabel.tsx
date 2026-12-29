@@ -154,7 +154,7 @@ export function TrustLabel({ professionalId, linkedin, workEmailVerified, classN
       data-level={level}
       title={config.hint}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium',
+        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium',
         config.className,
         className,
       )}
@@ -199,7 +199,7 @@ export function VouchButton({ professionalId, className }: VouchButtonProps) {
   if (eligible === null) return null
   if (done) {
     return (
-      <span className={cn('inline-flex h-9 items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-3 text-xs font-medium text-success', className)}>
+      <span className={cn('inline-flex h-9 items-center gap-1.5 rounded-md border border-success/30 bg-success/10 px-3 text-xs font-medium text-success', className)}>
         <HandHeart className="h-3.5 w-3.5" /> Vouched
       </span>
     )

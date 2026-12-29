@@ -110,10 +110,10 @@ export default function VerifyEmail() {
 
   if (verifying) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-primary">
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="rounded-2xl bg-white p-10 text-center shadow-2xl">
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-lg border border-border bg-card p-8 text-center">
           <div className="flex justify-center"><BrandLoader size="lg" label="Verifying your email" /></div>
-          <h2 className="mt-6 text-xl font-bold">Verifying your email…</h2>
+          <h2 className="mt-6 text-xl font-semibold">Verifying your email…</h2>
         </motion.div>
       </div>
     )
@@ -121,10 +121,10 @@ export default function VerifyEmail() {
 
   if (verified) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-primary">
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="rounded-2xl bg-white p-10 text-center shadow-2xl">
-          <CheckCircle2 className="mx-auto h-12 w-12 text-success" />
-          <h2 className="mt-6 text-xl font-bold">Email Verified!</h2>
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-lg border border-border bg-card p-8 text-center">
+          <CheckCircle2 className="mx-auto h-8 w-8 text-v3-accent" />
+          <h2 className="mt-6 text-xl font-semibold">Email Verified!</h2>
           <p className="mt-2 text-sm text-muted-foreground">Redirecting to your dashboard…</p>
         </motion.div>
       </div>
@@ -132,13 +132,13 @@ export default function VerifyEmail() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-primary">
-      <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md rounded-2xl bg-white p-10 shadow-2xl">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full max-w-md rounded-lg border border-border bg-card p-6 sm:p-8">
         <div className="mb-6 flex justify-center"><Logo /></div>
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-          <Mail className="h-8 w-8 text-primary" />
+        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-md bg-muted">
+          <Mail className="h-5 w-5 text-muted-foreground" />
         </div>
-        <h1 className="mt-6 text-center text-2xl font-bold">Verify your email</h1>
+        <h1 className="mt-6 text-center text-xl font-semibold tracking-tight">Verify your email</h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
           We sent a verification link to<br />
           <span className="font-medium text-foreground">{userEmail || 'your email'}</span>
@@ -146,15 +146,15 @@ export default function VerifyEmail() {
         <p className="mt-4 text-center text-xs text-muted-foreground">
           Professionals must verify their email before accessing the platform. Check your inbox and click the verification link.
         </p>
-        <Button onClick={handleResend} disabled={resending} className="mt-6 h-10 w-full rounded-lg bg-primary font-semibold">
+        <Button onClick={handleResend} disabled={resending} className="mt-6 w-full">
           {resending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
           {resending ? 'Sending…' : 'Resend verification email'}
         </Button>
         <p className="mt-4 text-center text-xs text-muted-foreground">
           Didn't receive it? Check your spam folder, or{' '}
-          <button onClick={() => navigate('/login')} className="font-medium text-primary hover:underline">sign in with a different account</button>
+          <button onClick={() => navigate('/login')} className="tap-target text-foreground underline decoration-v3-edge underline-offset-4">sign in with a different account</button>
         </p>
-        <Button variant="ghost" onClick={() => navigate('/login')} className="mt-2 h-10 w-full rounded-lg text-muted-foreground">
+        <Button variant="ghost" onClick={() => navigate('/login')} className="mt-2 w-full">
           Skip for now
         </Button>
       </motion.div>

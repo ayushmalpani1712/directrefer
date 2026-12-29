@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { normalizeSkills } from '@/lib/skills'
 import { cn } from '@/lib/utils'
 
-const CHIP = 'inline-block rounded-full border px-2.5 py-0.5 text-xs leading-5'
+const CHIP = 'inline-block rounded-md border px-2.5 py-0.5 text-xs leading-5'
 const COMPACT = 'max-w-[11rem] truncate'
 const FULL = 'max-w-full break-words'
 

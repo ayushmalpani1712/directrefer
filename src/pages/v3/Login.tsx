@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { useAuth } from '@/context/AuthContext'
 import { useApp } from '@/context/AppContext'
 import GoogleSignInButton from '@/components/GoogleSignInButton'
+import { LinkedInIcon } from '@/components/v3/brandIcons'
 import { ROLE_META, ROLE_ROUTE, RECRUITER_VISIBLE, type Role } from '@/data/constants'
 import { clearWorkspaceCookie } from '@/lib/utils'
 import { captureUTMFromURL, storeUTMParams, persistUTMEvent } from '@/lib/analytics'
@@ -164,7 +165,7 @@ export default function Login() {
       <main className="page page-solo flex min-h-dvh items-center py-12">
         <div className="grid w-full items-start gap-16 lg:grid-cols-2">
           <section className="hidden lg:block">
-            <Link to="/" className="text-sm font-semibold tracking-tight text-v3-ink">DirectRefer</Link>
+            <Link to="/" className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-v3-ink"><img src="/logo-emblem.webp" alt="" width={512} height={385} className="h-7 w-auto" />DirectRefer</Link>
             <p className="mt-12 max-w-sm text-2xl font-semibold tracking-tight text-v3-ink">Ask someone who already works there.</p>
             <ol className="list mt-8 max-w-sm">
               {STEPS.map((s, i) => (
@@ -178,7 +179,7 @@ export default function Login() {
           </section>
 
           <section className="mx-auto w-full max-w-sm lg:pt-[68px]">
-            <Link to="/" className="inline-flex min-h-11 items-center text-sm font-semibold tracking-tight text-v3-ink lg:hidden">DirectRefer</Link>
+            <Link to="/" className="inline-flex min-h-11 items-center gap-2.5 text-base font-semibold tracking-tight text-v3-ink lg:hidden"><img src="/logo-emblem.webp" alt="" width={512} height={385} className="h-7 w-auto" />DirectRefer</Link>
 
             {view === 'form' && (
               <div className="mt-4 lg:mt-0">
@@ -194,7 +195,7 @@ export default function Login() {
 
                 <div className="mt-8 grid gap-3">
                   {google}
-                  <button type="button" className="btn-secondary w-full" disabled={loading || forced === 'loading'} onClick={linkedIn}>Continue with LinkedIn</button>
+                  <button type="button" className="btn-secondary w-full" disabled={loading || forced === 'loading'} onClick={linkedIn}><LinkedInIcon />Continue with LinkedIn</button>
                 </div>
 
                 <div className="my-6 flex items-center gap-3" role="separator">
@@ -241,7 +242,7 @@ export default function Login() {
                 {shownError && <div className="notice mt-6" role="alert"><p className="notice-text">{shownError}</p></div>}
                 <div className="mt-8 grid gap-3">
                   {returning.method === 'linkedin'
-                    ? <button type="button" className="btn-primary w-full" onClick={linkedIn}>Continue with LinkedIn</button>
+                    ? <button type="button" className="btn-primary w-full" onClick={linkedIn}><LinkedInIcon />Continue with LinkedIn</button>
                     : google}
                 </div>
                 <p className="mt-2 text-center"><button type="button" className="link link-tap" onClick={() => { forgetLastLogin(); setLast(null); if (forced) window.location.hash = 'live' }}>Use a different account</button></p>

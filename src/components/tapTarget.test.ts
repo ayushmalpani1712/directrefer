@@ -17,10 +17,10 @@ describe('compact buttons keep a phone-sized tap area', () => {
     for (const size of ['sm', 'md', 'lg', 'icon'] as const) expect(dsButtonVariants({ size })).toMatch(/\btap-target\b/)
   })
 
-  it('the design-system button is 36px by default, never taller than 40px, with no glow', () => {
-    expect(dsButtonVariants({ size: 'md' })).toMatch(/\bh-9\b/)
-    expect(dsButtonVariants({ size: 'lg' })).toMatch(/\bh-10\b/)
-    expect(dsButtonVariants({ size: 'sm' })).toMatch(/\bh-8\b/)
+  it('the design-system button is 40px by default, never taller than 44px, with no glow', () => {
+    expect(dsButtonVariants({ size: 'md' })).toMatch(/\bh-10\b/)
+    expect(dsButtonVariants({ size: 'lg' })).toMatch(/\bh-11\b/)
+    expect(dsButtonVariants({ size: 'sm' })).toMatch(/\bh-9\b/)
     expect(dsButtonVariants({ variant: 'primary' })).not.toMatch(/shadow-\[/)
   })
 })

@@ -193,7 +193,7 @@ export default function JobSeekerPublic() {
   const hasLinks = !!(linkedin || github || website)
   const years = yearsLabel(seeker.experienceYears)
   const intro = profileIntro(seeker.headline, seeker.whyFit, validExp)
-  const linkClass = 'focus-ring inline-flex h-9 items-center gap-2 rounded-full border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary'
+  const linkClass = 'focus-ring inline-flex h-9 items-center gap-2 rounded-md border border-[hsl(var(--surface-border))] px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary'
 
   const facts = [
     seeker.preferredRole ? { label: 'Looking for', value: seeker.preferredRole } : null,
