@@ -50,8 +50,8 @@ export const ACCOUNT_FIELDS: FieldDef[] = [
   {
     key: 'role', label: 'Account type', kind: 'select', hint: 'Changing this moves the person to a different side of the site.',
     options: [
-      { value: 'job_seeker', label: 'Personal (job seeker)' },
-      { value: 'professional', label: 'Personal (professional)' },
+      { value: 'job_seeker', label: 'Personal' },
+      { value: 'professional', label: 'Personal (older professional account)' },
       { value: 'recruiter', label: 'Recruiter' },
       { value: 'admin', label: 'Admin' },
     ],

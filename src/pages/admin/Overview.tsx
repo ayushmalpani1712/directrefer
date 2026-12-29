@@ -112,9 +112,8 @@ export default function AdminOverview() {
     <div className="space-y-6">
       <ProfileStats
         items={[
-          { label: 'Users', value: analytics?.totalUsers ?? 0, hint: `${analytics?.activeUsersThisWeek ?? 0} joined in the last 7 days` },
-          { label: 'Job seekers', value: byRole('job_seeker', 'student') },
-          { label: 'Professionals', value: byRole('professional') },
+          { label: 'Accounts', value: analytics?.totalUsers ?? 0, hint: `${analytics?.activeUsersThisWeek ?? 0} joined in the last 7 days` },
+          { label: 'Members', value: byRole('job_seeker', 'student', 'professional') },
           ...(RECRUITER_VISIBLE ? [{ label: 'Recruiters', value: byRole('recruiter') }] : []),
           { label: 'Referral requests', value: analytics?.totalReferrals ?? 0, hint: `${analytics?.referralsThisWeek ?? 0} in the last 7 days` },
           { label: 'Accepted', value: analytics?.acceptedReferrals ?? 0, hint: `${analytics?.conversionRate ?? 0}% of all requests` },
@@ -141,8 +140,8 @@ export default function AdminOverview() {
                 <RefreshCw className="mr-1.5 h-3.5 w-3.5" />Refresh
               </Button>
             </div>
-            <QueueRow icon={<BadgeCheck />} label="Work verifications" hint="Professionals waiting for their work email or company to be checked" count={queue.verifications} to="/admin/approvals" />
-            <QueueRow icon={<UserCog />} label="Role change requests" hint="People asking to switch between job seeker, professional and recruiter" count={queue.roleChanges} to="/admin/approvals" />
+            <QueueRow icon={<BadgeCheck />} label="Work verifications" hint="People waiting for their work email or company to be checked" count={queue.verifications} to="/admin/approvals" />
+            <QueueRow icon={<UserCog />} label="Role change requests" hint="People asking to change their account type" count={queue.roleChanges} to="/admin/approvals" />
             <QueueRow icon={<Flag />} label="Open reports" hint="Reports from users that have not been resolved or dismissed" count={queue.reports} to="/admin/moderation" />
             <div className="border-t border-[hsl(var(--surface-border))] p-5 sm:p-6">
               <h3 className="text-[13px] font-semibold">Once a week</h3>

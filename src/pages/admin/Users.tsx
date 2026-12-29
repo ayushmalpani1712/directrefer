@@ -12,22 +12,26 @@ import { RECRUITER_VISIBLE } from '@/data/constants'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import {
-  fetchAllUsersFull, banUser, unbanUser, deleteUser, updateUserRole,
+  fetchAllUsersFull, banUser, unbanUser, deleteUser,
   logAdminAction, toggleShowOnFind, adminToggleProfessionalField, adminToggleJobSeekerField,
   type AdminUserFull,
 } from '@/lib/db'
 import { exportUsersCSV } from '@/lib/export'
 import { invalidateUserSession } from '@/lib/sessionInvalidation'
 
-const ROLE_NAME: Record<string, string> = { student: 'Job seeker', professional: 'Professional', recruiter: 'Recruiter', admin: 'Admin' }
+const ROLE_NAME: Record<string, string> = { student: 'Member', professional: 'Member', recruiter: 'Recruiter', admin: 'Admin' }
 
-type RoleTab = 'all' | 'job-seekers' | 'professionals' | 'recruiters'
+type RoleTab = 'all' | 'givers' | 'open' | 'recruiters'
 
-const ROLE_TABS: { key: RoleTab; label: string; icon: typeof Users; role: string | null }[] = [
-  { key: 'all', label: 'All users', icon: Users, role: null },
-  { key: 'job-seekers', label: 'Job seekers', icon: Users, role: 'student' },
-  { key: 'professionals', label: 'Professionals', icon: Eye, role: 'professional' },
-  ...(RECRUITER_VISIBLE ? [{ key: 'recruiters' as RoleTab, label: 'Recruiters', icon: UserSquare, role: 'recruiter' }] : []),
+const isPersonal = (u: AdminUserFull) => u.role === 'student' || u.role === 'professional'
+const hasWork = (u: AdminUserFull) => isPersonal(u) && Boolean(u.company_name?.trim()) && Boolean(u.job_title?.trim())
+const givesReferrals = (u: AdminUserFull) => hasWork(u) && u.open_for_referrals === true
+
+const ROLE_TABS: { key: RoleTab; label: string; icon: typeof Users; match: (u: AdminUserFull) => boolean }[] = [
+  { key: 'all', label: 'Everyone', icon: Users, match: () => true },
+  { key: 'givers', label: 'Give referrals', icon: Eye, match: givesReferrals },
+  { key: 'open', label: 'Open to opportunities', icon: Users, match: (u) => isPersonal(u) && u.job_seeker_open_to_work === true },
+  ...(RECRUITER_VISIBLE ? [{ key: 'recruiters' as RoleTab, label: 'Recruiters', icon: UserSquare, match: (u: AdminUserFull) => u.role === 'recruiter' }] : []),
 ]
 
 export default function AdminUsers() {
@@ -39,8 +43,6 @@ export default function AdminUsers() {
   const [userSearch, setUserSearch] = useState(() => params.get('q') ?? '')
   const [userRoleFilter, setUserRoleFilter] = useState<RoleTab>('all')
   const [userStatusFilter, setUserStatusFilter] = useState('all')
-  const [editingUserId, setEditingUserId] = useState<string | null>(null)
-  const [editUserRole, setEditUserRole] = useState('')
   const [deleteUserId, setDeleteUserId] = useState<string | null>(null)
   const [suspendUserId, setSuspendUserId] = useState<string | null>(null)
   const [suspendedIds, setSuspendedIds] = useState<Set<string>>(new Set())
@@ -54,7 +56,7 @@ export default function AdminUsers() {
       setAllUsers(users)
       setSuspendedIds(new Set(users.filter((u) => u.status === 'suspended').map((u) => u.id)))
     } catch {
-      toast.error('Failed to load users')
+      toast.error('Could not load people')
     } finally {
       setUsersLoading(false)
     }
@@ -64,7 +66,7 @@ export default function AdminUsers() {
 
   const filteredUsers = useMemo(() => {
     const activeTab = ROLE_TABS.find((t) => t.key === userRoleFilter)
-    let result = activeTab?.role ? allUsers.filter((u) => u.role === activeTab.role) : allUsers
+    let result = activeTab ? allUsers.filter(activeTab.match) : allUsers
     if (userSearch) {
       const q = userSearch.toLowerCase()
       result = result.filter((u) => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
@@ -115,20 +117,6 @@ export default function AdminUsers() {
     setDeleteUserId(null)
   }
 
-  const saveEditUser = async () => {
-    if (!editingUserId) return
-    try {
-      const ok = await updateUserRole(editingUserId, editUserRole)
-      if (!ok) { toast.error('Failed to update role'); setEditingUserId(null); return }
-      setAllUsers((prev) => prev.map((u) => u.id === editingUserId ? { ...u, role: editUserRole } : u))
-      toast.success('User role updated')
-      logAdminAction('updated_user_role', editingUserId, { role: editUserRole })
-    } catch {
-      toast.error('Failed to update role')
-    }
-    setEditingUserId(null)
-  }
-
   const handleSignOutSessions = async (userId: string) => {
     try {
       const res = await invalidateUserSession(userId, 'admin sign-out')
@@ -147,7 +135,7 @@ export default function AdminUsers() {
     const ok = await toggleShowOnFind(userId, !currentValue)
     if (ok) {
       setAllUsers((prev) => prev.map((u) => u.id === userId ? { ...u, show_on_find: !currentValue } : u))
-      toast.success(currentValue ? 'Hidden from Find Professionals' : 'Shown on Find Professionals')
+      toast.success(currentValue ? 'Hidden from search' : 'Listed in search')
       logAdminAction('toggled_show_on_find', userId, { show_on_find: !currentValue })
     } else {
       toast.error('Failed to update visibility')
@@ -169,7 +157,7 @@ export default function AdminUsers() {
     const ok = await adminToggleJobSeekerField(userId, 'is_open_to_work', !currentValue)
     if (ok) {
       setAllUsers((prev) => prev.map((u) => u.id === userId ? { ...u, job_seeker_open_to_work: !currentValue } : u))
-      toast.success(currentValue ? 'Hidden from recruiters' : 'Visible to recruiters')
+      toast.success(currentValue ? 'No longer open to opportunities' : 'Open to opportunities')
       logAdminAction('toggled_job_seeker_open_to_work', userId, { is_open_to_work: !currentValue })
     } else {
       toast.error('Failed to update open-to-work toggle')
@@ -228,14 +216,13 @@ export default function AdminUsers() {
     })
   }
 
-  const roleLabel = userRoleFilter === 'all' ? 'users' : ROLE_TABS.find((t) => t.key === userRoleFilter)?.label.toLowerCase() ?? 'users'
 
   return (
     <div className="space-y-6">
       <SegmentedTabs
-        label="Filter users by role"
+        label="Filter people"
         stretch
-        tabs={ROLE_TABS.map(({ key, label, icon, role }) => ({ key, label, icon, count: allUsers.filter((u) => !role || u.role === role).length }))}
+        tabs={ROLE_TABS.map(({ key, label, icon, match }) => ({ key, label, icon, count: allUsers.filter(match).length }))}
         value={userRoleFilter}
         onChange={(key) => { setUserRoleFilter(key); setSelectedIds(new Set()) }}
       />
@@ -246,7 +233,7 @@ export default function AdminUsers() {
         onSearch={setUserSearch}
         placeholder="Search by name or email"
         count={filteredUsers.length}
-        noun={['user', 'users']}
+        noun={['person', 'people']}
         chips={(['active', 'suspended'] as const).map((st) => ({
           key: st,
           label: st === 'active' ? 'Active' : 'Suspended',
@@ -282,7 +269,7 @@ export default function AdminUsers() {
 
       {filteredUsers.length === 0 ? (
         <div className="rounded-[24px] border border-[hsl(var(--surface-border))] bg-card p-8 text-center text-sm text-muted-foreground" role="status">
-          {usersLoading ? 'Loading users' : 'No users match these filters.'}
+          {usersLoading ? 'Loading people' : 'Nobody matches these filters.'}
         </div>
       ) : (
         <div className="overflow-hidden rounded-[24px] border border-[hsl(var(--surface-border))] bg-card">
@@ -293,7 +280,7 @@ export default function AdminUsers() {
               onChange={toggleSelectAll}
               className="h-4 w-4 rounded border-border accent-[hsl(var(--primary))]"
             />
-            Select all {filteredUsers.length} {roleLabel}
+            Select all {filteredUsers.length} {filteredUsers.length === 1 ? 'person' : 'people'}
           </label>
           <ul className="divide-y divide-[hsl(var(--surface-border))]">
             {filteredUsers.map((u) => {
@@ -312,7 +299,8 @@ export default function AdminUsers() {
                     <div className="min-w-0">
                       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="truncate text-sm font-semibold">{u.name}</span>
-                        <span className="rounded-full border border-[hsl(var(--surface-border))] px-2 py-px text-[11px] font-medium text-muted-foreground">{ROLE_NAME[u.role] ?? u.role}</span>
+                        {!isPersonal(u) && <span className="rounded-full border border-[hsl(var(--surface-border))] px-2 py-px text-[11px] font-medium text-muted-foreground">{ROLE_NAME[u.role] ?? u.role}</span>}
+                        {givesReferrals(u) && <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-px text-[11px] font-medium text-foreground">Gives referrals</span>}
                         {u.status === 'suspended' && <span className="rounded-full border border-destructive/30 px-2 py-px text-[11px] font-medium text-destructive">Suspended</span>}
                       </div>
                       <div className="truncate text-xs text-muted-foreground">
@@ -324,41 +312,28 @@ export default function AdminUsers() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-                    {u.role === 'professional' && (
+                    {hasWork(u) && (
                       <>
                         <label className="inline-flex items-center gap-2">
-                          <Switch checked={u.open_for_referrals ?? true} onCheckedChange={() => handleToggleOpenForReferrals(u.id, u.open_for_referrals ?? true)} aria-label="Open to referrals" />
+                          <Switch checked={u.open_for_referrals ?? false} onCheckedChange={() => handleToggleOpenForReferrals(u.id, u.open_for_referrals ?? false)} aria-label="Takes referral requests" />
                           Takes referrals
                         </label>
                         <label className="inline-flex items-center gap-2">
-                          <Switch checked={u.show_on_find ?? true} onCheckedChange={() => handleToggleShowOnFind(u.id, u.show_on_find ?? true)} aria-label="Show on Find Professionals" />
+                          <Switch checked={u.show_on_find ?? false} onCheckedChange={() => handleToggleShowOnFind(u.id, u.show_on_find ?? false)} aria-label="Listed in search" />
                           Listed in search
                         </label>
                       </>
                     )}
-                    {u.role === 'student' && (
+                    {isPersonal(u) && (
                       <label className="inline-flex items-center gap-2">
-                        <Switch checked={u.job_seeker_open_to_work ?? false} onCheckedChange={() => handleToggleJobSeekerOpenToWork(u.id, u.job_seeker_open_to_work ?? false)} aria-label="Open to work" />
-                        Open to work
+                        <Switch checked={u.job_seeker_open_to_work ?? false} onCheckedChange={() => handleToggleJobSeekerOpenToWork(u.id, u.job_seeker_open_to_work ?? false)} aria-label="Open to opportunities" />
+                        Open to opportunities
                       </label>
                     )}
                     <span className="tabular-nums">Joined {u.created_at ? new Date(u.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'unknown'}</span>
                   </div>
 
                   <div className="ml-auto flex shrink-0 items-center gap-0.5">
-                    {editingUserId === u.id ? (
-                      <>
-                        <select value={editUserRole} onChange={(e) => setEditUserRole(e.target.value)} aria-label="Role" className="h-8 rounded-full border border-border bg-background px-2 text-xs">
-                          <option value="student">Job seeker</option>
-                          <option value="professional">Professional</option>
-                          {RECRUITER_VISIBLE && <option value="recruiter">Recruiter</option>}
-                          <option value="admin">Admin</option>
-                        </select>
-                        <Button variant="ghost" size="sm" loading={working.busyKey === 'inline'} onClick={() => working.run(saveEditUser, 'inline')}>Save</Button>
-                        <Button variant="ghost" size="sm" onClick={() => setEditingUserId(null)}>Cancel</Button>
-                      </>
-                    ) : (
-                      <>
                         {profileHref && (
                           <Link to={profileHref} aria-label={`Open ${u.name}'s profile`} title="Open profile" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                             <Eye className="h-3.5 w-3.5" />
@@ -376,8 +351,6 @@ export default function AdminUsers() {
                         <IconButton label={`Delete ${u.name}`} variant="ghost" size="icon" className="text-destructive" onClick={() => setDeleteUserId(u.id)}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </IconButton>
-                      </>
-                    )}
                   </div>
                 </li>
               )

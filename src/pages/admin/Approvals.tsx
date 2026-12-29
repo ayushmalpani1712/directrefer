@@ -29,8 +29,8 @@ interface RoleChangeRequestRow {
 }
 
 const ROLE_LABELS: Record<string, string> = {
-  job_seeker: 'Job Seeker',
-  professional: 'Professional',
+  job_seeker: 'Personal',
+  professional: 'Personal (older professional account)',
   recruiter: 'Recruiter',
   admin: 'Admin',
 }

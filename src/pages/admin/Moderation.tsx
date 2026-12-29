@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { fetchReportsWithUsers, updateReportStatus, dismissReportAndBanUser, logAdminAction, type ReportWithUsers } from '@/lib/db'
 
-const ROLE_NAME: Record<string, string> = { job_seeker: 'Job seeker', student: 'Job seeker', professional: 'Professional', recruiter: 'Recruiter', admin: 'Admin' }
+const ROLE_NAME: Record<string, string> = { job_seeker: 'Member', student: 'Member', professional: 'Member', recruiter: 'Recruiter', admin: 'Admin' }
 
 type FilterTab = 'all' | 'open' | 'resolved' | 'dismissed'
 
