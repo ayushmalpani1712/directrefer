@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -11,13 +11,15 @@ import type { ReferralAction } from '@/lib/referralFlow'
 import { REQUEST_STEPS, canMove, requestRow, shortDate, type RequestRow, type RequestSide } from '@/lib/requestRows'
 import { hiddenReason } from '@/lib/listing'
 import { type AppliedMap, fetchApplied, markApplied } from '@/lib/applied'
-import { candidateStrip, isFresher, studyLine } from '@/lib/fresher'
+import { RequestDetails as Details } from './RequestDetails'
 import { useBlocks } from '@/hooks/useBlocks'
+import { STAGES, activityText, stageOf, type PipelineFilter } from '@/lib/pipeline'
+import { PipelineDrawer, type DrawerTab } from './PipelineDrawer'
 import { SafetyMenu } from '@/components/SafetyMenu'
 import { onReferralAccepted, onReferralRejected } from '@/lib/v2/behaviorScore'
 import ResumePreview from '@/components/ResumePreview'
 import { ShareReferrer } from '@/components/ShareReferrer'
-import { CompanyName, SkelRows, V3Page, firstName } from '@/components/v3/parts'
+import { Avatar, CompanyName, SkelRows, V3Page, firstName } from '@/components/v3/parts'
 import { PreviewBar, usePreviewState } from '@/components/v3/preview'
 import { cn } from '@/lib/utils'
 
@@ -38,62 +40,13 @@ function Stepper({ step }: { step: number }) {
   )
 }
 
-function Details({ r, mine = false }: { r: ReferralRequest; mine?: boolean }) {
-  const c = mine ? undefined : r.candidate
-  const fresher = isFresher(c)
-  const about = fresher && c
-    ? [studyLine(c), c.targetRole && `Wants: ${c.targetRole}`].filter(Boolean).join(' · ')
-    : [c?.headline, c?.location].filter(Boolean).join(' · ')
-  const strip = mine ? [] : candidateStrip(c, !!r.studentResumeUrl)
-  const skills = c?.skills?.slice(0, fresher ? 3 : 8) ?? []
-  return (
-    <dl className="mt-4 grid gap-4 border-t border-v3-line pt-4">
-      {r.note && (
-        <div>
-          <dt className="t-meta">{mine ? 'Your note' : 'Their note'}</dt>
-          <dd className="t-body mt-1 whitespace-pre-line break-words">{r.note}</dd>
-        </div>
-      )}
-      {(r.jobUrl || r.jobRef) && (
-        <div>
-          <dt className="t-meta">The job</dt>
-          <dd className="t-body mt-1 break-all">
-            {r.jobUrl && <a href={r.jobUrl} target="_blank" rel="noopener noreferrer nofollow" className="link">{r.jobUrl}</a>}
-            {r.jobUrl && r.jobRef && <span className="text-v3-mute"> · </span>}
-            {r.jobRef && <span>Job ID {r.jobRef}</span>}
-          </dd>
-        </div>
-      )}
-      {r.jobDescription && (
-        <div>
-          <dt className="t-meta">Job description</dt>
-          <dd className="t-sub mt-1 max-h-48 overflow-y-auto whitespace-pre-line break-words">{r.jobDescription}</dd>
-        </div>
-      )}
-      {(about || skills.length > 0) && (
-        <div data-candidate={fresher ? 'fresher' : 'experienced'}>
-          <dt className="t-meta">About them</dt>
-          <dd className="t-body mt-1">{about}{about && skills.length ? <span className="text-v3-mute"> · </span> : null}{skills.join(', ')}</dd>
-        </div>
-      )}
-      {fresher && (c?.projects?.length ?? 0) > 0 && (
-        <div>
-          <dt className="t-meta">Top projects</dt>
-          <dd className="t-body mt-1">{c!.projects!.join(' · ')}</dd>
-        </div>
-      )}
-      {strip.length > 0 && <p className="t-meta border-t border-v3-line pt-3" data-trust-strip>{strip.join(' · ')}</p>}
-    </dl>
-  )
-}
-
 export default function Requests({ side }: { side: RequestSide }) {
-  const { requests, professionals, loading, startConversation, referralAction, setRequestStatus, submitReferral, canSendReferral } = useApp()
+  const { requests, professionals, visibleProfessionals, bookmarks, toggleBookmark, conversations, loading, referralAction, setRequestStatus, submitReferral, canSendReferral } = useApp()
   const messagesPath = useMessagesPath()
   const { user } = useAuth()
-  const navigate = useNavigate()
   const { enabled, forced } = usePreviewState(STATES)
-  const [tab, setTab] = useState<'active' | 'done'>('active')
+  const [tab, setTab] = useState<PipelineFilter>('active')
+  const [drawer, setDrawer] = useState<{ id: string; tab: DrawerTab } | null>(null)
   const [open, setOpen] = useState<{ id: string; mode: Mode } | null>(null)
   const [reason, setReason] = useState('')
   const [resume, setResume] = useState<{ url: string; name: string } | null>(null)
@@ -131,13 +84,25 @@ export default function Requests({ side }: { side: RequestSide }) {
       const movable = asked && !blocked && canMove(r, unreachable)
       const otherPath = asked ? (pro ? profileUrl('professional', pro.id, pro.slug) : null) : r.requesterId ? profileUrl('job_seeker', r.requesterId) : null
       const logoUrl = (asked ? pro : me)?.companyLogoUrl
-      return { r, row, otherName, otherPath: blocked ? null : otherPath, otherId, blocked, appliedAt, company, logoUrl, movable, first: firstName(otherName, 'them') }
+      const unread = otherId && !blocked ? conversations.find((c) => c.otherUserId === otherId)?.unread ?? 0 : 0
+      return { r, row, stage: stageOf(r.status, appliedAt, blocked), unread, otherName, otherPath: blocked ? null : otherPath, otherId, blocked, appliedAt, company, logoUrl, movable, first: firstName(otherName, 'them') }
     })
-  }, [requests, professionals, asked, side, user?.id, me, applied, blocks])
+  }, [requests, professionals, asked, side, user?.id, me, applied, blocks, conversations])
 
   const activeCount = rows.filter((x) => x.row.tab === 'active').length
-  const doneCount = rows.length - activeCount
-  const shown = rows.filter((x) => x.row.tab === tab)
+  const shown = tab === 'shortlisted' ? [] : rows.filter((x) => (tab === 'active' ? x.row.tab === 'active' : x.stage === tab))
+  const shortlist = useMemo(() => {
+    if (!asked) return []
+    const busyWith = new Set(rows.filter((x) => x.row.tab === 'active').map((x) => x.r.professionalId))
+    return visibleProfessionals.filter((p) => bookmarks.includes(p.id) && !busyWith.has(p.id) && p.id !== user?.id)
+  }, [asked, rows, visibleProfessionals, bookmarks, user?.id])
+  const filters: { key: PipelineFilter; label: string; n: number }[] = [
+    { key: 'active', label: 'Active', n: activeCount },
+    ...(asked ? [{ key: 'shortlisted' as const, label: 'Shortlisted', n: shortlist.length }] : []),
+    ...STAGES.map((s) => ({ key: s.key as PipelineFilter, label: s.label, n: rows.filter((x) => x.stage === s.key).length })),
+  ]
+  const unreadChats = conversations.reduce((a, c) => a + c.unread, 0)
+  const drawerRow = drawer ? rows.find((x) => x.r.id === drawer.id) : undefined
   const needsMe = rows.filter((x) => (asked ? x.r.status === 'referral_submitted' : x.r.status === 'requested' || x.r.status === 'under_review' || x.r.status === 'accepted')).length
   const lead = asked
     ? needsMe === 0 ? 'Nothing needs your answer right now.' : needsMe === 1 ? 'One request needs your answer.' : `${needsMe} requests need your answer.`
@@ -158,12 +123,7 @@ export default function Requests({ side }: { side: RequestSide }) {
     setOpen(null)
     setReason('')
   }, `${r.id}:${action}`)
-  const message = (r: ReferralRequest) => actions.run(async () => {
-    const other = asked ? r.professionalId : r.requesterId
-    if (!other) return
-    const conv = await startConversation(other)
-    if (conv) navigate(`${messagesPath}?conversation=${conv}`)
-  }, `${r.id}:message`)
+  const message = (r: ReferralRequest) => setDrawer({ id: r.id, tab: 'thread' })
   const apply = (r: ReferralRequest) => actions.run(async () => {
     if (!user?.id) return
     const at = await markApplied(r.id, user.id)
@@ -178,7 +138,7 @@ export default function Requests({ side }: { side: RequestSide }) {
     const { r, first, company } = x
     if (x.blocked) return null
     const mode = open?.id === r.id ? open.mode : null
-    const msg = (cls = 'btn-secondary') => <button type="button" className={`${cls} flex-1 sm:flex-none`} disabled={actions.busy || !(asked ? r.professionalId : r.requesterId)} onClick={() => message(r)}>{busy(r, 'message') ? 'Opening…' : `Message ${first}`}</button>
+    const msg = (cls = 'btn-secondary') => <button type="button" className={`${cls} flex-1 sm:flex-none`} disabled={actions.busy || !(asked ? r.professionalId : r.requesterId)} onClick={() => message(r)}>{`Message ${first}`}</button>
     const again = <Link to={company ? `/app/professionals?q=${encodeURIComponent(company)}` : '/app/professionals'} className="btn-secondary flex-1 sm:flex-none">Ask someone else</Link>
 
     if (mode === 'withdraw') return (
@@ -249,18 +209,20 @@ export default function Requests({ side }: { side: RequestSide }) {
     <V3Page>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="t-title [.mobile-shell_&]:sr-only">Requests</h1>
+          <h1 className="t-title [.mobile-shell_&]:sr-only">Pipeline</h1>
           <p className="t-sub mt-1">{view === 'list' ? lead : asked ? 'Requests you sent.' : 'Requests people sent you.'}</p>
         </div>
         <nav className="seg" aria-label="Whose requests">
           <Link to="/app/referrals" aria-current={asked ? 'page' : undefined}>I asked</Link>
           <Link to="/app/requests" aria-current={asked ? undefined : 'page'}>Asked of me</Link>
+          <Link to={messagesPath} data-chats-link>Chats{unreadChats > 0 ? <span className="num ml-1 text-v3-accent">{unreadChats}</span> : null}</Link>
         </nav>
       </div>
 
-      <div className="tabs mt-6" role="tablist" aria-label="Status">
-        <button type="button" role="tab" className="tab" aria-selected={tab === 'active'} onClick={() => setTab('active')}>Active <span className="num text-v3-mute">{view === 'list' ? activeCount : ''}</span></button>
-        <button type="button" role="tab" className="tab" aria-selected={tab === 'done'} onClick={() => setTab('done')}>Finished <span className="num text-v3-mute">{view === 'list' ? doneCount : ''}</span></button>
+      <div className="tabs mt-6 overflow-x-auto" role="tablist" aria-label="Stage" data-stage-tabs>
+        {filters.map((f) => (
+          <button key={f.key} type="button" role="tab" className="tab shrink-0" aria-selected={tab === f.key} onClick={() => setTab(f.key)}>{f.label} <span className="num text-v3-mute">{view === 'list' || (f.key === 'shortlisted' && !loading) ? f.n : ''}</span></button>
+        ))}
       </div>
 
       {view === 'list' && limited && (
@@ -279,7 +241,35 @@ export default function Requests({ side }: { side: RequestSide }) {
 
       {view === 'loading' && <SkelRows count={4} label="Loading requests" />}
 
-      {view === 'list' && shown.length > 0 && (
+      {tab === 'shortlisted' && view !== 'loading' && view !== 'error' && (
+        shortlist.length > 0 ? (
+          <ul className="list border-t-0" data-shortlist>
+            {shortlist.map((p) => (
+              <li key={p.id} className="item grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-8">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar name={p.name} />
+                  <div className="min-w-0">
+                    <p className="t-strong truncate"><Link to={profileUrl('professional', p.id, p.slug)} className="hover:underline">{p.name}</Link></p>
+                    <p className="t-sub truncate">{p.designation}{p.designation && p.company ? ' · ' : ''}{p.company && <CompanyName name={p.company} logoUrl={p.companyLogoUrl} />}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Link to={`/app/request-referral/${p.id}`} className="btn-calm flex-1 sm:w-44 sm:flex-none">Ask for a referral</Link>
+                  <button type="button" className="btn-ghost btn-edge" onClick={() => toggleBookmark(p.id)} aria-label={`Remove ${p.name} from your shortlist`}>Remove</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="empty border-t-0">
+            <p className="t-head">Nobody shortlisted</p>
+            <p className="t-sub mx-auto mt-1 max-w-sm">Tap Save on a person in Find and they wait here until you are ready to ask.</p>
+            <Link to="/app/professionals" className="btn-primary mt-6">Find a person</Link>
+          </div>
+        )
+      )}
+
+      {tab !== 'shortlisted' && view === 'list' && shown.length > 0 && (
         <ul className="list border-t-0">
           {shown.map((x) => {
             const { r, row, otherName, otherPath, company, logoUrl } = x
@@ -290,12 +280,13 @@ export default function Requests({ side }: { side: RequestSide }) {
                   : mode === 'notyet' ? `No problem. Come back when ${company || 'the company'} contacts you. You can message ${x.first} to check.`
                     : row.line
             return (
-              <li key={r.id} className="item">
-                <div className="flex items-baseline justify-between gap-4">
-                  <p className="min-w-0 truncate"><span className="t-strong">{r.role}</span>{company && <span className="t-sub"> · <CompanyName name={company} logoUrl={logoUrl} /></span>}</p>
+              <li key={r.id} className="item" data-stage={x.stage}>
+                <div className="flex items-center justify-between gap-3">
+                  <Avatar name={otherName || '?'} className="hidden sm:inline-flex" />
+                  <p className="min-w-0 flex-1 truncate"><button type="button" className="t-strong -my-3 py-3 hover:underline" data-open-drawer onClick={() => setDrawer({ id: r.id, tab: 'summary' })}>{r.role}</button>{company && <span className="t-sub"> · <CompanyName name={company} logoUrl={logoUrl} /></span>}</p>
                   <p className={cn('flex shrink-0 items-center gap-1 text-xs', row.step ? 'text-v3-ink' : 'text-v3-mute')}>{row.state}{x.otherId && !x.blocked && <SafetyMenu targetId={x.otherId} targetName={otherName} className="-my-3 -mr-3 text-v3-mute hover:text-v3-ink" />}</p>
                 </div>
-                <p className="t-meta mt-1">{asked ? 'Asked' : 'From'} {otherName && otherPath ? <Link to={otherPath} className="text-v3-ink hover:underline">{otherName}</Link> : otherName || (asked ? 'a referrer' : 'someone')} · sent {shortDate(r.createdAt, r.date)}{r.jobRef ? ` · Job ID ${r.jobRef}` : ''}{row.step ? <span className="sm:hidden"> · step {row.step} of 5</span> : null}</p>
+                <p className="t-meta mt-1">{asked ? 'Asked' : 'From'} {otherName && otherPath ? <Link to={otherPath} className="text-v3-ink hover:underline">{otherName}</Link> : otherName || (asked ? 'a referrer' : 'someone')} · sent {shortDate(r.createdAt, r.date)}{activityText(r.updatedAt, r.createdAt) ? ` · ${activityText(r.updatedAt, r.createdAt)}` : ''}{r.jobRef ? ` · Job ID ${r.jobRef}` : ''}{x.unread > 0 ? <> · <button type="button" className="-my-3.5 py-3.5 text-v3-accent hover:underline" data-unread onClick={() => setDrawer({ id: r.id, tab: 'thread' })}>{x.unread} new message{x.unread === 1 ? '' : 's'}</button></> : null}{row.step ? <span className="sm:hidden"> · step {row.step} of 5</span> : null}</p>
                 <Stepper step={row.step} />
                 {asked && (r.note || r.jobUrl || r.jobRef || r.jobDescription) && (
                   <p className="mt-2"><button type="button" className="link link-tap" aria-expanded={mode === 'details'} onClick={() => toggle(r.id, 'details')}>{mode === 'details' ? 'Hide what you sent' : 'See what you sent'}</button></p>
@@ -322,14 +313,14 @@ export default function Requests({ side }: { side: RequestSide }) {
         </ul>
       )}
 
-      {view === 'list' && shown.length === 0 && (
+      {tab !== 'shortlisted' && view === 'list' && shown.length === 0 && (
         <div className="empty border-t-0">
-          <p className="t-head">{tab === 'active' ? 'Nothing active' : 'Nothing finished yet'}</p>
-          <p className="t-sub mx-auto mt-1 max-w-sm">{tab === 'active' ? 'Finished requests are in the other tab.' : 'Requests move here when they end.'}</p>
+          <p className="t-head">{tab === 'active' ? 'Nothing active' : 'Nothing at this stage'}</p>
+          <p className="t-sub mx-auto mt-1 max-w-sm">{tab === 'active' ? 'Requests that have ended are under Applied and Closed.' : 'Requests show here when they reach this stage.'}</p>
         </div>
       )}
 
-      {view === 'empty' && (
+      {tab !== 'shortlisted' && view === 'empty' && (
         <div className="empty border-t-0">
           <p className="t-head">{asked ? 'You have not asked anyone yet' : 'Nobody has asked you yet'}</p>
           <p className="t-sub mx-auto mt-1 max-w-sm">{asked ? 'Pick a person at a company you want to join. A request takes about two minutes. A chat message on its own is not a request, so it does not show here.' : 'Requests appear here when someone asks you. Check that your company and job title are filled in.'}</p>
@@ -347,6 +338,20 @@ export default function Requests({ side }: { side: RequestSide }) {
 
       {!asked && me?.openForReferrals && !hidden && view !== 'loading' && view !== 'error' && (
         <div className="mt-8 border-t border-v3-line pt-6"><ShareReferrer id={me.id} slug={me.slug} company={me.company} /></div>
+      )}
+
+      {drawer && drawerRow && (
+        <PipelineDrawer
+          r={drawerRow.r}
+          side={side}
+          otherId={drawerRow.blocked ? undefined : drawerRow.otherId}
+          otherName={drawerRow.otherName}
+          state={drawerRow.row.state}
+          tab={drawer.tab}
+          onTab={(t) => setDrawer({ id: drawer.id, tab: t })}
+          onResume={!asked && drawerRow.r.studentResumeUrl ? () => setResume({ url: drawerRow.r.studentResumeUrl!, name: `${drawerRow.r.student || 'candidate'}_resume.pdf` }) : undefined}
+          onClose={() => setDrawer(null)}
+        />
       )}
 
       {resume && <ResumePreview url={resume.url} fileName={resume.name} open onOpenChange={(o) => { if (!o) setResume(null) }} />}

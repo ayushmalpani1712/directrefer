@@ -1,5 +1,5 @@
 import {
-  Activity, Bell, Bookmark, Briefcase, ClipboardList, FileText, Inbox, LayoutDashboard,
+  Activity, Bell, Bookmark, Briefcase, ClipboardList, FileText, LayoutDashboard,
   LineChart, MessageSquare, Search, Send, Settings, Trophy, User, Users, Building2,
   type LucideIcon,
 } from 'lucide-react'
@@ -62,19 +62,16 @@ function fullNavFor(role: Role, counts: NavCounts, options: NavOptions): { prima
   if (role === 'individual') {
     return {
       primary: [
-        { label: 'Dashboard', short: 'Home', href: '/app/dashboard', icon: LayoutDashboard },
-        { label: 'Get a referral', short: 'Find', href: '/app/professionals', icon: Search, match: ['/app/request-referral'] },
-        { label: 'Requests', href: '/app/referrals', icon: Send, badge: counts.receivedWaiting || undefined, match: ['/app/requests'] },
-        messages,
-        ...(options.candidates ? [{ label: 'Give a referral', short: 'Refer', href: '/app/talent', icon: Users }] : []),
+        { label: 'Find', href: '/app/professionals', icon: Search, match: ['/app/request-referral', ...(options.candidates ? ['/app/talent'] : [])] },
+        { label: 'Companies', href: '/app/companies', icon: Building2 },
+        { label: 'Pipeline', href: '/app/referrals', icon: Send, badge: (counts.receivedWaiting ?? 0) + counts.unreadMessages || undefined, match: ['/app/requests', '/app/messages'] },
         { label: 'Profile', href: '/app/profile', icon: User },
       ],
       more: [
-        { label: 'Top referrers', href: '/app/top-referrers', icon: Trophy },
-        { label: 'Requests to me', href: '/app/requests', icon: Inbox, badge: counts.receivedWaiting || undefined },
+        { label: 'Overview', href: '/app/dashboard', icon: LayoutDashboard },
         ...(options.candidates ? [] : [{ label: 'Give a referral', short: 'Refer', href: '/app/talent', icon: Users }]),
+        { label: 'Top referrers', href: '/app/top-referrers', icon: Trophy },
         { label: 'Jobs', href: '/app/browse-jobs', icon: Briefcase, match: ['/jobs'] },
-        { label: 'Companies', href: '/app/companies', icon: Building2 },
         { label: 'Applications', href: '/app/applications', icon: FileText, match: ['/app/screening', '/app/screening-results'] },
         { label: 'Job alerts', href: '/app/job-alerts', icon: Bell },
         { label: 'Bookmarks', href: `${prefix}/bookmarks`, icon: Bookmark },
@@ -114,9 +111,7 @@ export function bottomNavFor(role: Role, counts: NavCounts, options: NavOptions 
       { label: 'More', href: '/admin/settings', icon: Settings, match: ['/admin/outreach', '/admin/audit-log'] },
     ].filter((i) => !isHiddenPath(i.href, 'admin'))
   }
-  const { primary } = navFor(role, counts, options)
-  const items = options.candidates && primary.length > 5 ? primary.filter((i) => i.href !== '/app/profile') : primary
-  return items.slice(0, 5)
+  return navFor(role, counts, options).primary.slice(0, 5)
 }
 
 export function isNavActive(item: NavItem, pathname: string): boolean {

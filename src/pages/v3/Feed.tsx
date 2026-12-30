@@ -12,6 +12,9 @@ import { companyFromSearch, requestCompanyReferrer } from '@/lib/companyDemand'
 import { Avatar, CompanyName, SkelRows, Tick, V3Page, firstName, plural } from '@/components/v3/parts'
 import { PreviewBar, usePreviewState } from '@/components/v3/preview'
 import { SafetyMenu } from '@/components/SafetyMenu'
+import { CanYouRefer } from '@/components/CanYouRefer'
+import { FindMode } from '@/components/v3/FindMode'
+import { KpiStrip } from '@/components/v3/KpiStrip'
 import { cn } from '@/lib/utils'
 import { RequestSheet, SHEET_STATES, type SheetState } from './RequestSheet'
 import { nextMonthStart, replyFact } from './feedText'
@@ -133,6 +136,7 @@ export default function Feed() {
 
   return (
     <V3Page>
+      <FindMode mode="get" className="mb-6" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="t-title [.mobile-shell_&]:sr-only">Get a referral</h1>
@@ -143,6 +147,9 @@ export default function Feed() {
           <input id="feed-q" type="search" className="field" placeholder="Search company, role, city or skill" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
       </div>
+
+      <KpiStrip />
+      <div className="mt-6 empty:hidden"><CanYouRefer /></div>
 
       <div className="mt-6 flex items-center justify-between gap-4 border-b border-v3-line">
         <div className="-mb-px flex gap-6 overflow-x-auto" role="tablist" aria-label="Show">

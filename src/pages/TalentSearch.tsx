@@ -6,6 +6,7 @@ import { Button, EmptyState, LIST_CARD, LIST_STACK, NativeSelect, Surface } from
 import { GAvatar } from '@/components/ui-kit'
 import { StartReferring } from '@/components/StartReferring'
 import { skillFit } from '@/lib/honesty'
+import { FindMode } from '@/components/v3/FindMode'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -99,6 +100,7 @@ export default function TalentSearch() {
 
   return (
     <div className="space-y-4">
+      {isPro && <FindMode mode="give" />}
       <header className="min-w-0">
         <h1 className={cn('font-display text-[25px] font-semibold leading-tight tracking-tight', isPro && '[.mobile-shell_&]:sr-only')}>{isPro ? 'Give a referral' : 'Find talent'}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{isPro ? 'People open to opportunities, ranked by how well they match your skills.' : 'Candidates open to work and people referred by professionals.'}</p>

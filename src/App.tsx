@@ -420,7 +420,7 @@ export default function App() {
                   <Route path="/dashboard" element={<DashboardRedirect />} />
 
                   {/* ── Individual routes ── */}
-                  <Route path="/app" element={<Navigate to="/app/dashboard" replace />} />
+                  <Route path="/app" element={<Navigate to="/app/professionals" replace />} />
                   <Route path="/app/dashboard" element={<RequireRole allowed={['individual', 'admin']}><IndividualDashboard /></RequireRole>} />
                   <Route path="/app/profile" element={<RequireRole allowed={['individual', 'admin']}><Profile /></RequireRole>} />
                   <Route path="/app/referrals" element={<RequireRole allowed={['individual', 'admin']}><Requests side="asked" /></RequireRole>} />

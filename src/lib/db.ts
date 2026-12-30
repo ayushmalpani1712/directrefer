@@ -400,7 +400,7 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
   try {
     const { data, error } = await supabase
       .from('referrals')
-      .select('id, requester_id, professional_id, job_title, job_url, job_ref, status, pipeline_stage, pass_reason, created_at, note, progress, relationship_type, relationship_note, policy_acknowledged, requester:users!referrals_requester_id_fkey(id, full_name), professional:users!referrals_professional_id_fkey(id, full_name)')
+      .select('id, requester_id, professional_id, job_title, job_url, job_ref, status, pipeline_stage, pass_reason, created_at, updated_at, note, progress, relationship_type, relationship_note, policy_acknowledged, requester:users!referrals_requester_id_fkey(id, full_name), professional:users!referrals_professional_id_fkey(id, full_name)')
       .or(`requester_id.eq.${userId},professional_id.eq.${userId}`)
       .order('created_at', { ascending: false })
 
@@ -466,6 +466,7 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
         relationshipType: (row.relationship_type as ReferralRequest['relationshipType']) ?? undefined,
         relationshipNote: (row.relationship_note as string) ?? undefined,
         policyAcknowledged: (row.policy_acknowledged as boolean) ?? false,
+        updatedAt: (row.updated_at as string | null) ?? undefined,
         jobUrl: (row.job_url as string | null) ?? undefined,
         jobRef: (row.job_ref as string | null) ?? undefined,
         jobDescription: descriptions.get(row.id as string),

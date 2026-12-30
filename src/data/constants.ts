@@ -316,6 +316,7 @@ export interface ReferralRequest {
   note: string
   progress: number
   createdAt?: string
+  updatedAt?: string
   relationshipType?: RelationshipType
   relationshipNote?: string
   policyAcknowledged?: boolean

@@ -5,13 +5,19 @@ const counts = { pendingRequests: 0, unreadMessages: 0 }
 const labels = (role: Parameters<typeof bottomNavFor>[0]) => bottomNavFor(role, counts).map((i) => i.short ?? i.label)
 
 describe('phone bottom navigation', () => {
-  it('gives every personal account the same five tabs', () => {
-    expect(labels('individual')).toEqual(['Home', 'Find', 'Requests', 'Messages', 'Profile'])
+  it('gives every personal account the same four tabs', () => {
+    expect(labels('individual')).toEqual(['Find', 'Companies', 'Pipeline', 'Profile'])
   })
 
   it('counts requests waiting for the person on the Referrals tab', () => {
     const referrals = bottomNavFor('individual', { ...counts, receivedWaiting: 3 }).find((i) => i.href === '/app/referrals')
     expect(referrals?.badge).toBe(3)
+  })
+
+  it('adds unread chats to the Pipeline badge, since chats live there', () => {
+    const pipeline = bottomNavFor('individual', { ...counts, receivedWaiting: 3, unreadMessages: 2 }).find((i) => i.href === '/app/referrals')
+    expect(pipeline?.badge).toBe(5)
+    expect(pipeline?.match).toContain('/app/messages')
   })
 
   it('never shows more than five tabs', () => {
@@ -28,11 +34,11 @@ describe('candidates tab', () => {
     expect(bar).toContain('/app/profile')
     expect(bar).not.toContain('/app/talent')
   })
-  it('swaps Profile for Candidates only for eligible viewers, still five items', () => {
-    const bar = bottomNavFor('individual', zero, { candidates: true }).map((i) => i.href)
-    expect(bar).toHaveLength(5)
-    expect(bar).toContain('/app/talent')
-    expect(bar).not.toContain('/app/profile')
+  it('keeps four tabs for eligible viewers and puts candidates under Find', () => {
+    const items = bottomNavFor('individual', zero, { candidates: true })
+    expect(items).toHaveLength(4)
+    expect(items.map((i) => i.href)).toContain('/app/profile')
+    expect(items[0].match).toContain('/app/talent')
   })
   it('never gives a recruiter or admin the individual Candidates tab', () => {
     expect(bottomNavFor('recruiter', zero, { candidates: true }).map((i) => i.href)).not.toContain('/app/talent')
