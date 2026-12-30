@@ -32,6 +32,39 @@ export function createEmailStore() {
       if (error) throw new Error(error.message);
       return count ?? 0;
     },
+    async listNewMembers(sinceIso, untilIso) {
+      const { data, error } = await db.from('users')
+        .select('id, email, full_name, role, status, is_demo')
+        .is('deleted_at', null).gte('created_at', sinceIso).lte('created_at', untilIso)
+        .order('created_at', { ascending: true }).limit(500);
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
+    async memberFacts(ids) {
+      const empty = { asked: new Set(), refers: new Set(), resume: new Set() };
+      if (ids.length === 0) return empty;
+      const [asked, refers, resume] = await Promise.all([
+        db.from('referrals').select('requester_id').in('requester_id', ids),
+        db.from('profiles_professional').select('user_id').in('user_id', ids).eq('open_for_referrals', true),
+        db.from('profiles_job_seeker').select('user_id').in('user_id', ids).not('resume_url', 'is', null),
+      ]);
+      const failed = asked.error ?? refers.error ?? resume.error;
+      if (failed) throw new Error(failed.message);
+      return {
+        asked: new Set((asked.data ?? []).map((r) => r.requester_id)),
+        refers: new Set((refers.data ?? []).map((r) => r.user_id)),
+        resume: new Set((resume.data ?? []).map((r) => r.user_id)),
+      };
+    },
+    async openReferrers(activeSinceIso) {
+      const { data, error } = await db.from('profiles_professional')
+        .select('user_id, company_name, job_title, hide_company, users!inner(last_login_at, deleted_at)')
+        .eq('open_for_referrals', true).eq('show_on_find', true).is('deleted_at', null);
+      if (error) throw new Error(error.message);
+      const live = (data ?? []).filter((p) => String(p.company_name ?? '').trim() && String(p.job_title ?? '').trim()
+        && !p.users?.deleted_at && p.users?.last_login_at && p.users.last_login_at >= activeSinceIso);
+      return { count: live.length, companies: live.filter((p) => !p.hide_company).map((p) => p.company_name.trim()) };
+    },
     async getUser(id) {
       const { data } = await db.from('users').select('id, email, full_name').eq('id', id).maybeSingle();
       return data ?? null;

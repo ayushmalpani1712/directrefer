@@ -3,18 +3,18 @@ import { toast } from 'sonner'
 import { Button, Field, Surface, TextInput } from '@/components/ds'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
-import { saveShowOnFind } from '@/lib/profileSettings'
+import { useStartReferring } from '@/hooks/useStartReferring'
 import { CompanyPicker, type CompanyValue } from '@/components/CompanyPicker'
 import { domainFromEmail } from '@/lib/companyLookup'
 
 export function StartReferring() {
-  const { professionals, updateProfessional, toggleProfessionalOpenForReferrals } = useApp()
+  const { professionals } = useApp()
+  const { start, busy } = useStartReferring()
   const { user } = useAuth()
   const me = professionals.find((p) => p.id === user?.id)
   const [picked, setPicked] = useState<CompanyValue>({ name: me?.company ?? '', domain: me?.companyDomain ?? null })
   const company = picked.name
   const [title, setTitle] = useState(me?.designation ?? '')
-  const [busy, setBusy] = useState(false)
   const [tried, setTried] = useState(false)
   const companyError = tried && !company.trim() ? 'Enter the company you work at.' : null
   const titleError = tried && !title.trim() ? 'Enter your job title.' : null
@@ -23,19 +23,8 @@ export function StartReferring() {
     e.preventDefault()
     setTried(true)
     if (!user?.id || !company.trim() || !title.trim() || busy) return
-    setBusy(true)
-    try {
-      const saved = await updateProfessional(user.id, { company: company.trim(), companyDomain: picked.domain, designation: title.trim() })
-      const opened = saved && await toggleProfessionalOpenForReferrals(true)
-      if (!opened) {
-        toast.error('Could not save. Please try again.')
-        return
-      }
-      await saveShowOnFind(user.id, true)
-      toast.success('You are open to referrals')
-    } finally {
-      setBusy(false)
-    }
+    if (await start({ company, domain: picked.domain, title })) toast.success('You are open to referrals')
+    else toast.error('Could not save. Please try again.')
   }
 
   return (

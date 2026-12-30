@@ -12,6 +12,7 @@ import { REQUEST_STEPS, canMove, requestRow, shortDate, type RequestRow, type Re
 import { hiddenReason } from '@/lib/listing'
 import { onReferralAccepted, onReferralRejected } from '@/lib/v2/behaviorScore'
 import ResumePreview from '@/components/ResumePreview'
+import { ShareReferrer } from '@/components/ShareReferrer'
 import { CompanyName, SkelRows, V3Page, firstName } from '@/components/v3/parts'
 import { PreviewBar, usePreviewState } from '@/components/v3/preview'
 import { cn } from '@/lib/utils'
@@ -303,6 +304,10 @@ export default function Requests({ side }: { side: RequestSide }) {
           <p className="t-sub mt-1">Check your connection. Your requests are safe.</p>
           <button type="button" className="btn-secondary mt-6" onClick={() => window.location.reload()}>Try again</button>
         </div>
+      )}
+
+      {!asked && me?.openForReferrals && !hidden && view !== 'loading' && view !== 'error' && (
+        <div className="mt-8 border-t border-v3-line pt-6"><ShareReferrer id={me.id} slug={me.slug} company={me.company} /></div>
       )}
 
       {resume && <ResumePreview url={resume.url} fileName={resume.name} open onOpenChange={(o) => { if (!o) setResume(null) }} />}

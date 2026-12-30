@@ -4,6 +4,7 @@ import { ArrowRight, Bookmark, Briefcase, Search, Send } from 'lucide-react'
 import { Button, EmptyState, SectionHeading, SkeletonRows, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
+import { CanYouRefer } from '@/components/CanYouRefer'
 import { ReferralRow, firstName, greeting } from '@/components/dashboard/parts'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -93,6 +94,8 @@ export default function StudentDashboard() {
           </div>
         </Surface>
       )}
+
+      <CanYouRefer />
 
       <section className="next-panel" aria-labelledby="next-title">
         <div className="min-w-0">

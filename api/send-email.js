@@ -5,10 +5,16 @@ import { handleAccountEmail } from './_shared/accountEmailHandler.js';
 import { TEMPLATES, SENDER_LIMIT_PER_HOUR, decideEmail, optedOut, renderEmail } from './_shared/referralEmail.js';
 import { MESSAGE_TEMPLATE } from './_shared/messageEmail.js';
 import { handleMessageEmail } from './_shared/messageEmailHandler.js';
+import { START_TEMPLATE } from './_shared/startEmail.js';
+import { cronAllowed, handleStartEmails } from './_shared/startEmailHandler.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export default async function handler(req, res) {
+  if (req.method === 'GET' && new URL(req.url, 'http://localhost').searchParams.get('job') === START_TEMPLATE) {
+    if (!cronAllowed(req.headers.authorization, process.env.CRON_SECRET)) return error(res, 'Not allowed', 401);
+    return handleStartEmails({ res, store: createEmailStore() });
+  }
   if (handleCors(req, res)) return;
   if (req.method !== 'POST') return error(res, 'Method not allowed', 405);
 

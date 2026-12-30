@@ -3,6 +3,9 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "trailingSlash": false,
+  "crons": [
+    { "path": "/api/send-email?job=getting_started", "schedule": "30 4 * * *" }
+  ],
   "redirects": [
     { "source": "/success-stories/:path*", "destination": "/", "permanent": false },
     { "source": "/success-stories", "destination": "/", "permanent": false },
