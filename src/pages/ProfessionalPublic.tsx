@@ -83,6 +83,7 @@ export default function ProfessionalPublic() {
   const navigate = useNavigate()
   const app = useApp()
   const messaging = useBusy()
+  const companyLogoUrl = app?.professionals?.find((x) => x.id === userId)?.companyLogoUrl
   const messagesPath = useMessagesPath()
   const { user, loading: authLoading } = useAuth()
   const canRequest = !user || app?.role === 'individual'
@@ -233,7 +234,7 @@ export default function ProfessionalPublic() {
           subtitle={<>
             {pro.designation && <span className="break-words">{pro.designation}</span>}
             {pro.designation && pro.company && <span aria-hidden>at</span>}
-            {pro.company && <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground"><CompanyChip name={pro.company} className="h-5 w-5 text-[8px]" /><span className="truncate">{pro.company}</span></span>}
+            {pro.company && <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground"><CompanyChip name={pro.company} logoUrl={companyLogoUrl} className="h-5 w-5 text-[8px]" /><span className="truncate">{pro.company}</span></span>}
           </>}
           meta={(pro.location || years) ? <>
             {pro.location && <MetaItem icon={<MapPin aria-hidden />}>{pro.location}</MetaItem>}
@@ -305,7 +306,7 @@ export default function ProfessionalPublic() {
               <ul className="divide-y divide-[hsl(var(--surface-border))]">
                 {pro.openPositions.map((o) => (
                   <li key={o} className="flex min-w-0 items-center gap-3 py-3 first:pt-0 last:pb-0">
-                    <CompanyChip name={pro.company} className="h-9 w-9 shrink-0 rounded-full text-xs" />
+                    <CompanyChip name={pro.company} logoUrl={companyLogoUrl} className="h-9 w-9 shrink-0 rounded-full text-xs" />
                     <div className="min-w-0">
                       <div className="break-words text-sm font-semibold">{o}</div>
                       {pro.location && <div className="truncate text-xs text-muted-foreground">{pro.location}</div>}

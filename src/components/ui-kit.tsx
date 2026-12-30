@@ -1,5 +1,5 @@
 import { Button } from '@/components/ds'
-import { type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import { Star, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -24,12 +24,15 @@ export function GAvatar({ name, className, ring }: { name: string; userId?: stri
 }
 
 // ── Company chip ────────────────────────────────────────────
-export function CompanyChip({ name, className }: { name: string; className?: string }) {
-  const logo = companyLogo(name)
+export function CompanyChip({ name, className, logoUrl }: { name: string; className?: string; logoUrl?: string | null }) {
+  const own = logoUrl && logoUrl.startsWith('/api/company?logo=') ? logoUrl : null
+  const src = companyLogo(name) ?? own
+  const [failed, setFailed] = useState<string | null>(null)
+  const logo = src && failed !== src ? src : null
   if (logo) {
     return (
       <div className={cn('flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-white', className)}>
-        <img src={logo} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain p-[12%]" />
+        <img src={logo} alt="" loading="lazy" decoding="async" onError={() => setFailed(logo)} className="h-full w-full object-contain p-[12%]" />
       </div>
     )
   }
@@ -176,7 +179,6 @@ export function Chip({ children, tone = 'default' }: { children: ReactNode; tone
 
 // ── Report User Dialog ───────────────────────────────────────
 
-import { useState } from 'react'
 import { Flag } from 'lucide-react'
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,

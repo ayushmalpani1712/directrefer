@@ -711,7 +711,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [requestTimestamps])
 
   const updateProfessional = useCallback(async (id: string, patch: Partial<Professional>) => {
-    const { updateUserProfile, updateProfessionalProfile } = await loadDb()
+    const { updateUserProfile, updateProfessionalProfile, companyDomainSupported } = await loadDb()
     // Snapshot previous state for rollback
     const prevProfessionals = professionals
     setProfessionals((prev) => {
@@ -769,6 +769,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       const profilePatch: Record<string, unknown> = {}
       if (patch.company !== undefined) profilePatch.company_name = patch.company
+      if (patch.companyDomain !== undefined && await companyDomainSupported()) profilePatch.company_domain = patch.companyDomain
       if (patch.designation !== undefined) profilePatch.job_title = patch.designation
       if (patch.industry !== undefined) profilePatch.department = patch.industry
       if (patch.yearsExp !== undefined) profilePatch.years_experience = patch.yearsExp

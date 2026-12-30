@@ -43,7 +43,7 @@ function Row({ p, limited, saved, onSave, search }: { p: Professional; limited: 
         <Avatar name={p.name} />
         <div className="min-w-0">
           <p className="t-strong truncate"><Link to={profileUrl('professional', p.id, p.slug)} className="hover:underline">{p.name}</Link></p>
-          <p className="t-sub truncate">{p.designation}{p.designation && p.company ? ' · ' : ''}{p.company && <CompanyName name={p.company} />}{p.location ? ` · ${p.location}` : ''}</p>
+          <p className="t-sub truncate">{p.designation}{p.designation && p.company ? ' · ' : ''}{p.company && <CompanyName name={p.company} logoUrl={p.companyLogoUrl} />}{p.location ? ` · ${p.location}` : ''}</p>
         </div>
       </div>
       <div className="min-w-0 pl-12 lg:pl-0">

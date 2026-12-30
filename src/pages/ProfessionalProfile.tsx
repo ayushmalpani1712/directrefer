@@ -42,6 +42,8 @@ import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { HIDDEN } from '@/config/features'
 import { REFERRAL_NEEDS, REFERRAL_NEED_LABEL, type ReferralNeed } from '@/lib/referralNeeds'
+import { CompanyPicker } from '@/components/CompanyPicker'
+import { domainFromEmail } from '@/lib/companyLookup'
 import { referralNeedsSupported } from '@/lib/db'
 
 export default function ProfessionalProfile() {
@@ -116,6 +118,7 @@ export default function ProfessionalProfile() {
   const [editName, setEditName] = useState(ME.name)
   const [editDesignation, setEditDesignation] = useState(ME.designation)
   const [editCompany, setEditCompany] = useState(ME.company)
+  const [editCompanyDomain, setEditCompanyDomain] = useState<string | null | undefined>(undefined)
   const [editLocation, setEditLocation] = useState(ME.location)
   const [editIndustry, setEditIndustry] = useState(ME.industry)
   const [editCollege, setEditCollege] = useState(ME.college ?? '')
@@ -250,7 +253,7 @@ export default function ProfessionalProfile() {
   const saveHeader = async () => {
     const yearsExp = parseYearsInput(editYears)
     if (yearsExp === null) { toast.error('Years of experience must be a whole number from 0 to 60.'); return }
-    const fields = { name: editName, designation: editDesignation, company: editCompany, location: editLocation, industry: editIndustry, college: editCollege.trim(), linkedinUrl, githubUrl, yearsExp }
+    const fields = { name: editName, designation: editDesignation, company: editCompany, ...(editCompanyDomain !== undefined ? { companyDomain: editCompanyDomain } : {}), location: editLocation, industry: editIndustry, college: editCollege.trim(), linkedinUrl, githubUrl, yearsExp }
     const ok = await updateProfessional(ME.id, fields)
     if (!ok) return
     await saveProfileSnapshot(fields)
@@ -307,7 +310,7 @@ export default function ProfessionalProfile() {
           subtitle={(p.designation || p.company) ? <>
             {p.designation && <span className="break-words">{p.designation}</span>}
             {p.designation && p.company && <span>at</span>}
-            {p.company && <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground"><CompanyChip name={p.company} className="h-5 w-5 shrink-0 text-[8px]" /><span className="truncate">{p.company}</span></span>}
+            {p.company && <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground"><CompanyChip name={p.company} logoUrl={p.companyLogoUrl} className="h-5 w-5 shrink-0 text-[8px]" /><span className="truncate">{p.company}</span></span>}
           </> : undefined}
           meta={p.location ? <MetaItem icon={<MapPin />}>{p.location}</MetaItem> : undefined}
           badges={<>{approved && <ProfileBadge tone={open ? 'success' : 'muted'}><span className={cn('h-1.5 w-1.5 rounded-full', open ? 'bg-success' : 'bg-muted-foreground/60')} aria-hidden />{open ? 'Open to referrals' : 'Referrals paused'}</ProfileBadge>}{years && <ProfileBadge><Briefcase aria-hidden /> {years}</ProfileBadge>}</>}
@@ -329,7 +332,7 @@ export default function ProfessionalProfile() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <EditField label="Full name"><input className={editInputClass} placeholder="Your full name" value={editName} onChange={(e) => setEditName(e.target.value)} /></EditField>
                 <EditField label="Job title"><input className={editInputClass} placeholder="Professional title" value={editDesignation} onChange={(e) => setEditDesignation(e.target.value)} /></EditField>
-                <EditField label="Company"><input className={editInputClass} placeholder="Company" value={editCompany} onChange={(e) => setEditCompany(e.target.value)} /></EditField>
+                <EditField label="Company"><CompanyPicker inputClassName={editInputClass} placeholder="Company" value={{ name: editCompany, domain: editCompanyDomain === undefined ? ME.companyDomain ?? null : editCompanyDomain }} onChange={(next) => { setEditCompany(next.name); setEditCompanyDomain(next.domain) }} emailDomain={domainFromEmail(user?.email)} /></EditField>
                 <EditField label="Location"><input className={editInputClass} placeholder="e.g. Pune, India" value={editLocation} onChange={(e) => setEditLocation(e.target.value)} /></EditField>
                 <EditField label="Department or function"><input className={editInputClass} placeholder="e.g. Engineering, Product, Design" value={editIndustry} onChange={(e) => setEditIndustry(e.target.value)} /></EditField>
                 <EditField label="Years of experience"><input className={editInputClass} inputMode="numeric" placeholder="e.g. 5" value={editYears} onChange={(e) => setEditYears(e.target.value)} /></EditField>

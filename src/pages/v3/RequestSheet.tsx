@@ -256,7 +256,7 @@ export function RequestSheet({ pro, loading, forced, onClose }: { pro: Professio
             {pro ? <Avatar name={pro.name} /> : <span className="skel size-9 rounded-full" />}
             <div className="min-w-0 flex-1">
               <Dialog.Title className="t-head truncate">{pro ? `Ask ${first} for a referral` : 'Ask for a referral'}</Dialog.Title>
-              {pro && <p className="t-meta truncate">{pro.designation}{pro.designation && pro.company ? ' · ' : ''}{pro.company && <CompanyName name={pro.company} />}{` · ${replyText(pro.avgReplyHours)}`}</p>}
+              {pro && <p className="t-meta truncate">{pro.designation}{pro.designation && pro.company ? ' · ' : ''}{pro.company && <CompanyName name={pro.company} logoUrl={pro.companyLogoUrl} />}{` · ${replyText(pro.avgReplyHours)}`}</p>}
             </div>
             <Dialog.Close className="btn-ghost btn-edge">Close</Dialog.Close>
           </header>

@@ -4,12 +4,15 @@ import { Button, Field, Surface, TextInput } from '@/components/ds'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { saveShowOnFind } from '@/lib/profileSettings'
+import { CompanyPicker, type CompanyValue } from '@/components/CompanyPicker'
+import { domainFromEmail } from '@/lib/companyLookup'
 
 export function StartReferring() {
   const { professionals, updateProfessional, toggleProfessionalOpenForReferrals } = useApp()
   const { user } = useAuth()
   const me = professionals.find((p) => p.id === user?.id)
-  const [company, setCompany] = useState(me?.company ?? '')
+  const [picked, setPicked] = useState<CompanyValue>({ name: me?.company ?? '', domain: me?.companyDomain ?? null })
+  const company = picked.name
   const [title, setTitle] = useState(me?.designation ?? '')
   const [busy, setBusy] = useState(false)
   const [tried, setTried] = useState(false)
@@ -22,7 +25,7 @@ export function StartReferring() {
     if (!user?.id || !company.trim() || !title.trim() || busy) return
     setBusy(true)
     try {
-      const saved = await updateProfessional(user.id, { company: company.trim(), designation: title.trim() })
+      const saved = await updateProfessional(user.id, { company: company.trim(), companyDomain: picked.domain, designation: title.trim() })
       const opened = saved && await toggleProfessionalOpenForReferrals(true)
       if (!opened) {
         toast.error('Could not save. Please try again.')
@@ -43,7 +46,7 @@ export function StartReferring() {
       </p>
       <form onSubmit={submit} className="mt-5 space-y-4" noValidate>
         <Field label="Company" error={companyError}>
-          {(control) => <TextInput {...control} value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" maxLength={120} placeholder="Where you work now" />}
+          {(control) => <CompanyPicker id={control.id} aria-describedby={control['aria-describedby']} aria-invalid={control['aria-invalid']} value={picked} onChange={setPicked} emailDomain={domainFromEmail(user?.email)} placeholder="Where you work now" />}
         </Field>
         <Field label="Job title" error={titleError}>
           {(control) => <TextInput {...control} value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="organization-title" maxLength={120} placeholder="For example: Software Engineer" />}

@@ -73,6 +73,8 @@ export interface Professional {
   name: string
   designation: string
   company: string
+  companyDomain?: string | null
+  companyLogoUrl?: string | null
   industry: string
   location: string
   yearsExp: number

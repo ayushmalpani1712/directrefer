@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext'
 import { profileUrl } from '@/data/constants'
 import { isConfirmed } from '@/lib/requestRows'
 import { boardName, fetchBoard, fetchOptIn, saveOptIn, type Board, type OptIn } from '@/lib/topReferrers'
-import { Avatar, SkelRows, V3Page } from '@/components/v3/parts'
+import { Avatar, CompanyName, SkelRows, V3Page } from '@/components/v3/parts'
 import { PreviewBar, usePreviewState } from '@/components/v3/preview'
 import { replyText } from './feedText'
 
@@ -86,6 +86,7 @@ export default function TopReferrers() {
   }, [requests, user?.id])
 
   const paused = forced === 'limit' || (!!me && !me.openForReferrals)
+  const logos = new Map(professionals.filter((p) => p.slug && p.companyLogoUrl).map((p) => [p.slug as string, p.companyLogoUrl as string]))
   const on = optIn?.state === 'ready' && optIn.on
   const visible = on && !paused
   const view = forced === 'loading' || (!board && !failed) ? 'loading'
@@ -145,7 +146,7 @@ export default function TopReferrers() {
                     <div className="min-w-0">
                       <p className="t-strong truncate">{r.name}{r.is_me && <span className="t-meta"> You</span>}</p>
                       <p className="t-meta mt-0.5">
-                        <span className="block truncate sm:inline">{[r.company, r.reply_hours != null ? replyText(r.reply_hours) : null].filter(Boolean).join(' · ') || 'Referrer'}</span>
+                        <span className="block truncate sm:inline">{r.company && <CompanyName name={r.company} logoUrl={r.slug ? logos.get(r.slug) : undefined} />}{r.company && r.reply_hours != null ? ' · ' : ''}{r.reply_hours != null ? replyText(r.reply_hours) : ''}{!r.company && r.reply_hours == null ? 'Referrer' : ''}</span>
                         <span className="hidden sm:inline"> · </span>
                         <span className="mt-0.5 block sm:mt-0 sm:inline">{r.work_email_checked ? 'Work email checked' : 'Work email not checked'}</span>
                       </p>
