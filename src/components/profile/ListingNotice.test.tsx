@@ -9,7 +9,7 @@ const show = (props: Partial<Parameters<typeof ListingNotice>[0]>) =>
 describe('ListingNotice', () => {
   it('tells a professional with no company or job title to add them', () => {
     show({ company: 'Acme', designation: '' })
-    expect(screen.getByRole('status')).toHaveTextContent('People cannot tell where you work.')
+    expect(screen.getByRole('status')).toHaveTextContent('People cannot find you yet.')
   })
   it('stays away once both are filled, and while the profile is still loading', () => {
     const { unmount } = show({ company: 'Acme', designation: 'Engineer' })

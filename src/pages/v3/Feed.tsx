@@ -9,7 +9,7 @@ import { canTakeRequest, slotsLeft } from '@/lib/professionalRules'
 import { searchProfessionals } from '@/lib/professionalSearch'
 import { REFERRAL_NEED_LABEL } from '@/lib/referralNeeds'
 import { companyFromSearch, requestCompanyReferrer } from '@/lib/companyDemand'
-import { Avatar, CompanyName, SkelRows, Tick, V3Page, plural } from '@/components/v3/parts'
+import { Avatar, CompanyName, SkelRows, Tick, V3Page, firstName, plural } from '@/components/v3/parts'
 import { PreviewBar, usePreviewState } from '@/components/v3/preview'
 import { cn } from '@/lib/utils'
 import { RequestSheet, SHEET_STATES, type SheetState } from './RequestSheet'
@@ -72,7 +72,7 @@ export default function Feed() {
   const { id } = useParams()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const { visibleProfessionals, loading, bookmarks, toggleBookmark, canSendReferral } = useApp()
+  const { visibleProfessionals, loading, bookmarks, toggleBookmark, canSendReferral, requests } = useApp()
   const { user } = useAuth()
   const { enabled, forced } = usePreviewState(id ? SHEET_STATES : ALL_STATES)
   const [filter, setFilter] = useState<Filter>('all')
@@ -86,12 +86,19 @@ export default function Feed() {
     setParams(next, { replace: true })
   }
 
+  const moveId = params.get('move')
+  const moving = useMemo(() => (moveId ? requests.find((r) => r.id === moveId && r.requesterId === user?.id && (r.status === 'requested' || r.status === 'under_review')) : undefined), [moveId, requests, user?.id])
+  const stopMoving = () => {
+    const next = new URLSearchParams(params)
+    next.delete('move')
+    setParams(next, { replace: true })
+  }
   const people = useMemo(() => {
-    const others = visibleProfessionals.filter((p) => p.id !== user?.id)
+    const others = visibleProfessionals.filter((p) => p.id !== user?.id && p.id !== moving?.professionalId)
     const ranked = searchProfessionals(others, { q: '', ...NO_FILTERS })
     const order = (p: Professional) => (!p.openForReferrals ? 2 : canTakeRequest(p) ? 0 : 1)
     return [...ranked].sort((a, b) => order(a) - order(b))
-  }, [visibleProfessionals, user?.id])
+  }, [visibleProfessionals, user?.id, moving?.professionalId])
   const shown = useMemo(() => {
     const term = q.trim().toLowerCase()
     return people.filter((p) =>
@@ -143,6 +150,13 @@ export default function Feed() {
         <p className="t-meta hidden shrink-0 sm:block" aria-live="polite">{view === 'list' ? plural(shown.length, 'person', 'people') : ''}</p>
       </div>
 
+      {moving && view !== 'loading' && view !== 'error' && (
+        <div className="notice border-t-0" role="status" data-moving>
+          <p className="notice-text">Moving your request for <span className="text-v3-ink">{moving.role}</span>. Pick someone below. Your request to {firstName(moving.professionalName, 'the first person')} is withdrawn only when the new one is sent.</p>
+          <button type="button" className="btn-secondary shrink-0" onClick={stopMoving}>Keep it as it is</button>
+        </div>
+      )}
+
       {view === 'list' && limited && (
         <div className="notice border-t-0" role="status">
           <p className="notice-text">You have sent <span className="num">5</span> requests today, which is the daily limit. You can ask again tomorrow. Saving people still works.</p>
@@ -187,7 +201,7 @@ export default function Feed() {
         </div>
       )}
 
-      {id && <RequestSheet key={id} pro={sheetPro} loading={loading} forced={forced as SheetState | null} onClose={() => navigate({ pathname: '/app/professionals', search })} />}
+      {id && <RequestSheet key={id} pro={sheetPro} moveFrom={moving} loading={loading} forced={forced as SheetState | null} onClose={() => navigate({ pathname: '/app/professionals', search })} />}
       <PreviewBar enabled={enabled} forced={forced} states={id ? SHEET_STATES : FEED_STATES} />
     </V3Page>
   )

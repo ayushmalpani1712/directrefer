@@ -93,6 +93,7 @@ export interface Professional {
   followers: number
   joinedDaysAgo: number
   lastActiveDays?: number | null
+  notAnswering?: boolean
   activityScore: number
   referralPolicy: string
   referralNeeds?: ReferralNeed[]

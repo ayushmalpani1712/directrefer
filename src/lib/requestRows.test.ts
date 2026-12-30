@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ReferralRequest, ReferralStatus } from '@/data/constants'
-import { daysLeftToReply, isConfirmed, isFinished, requestRow } from './requestRows'
+import { MOVE_AFTER_DAYS, canMove, daysLeftToReply, daysWaiting, isConfirmed, isFinished, requestRow } from './requestRows'
 
 const NOW = new Date('2026-12-30T12:00:00Z').getTime()
 const make = (status: ReferralStatus, extra: Partial<ReferralRequest> = {}): ReferralRequest => ({
@@ -43,7 +43,8 @@ describe('requestRow', () => {
   })
 
   it('warns when a waiting request is close to closing', () => {
-    expect(requestRow(make('requested'), 'asked', ctx)).toMatchObject({ line: 'No reply yet. Closes in 5 days.', warn: true })
+    expect(requestRow(make('requested'), 'asked', ctx)).toMatchObject({ line: 'No reply in 9 days. You can move this request to someone who is active.', warn: true })
+    expect(requestRow(make('requested', { createdAt: '2026-12-29T12:00:00Z' }), 'asked', { ...ctx, unreachable: true })).toMatchObject({ line: 'Priya has not been active lately, so a reply is unlikely. Move this request to someone who is active.', warn: true })
     expect(requestRow(make('requested', { createdAt: '2026-12-29T12:00:00Z' }), 'asked', ctx)).toMatchObject({ line: 'No reply yet. Closes in 13 days.', warn: false })
   })
 
@@ -62,5 +63,27 @@ describe('helpers', () => {
 
   it('counts a referral as confirmed only after the asker says so', () => {
     expect(ALL.filter(isConfirmed)).toEqual(['application_submitted', 'interviewing', 'hired', 'not_selected', 'closed'])
+  })
+})
+
+describe('moving a request', () => {
+  const now = new Date('2026-12-30T12:00:00Z').getTime()
+  const at = (days: number) => new Date(now - days * 86_400_000).toISOString()
+  it('opens after five days of silence', () => {
+    expect(canMove({ status: 'requested', createdAt: at(4) }, false, now)).toBe(false)
+    expect(canMove({ status: 'requested', createdAt: at(MOVE_AFTER_DAYS) }, false, now)).toBe(true)
+    expect(canMove({ status: 'under_review', createdAt: at(9) }, false, now)).toBe(true)
+  })
+  it('opens at once when the referrer is hidden from the list', () => {
+    expect(canMove({ status: 'requested', createdAt: at(0) }, true, now)).toBe(true)
+  })
+  it('never opens for answered or finished requests', () => {
+    for (const status of ['accepted', 'referral_submitted', 'declined', 'withdrawn', 'expired', 'hired'] as ReferralStatus[]) {
+      expect(canMove({ status, createdAt: at(20) }, true, now)).toBe(false)
+    }
+  })
+  it('counts whole days waited', () => {
+    expect(daysWaiting(at(6), now)).toBe(6)
+    expect(daysWaiting(undefined, now)).toBeNull()
   })
 })

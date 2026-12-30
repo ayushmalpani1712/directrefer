@@ -16,7 +16,7 @@ import { activeBucket } from '@/lib/lastActive'
 import { canTakeRequest } from '@/lib/professionalRules'
 import { NOTE_KINDS, NOTE_MAX_LENGTH, NOTE_MIN_LENGTH, hasPlaceholder, noteTemplate, type NoteKind } from '@/lib/noteTemplates'
 import { REPLY_WINDOW_DAYS } from '@/lib/requestRows'
-import type { Professional } from '@/data/constants'
+import type { Professional, ReferralRequest } from '@/data/constants'
 import { Avatar, CompanyName, firstName } from '@/components/v3/parts'
 import { cn } from '@/lib/utils'
 import { replyText } from './feedText'
@@ -42,8 +42,8 @@ interface SheetDraft {
 
 type Problem = 'title' | 'link' | 'jid' | 'description' | 'linkedin' | 'notice' | 'note' | 'resume'
 
-export function RequestSheet({ pro, loading, forced, onClose }: { pro: Professional | undefined; loading: boolean; forced: SheetState | null; onClose: () => void }) {
-  const { addRequest, updateStudent, setStudentResume, student, requests, canSendReferral, nextReferralReset, role } = useApp()
+export function RequestSheet({ pro, moveFrom, loading, forced, onClose }: { pro: Professional | undefined; moveFrom?: ReferralRequest; loading: boolean; forced: SheetState | null; onClose: () => void }) {
+  const { addRequest, updateStudent, setStudentResume, student, requests, canSendReferral, nextReferralReset, role, referralAction } = useApp()
   const { user } = useAuth()
   const [searchParams] = useSearchParams()
   const requestsPaused = actionBlocked(usePlatformFlags(), 'referralRequests', role)
@@ -69,6 +69,7 @@ export function RequestSheet({ pro, loading, forced, onClose }: { pro: Professio
   const [tried, setTried] = useState(false)
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
+  const [moved, setMoved] = useState<{ name: string; withdrawn: boolean } | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
   const submitting = useRef(false)
@@ -82,6 +83,18 @@ export function RequestSheet({ pro, loading, forced, onClose }: { pro: Professio
     else setDraft((d) => ({ ...d, professionalId: proId }))
     setRestoredFor(proId)
   }, [userId, proId, restoredFor])
+
+  const moveId = moveFrom?.id
+  useEffect(() => {
+    if (!moveFrom || restoredFor !== proId) return
+    setDraft((d) => (d.title || d.link || d.jid || d.description ? d : {
+      ...d,
+      title: moveFrom.role ?? '',
+      link: parseJobLink(moveFrom.jobUrl ?? '').url ?? '',
+      jid: moveFrom.jobRef ?? '',
+      description: moveFrom.jobDescription ?? '',
+    }))
+  }, [moveFrom, restoredFor, proId])
 
   useEffect(() => {
     setDraft((d) => ({
@@ -117,7 +130,7 @@ export function RequestSheet({ pro, loading, forced, onClose }: { pro: Professio
   const jid = parseJobRef(draft.jid)
   const description = parseJobDescription(draft.description)
   const hasResume = forced === 'empty' ? false : !!student.resumeFile?.name
-  const activeCount = requests.filter((r) => r.requesterId === userId && (r.status === 'requested' || r.status === 'under_review')).length
+  const activeCount = requests.filter((r) => r.requesterId === userId && r.id !== moveId && (r.status === 'requested' || r.status === 'under_review')).length
   const limitText = requestsPaused
     ? PAUSED_COPY.referralRequests
     : !canSendReferral || forced === 'limit'
@@ -221,6 +234,10 @@ export function RequestSheet({ pro, loading, forced, onClose }: { pro: Professio
       if (linkedin && linkedin !== (student.links.linkedin || '')) void updateStudent({ links: { ...student.links, linkedin } }).catch(() => undefined)
       if (draft.notice.trim() && draft.notice.trim() !== (student.noticePeriod ?? '')) void updateStudent({ noticePeriod: draft.notice.trim() }).catch(() => undefined)
       clearRequestDraft(userId, pro.id)
+      if (moveFrom) {
+        const withdrawn = await referralAction(moveFrom.id, 'cancel').catch(() => false)
+        setMoved({ name: firstName(moveFrom.professionalName, 'the first person'), withdrawn })
+      }
       setSent(true)
       void logAndCheckActivity('mass_referral', { professionalId: pro.id }).catch(() => undefined)
     } finally {
@@ -255,7 +272,7 @@ export function RequestSheet({ pro, loading, forced, onClose }: { pro: Professio
           <header className="flex items-center gap-3 border-b border-v3-line px-4 py-4 sm:px-6">
             {pro ? <Avatar name={pro.name} /> : <span className="skel size-9 rounded-full" />}
             <div className="min-w-0 flex-1">
-              <Dialog.Title className="t-head truncate">{pro ? `Ask ${first} for a referral` : 'Ask for a referral'}</Dialog.Title>
+              <Dialog.Title className="t-head truncate">{pro ? (moveFrom ? `Move your request to ${first}` : `Ask ${first} for a referral`) : 'Ask for a referral'}</Dialog.Title>
               {pro && <p className="t-meta truncate">{pro.designation}{pro.designation && pro.company ? ' · ' : ''}{pro.company && <CompanyName name={pro.company} logoUrl={pro.companyLogoUrl} />}{` · ${replyText(pro.avgReplyHours)}`}</p>}
             </div>
             <Dialog.Close className="btn-ghost btn-edge">Close</Dialog.Close>
@@ -281,7 +298,8 @@ export function RequestSheet({ pro, loading, forced, onClose }: { pro: Professio
 
           {view === 'sent' && (
             <div className="flex-1 px-4 py-6 sm:px-6" role="status">
-              <p className="t-head">Request sent</p>
+              <p className="t-head">{moved ? 'Request moved' : 'Request sent'}</p>
+              {moved && <p className="t-sub mt-2" data-moved={moved.withdrawn ? 'withdrawn' : 'open'}>{moved.withdrawn ? `Your earlier request to ${moved.name} is withdrawn. This does not count against them.` : `Your earlier request to ${moved.name} is still open. You can withdraw it in Requests.`}</p>}
               <p className="t-sub mt-2">
                 {pro?.avgReplyHours != null ? `${first} usually ${replyText(pro.avgReplyHours)}. ` : `${first} will see it in their requests. `}
                 With no reply in <span className="num">{REPLY_WINDOW_DAYS}</span> days, the request closes and you can ask someone else.
@@ -304,6 +322,10 @@ export function RequestSheet({ pro, loading, forced, onClose }: { pro: Professio
                 )}
                 {away && !limitText && !errorText && (
                   <div className="notice mx-4 border-t-0 sm:mx-6" role="status"><p className="notice-text">{first} has not been active for over a month. A reply may be slow.</p><button type="button" className="btn-secondary shrink-0" onClick={onClose}>Pick someone else</button></div>
+                )}
+
+                {moveFrom && !limitText && !errorText && (
+                  <div className="notice mx-4 border-t-0 sm:mx-6" role="status" data-move-note><p className="notice-text">The job details are copied from your request to {firstName(moveFrom.professionalName, 'the first person')}. That request is withdrawn when you send this one.</p></div>
                 )}
 
                 <section aria-labelledby="s-job" className="border-b border-v3-line px-4 py-6 sm:px-6">

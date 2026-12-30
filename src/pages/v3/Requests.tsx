@@ -8,7 +8,8 @@ import { type ReferralRequest, DECLINE_REASONS, declineFeedback, profileUrl } fr
 import { useMessagesPath } from '@/hooks/useMessagesPath'
 import { lifecycleSupported } from '@/lib/db'
 import type { ReferralAction } from '@/lib/referralFlow'
-import { REQUEST_STEPS, requestRow, shortDate, type RequestRow, type RequestSide } from '@/lib/requestRows'
+import { REQUEST_STEPS, canMove, requestRow, shortDate, type RequestRow, type RequestSide } from '@/lib/requestRows'
+import { hiddenReason } from '@/lib/listing'
 import { onReferralAccepted, onReferralRejected } from '@/lib/v2/behaviorScore'
 import ResumePreview from '@/components/ResumePreview'
 import { CompanyName, SkelRows, V3Page, firstName } from '@/components/v3/parts'
@@ -96,10 +97,12 @@ export default function Requests({ side }: { side: RequestSide }) {
       const pro = asked ? professionals.find((p) => p.id === r.professionalId) : undefined
       const otherName = asked ? pro?.name || r.professionalName || '' : r.student
       const company = asked ? pro?.company ?? '' : me?.company ?? ''
-      const row: RequestRow = requestRow(r, side, { other: firstName(otherName, ''), company, reason: declineFeedback(r.declineReason) })
+      const unreachable = asked && !!pro && hiddenReason(pro) !== null
+      const row: RequestRow = requestRow(r, side, { other: firstName(otherName, ''), company, reason: declineFeedback(r.declineReason), unreachable })
+      const movable = asked && canMove(r, unreachable)
       const otherPath = asked ? (pro ? profileUrl('professional', pro.id, pro.slug) : null) : r.requesterId ? profileUrl('job_seeker', r.requesterId) : null
       const logoUrl = (asked ? pro : me)?.companyLogoUrl
-      return { r, row, otherName, otherPath, company, logoUrl, first: firstName(otherName, 'them') }
+      return { r, row, otherName, otherPath, company, logoUrl, movable, first: firstName(otherName, 'them') }
     })
   }, [requests, professionals, asked, side, user?.id, me])
 
@@ -112,6 +115,7 @@ export default function Requests({ side }: { side: RequestSide }) {
     : needsMe === 0 ? 'Nobody is waiting on you.' : needsMe === 1 ? 'One person is waiting on you.' : `${needsMe} people are waiting on you.`
   const view = forced === 'loading' || (loading && rows.length === 0) ? 'loading' : forced === 'error' ? 'error' : forced === 'empty' || rows.length === 0 ? 'empty' : 'list'
   const limited = forced === 'limit' || (asked ? !canSendReferral : !!me && !me.openForReferrals)
+  const hidden = !asked && me?.openForReferrals ? hiddenReason(me) : null
 
   const act = (r: ReferralRequest, action: ReferralAction, success: string, why?: string) => actions.run(async () => {
     const ok = action === 'accept' ? await setRequestStatus(r.id, 'accepted')
@@ -163,7 +167,7 @@ export default function Requests({ side }: { side: RequestSide }) {
     if (asked) {
       switch (r.status) {
         case 'requested':
-        case 'under_review': return <>{msg()}<button type="button" className="btn-ghost btn-edge" onClick={() => toggle(r.id, 'withdraw')}>Withdraw</button></>
+        case 'under_review': return <>{x.movable ? <Link to={`/app/professionals?move=${r.id}`} className="btn-primary flex-1 sm:flex-none" data-move-request>Move request</Link> : msg()}<button type="button" className="btn-ghost btn-edge" onClick={() => toggle(r.id, 'withdraw')}>Withdraw</button></>
         case 'referral_submitted': return (
           <>
             <button type="button" className="btn-primary flex-1 sm:flex-none" disabled={actions.busy} onClick={() => act(r, 'mark_applied', 'Confirmed. Thank you.')}>{busy(r, 'mark_applied') ? 'Saving…' : 'Yes, I was referred'}</button>
@@ -223,6 +227,13 @@ export default function Requests({ side }: { side: RequestSide }) {
         <div className="notice border-t-0" role="status">
           <p className="notice-text">{asked ? 'You have sent 5 requests today, which is the daily limit. You can ask again tomorrow.' : 'You are not taking new requests right now. The requests below still work.'}</p>
           <Link to={asked ? '/app/professionals' : '/app/profile'} className="btn-secondary shrink-0">{asked ? 'See who is active' : 'Take requests again'}</Link>
+        </div>
+      )}
+
+      {view !== 'loading' && view !== 'error' && hidden && !limited && (
+        <div className="notice border-t-0" role="status" data-hidden-notice={hidden}>
+          <p className="notice-text">{hidden === 'incomplete' ? 'People cannot find you yet. Your profile shows in Get a referral once it has your company and job title.' : 'You are hidden from Get a referral because requests have waited more than a week. Answer the requests below and you are listed again.'}</p>
+          {hidden === 'incomplete' && <Link to="/app/profile" className="btn-secondary shrink-0">Add my company</Link>}
         </div>
       )}
 

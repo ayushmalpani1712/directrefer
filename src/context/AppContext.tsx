@@ -1,4 +1,4 @@
-import { listedOnly } from '@/lib/listing'
+import { findable } from '@/lib/listing'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { settleSentMessage } from '@/lib/settleSentMessage'
@@ -688,7 +688,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [user?.id])
 
-  const visibleProfessionals = useMemo(() => listedOnly(professionals), [professionals])
+  const visibleProfessionals = useMemo(() => findable(professionals), [professionals])
 
   const referralsSentToday = useMemo(() => {
     const now = Date.now()

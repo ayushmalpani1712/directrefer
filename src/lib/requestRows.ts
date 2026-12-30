@@ -2,6 +2,7 @@ import type { ReferralRequest, ReferralStatus } from '@/data/constants'
 
 export const REQUEST_STEPS = ['Requested', 'Accepted', 'Submitted', 'Interviewing', 'Outcome'] as const
 export const REPLY_WINDOW_DAYS = 14
+export const MOVE_AFTER_DAYS = 5
 
 export type RequestSide = 'asked' | 'received'
 
@@ -51,6 +52,21 @@ export interface RowContext {
   company: string
   reason?: string
   now?: number
+  unreachable?: boolean
+}
+
+export function daysWaiting(createdAt: string | undefined, now: number = Date.now()): number | null {
+  if (!createdAt) return null
+  const then = new Date(createdAt).getTime()
+  if (Number.isNaN(then)) return null
+  return Math.max(0, Math.floor((now - then) / 86_400_000))
+}
+
+export function canMove(r: Pick<ReferralRequest, 'status' | 'createdAt'>, unreachable: boolean, now: number = Date.now()): boolean {
+  if (r.status !== 'requested' && r.status !== 'under_review') return false
+  if (unreachable) return true
+  const waited = daysWaiting(r.createdAt, now)
+  return waited !== null && waited >= MOVE_AFTER_DAYS
 }
 
 export function requestRow(r: ReferralRequest, side: RequestSide, ctx: RowContext): RequestRow {
@@ -62,7 +78,11 @@ export function requestRow(r: ReferralRequest, side: RequestSide, ctx: RowContex
 
   if (side === 'asked') {
     switch (r.status) {
-      case 'requested': return row(1, 'Requested', `No reply yet.${closesIn(left)}`, urgent)
+      case 'requested': return ctx.unreachable
+        ? row(1, 'Requested', `${who} has not been active lately, so a reply is unlikely. Move this request to someone who is active.`, true)
+        : canMove(r, false, ctx.now)
+          ? row(1, 'Requested', `No reply in ${daysWaiting(r.createdAt, ctx.now)} days. You can move this request to someone who is active.`, true)
+          : row(1, 'Requested', `No reply yet.${closesIn(left)}`, urgent)
       case 'under_review': return row(1, 'In review', `${who} is looking at your request.${closesIn(left)}`, urgent)
       case 'accepted': return row(2, 'Accepted', `${who} accepted and will submit your referral. Nothing for you to do.`)
       case 'referral_submitted': return row(3, 'Submitted', `${who} says your referral is submitted. Did ${company} contact you?`)

@@ -112,6 +112,10 @@ export function companyDomainSupported(): Promise<boolean> {
   return columnProbe(PROFESSIONAL_DIRECTORY_VIEW, 'company_domain, company_logo_url')
 }
 
+export function notAnsweringSupported(): Promise<boolean> {
+  return columnProbe(PROFESSIONAL_DIRECTORY_VIEW, 'not_answering')
+}
+
 export function referralNeedsSupported(): Promise<boolean> {
   return columnProbe(PROFESSIONAL_DIRECTORY_VIEW, 'referral_needs')
 }
@@ -179,6 +183,7 @@ type ProProfileRow = {
   department: string | null
   hide_company?: boolean
   listed?: boolean | null
+  not_answering?: boolean | null
   years_experience: number
   open_for_referrals: boolean
   is_open_to_work: boolean
@@ -212,12 +217,14 @@ async function professionalSelect(): Promise<{ select: string; showOnFind: boole
   const experience = await professionalExperienceSupported()
   const needs = await referralNeedsSupported()
   const companyDomain = await companyDomainSupported()
+  const notAnswering = await notAnsweringSupported()
   const select = (collegeSupported ? baseProfessionalSelect + ', college' : baseProfessionalSelect)
     + (showOnFind ? ', show_on_find' : '')
     + (experience ? ', experience' : '')
     + (hideCompany ? ', hide_company' : '')
     + (needs ? ', referral_needs' : '')
     + (companyDomain ? ', company_domain, company_logo_url' : '')
+    + (notAnswering ? ', not_answering' : '')
   return { select: select + PRO_USER_JOIN, showOnFind, hideCompany }
 }
 
@@ -257,6 +264,7 @@ function mapProfessionalRow(row: ProUserRow, profile: ProProfileRow | undefined,
     followers: 0,
     joinedDaysAgo: daysSince(row.created_at),
     lastActiveDays: daysSinceActive(row.last_login_at),
+    notAnswering: profile?.not_answering === true,
     activityScore: 0,
     referralPolicy: profile?.referral_policy ?? '',
     referralNeeds: cleanReferralNeeds(profile?.referral_needs),
