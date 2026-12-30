@@ -11,7 +11,7 @@ import type { ReferralAction } from '@/lib/referralFlow'
 import { REQUEST_STEPS, requestRow, shortDate, type RequestRow, type RequestSide } from '@/lib/requestRows'
 import { onReferralAccepted, onReferralRejected } from '@/lib/v2/behaviorScore'
 import ResumePreview from '@/components/ResumePreview'
-import { SkelRows, V3Page, firstName } from '@/components/v3/parts'
+import { CompanyName, SkelRows, V3Page, firstName } from '@/components/v3/parts'
 import { PreviewBar, usePreviewState } from '@/components/v3/preview'
 import { cn } from '@/lib/utils'
 
@@ -32,14 +32,14 @@ function Stepper({ step }: { step: number }) {
   )
 }
 
-function Details({ r }: { r: ReferralRequest }) {
-  const c = r.candidate
+function Details({ r, mine = false }: { r: ReferralRequest; mine?: boolean }) {
+  const c = mine ? undefined : r.candidate
   const about = [c?.headline, c?.location, c?.noticePeriod && `Notice: ${c.noticePeriod}`].filter(Boolean).join(' · ')
   return (
     <dl className="mt-4 grid gap-4 border-t border-v3-line pt-4">
       {r.note && (
         <div>
-          <dt className="t-meta">Their note</dt>
+          <dt className="t-meta">{mine ? 'Your note' : 'Their note'}</dt>
           <dd className="t-body mt-1 whitespace-pre-line break-words">{r.note}</dd>
         </div>
       )}
@@ -239,11 +239,15 @@ export default function Requests({ side }: { side: RequestSide }) {
             return (
               <li key={r.id} className="item">
                 <div className="flex items-baseline justify-between gap-4">
-                  <p className="min-w-0 truncate"><span className="t-strong">{r.role}</span>{company && <span className="t-sub"> · {company}</span>}</p>
+                  <p className="min-w-0 truncate"><span className="t-strong">{r.role}</span>{company && <span className="t-sub"> · <CompanyName name={company} /></span>}</p>
                   <p className={cn('shrink-0 text-xs', row.step ? 'text-v3-ink' : 'text-v3-mute')}>{row.state}</p>
                 </div>
                 <p className="t-meta mt-1">{asked ? 'Asked' : 'From'} {otherName || (asked ? 'a referrer' : 'someone')} · sent {shortDate(r.createdAt, r.date)}{r.jobRef ? ` · Job ID ${r.jobRef}` : ''}{row.step ? <span className="sm:hidden"> · step {row.step} of 5</span> : null}</p>
                 <Stepper step={row.step} />
+                {asked && (r.note || r.jobUrl || r.jobRef || r.jobDescription) && (
+                  <p className="mt-2"><button type="button" className="link link-tap" aria-expanded={mode === 'details'} onClick={() => toggle(r.id, 'details')}>{mode === 'details' ? 'Hide what you sent' : 'See what you sent'}</button></p>
+                )}
+                {asked && mode === 'details' && <Details r={r} mine />}
                 {!asked && (mode === 'details' || mode === 'decline') && <Details r={r} />}
                 {!asked && (mode === 'details' || mode === 'decline') && r.studentResumeUrl && (
                   <p className="mt-2"><button type="button" className="link link-tap" onClick={() => setResume({ url: r.studentResumeUrl!, name: `${r.student || 'candidate'}_resume.pdf` })}>See the resume</button></p>

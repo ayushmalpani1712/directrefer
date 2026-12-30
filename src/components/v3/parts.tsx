@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { companyLogo } from '@/lib/companyLogo'
 
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -13,6 +14,11 @@ export function firstName(name: string | undefined, fallback: string): string {
 
 export function Avatar({ name, className }: { name: string; className?: string }) {
   return <span className={cn('avatar', className)} aria-hidden="true">{initials(name)}</span>
+}
+
+export function CompanyName({ name }: { name: string }) {
+  const logo = companyLogo(name)
+  return <>{logo && <img src={logo} alt="" width={16} height={16} loading="lazy" className="mr-1.5 inline-block size-4 rounded-[3px] bg-white object-contain align-[-3px]" />}{name}</>
 }
 
 export function V3Page({ children, className }: { children: ReactNode; className?: string }) {

@@ -9,7 +9,7 @@ import { canTakeRequest, slotsLeft } from '@/lib/professionalRules'
 import { searchProfessionals } from '@/lib/professionalSearch'
 import { REFERRAL_NEED_LABEL } from '@/lib/referralNeeds'
 import { companyFromSearch, requestCompanyReferrer } from '@/lib/companyDemand'
-import { Avatar, SkelRows, Tick, V3Page, plural } from '@/components/v3/parts'
+import { Avatar, CompanyName, SkelRows, Tick, V3Page, plural } from '@/components/v3/parts'
 import { PreviewBar, usePreviewState } from '@/components/v3/preview'
 import { cn } from '@/lib/utils'
 import { RequestSheet, SHEET_STATES, type SheetState } from './RequestSheet'
@@ -43,7 +43,7 @@ function Row({ p, limited, saved, onSave, search }: { p: Professional; limited: 
         <Avatar name={p.name} />
         <div className="min-w-0">
           <p className="t-strong truncate"><Link to={profileUrl('professional', p.id, p.slug)} className="hover:underline">{p.name}</Link></p>
-          <p className="t-sub truncate">{[p.designation, p.company].filter(Boolean).join(' · ')}</p>
+          <p className="t-sub truncate">{p.designation}{p.designation && p.company ? ' · ' : ''}{p.company && <CompanyName name={p.company} />}{p.location ? ` · ${p.location}` : ''}</p>
         </div>
       </div>
       <div className="min-w-0 pl-12 lg:pl-0">
@@ -96,7 +96,7 @@ export default function Feed() {
     const term = q.trim().toLowerCase()
     return people.filter((p) =>
       (filter === 'all' || (filter === 'week' && p.openForReferrals && activeBucket(p.lastActiveDays) === 'week') || (filter === 'checked' && p.verified))
-      && (!term || [p.name, p.designation, p.company, ...p.skills].join(' ').toLowerCase().includes(term)))
+      && (!term || [p.name, p.designation, p.company, p.location, ...p.skills].join(' ').toLowerCase().includes(term)))
   }, [people, q, filter])
 
   const feedForced = id ? null : (forced as (typeof ALL_STATES)[number] | null)
@@ -129,8 +129,8 @@ export default function Feed() {
           <p className="t-sub mt-1">People who can refer you inside their company.</p>
         </div>
         <div className="w-full sm:w-72">
-          <label className="sr-only" htmlFor="feed-q">Search by company, role or name</label>
-          <input id="feed-q" type="search" className="field" placeholder="Search company, role or name" value={q} onChange={(e) => setQ(e.target.value)} />
+          <label className="sr-only" htmlFor="feed-q">Search by company, role, city or skill</label>
+          <input id="feed-q" type="search" className="field" placeholder="Search company, role, city or skill" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
       </div>
 

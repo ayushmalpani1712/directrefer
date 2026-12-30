@@ -10,14 +10,14 @@ import { logAndCheckActivity } from '@/lib/suspiciousActivity'
 import { uploadResume } from '@/lib/db'
 import { JOB_LINK_MAX_LENGTH, parseJobLink } from '@/lib/jobLink'
 import { JOB_REF_MAX_LENGTH, parseJobRef } from '@/lib/jobRef'
-import { JOB_DESCRIPTION_MAX_LENGTH, parseJobDescription } from '@/lib/referralNeeds'
+import { JOB_DESCRIPTION_MAX_LENGTH, REFERRAL_NEED_LABEL, parseJobDescription } from '@/lib/referralNeeds'
 import { clearRequestDraft, readRequestDraft, writeRequestDraft } from '@/lib/requestDraft'
 import { activeBucket } from '@/lib/lastActive'
 import { canTakeRequest } from '@/lib/professionalRules'
 import { NOTE_KINDS, NOTE_MAX_LENGTH, NOTE_MIN_LENGTH, hasPlaceholder, noteTemplate, type NoteKind } from '@/lib/noteTemplates'
 import { REPLY_WINDOW_DAYS } from '@/lib/requestRows'
 import type { Professional } from '@/data/constants'
-import { Avatar, firstName } from '@/components/v3/parts'
+import { Avatar, CompanyName, firstName } from '@/components/v3/parts'
 import { cn } from '@/lib/utils'
 import { replyText } from './feedText'
 
@@ -139,6 +139,7 @@ export function RequestSheet({ pro, loading, forced, onClose }: { pro: Professio
   const problemCount = Object.values(problems).filter(Boolean).length
   const show = (p: Problem) => tried && problems[p]
 
+  const asksFor = [...needs.map((n) => REFERRAL_NEED_LABEL[n].toLowerCase().replace('job id', 'job ID').replace('linkedin', 'LinkedIn')), 'resume'].join(', ')
   const needsJob = [needs.includes('job_link') && 'the job link', needs.includes('job_id') && 'the job ID'].filter(Boolean) as string[]
   const jobHelp = show('link') && show('jid')
     ? `${first} needs the job link and the job ID.`
@@ -255,7 +256,7 @@ export function RequestSheet({ pro, loading, forced, onClose }: { pro: Professio
             {pro ? <Avatar name={pro.name} /> : <span className="skel size-9 rounded-full" />}
             <div className="min-w-0 flex-1">
               <Dialog.Title className="t-head truncate">{pro ? `Ask ${first} for a referral` : 'Ask for a referral'}</Dialog.Title>
-              {pro && <p className="t-meta truncate">{[pro.designation, pro.company, replyText(pro.avgReplyHours)].filter(Boolean).join(' · ')}</p>}
+              {pro && <p className="t-meta truncate">{pro.designation}{pro.designation && pro.company ? ' · ' : ''}{pro.company && <CompanyName name={pro.company} />}{` · ${replyText(pro.avgReplyHours)}`}</p>}
             </div>
             <Dialog.Close className="btn-ghost btn-edge">Close</Dialog.Close>
           </header>
@@ -302,11 +303,12 @@ export function RequestSheet({ pro, loading, forced, onClose }: { pro: Professio
                   <div className="notice mx-4 border-t-0 sm:mx-6" role="alert"><p className="notice-text">{errorText}</p></div>
                 )}
                 {away && !limitText && !errorText && (
-                  <div className="notice mx-4 border-t-0 sm:mx-6" role="status"><p className="notice-text">{first} has not been active for over a month. A reply may be slow.</p></div>
+                  <div className="notice mx-4 border-t-0 sm:mx-6" role="status"><p className="notice-text">{first} has not been active for over a month. A reply may be slow.</p><button type="button" className="btn-secondary shrink-0" onClick={onClose}>Pick someone else</button></div>
                 )}
 
                 <section aria-labelledby="s-job" className="border-b border-v3-line px-4 py-6 sm:px-6">
                   <h2 id="s-job" className="t-head">The job</h2>
+                  <p className="t-meta mt-1" data-asks-for>{first} asks for: {asksFor}.</p>
                   <div className="mt-4 grid gap-4">
                     <div>
                       <label className="field-label" htmlFor="rs-title">Job title</label>
@@ -325,11 +327,11 @@ export function RequestSheet({ pro, loading, forced, onClose }: { pro: Professio
                     </div>
                   </div>
                   <span id="rs-job-msg" className={show('link') || show('jid') ? 'field-error' : 'field-help'}>{jobHelp}</span>
-                  {needs.includes('job_description') && (
+                  {(
                     <div className="mt-4">
-                      <label className="field-label" htmlFor="rs-desc">Job description</label>
+                      <label className="field-label" htmlFor="rs-desc">Job description{needs.includes('job_description') ? '' : ' (optional)'}</label>
                       <textarea id="rs-desc" ref={(el) => { refs.current.description = el }} rows={4} className="area leading-6" placeholder="Paste the job description" maxLength={JOB_DESCRIPTION_MAX_LENGTH} value={draft.description} onChange={(e) => set({ description: e.target.value })} aria-invalid={show('description')} />
-                      {show('description') && <span className="field-error">{description.error ?? `${first} needs the job description.`}</span>}
+                      {show('description') ? <span className="field-error">{description.error ?? `${first} needs the job description.`}</span> : <span className="field-help">{needs.includes('job_description') ? `${first} needs this to refer you.` : `Paste it if you have it. It helps ${first} find the right opening.`}</span>}
                     </div>
                   )}
                 </section>
