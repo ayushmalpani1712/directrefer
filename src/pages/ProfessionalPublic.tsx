@@ -83,7 +83,6 @@ export default function ProfessionalPublic() {
   const navigate = useNavigate()
   const app = useApp()
   const messaging = useBusy()
-  const companyLogoUrl = app?.professionals?.find((x) => x.id === userId)?.companyLogoUrl
   const messagesPath = useMessagesPath()
   const { user, loading: authLoading } = useAuth()
   const canRequest = !user || app?.role === 'individual'
@@ -91,6 +90,7 @@ export default function ProfessionalPublic() {
   const loading = usePageLoading(400)
   const [pro, setPro] = useState<PublicProfessional | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
+  const companyLogoUrl = app?.professionals?.find((x) => x.id === userId)?.companyLogoUrl
   const [viewerLinkedin, setViewerLinkedin] = useState<string | null>(null)
   const [workEmailVerified, setWorkEmailVerified] = useState(false)
   const [loadingData, setLoadingData] = useState(true)
