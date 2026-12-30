@@ -85,7 +85,7 @@ export default function Settings() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [notifPrefs, setNotifPrefs] = useState({
     referral_updates: true, new_messages: true, email_opt_out: false,
-    referral_emails: true, reminder_emails: true,
+    referral_emails: true, reminder_emails: true, message_emails: true,
     notification_sound: true,
   })
 
@@ -107,6 +107,7 @@ export default function Settings() {
           if (row.type === 'all_email') map.email_opt_out = !row.enabled
           if (row.type === 'referral_update') map.referral_emails = row.enabled
           if (row.type === 'referral_reminder') map.reminder_emails = row.enabled
+          if (row.type === 'new_message') map.message_emails = row.enabled
         }
       }
       if (map.referral_updates !== undefined) setLocalNotifPref('referral_updates', map.referral_updates)
@@ -175,6 +176,7 @@ export default function Settings() {
       email_opt_out: { type: 'all_email', channel: 'email' },
       referral_emails: { type: 'referral_update', channel: 'email' },
       reminder_emails: { type: 'referral_reminder', channel: 'email' },
+      message_emails: { type: 'new_message', channel: 'email' },
     }
     const mapping = typeMap[key]
     if (!mapping) return
@@ -298,6 +300,7 @@ export default function Settings() {
                 { key: 'new_messages' as const, t: 'New messages', d: 'When someone messages you', icon: Mail },
                 { key: 'referral_emails' as const, t: 'Referral status emails', d: 'An email when a professional accepts, declines or submits your request', icon: Mail },
                 { key: 'reminder_emails' as const, t: 'Reminder emails', d: 'An email when a request to you has waited more than 3 days', icon: Mail },
+                { key: 'message_emails' as const, t: 'Message emails', d: 'One email when someone starts a chat with you and you have not read it', icon: Mail },
               ]).map((n) => (
                 <Row key={n.key} title={n.t} desc={n.d}>
                   <Switch checked={notifPrefs[n.key]} onCheckedChange={(v) => handleNotifPrefChange(n.key, v)} aria-label={n.t} />

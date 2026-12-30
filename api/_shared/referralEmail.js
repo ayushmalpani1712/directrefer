@@ -51,7 +51,7 @@ export function optedOut(prefs, kind) {
   return prefs.some((p) => p.channel === 'email' && p.enabled === false && (p.type === 'all_email' || p.type === kind));
 }
 
-function esc(s) {
+export function esc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
@@ -74,7 +74,7 @@ function jobLinkHtml(link) {
   return 'Job posting: <a href="' + esc(link.href) + '" style="color:#3B5BFD;">' + esc(link.host) + '</a>';
 }
 
-function layout(heading, paragraphs, cta, siteUrl) {
+export function layout(heading, paragraphs, cta, siteUrl, reason = 'You got this because of a referral request on DirectRefer.') {
   const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3f4654;">${p}</p>`).join('');
   return `<!DOCTYPE html><html><body style="margin:0;background:#f5f6f8;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
 <div style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;padding:32px;">
@@ -83,7 +83,7 @@ function layout(heading, paragraphs, cta, siteUrl) {
 ${body}
 <p style="margin:24px 0;"><a href="${esc(cta.href)}" style="display:inline-block;padding:12px 24px;background:#3B5BFD;color:#ffffff;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px;">${esc(cta.label)}</a></p>
 <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0;" />
-<p style="margin:0;font-size:12px;line-height:1.5;color:#8a93a3;">You got this because of a referral request on DirectRefer. Turn these emails off in <a href="${esc(siteUrl)}/settings?tab=notifications" style="color:#3B5BFD;">Settings → Notifications</a>.</p>
+<p style="margin:0;font-size:12px;line-height:1.5;color:#8a93a3;">${esc(reason)} Turn these emails off in <a href="${esc(siteUrl)}/settings?tab=notifications" style="color:#3B5BFD;">Settings → Notifications</a>.</p>
 </div></body></html>`;
 }
 

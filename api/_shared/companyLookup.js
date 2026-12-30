@@ -35,9 +35,10 @@ export function cleanSuggestions(payload) {
 }
 
 export function logoSources(domain) {
+  const hosts = domain.startsWith('www.') ? [domain] : [domain, `www.${domain}`];
   return [
-    `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`,
-    `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`,
+    ...hosts.map((h) => `https://www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=128`),
+    ...hosts.map((h) => `https://icons.duckduckgo.com/ip3/${encodeURIComponent(h)}.ico`),
   ];
 }
 

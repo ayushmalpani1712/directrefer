@@ -9,6 +9,29 @@ export function createEmailStore() {
         .eq('id', id).maybeSingle();
       return data ?? null;
     },
+    async getConversation(id) {
+      const { data } = await db.from('conversations').select('id, user_a_id, user_b_id, deleted_at').eq('id', id).maybeSingle();
+      return data ?? null;
+    },
+    async firstUnreadFrom(conversationId, senderId) {
+      const { data, error } = await db.from('messages').select('id')
+        .eq('conversation_id', conversationId).eq('sender_id', senderId).eq('is_read', false)
+        .order('created_at', { ascending: true }).limit(1);
+      if (error) throw new Error(error.message);
+      return data?.[0]?.id ?? null;
+    },
+    async wroteSince(conversationId, senderId, sinceIso) {
+      const { count, error } = await db.from('messages').select('id', { count: 'exact', head: true })
+        .eq('conversation_id', conversationId).eq('sender_id', senderId).gte('created_at', sinceIso);
+      if (error) throw new Error(error.message);
+      return (count ?? 0) > 0;
+    },
+    async countRecentToRecipient(recipientId, template, sinceIso) {
+      const { count, error } = await db.from('email_log').select('id', { count: 'exact', head: true })
+        .eq('recipient_id', recipientId).eq('template', template).eq('status', 'sent').gte('created_at', sinceIso);
+      if (error) throw new Error(error.message);
+      return count ?? 0;
+    },
     async getUser(id) {
       const { data } = await db.from('users').select('id, email, full_name').eq('id', id).maybeSingle();
       return data ?? null;

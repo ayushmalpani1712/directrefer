@@ -1440,6 +1440,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         toast.error('Message failed to send')
         return false
       }
+      import('@/lib/email')
+        .then(({ sendMessageEmail }) => sendMessageEmail(conversationId))
+        .catch(() => {})
       return true
     }
     return false

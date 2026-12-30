@@ -21,6 +21,24 @@ export async function sendReferralEmail(template: ReferralEmailTemplate, referra
   }
 }
 
+export async function sendMessageEmail(conversationId: string): Promise<ReferralEmailResult> {
+  try {
+    const { data } = await supabase.auth.getSession()
+    const token = data.session?.access_token
+    if (!token) return 'failed'
+    const res = await fetch('/api/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ template: 'new_message', conversation_id: conversationId }),
+    })
+    if (res.status === 200) return 'sent'
+    if (res.status === 204 || res.status === 409) return 'skipped'
+    return 'failed'
+  } catch {
+    return 'failed'
+  }
+}
+
 export interface WinbackPreview {
   eligible: number
   already_sent: number

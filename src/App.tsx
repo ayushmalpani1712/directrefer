@@ -155,11 +155,12 @@ function DashboardRedirect() {
 }
 
 function MessagesRedirect() {
+  const { search } = useLocation()
   const { roleLoaded, roleUnknown } = useApp()
   const effectiveRole = useEffectiveRole()
   if (!roleLoaded) return null
   if (roleUnknown) return <RoleUnavailable />
-  return <Navigate to={ROLE_MESSAGES_ROUTE[effectiveRole]} replace />
+  return <Navigate to={`${ROLE_MESSAGES_ROUTE[effectiveRole]}${search}`} replace />
 }
 
 function LegacyRedirect() {

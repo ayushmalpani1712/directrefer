@@ -39,7 +39,10 @@ describe('cleanSuggestions', () => {
 
 describe('logo helpers', () => {
   it('only ever asks the two fixed icon services', () => {
-    expect(logoSources('tinystartup.io').map((u) => new URL(u).host)).toEqual(['www.google.com', 'icons.duckduckgo.com'])
+    const urls = logoSources('tinystartup.io')
+    expect([...new Set(urls.map((u) => new URL(u).host))]).toEqual(['www.google.com', 'icons.duckduckgo.com'])
+    expect(urls).toHaveLength(4)
+    expect(urls.some((u) => u.includes('www.tinystartup.io'))).toBe(true)
   })
   it('passes pictures and refuses pages or scripts', () => {
     expect(imageType('image/png; charset=binary')).toBe('image/png')

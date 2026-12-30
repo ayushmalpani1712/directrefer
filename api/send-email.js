@@ -3,6 +3,8 @@ import { createEmailStore } from './_shared/emailStore.js';
 import { ACCOUNT_TEMPLATES } from './_shared/accountEmail.js';
 import { handleAccountEmail } from './_shared/accountEmailHandler.js';
 import { TEMPLATES, SENDER_LIMIT_PER_HOUR, decideEmail, optedOut, renderEmail } from './_shared/referralEmail.js';
+import { MESSAGE_TEMPLATE } from './_shared/messageEmail.js';
+import { handleMessageEmail } from './_shared/messageEmailHandler.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -22,6 +24,7 @@ export default async function handler(req, res) {
   }
   const template = body?.template;
   if (ACCOUNT_TEMPLATES.includes(template)) return handleAccountEmail({ res, template, mode: body?.mode, profile: auth.profile });
+  if (template === MESSAGE_TEMPLATE) return handleMessageEmail({ res, store: createEmailStore(), callerId, conversationId: body?.conversation_id });
   const referralId = body?.referral_id;
   if (!TEMPLATES.includes(template) || typeof referralId !== 'string' || !UUID.test(referralId)) {
     return error(res, 'Unknown template or referral', 400);
