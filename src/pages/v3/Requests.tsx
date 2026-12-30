@@ -4,7 +4,8 @@ import { toast } from 'sonner'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { useBusy } from '@/hooks/useBusy'
-import { type ReferralRequest, DECLINE_REASONS, declineFeedback, getMessagesPath } from '@/data/constants'
+import { type ReferralRequest, DECLINE_REASONS, declineFeedback } from '@/data/constants'
+import { useMessagesPath } from '@/hooks/useMessagesPath'
 import { lifecycleSupported } from '@/lib/db'
 import type { ReferralAction } from '@/lib/referralFlow'
 import { REQUEST_STEPS, requestRow, shortDate, type RequestRow, type RequestSide } from '@/lib/requestRows'
@@ -69,7 +70,8 @@ function Details({ r }: { r: ReferralRequest }) {
 }
 
 export default function Requests({ side }: { side: RequestSide }) {
-  const { requests, professionals, loading, startConversation, referralAction, setRequestStatus, submitReferral, canSendReferral, role } = useApp()
+  const { requests, professionals, loading, startConversation, referralAction, setRequestStatus, submitReferral, canSendReferral } = useApp()
+  const messagesPath = useMessagesPath()
   const { user } = useAuth()
   const navigate = useNavigate()
   const { enabled, forced } = usePreviewState(STATES)
@@ -125,7 +127,7 @@ export default function Requests({ side }: { side: RequestSide }) {
     const other = asked ? r.professionalId : r.requesterId
     if (!other) return
     const conv = await startConversation(other)
-    if (conv) navigate(`${getMessagesPath(role)}?conversation=${conv}`)
+    if (conv) navigate(`${messagesPath}?conversation=${conv}`)
   }, `${r.id}:message`)
   const busy = (r: ReferralRequest, key: string) => actions.busyKey === `${r.id}:${key}`
   const toggle = (id: string, mode: Mode) => setOpen((o) => (o?.id === id && o.mode === mode ? null : { id, mode }))
@@ -240,7 +242,7 @@ export default function Requests({ side }: { side: RequestSide }) {
                   <p className="min-w-0 truncate"><span className="t-strong">{r.role}</span>{company && <span className="t-sub"> · {company}</span>}</p>
                   <p className={cn('shrink-0 text-xs', row.step ? 'text-v3-ink' : 'text-v3-mute')}>{row.state}</p>
                 </div>
-                <p className="t-meta mt-1">{asked ? 'Asked' : 'From'} {otherName || (asked ? 'a referrer' : 'someone')} · sent {shortDate(r.createdAt, r.date)}{row.step ? <span className="sm:hidden"> · step {row.step} of 5</span> : null}</p>
+                <p className="t-meta mt-1">{asked ? 'Asked' : 'From'} {otherName || (asked ? 'a referrer' : 'someone')} · sent {shortDate(r.createdAt, r.date)}{r.jobRef ? ` · Job ID ${r.jobRef}` : ''}{row.step ? <span className="sm:hidden"> · step {row.step} of 5</span> : null}</p>
                 <Stepper step={row.step} />
                 {!asked && (mode === 'details' || mode === 'decline') && <Details r={r} />}
                 {!asked && (mode === 'details' || mode === 'decline') && r.studentResumeUrl && (
@@ -273,7 +275,7 @@ export default function Requests({ side }: { side: RequestSide }) {
       {view === 'empty' && (
         <div className="empty border-t-0">
           <p className="t-head">{asked ? 'You have not asked anyone yet' : 'Nobody has asked you yet'}</p>
-          <p className="t-sub mx-auto mt-1 max-w-sm">{asked ? 'Pick a person at a company you want to join. A request takes about two minutes.' : 'Requests appear here when someone asks you. Check that your company and job title are filled in.'}</p>
+          <p className="t-sub mx-auto mt-1 max-w-sm">{asked ? 'Pick a person at a company you want to join. A request takes about two minutes. A chat message on its own is not a request, so it does not show here.' : 'Requests appear here when someone asks you. Check that your company and job title are filled in.'}</p>
           <Link to={asked ? '/app/professionals' : '/app/profile'} className="btn-primary mt-6">{asked ? 'Find a person' : 'Check my profile'}</Link>
         </div>
       )}

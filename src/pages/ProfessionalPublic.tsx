@@ -23,7 +23,8 @@ import { useApp } from '@/context/AppContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { supabase } from '@/lib/supabase'
 import { fetchContactDetails } from '@/lib/privateFields'
-import { getMessagesPath, calculateReputationScore, BADGE_DEFINITIONS, type Professional } from '@/data/constants'
+import { useMessagesPath } from '@/hooks/useMessagesPath'
+import { calculateReputationScore, BADGE_DEFINITIONS, type Professional } from '@/data/constants'
 import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/lib/utils'
 import NotFound from '@/pages/NotFound'
@@ -82,6 +83,7 @@ export default function ProfessionalPublic() {
   const navigate = useNavigate()
   const app = useApp()
   const messaging = useBusy()
+  const messagesPath = useMessagesPath()
   const { user, loading: authLoading } = useAuth()
   const canRequest = !user || app?.role === 'individual'
   const { bookmarks, toggleBookmark, requests } = app ?? {}
@@ -358,7 +360,7 @@ export default function ProfessionalPublic() {
                   )}
                   <Button variant="secondary" size="lg" block className="h-11" loading={messaging.busy} onClick={() => messaging.run(async () => {
                     const convId = await app.startConversation(pro.id)
-                    if (convId) navigate(`${getMessagesPath(app.role)}?conversation=${convId}`)
+                    if (convId) navigate(`${messagesPath}?conversation=${convId}`)
                   })}><MessageSquare className="mr-1.5 h-4 w-4" aria-hidden /> Message</Button>
                 </div>
               </div>

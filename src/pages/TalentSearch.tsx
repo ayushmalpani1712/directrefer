@@ -10,7 +10,8 @@ import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { useCapabilities } from '@/hooks/useCapabilities'
-import { getMessagesPath, profileUrl } from '@/data/constants'
+import { profileUrl } from '@/data/constants'
+import { useMessagesPath } from '@/hooks/useMessagesPath'
 import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { searchTalent, TALENT_SORTS } from '@/lib/talentSearch'
 import { isTestAccount } from '@/lib/testAccounts'
@@ -24,6 +25,7 @@ const matchesByViewer = new Map<string, MatchResult[]>()
 
 export default function TalentSearch() {
   const { candidates, savedCandidates, toggleCandidate, startConversation, role, refreshCandidates, student, professionals, loading } = useApp()
+  const messagesPath = useMessagesPath()
   const { user } = useAuth()
   const navigate = useNavigate()
   const { filters: f, setFilters, resetFilters, activeCount } = useUrlFilters(DEFAULTS)
@@ -71,9 +73,9 @@ export default function TalentSearch() {
       if (!convId) return
       if (isPro) {
         const text = `Hi ${name.split(' ')[0] || 'there'}, I saw your profile on DirectRefer and I'd be glad to refer you at my company. Send me a referral request with the role you want and I'll take it from there.`
-        navigate(`${getMessagesPath(role)}?conversation=${convId}&draft=${encodeURIComponent(text)}`)
+        navigate(`${messagesPath}?conversation=${convId}&draft=${encodeURIComponent(text)}`)
       } else {
-        navigate(`${getMessagesPath(role)}?conversation=${convId}`)
+        navigate(`${messagesPath}?conversation=${convId}`)
       }
     } finally {
       setBusy(null)

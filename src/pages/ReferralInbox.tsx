@@ -13,7 +13,8 @@ import { useApp } from '@/context/AppContext'
 import { DeclineDialog } from '@/components/DeclineDialog'
 import { isAcceptedStatus, isReferredStatus, isWaitingStatus } from '@/lib/referralCounts'
 import { useAuth } from '@/context/AuthContext'
-import { type ReferralRequest, type ReferralStatus, getMessagesPath, REFERRAL_RELATIONSHIPS, DECLINE_REASONS } from '@/data/constants'
+import { type ReferralRequest, type ReferralStatus, REFERRAL_RELATIONSHIPS, DECLINE_REASONS } from '@/data/constants'
+import { useMessagesPath } from '@/hooks/useMessagesPath'
 import { allowedActions } from '@/lib/referralFlow'
 import { referralNextStep } from '@/lib/referralNextStep'
 import { referralProgress } from '@/lib/referralStage'
@@ -34,7 +35,8 @@ const TABS: { key: Tab; label: string; match: (s: ReferralStatus) => boolean }[]
 ]
 
 export default function ReferralInbox() {
-  const { requests, setRequestStatus, submitReferral, referralAction, professionals, startConversation, role, loading } = useApp()
+  const { requests, setRequestStatus, submitReferral, referralAction, professionals, startConversation, loading } = useApp()
+  const messagesPath = useMessagesPath()
   const { user } = useAuth()
   const navigate = useNavigate()
   const [picked, setTab] = useState<Tab | null>(null)
@@ -107,7 +109,7 @@ export default function ReferralInbox() {
   const message = (r: ReferralRequest) => messaging.run(async () => {
     if (!r.requesterId) return
     const convId = await startConversation(r.requesterId)
-    if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
+    if (convId) navigate(`${messagesPath}?conversation=${convId}`)
   }, r.id)
 
   return (

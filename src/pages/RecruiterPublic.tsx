@@ -12,7 +12,8 @@ import { CompanyChip, ReportDialog } from '@/components/ui-kit'
 import { useApp } from '@/context/AppContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { supabase } from '@/lib/supabase'
-import { getMessagesPath, RECRUITER_VISIBLE } from '@/data/constants'
+import { RECRUITER_VISIBLE } from '@/data/constants'
+import { useMessagesPath } from '@/hooks/useMessagesPath'
 import NotFound from '@/pages/NotFound'
 import { SignInToView } from '@/components/SignInToView'
 import { useAuth } from '@/context/AuthContext'
@@ -44,6 +45,7 @@ export default function RecruiterPublic() {
   const navigate = useNavigate()
   const loading = usePageLoading(400)
   const { jobs, startConversation, role } = useApp()
+  const messagesPath = useMessagesPath()
   const messaging = useBusy()
   const { user, loading: authLoading } = useAuth()
   const [recruiter, setRecruiter] = useState<RecruiterData | null>(null)
@@ -133,7 +135,7 @@ export default function RecruiterPublic() {
             {c.reachable && (
               <Button loading={messaging.busy} onClick={() => messaging.run(async () => {
                 const convId = await startConversation(recruiter?.user.id ?? '')
-                if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
+                if (convId) navigate(`${messagesPath}?conversation=${convId}`)
               })}>
                 <Send className="mr-1.5 h-4 w-4" aria-hidden /> Contact recruiter
               </Button>

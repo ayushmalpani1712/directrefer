@@ -20,7 +20,8 @@ import { useCapabilities } from '@/hooks/useCapabilities'
 import { useAuth } from '@/context/AuthContext'
 import { usePageLoading } from '@/hooks/usePageLoading'
 import { supabase } from '@/lib/supabase'
-import { GRADIENTS, getMessagesPath } from '@/data/constants'
+import { GRADIENTS } from '@/data/constants'
+import { useMessagesPath } from '@/hooks/useMessagesPath'
 import NotFound from '@/pages/NotFound'
 import { SignInToView } from '@/components/SignInToView'
 import { cleanLocationParts, formatLocation } from '@/lib/location'
@@ -77,7 +78,8 @@ export default function JobSeekerPublic() {
   const { id: paramId } = useParams()
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
-  const { startConversation, role } = useApp()
+  const { startConversation } = useApp()
+  const messagesPath = useMessagesPath()
   const caps = useCapabilities()
   const messaging = useBusy()
   const loading = usePageLoading(400)
@@ -206,7 +208,7 @@ export default function JobSeekerPublic() {
   const openConversation = (draft?: string) => messaging.run(async () => {
     const convId = await startConversation(seeker.id)
     if (!convId) return
-    navigate(`${getMessagesPath(role)}?conversation=${convId}${draft ? `&draft=${encodeURIComponent(draft)}` : ''}`)
+    navigate(`${messagesPath}?conversation=${convId}${draft ? `&draft=${encodeURIComponent(draft)}` : ''}`)
   }, draft ? 'offer' : 'message')
 
   return (

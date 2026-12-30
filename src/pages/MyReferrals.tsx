@@ -12,7 +12,8 @@ import { ReferralTimeline } from '@/components/referral/ReferralTimeline'
 import { useApp } from '@/context/AppContext'
 import { isAcceptedStatus, isReferredStatus, isWaitingStatus } from '@/lib/referralCounts'
 import { useAuth } from '@/context/AuthContext'
-import { type ReferralRequest, type ReferralStatus, getMessagesPath, profileUrl, REFERRAL_RELATIONSHIPS, declineFeedback } from '@/data/constants'
+import { type ReferralRequest, type ReferralStatus, profileUrl, REFERRAL_RELATIONSHIPS, declineFeedback } from '@/data/constants'
+import { useMessagesPath } from '@/hooks/useMessagesPath'
 import { allowedActions } from '@/lib/referralFlow'
 import { referralNextStep } from '@/lib/referralNextStep'
 import { referralProgress } from '@/lib/referralStage'
@@ -33,7 +34,8 @@ const TABS: { key: Tab; label: string; match: (s: ReferralStatus) => boolean }[]
 ]
 
 export default function MyReferrals() {
-  const { requests, professionals, loading, startConversation, cancelReferral, updateApplicationStatus, role } = useApp()
+  const { requests, professionals, loading, startConversation, cancelReferral, updateApplicationStatus } = useApp()
+  const messagesPath = useMessagesPath()
   const { user } = useAuth()
   const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('all')
@@ -57,7 +59,7 @@ export default function MyReferrals() {
   const messaging = useBusy()
   const message = (r: ReferralRequest) => messaging.run(async () => {
     const convId = await startConversation(r.professionalId)
-    if (convId) navigate(`${getMessagesPath(role)}?conversation=${convId}`)
+    if (convId) navigate(`${messagesPath}?conversation=${convId}`)
   }, r.id)
 
   const count = (s: (st: ReferralStatus) => boolean) => mine.filter((r) => s(r.status)).length

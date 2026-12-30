@@ -16,7 +16,8 @@ import { DeclineDialog } from '@/components/DeclineDialog'
 import { receivedCounts } from '@/lib/referralCounts'
 import { useAuth } from '@/context/AuthContext'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
-import { getMessagesPath, type ReferralRequest } from '@/data/constants'
+import { type ReferralRequest } from '@/data/constants'
+import { useMessagesPath } from '@/hooks/useMessagesPath'
 import { HIDDEN } from '@/config/features'
 import { generateInviteCode, fetchUserInviteStats, getInviteUrl } from '@/lib/invites'
 import { onboardingFor } from '@/lib/onboarding'
@@ -138,7 +139,7 @@ export default function ProfessionalDashboard() {
     me?.industry ? { label: 'Department', value: me.industry } : null,
     me ? { label: 'Referrals', value: me.openForReferrals ? 'Open to requests' : 'Paused' } : null,
   ].filter((f): f is { label: string; value: string } => f !== null)
-  const messagesPath = getMessagesPath(role)
+  const messagesPath = useMessagesPath()
   const shownAbove = new Set([...pending.slice(0, 5), ...toSubmit.slice(0, 5)].map((r) => r.id))
   const earlier = inbox.filter((r) => !shownAbove.has(r.id))
   const setupNext = onboarding.loaded ? onboardingFor('professional', onboarding.workData).next : undefined

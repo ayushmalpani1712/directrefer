@@ -29,6 +29,9 @@ import { getRoleFromPath, profileUrl, type Conversation, type Role } from '@/dat
 import { useIsMobile } from '@/hooks/use-mobile'
 import { formatRelativeTime } from '@/lib/relativeTime'
 import { displayName, previewText } from '@/lib/displayName'
+import { useAuth } from '@/context/AuthContext'
+import { threadContext, type ThreadContext } from '@/lib/threadContext'
+import { requestRow } from '@/lib/requestRows'
 
 interface FileInfo {
   type: string
@@ -97,6 +100,29 @@ async function copyToClipboard(text: string): Promise<void> {
 function getProfilePath(role?: string, userId?: string, slug?: string): string | null {
   if (!userId) return null
   return profileUrl(role ?? '', userId, slug)
+}
+
+function ThreadAbout({ about, company, otherName, show, className }: { about: ThreadContext | null; company: string; otherName: string; show: boolean; className?: string }) {
+  if (!show) return null
+  const first = otherName.split(' ')[0] || 'them'
+  if (!about) {
+    return (
+      <div className={cn('shrink-0 border-b border-[hsl(var(--surface-border))] bg-background px-4 py-2 text-xs text-muted-foreground', className)} data-thread-about="none">
+        Messages only. There is no referral request between you and {first} yet.
+      </div>
+    )
+  }
+  const { request: r, side, more } = about
+  const state = requestRow(r, side, { other: first, company }).state
+  return (
+    <div className={cn('flex shrink-0 items-center gap-3 border-b border-[hsl(var(--surface-border))] bg-background px-4 py-2 text-xs text-muted-foreground', className)} data-thread-about="request">
+      <div className="min-w-0 flex-1">
+        <p className="truncate"><span className="font-medium text-foreground">{r.role || 'Referral request'}</span>{company ? ` · ${company}` : ''}</p>
+        <p className="truncate">{r.jobRef ? `Job ID ${r.jobRef} · ` : ''}{state}{more > 0 ? ` · ${more} more with ${first}` : ''}</p>
+      </div>
+      <Link to={side === 'asked' ? '/app/referrals' : '/app/requests'} className="tap-target inline-flex shrink-0 items-center font-medium text-foreground underline decoration-[hsl(var(--surface-border))] underline-offset-4">View request</Link>
+    </div>
+  )
 }
 
 function linkify(text: string): (string | React.JSX.Element)[] {
@@ -275,7 +301,8 @@ function conversationTime(c: { time: string; messages: { time: string; createdAt
 
 export default function Messages() {
   const loading = usePageLoading(400)
-  const { sendMessage, markConversationRead, loadThread, student, conversations, role } = useApp()
+  const { sendMessage, markConversationRead, loadThread, student, conversations, role, requests, professionals } = useApp()
+  const { user } = useAuth()
   const messagingPaused = actionBlocked(usePlatformFlags(), 'messaging', role)
   const { pathname } = useLocation()
   const urlRole: Role = getRoleFromPath(pathname) ?? role
@@ -314,12 +341,20 @@ export default function Messages() {
   useEffect(() => {
     const convId = searchParams.get('conversation')
     const prefill = searchParams.get('draft')
-    if (convId) {
-      setActiveId(convId)
+    if (!convId) return
+    setActiveId(convId)
+    if (prefill !== null) {
       if (prefill) setDraft(prefill.slice(0, 2000))
-      setSearchParams({}, { replace: true })
+      setSearchParams({ conversation: convId }, { replace: true })
     }
   }, [searchParams, setSearchParams])
+
+  const paramsRef = useRef(searchParams)
+  paramsRef.current = searchParams
+  useEffect(() => {
+    if ((paramsRef.current.get('conversation') ?? '') === activeId) return
+    setSearchParams(activeId ? { conversation: activeId } : {}, { replace: true })
+  }, [activeId, setSearchParams])
 
   useEffect(() => {
     const next = conversationToAutoOpen(activeId, conversations, window.matchMedia(TWO_PANE_QUERY).matches, searchParams.get('conversation'))
@@ -444,6 +479,9 @@ export default function Messages() {
 
   const unreadTotal = conversations.reduce((n, c) => n + (c.unread || 0), 0)
   const profilePath = getProfilePath(active?.otherUserRole, active?.otherUserId, active?.otherUserSlug)
+  const about = threadContext(requests, user?.id, active?.otherUserId)
+  const aboutCompany = about ? professionals.find((p) => p.id === (about.side === 'asked' ? active?.otherUserId : user?.id))?.company ?? '' : ''
+  const showAbout = urlRole !== 'recruiter' && !!active?.otherUserId
 
   if (isMobile) {
     return (
@@ -495,6 +533,7 @@ export default function Messages() {
                 </div>
               )}
             </div>
+            <ThreadAbout about={about} company={aboutCompany} otherName={active!.name} show={showAbout} className="-mx-4" />
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4">
               <div className="space-y-3">
@@ -621,6 +660,7 @@ export default function Messages() {
           </div>
           <IconButton label="Copy conversation" variant="ghost" size="icon" onClick={copyChat}><Copy className="h-4 w-4" aria-hidden="true" /></IconButton>
         </div>
+        <ThreadAbout about={about} company={aboutCompany} otherName={active.name} show={showAbout} className="px-5" />
 
         {/* Messages */}
         <ScrollArea className="flex-1 px-5 py-5">
