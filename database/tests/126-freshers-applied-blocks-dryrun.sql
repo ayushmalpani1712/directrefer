@@ -70,7 +70,8 @@ BEGIN
   FROM public.profiles_professional p
   WHERE p.user_id IS NOT NULL
     AND auth.uid() IS NOT NULL
-    AND (p.show_on_find IS NOT FALSE OR public.app_pro_link(p.user_id, false));
+    AND (p.show_on_find IS NOT FALSE OR public.app_pro_link(p.user_id, false))
+    AND NOT EXISTS (SELECT 1 FROM public.users u WHERE u.id = p.user_id AND u.status = 'suspended');
 
   CREATE TABLE IF NOT EXISTS public.referral_applied (
     referral_id uuid PRIMARY KEY REFERENCES public.referrals(id) ON DELETE CASCADE,
@@ -264,6 +265,17 @@ BEGIN
   SELECT count(*) INTO v_n FROM public.reports WHERE reason = 'Dry run';
   RESET ROLE;
   v_out := v_out || CASE WHEN v_n = 1 THEN 'ok   ' ELSE 'FAIL ' END || 'the reporter can see their own report; ';
+  SET LOCAL session_replication_role = replica;
+  UPDATE public.users SET status = 'suspended' WHERE id = v_pro;
+  SET LOCAL session_replication_role = origin;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_b, 'role', 'authenticated')::text, true);
+  SELECT count(*) INTO v_n FROM public.professional_directory WHERE user_id = v_pro;
+  v_out := v_out || CASE WHEN v_n = 0 THEN 'ok   ' ELSE 'FAIL ' END || 'an account you suspend is hidden from the referrer list; ';
+  SET LOCAL session_replication_role = replica;
+  UPDATE public.users SET status = 'active' WHERE id = v_pro;
+  SET LOCAL session_replication_role = origin;
+  SELECT count(*) INTO v_n FROM public.professional_directory WHERE user_id = v_pro;
+  v_out := v_out || CASE WHEN v_n = 1 THEN 'ok   ' ELSE 'FAIL ' END || 'it shows again when you reactivate it; ';
   PERFORM set_config('request.jwt.claims', '', true);
 
   SELECT count(*) INTO v_n FROM public.profiles_professional;

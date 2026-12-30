@@ -56,7 +56,8 @@ SELECT
 FROM public.profiles_professional p
 WHERE p.user_id IS NOT NULL
   AND auth.uid() IS NOT NULL
-  AND (p.show_on_find IS NOT FALSE OR public.app_pro_link(p.user_id, false));
+  AND (p.show_on_find IS NOT FALSE OR public.app_pro_link(p.user_id, false))
+  AND NOT EXISTS (SELECT 1 FROM public.users u WHERE u.id = p.user_id AND u.status = 'suspended');
 
 CREATE TABLE IF NOT EXISTS public.referral_applied (
   referral_id uuid PRIMARY KEY REFERENCES public.referrals(id) ON DELETE CASCADE,
