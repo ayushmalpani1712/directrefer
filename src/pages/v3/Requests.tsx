@@ -10,6 +10,10 @@ import { lifecycleSupported } from '@/lib/db'
 import type { ReferralAction } from '@/lib/referralFlow'
 import { REQUEST_STEPS, canMove, requestRow, shortDate, type RequestRow, type RequestSide } from '@/lib/requestRows'
 import { hiddenReason } from '@/lib/listing'
+import { type AppliedMap, fetchApplied, markApplied } from '@/lib/applied'
+import { candidateStrip, isFresher, studyLine } from '@/lib/fresher'
+import { useBlocks } from '@/hooks/useBlocks'
+import { SafetyMenu } from '@/components/SafetyMenu'
 import { onReferralAccepted, onReferralRejected } from '@/lib/v2/behaviorScore'
 import ResumePreview from '@/components/ResumePreview'
 import { ShareReferrer } from '@/components/ShareReferrer'
@@ -36,7 +40,12 @@ function Stepper({ step }: { step: number }) {
 
 function Details({ r, mine = false }: { r: ReferralRequest; mine?: boolean }) {
   const c = mine ? undefined : r.candidate
-  const about = [c?.headline, c?.location, c?.noticePeriod && `Notice: ${c.noticePeriod}`].filter(Boolean).join(' · ')
+  const fresher = isFresher(c)
+  const about = fresher && c
+    ? [studyLine(c), c.targetRole && `Wants: ${c.targetRole}`].filter(Boolean).join(' · ')
+    : [c?.headline, c?.location].filter(Boolean).join(' · ')
+  const strip = mine ? [] : candidateStrip(c, !!r.studentResumeUrl)
+  const skills = c?.skills?.slice(0, fresher ? 3 : 8) ?? []
   return (
     <dl className="mt-4 grid gap-4 border-t border-v3-line pt-4">
       {r.note && (
@@ -61,12 +70,19 @@ function Details({ r, mine = false }: { r: ReferralRequest; mine?: boolean }) {
           <dd className="t-sub mt-1 max-h-48 overflow-y-auto whitespace-pre-line break-words">{r.jobDescription}</dd>
         </div>
       )}
-      {(about || (c?.skills?.length ?? 0) > 0) && (
-        <div>
+      {(about || skills.length > 0) && (
+        <div data-candidate={fresher ? 'fresher' : 'experienced'}>
           <dt className="t-meta">About them</dt>
-          <dd className="t-body mt-1">{about}{about && c?.skills?.length ? <span className="text-v3-mute"> · </span> : null}{c?.skills?.slice(0, 8).join(', ')}</dd>
+          <dd className="t-body mt-1">{about}{about && skills.length ? <span className="text-v3-mute"> · </span> : null}{skills.join(', ')}</dd>
         </div>
       )}
+      {fresher && (c?.projects?.length ?? 0) > 0 && (
+        <div>
+          <dt className="t-meta">Top projects</dt>
+          <dd className="t-body mt-1">{c!.projects!.join(' · ')}</dd>
+        </div>
+      )}
+      {strip.length > 0 && <p className="t-meta border-t border-v3-line pt-3" data-trust-strip>{strip.join(' · ')}</p>}
     </dl>
   )
 }
@@ -82,6 +98,8 @@ export default function Requests({ side }: { side: RequestSide }) {
   const [reason, setReason] = useState('')
   const [resume, setResume] = useState<{ url: string; name: string } | null>(null)
   const [lifecycle, setLifecycle] = useState(false)
+  const [applied, setApplied] = useState<AppliedMap | null>(null)
+  const blocks = useBlocks(user?.id)
   const actions = useBusy()
   const asked = side === 'asked'
 
@@ -91,6 +109,13 @@ export default function Requests({ side }: { side: RequestSide }) {
     return () => { live = false }
   }, [])
 
+  useEffect(() => {
+    let live = true
+    if (!user?.id) return
+    fetchApplied().then((m) => { if (live) setApplied(m) }).catch(() => undefined)
+    return () => { live = false }
+  }, [user?.id])
+
   const me = professionals.find((p) => p.id === user?.id)
   const rows = useMemo(() => {
     const mine = requests.filter((r) => (asked ? r.requesterId === user?.id : r.professionalId === user?.id))
@@ -99,13 +124,16 @@ export default function Requests({ side }: { side: RequestSide }) {
       const otherName = asked ? pro?.name || r.professionalName || '' : r.student
       const company = asked ? pro?.company ?? '' : me?.company ?? ''
       const unreachable = asked && !!pro && hiddenReason(pro) !== null
-      const row: RequestRow = requestRow(r, side, { other: firstName(otherName, ''), company, reason: declineFeedback(r.declineReason), unreachable })
-      const movable = asked && canMove(r, unreachable)
+      const otherId = asked ? r.professionalId : r.requesterId
+      const blocked = !!otherId && blocks.hidden.has(otherId)
+      const appliedAt = applied ? applied.get(r.id) ?? null : undefined
+      const row: RequestRow = requestRow(r, side, { other: firstName(otherName, ''), company, reason: declineFeedback(r.declineReason), unreachable, appliedAt, blocked })
+      const movable = asked && !blocked && canMove(r, unreachable)
       const otherPath = asked ? (pro ? profileUrl('professional', pro.id, pro.slug) : null) : r.requesterId ? profileUrl('job_seeker', r.requesterId) : null
       const logoUrl = (asked ? pro : me)?.companyLogoUrl
-      return { r, row, otherName, otherPath, company, logoUrl, movable, first: firstName(otherName, 'them') }
+      return { r, row, otherName, otherPath: blocked ? null : otherPath, otherId, blocked, appliedAt, company, logoUrl, movable, first: firstName(otherName, 'them') }
     })
-  }, [requests, professionals, asked, side, user?.id, me])
+  }, [requests, professionals, asked, side, user?.id, me, applied, blocks])
 
   const activeCount = rows.filter((x) => x.row.tab === 'active').length
   const doneCount = rows.length - activeCount
@@ -136,11 +164,19 @@ export default function Requests({ side }: { side: RequestSide }) {
     const conv = await startConversation(other)
     if (conv) navigate(`${messagesPath}?conversation=${conv}`)
   }, `${r.id}:message`)
+  const apply = (r: ReferralRequest) => actions.run(async () => {
+    if (!user?.id) return
+    const at = await markApplied(r.id, user.id)
+    if (!at) { toast.error('That did not save. Check your connection and try again.'); return }
+    setApplied((prev) => new Map(prev ?? []).set(r.id, at))
+    toast.success('Marked as applied')
+  }, `${r.id}:applied`)
   const busy = (r: ReferralRequest, key: string) => actions.busyKey === `${r.id}:${key}`
   const toggle = (id: string, mode: Mode) => setOpen((o) => (o?.id === id && o.mode === mode ? null : { id, mode }))
 
   const buttons = (x: (typeof rows)[number]) => {
     const { r, first, company } = x
+    if (x.blocked) return null
     const mode = open?.id === r.id ? open.mode : null
     const msg = (cls = 'btn-secondary') => <button type="button" className={`${cls} flex-1 sm:flex-none`} disabled={actions.busy || !(asked ? r.professionalId : r.requesterId)} onClick={() => message(r)}>{busy(r, 'message') ? 'Opening…' : `Message ${first}`}</button>
     const again = <Link to={company ? `/app/professionals?q=${encodeURIComponent(company)}` : '/app/professionals'} className="btn-secondary flex-1 sm:flex-none">Ask someone else</Link>
@@ -155,6 +191,7 @@ export default function Requests({ side }: { side: RequestSide }) {
       <>
         <button type="button" className="btn-primary flex-1 sm:flex-none" disabled={actions.busy} onClick={() => act(r, 'hired', 'Result saved. Congratulations.')}>{busy(r, 'hired') ? 'Saving…' : 'I got an offer'}</button>
         <button type="button" className="btn-secondary flex-1 sm:flex-none" disabled={actions.busy} onClick={() => act(r, 'not_selected', 'Result saved')}>{busy(r, 'not_selected') ? 'Saving…' : 'Not selected'}</button>
+        <button type="button" className="btn-ghost flex-1 sm:flex-none" disabled={actions.busy} onClick={() => act(r, 'close', 'Saved')}>{busy(r, 'close') ? 'Saving…' : 'No update'}</button>
         <button type="button" className="btn-ghost btn-edge" onClick={() => setOpen(null)}>Cancel</button>
       </>
     )
@@ -175,7 +212,9 @@ export default function Requests({ side }: { side: RequestSide }) {
             {mode === 'notyet' ? msg('btn-ghost') : <button type="button" className="btn-ghost btn-edge" onClick={() => toggle(r.id, 'notyet')}>Not yet</button>}
           </>
         )
-        case 'application_submitted': return lifecycle
+        case 'application_submitted': return x.appliedAt === null
+          ? <><button type="button" className="btn-primary flex-1 sm:flex-none" data-mark-applied disabled={actions.busy} onClick={() => apply(r)}>{busy(r, 'applied') ? 'Saving…' : 'I applied on the company site'}</button><button type="button" className="btn-ghost btn-edge" onClick={() => toggle(r.id, 'result')}>Add the result</button></>
+          : lifecycle
           ? <><button type="button" className="btn-secondary flex-1 sm:flex-none" disabled={actions.busy} onClick={() => act(r, 'interview', 'Saved. Good luck.')}>{busy(r, 'interview') ? 'Saving…' : 'Interviews started'}</button><button type="button" className="btn-ghost btn-edge" onClick={() => toggle(r.id, 'result')}>Add the result</button></>
           : msg()
         case 'interviewing': return <button type="button" className="btn-secondary flex-1 sm:flex-none" onClick={() => toggle(r.id, 'result')}>Add the result</button>
@@ -254,7 +293,7 @@ export default function Requests({ side }: { side: RequestSide }) {
               <li key={r.id} className="item">
                 <div className="flex items-baseline justify-between gap-4">
                   <p className="min-w-0 truncate"><span className="t-strong">{r.role}</span>{company && <span className="t-sub"> · <CompanyName name={company} logoUrl={logoUrl} /></span>}</p>
-                  <p className={cn('shrink-0 text-xs', row.step ? 'text-v3-ink' : 'text-v3-mute')}>{row.state}</p>
+                  <p className={cn('flex shrink-0 items-center gap-1 text-xs', row.step ? 'text-v3-ink' : 'text-v3-mute')}>{row.state}{x.otherId && !x.blocked && <SafetyMenu targetId={x.otherId} targetName={otherName} className="-my-3 -mr-3 text-v3-mute hover:text-v3-ink" />}</p>
                 </div>
                 <p className="t-meta mt-1">{asked ? 'Asked' : 'From'} {otherName && otherPath ? <Link to={otherPath} className="text-v3-ink hover:underline">{otherName}</Link> : otherName || (asked ? 'a referrer' : 'someone')} · sent {shortDate(r.createdAt, r.date)}{r.jobRef ? ` · Job ID ${r.jobRef}` : ''}{row.step ? <span className="sm:hidden"> · step {row.step} of 5</span> : null}</p>
                 <Stepper step={row.step} />

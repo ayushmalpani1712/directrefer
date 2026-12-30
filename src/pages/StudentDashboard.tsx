@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import { MIN_SAMPLE } from '@/lib/honesty'
 import { ArrowRight, Bookmark, Briefcase, Search, Send } from 'lucide-react'
 import { Button, EmptyState, SectionHeading, SkeletonRows, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
@@ -43,7 +44,7 @@ export default function StudentDashboard() {
       total: mine.length,
       active: mine.filter((r) => ACTIVE.has(r.status)).length,
       accepted,
-      rate: decided.length > 0 ? Math.round((accepted / decided.length) * 100) : null,
+      rate: decided.length >= MIN_SAMPLE ? Math.round((accepted / decided.length) * 100) : null,
     }
   }, [mine])
 
@@ -58,7 +59,7 @@ export default function StudentDashboard() {
     ['Sent', stats.total],
     ['Waiting', stats.active],
     ['Accepted', stats.accepted],
-    ['Accept rate', stats.rate === null ? '—' : `${stats.rate}%`],
+    ...(stats.rate === null ? [] : [['Accept rate', `${stats.rate}%`] as [string, string]]),
   ]
 
   return (

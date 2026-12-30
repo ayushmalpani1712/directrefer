@@ -98,7 +98,7 @@ describe('WelcomePanel', () => {
     advance(500)
     expect(screen.getByText(TITLE)).toBeInTheDocument()
     expect(screen.getByText('Professionals read this before they refer you. Takes about 2 minutes.')).toBeInTheDocument()
-    expect(screen.getByText(/% complete/)).toBeInTheDocument()
+    expect(screen.getByText(/of \d+ fields complete/)).toBeInTheDocument()
   })
 
   it('uses a bottom sheet on phones', () => {

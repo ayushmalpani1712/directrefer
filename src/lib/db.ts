@@ -15,6 +15,8 @@ import { fromDb, toDb, dbFromStatuses, targetState, type ReferralAction, type Fl
 import { mapNotificationType } from '@/lib/notificationMapping'
 import { isProfessionalVerified, replyHours } from '@/lib/professionalRules'
 import { statValue } from '@/lib/proStats'
+import { MIN_SAMPLE } from '@/lib/honesty'
+import { topProjects } from '@/lib/fresher'
 import { supabase } from '@/lib/supabase'
 import { PROFESSIONAL_DIRECTORY_VIEW } from '@/lib/publicColumns'
 import { fetchResumePaths } from '@/lib/resumePaths'
@@ -116,6 +118,10 @@ export function notAnsweringSupported(): Promise<boolean> {
   return columnProbe(PROFESSIONAL_DIRECTORY_VIEW, 'not_answering')
 }
 
+export function replyCountSupported(): Promise<boolean> {
+  return columnProbe(PROFESSIONAL_DIRECTORY_VIEW, 'reply_count')
+}
+
 export function referralNeedsSupported(): Promise<boolean> {
   return columnProbe(PROFESSIONAL_DIRECTORY_VIEW, 'referral_needs')
 }
@@ -184,6 +190,9 @@ type ProProfileRow = {
   hide_company?: boolean
   listed?: boolean | null
   not_answering?: boolean | null
+  open_to_freshers?: boolean | null
+  reply_count?: number | null
+  request_count?: number | null
   years_experience: number
   open_for_referrals: boolean
   is_open_to_work: boolean
@@ -226,6 +235,10 @@ async function professionalSelect(): Promise<{ select: string; showOnFind: boole
   return { select: select + PRO_USER_JOIN, showOnFind, hideCompany }
 }
 
+function enoughReplies(count: number | null | undefined): boolean {
+  return typeof count !== 'number' || count >= MIN_SAMPLE
+}
+
 function mapProfessionalRow(row: ProUserRow, profile: ProProfileRow | undefined, companyHidden: boolean): Professional {
   const openPositionsRaw = profile?.open_positions
   let openPositions: string[] = []
@@ -248,8 +261,8 @@ function mapProfessionalRow(row: ProUserRow, profile: ProProfileRow | undefined,
     location: buildLocation(row.city, row.state, row.country),
     yearsExp: profile?.years_experience ?? 0,
     skills: normalizeSkills(profile?.skills),
-    responseRate: statValue(profile?.response_rate),
-    avgReplyHours: replyHours(profile?.avg_reply_hours),
+    responseRate: enoughReplies(profile?.request_count) ? statValue(profile?.response_rate) : null,
+    avgReplyHours: enoughReplies(profile?.reply_count) ? replyHours(profile?.avg_reply_hours) : null,
     referralsCompleted: profile?.referrals_used ?? 0,
     rating: statValue(profile?.rating),
     reviews: profile?.review_count ?? 0,
@@ -263,6 +276,9 @@ function mapProfessionalRow(row: ProUserRow, profile: ProProfileRow | undefined,
     joinedDaysAgo: daysSince(row.created_at),
     lastActiveDays: daysSinceActive(row.last_login_at),
     notAnswering: profile?.not_answering === true,
+    openToFreshers: profile?.open_to_freshers === true,
+    replyCount: typeof profile?.reply_count === 'number' ? profile.reply_count : null,
+    requestCount: typeof profile?.request_count === 'number' ? profile.request_count : null,
     activityScore: 0,
     referralPolicy: profile?.referral_policy ?? '',
     referralNeeds: cleanReferralNeeds(profile?.referral_needs),
@@ -314,7 +330,7 @@ export async function fetchProfessionals(currentUserId?: string, opts: { limit?:
   const offset = opts.offset ?? 0
   try {
     const { select: baseSelect, showOnFind, hideCompany } = await professionalSelect()
-    const select = ((await listedSupported()) ? 'listed, ' : '') + ((await notAnsweringSupported()) ? 'not_answering, ' : '') + baseSelect
+    const select = ((await listedSupported()) ? 'listed, ' : '') + ((await notAnsweringSupported()) ? 'not_answering, ' : '') + ((await replyCountSupported()) ? 'open_to_freshers, reply_count, request_count, ' : '') + baseSelect
     const allProfilesRes = await supabase
       .from(PROFESSIONAL_DIRECTORY_VIEW)
       .select(select)
@@ -408,7 +424,7 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
     }
 
     const requesterIds = [...new Set(data.map(r => r.requester_id).filter(Boolean))]
-    const baseSeekerSelect = 'user_id, headline, skills, experience, education, preferred_role, college'
+    const baseSeekerSelect = 'user_id, headline, skills, experience, education, preferred_role, college, qualification, graduation_year, projects, certifications, github_url, portfolio_url, experience_years'
     const seekerSelect = (await candidateFieldsSupported())
       ? baseSeekerSelect + ', notice_period, work_preference, why_me'
       : baseSeekerSelect
@@ -464,6 +480,14 @@ export async function fetchReferrals(userId: string): Promise<ReferralRequest[]>
           workPreference: (sp?.work_preference as string) || undefined,
           whyFit: (sp?.why_me as string) || undefined,
           college: (sp?.college as string) || undefined,
+          experienceYears: typeof sp?.experience_years === 'number' ? sp.experience_years : sp?.experience_years ? Number(sp.experience_years) : null,
+          qualification: (sp?.qualification as string) || undefined,
+          graduationYear: typeof sp?.graduation_year === 'number' ? sp.graduation_year : null,
+          projects: topProjects(sp?.projects),
+          hasCertificate: topProjects(sp?.certifications, 1).length > 0 || (Array.isArray(sp?.certifications) && sp.certifications.length > 0),
+          githubUrl: (sp?.github_url as string) || undefined,
+          portfolioUrl: (sp?.portfolio_url as string) || undefined,
+          targetRole: (sp?.preferred_role as string) || undefined,
         },
         progress: row.progress,
       }

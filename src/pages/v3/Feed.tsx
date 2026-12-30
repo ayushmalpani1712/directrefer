@@ -11,17 +11,18 @@ import { REFERRAL_NEED_LABEL } from '@/lib/referralNeeds'
 import { companyFromSearch, requestCompanyReferrer } from '@/lib/companyDemand'
 import { Avatar, CompanyName, SkelRows, Tick, V3Page, firstName, plural } from '@/components/v3/parts'
 import { PreviewBar, usePreviewState } from '@/components/v3/preview'
+import { SafetyMenu } from '@/components/SafetyMenu'
 import { cn } from '@/lib/utils'
 import { RequestSheet, SHEET_STATES, type SheetState } from './RequestSheet'
-import { nextMonthStart, replyText } from './feedText'
+import { nextMonthStart, replyFact } from './feedText'
 
 const FEED_STATES = ['loading', 'empty', 'error', 'limit'] as const
 const ALL_STATES = [...FEED_STATES, 'sent'] as const
-type Filter = 'all' | 'week' | 'checked'
+type Filter = 'all' | 'week' | 'freshers'
 const FILTERS: { key: Filter; label: string }[] = [
   { key: 'all', label: 'Everyone' },
   { key: 'week', label: 'Active this week' },
-  { key: 'checked', label: 'Work email checked' },
+  { key: 'freshers', label: 'Open to freshers' },
 ]
 const NO_FILTERS = { company: [] as string[], skill: [] as string[], location: [] as string[], sort: 'best_match' }
 
@@ -36,6 +37,7 @@ function Row({ p, limited, saved, onSave, search }: { p: Professional; limited: 
   const label = paused ? 'Paused' : activeLabel(p.lastActiveDays)
   const week = !paused && activeBucket(p.lastActiveDays) === 'week'
   const left = paused ? 'not taking requests' : `${slotsLeft(p)} of ${p.maxPerMonth} left${full ? ` until ${nextMonthStart()}` : ''}`
+  const fact = replyFact(p)
   const status = paused ? 'Paused' : full ? 'Full this month' : limited ? 'Daily limit reached' : null
   return (
     <li className="item grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_auto] lg:items-center lg:gap-8">
@@ -49,12 +51,12 @@ function Row({ p, limited, saved, onSave, search }: { p: Professional; limited: 
       <div className="min-w-0 pl-12 lg:pl-0">
         <p className="t-meta">
           {label && <><span className={week ? 'text-v3-ink' : undefined}>{label}</span> · </>}
-          {!paused && <>{replyText(p.avgReplyHours)} · </>}
+          {!paused && fact && <>{fact} · </>}
           {left}
         </p>
         <p className="t-meta mt-1">
-          <span className="block sm:inline">{p.verified ? <><Tick /><span className="text-v3-ink">Work email checked</span></> : 'Work email not checked'}</span>
-          <span className="hidden sm:inline"> · </span>
+          {p.openToFreshers && <><span className="block text-v3-ink sm:inline" data-open-to-freshers>Open to freshers</span><span className="hidden sm:inline"> · </span></>}
+          {p.verified && <><span className="block sm:inline"><Tick /><span className="text-v3-ink">Work email checked</span></span><span className="hidden sm:inline"> · </span></>}
           <span className="mt-1 block sm:mt-0 sm:inline">{needsText(p)}</span>
         </p>
       </div>
@@ -63,6 +65,7 @@ function Row({ p, limited, saved, onSave, search }: { p: Professional; limited: 
           ? <p className="t-meta flex h-11 flex-1 items-center sm:h-10 lg:w-44 lg:flex-none lg:justify-end">{status}</p>
           : <Link to={{ pathname: `/app/request-referral/${p.id}`, search }} className="btn-calm flex-1 lg:w-44 lg:flex-none" aria-label={`Ask ${p.name} for a referral`}>Ask for a referral</Link>}
         <button type="button" className="btn-ghost btn-edge w-16 justify-end" aria-pressed={saved} aria-label={saved ? `Remove ${p.name} from saved` : `Save ${p.name}`} onClick={onSave}>{saved ? 'Saved' : 'Save'}</button>
+        <SafetyMenu targetId={p.id} targetName={p.name} className="text-v3-mute hover:text-v3-ink" />
       </div>
     </li>
   )
@@ -102,7 +105,7 @@ export default function Feed() {
   const shown = useMemo(() => {
     const term = q.trim().toLowerCase()
     return people.filter((p) =>
-      (filter === 'all' || (filter === 'week' && p.openForReferrals && activeBucket(p.lastActiveDays) === 'week') || (filter === 'checked' && p.verified))
+      (filter === 'all' || (filter === 'week' && p.openForReferrals && activeBucket(p.lastActiveDays) === 'week') || (filter === 'freshers' && p.openToFreshers === true))
       && (!term || [p.name, p.designation, p.company, p.location, ...p.skills].join(' ').toLowerCase().includes(term)))
   }, [people, q, filter])
 

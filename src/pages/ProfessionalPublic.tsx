@@ -2,7 +2,7 @@ import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect } from 'react'
 import { profileLink } from '@/lib/safeHref'
 import { PROFESSIONAL_DIRECTORY_VIEW, PROFESSIONAL_PUBLIC_SELECT, PROFESSIONAL_PUBLIC_VIEW } from '@/lib/publicColumns'
-import { isProfessionalVerified, replyHours } from '@/lib/professionalRules'
+import { isProfessionalVerified } from '@/lib/professionalRules'
 import { Link, useNavigate, useParams } from 'react-router'
 import { motion } from 'framer-motion'
 import {
@@ -15,7 +15,8 @@ import { normalizeExperience, type ExperienceEntry } from '@/lib/proExperience'
 import { MetaItem, ProfileColumns, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileSheet, ProfileSkeleton, ProfileStats, ProfileTimeline, yearsLabel } from '@/components/profile/ProfileShell'
 import { Progress } from '@/components/ui/progress'
 
-import { CompanyChip, GAvatar, ReportDialog } from '@/components/ui-kit'
+import { CompanyChip, GAvatar } from '@/components/ui-kit'
+import { SafetyMenu } from '@/components/SafetyMenu'
 import { TrustBadge } from '@/components/TrustBadge'
 import { TrustLabel, VouchButton } from '@/components/TrustLabel'
 import { useTrustScore } from '@/hooks/useTrustScore'
@@ -179,7 +180,7 @@ export default function ProfessionalPublic() {
           maxPerMonth: data.referral_capacity || 5,
           usedThisMonth: data.referrals_used || 0,
           referralDuration: '2 weeks',
-          avgReplyHours: replyHours(data.avg_reply_hours),
+          avgReplyHours: null,
           referralsCompleted: data.referrals_used || 0,
           rating: statValue(data.rating),
           linkedinUrl: userData?.linkedin || '',
@@ -257,7 +258,7 @@ export default function ProfessionalPublic() {
             <IconButton label={saved ? 'Remove from bookmarks' : 'Save to bookmarks'} variant="secondary" size="icon" className="rounded-full" onClick={() => { toggleBookmark?.(pro.id); toast(saved ? 'Removed from bookmarks' : 'Saved to bookmarks') }}>
               {saved ? <BookmarkCheck className="h-4.5 w-4.5 text-primary" /> : <Bookmark className="h-4.5 w-4.5" />}
             </IconButton>
-            <ReportDialog targetUserId={pro.id} targetUserName={pro.name} />
+            <SafetyMenu targetId={pro.id} targetName={pro.name} />
           </>}
         />
       </motion.div>
@@ -266,7 +267,7 @@ export default function ProfessionalPublic() {
         items={[
           { label: 'Trust score', value: trustScore ? trustScore.score : 'New' },
           { label: 'Slots left this month', value: `${slotsLeft(pro)} of ${pro.maxPerMonth}` },
-          { label: 'Usual reply', value: usualReply(pro.avgReplyHours) },
+          ...(pro.avgReplyHours !== null ? [{ label: 'Usual reply', value: usualReply(pro.avgReplyHours) }] : []),
           ...(pro.yearsExp > 0 ? [{ label: 'Years of experience', value: pro.yearsExp }] : []),
         ]}
       />

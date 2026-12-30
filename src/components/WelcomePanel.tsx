@@ -101,7 +101,8 @@ export function WelcomePanel() {
   if (!userId || !panelRole) return null
   if (!mounted) return null
 
-  const { pct } = onboardingFor(panelRole, data)
+  const { pct, items } = onboardingFor(panelRole, data)
+  const fieldsDone = items.filter((i) => i.done).length
 
   const settleFindMe = () => {
     if (!askFind) return
@@ -157,7 +158,7 @@ export function WelcomePanel() {
             <div>
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>Profile</span>
-                <span className="tabular-nums">{pct}% complete</span>
+                <span className="tabular-nums">{fieldsDone} of {items.length} fields complete</span>
               </div>
               <div
                 className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"

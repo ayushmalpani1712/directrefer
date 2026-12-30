@@ -3,6 +3,7 @@ import type { ReferralRequest, ReferralStatus } from '@/data/constants'
 export const REQUEST_STEPS = ['Requested', 'Accepted', 'Submitted', 'Interviewing', 'Outcome'] as const
 export const REPLY_WINDOW_DAYS = 14
 export const MOVE_AFTER_DAYS = 5
+export const APPLY_NUDGE_DAYS = 7
 
 export type RequestSide = 'asked' | 'received'
 
@@ -53,6 +54,8 @@ export interface RowContext {
   reason?: string
   now?: number
   unreachable?: boolean
+  appliedAt?: string | null
+  blocked?: boolean
 }
 
 export function daysWaiting(createdAt: string | undefined, now: number = Date.now()): number | null {
@@ -75,6 +78,7 @@ export function requestRow(r: ReferralRequest, side: RequestSide, ctx: RowContex
   const left = daysLeftToReply(r.createdAt, ctx.now)
   const urgent = left !== null && left <= 5
   const row = (step: number, state: string, line: string, warn = false): RequestRow => ({ tab: isFinished(r.status) ? 'done' : 'active', step, state, line, warn })
+  if (ctx.blocked) return { tab: 'done', step: 0, state: 'Closed', line: 'This request is closed.', warn: false }
 
   if (side === 'asked') {
     switch (r.status) {
@@ -86,11 +90,15 @@ export function requestRow(r: ReferralRequest, side: RequestSide, ctx: RowContex
       case 'under_review': return row(1, 'In review', `${who} is looking at your request.${closesIn(left)}`, urgent)
       case 'accepted': return row(2, 'Accepted', `${who} accepted and will submit your referral. Nothing for you to do.`)
       case 'referral_submitted': return row(3, 'Submitted', `${who} says your referral is submitted. Did ${company} contact you?`)
-      case 'application_submitted': return row(3, 'Confirmed', 'You confirmed the referral reached you. Tell us when interviews start.')
+      case 'application_submitted': return ctx.appliedAt
+        ? row(3, 'Applied', `You applied on ${shortDate(ctx.appliedAt, 'the company site')}. Tell us when interviews start.`)
+        : ctx.appliedAt === null
+          ? row(3, 'Confirmed', (daysWaiting(r.createdAt, ctx.now) ?? 0) >= APPLY_NUDGE_DAYS ? 'Mark it applied when you do.' : 'You confirmed the referral reached you. Mark it applied once you apply on the company site.')
+          : row(3, 'Confirmed', 'You confirmed the referral reached you. Tell us when interviews start.')
       case 'interviewing': return row(4, 'Interviewing', 'You are interviewing. Add the result when you have it.')
       case 'hired': return row(5, 'Outcome · offer', 'You got an offer.')
       case 'not_selected': return row(5, 'Outcome · not selected', 'Not selected this time.')
-      case 'closed': return row(0, 'Closed', 'You closed this referral.')
+      case 'closed': return row(0, 'Closed · no update', 'You closed this with no update from the company.')
       case 'declined': return row(0, 'Declined', `${who} could not refer you this time.${ctx.reason ? ` ${ctx.reason}` : ''}`)
       case 'withdrawn': return row(0, 'Withdrawn', `You withdrew this request. This does not count against ${who}.`)
       case 'expired': return row(0, 'Expired', `Closed after ${REPLY_WINDOW_DAYS} days with no reply.`)
@@ -101,7 +109,9 @@ export function requestRow(r: ReferralRequest, side: RequestSide, ctx: RowContex
     case 'under_review': return row(1, r.status === 'requested' ? 'Requested' : 'In review', `${attached(r)}${left === null ? 'Waiting for your reply.' : left === 0 ? 'Reply today.' : `Reply within ${left} day${left === 1 ? '' : 's'}.`}`, urgent)
     case 'accepted': return row(2, 'Accepted', `You accepted. Refer ${who} inside ${company}, then mark it here.`)
     case 'referral_submitted': return row(3, 'Submitted', `Waiting for ${who} to confirm the referral reached them.`)
-    case 'application_submitted': return row(3, 'Confirmed', `${who} confirmed your referral. Nothing more to do.`)
+    case 'application_submitted': return ctx.appliedAt
+      ? row(3, 'Applied', `${who} applied on ${shortDate(ctx.appliedAt, 'the company site')}. Nothing more to do.`)
+      : row(3, 'Confirmed', `${who} confirmed your referral. Nothing more to do.`)
     case 'interviewing': return row(4, 'Interviewing', `${who} is interviewing. Nothing for you to do.`)
     case 'hired': return row(5, 'Outcome · offer', `${who} got an offer. This counts as a confirmed referral.`)
     case 'not_selected': return row(5, 'Outcome · not selected', `${who} was not selected. Your referral still counts as confirmed.`)

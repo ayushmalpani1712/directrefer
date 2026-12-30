@@ -1,4 +1,5 @@
 import { findable } from '@/lib/listing'
+import { useBlocks } from '@/hooks/useBlocks'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { settleSentMessage } from '@/lib/settleSentMessage'
@@ -688,7 +689,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [user?.id])
 
-  const visibleProfessionals = useMemo(() => findable(professionals), [professionals])
+  const blocks = useBlocks(user?.id)
+  const visibleProfessionals = useMemo(() => findable(professionals).filter((p) => !blocks.hidden.has(p.id)), [professionals, blocks])
+  const shownConversations = useMemo(() => (blocks.hidden.size ? conversations.filter((c) => !c.otherUserId || !blocks.hidden.has(c.otherUserId)) : conversations), [conversations, blocks])
+  const shownCandidates = useMemo(() => (blocks.hidden.size ? candidates.filter((c) => !blocks.hidden.has(c.id)) : candidates), [candidates, blocks])
 
   const referralsSentToday = useMemo(() => {
     const now = Date.now()
@@ -1716,7 +1720,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     canSendReferral,
     nextReferralReset,
 
-    conversations,
+    conversations: shownConversations,
     setConversations,
     sendMessage,
     markConversationRead,
@@ -1736,7 +1740,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setJobs,
     updateJob,
 
-    candidates,
+    candidates: shownCandidates,
     refreshCandidates,
 
     myReferralCount,
@@ -1753,9 +1757,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     student, updateStudent, addStudentCertification, removeStudentCertification, addStudentAchievement, removeStudentAchievement, addStudentProject, removeStudentProject, replaceStudentProject, addStudentSkill, removeStudentSkill, addStudentExperience, removeStudentExperience, addStudentEducation, removeStudentEducation, setStudentResume, removeStudentResume,
     bookmarks, toggleBookmark, savedCandidates, toggleCandidate,
     requests, addRequest, loadThread, referralAction, setRequestStatus, advancePipelineStage, submitReferral, cancelReferral, updateApplicationStatus, referralsSentToday, canSendReferral, nextReferralReset,
-    conversations, setConversations, sendMessage, markConversationRead, startConversation,
+    shownConversations, setConversations, sendMessage, markConversationRead, startConversation,
     notifications, markNotificationRead, markAllNotificationsRead, unreadNotificationCount,
-    jobs, setJobs, updateJob, candidates, refreshCandidates,
+    jobs, setJobs, updateJob, shownCandidates, refreshCandidates,
     myReferralCount, myAcceptedCount, myPendingCount, myRejectedCount,
     activity, getUserOnlineStatus,
     npsOpen, setNpsOpen, toggleStudentOpenToWork, toggleProfessionalOpenForReferrals, toggleProfessionalOpenToWork,

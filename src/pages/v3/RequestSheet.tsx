@@ -19,7 +19,7 @@ import { REPLY_WINDOW_DAYS } from '@/lib/requestRows'
 import type { Professional, ReferralRequest } from '@/data/constants'
 import { Avatar, CompanyName, firstName } from '@/components/v3/parts'
 import { cn } from '@/lib/utils'
-import { replyText } from './feedText'
+import { replyFact, replyText } from './feedText'
 
 export const SHEET_STATES = ['loading', 'empty', 'error', 'limit', 'sent'] as const
 export type SheetState = (typeof SHEET_STATES)[number]
@@ -273,7 +273,7 @@ export function RequestSheet({ pro, moveFrom, loading, forced, onClose }: { pro:
             {pro ? <Avatar name={pro.name} /> : <span className="skel size-9 rounded-full" />}
             <div className="min-w-0 flex-1">
               <Dialog.Title className="t-head truncate">{pro ? (moveFrom ? `Move your request to ${first}` : `Ask ${first} for a referral`) : 'Ask for a referral'}</Dialog.Title>
-              {pro && <p className="t-meta truncate">{pro.designation}{pro.designation && pro.company ? ' · ' : ''}{pro.company && <CompanyName name={pro.company} logoUrl={pro.companyLogoUrl} />}{` · ${replyText(pro.avgReplyHours)}`}</p>}
+              {pro && <p className="t-meta truncate">{pro.designation}{pro.designation && pro.company ? ' · ' : ''}{pro.company && <CompanyName name={pro.company} logoUrl={pro.companyLogoUrl} />}{replyFact(pro) ? ` · ${replyFact(pro)}` : ''}</p>}
             </div>
             <Dialog.Close className="btn-ghost btn-edge">Close</Dialog.Close>
           </header>

@@ -3,7 +3,7 @@ import { useBusy } from '@/hooks/useBusy'
 import { profileSavedToast } from '@/lib/profileToast'
 import { WritingAssist } from '@/components/WritingAssist'
 import { useMemo, useEffect, useRef, useState, useCallback } from 'react'
-import { saveShowOnFind } from '@/lib/profileSettings'
+import { fetchOpenToFreshers, saveOpenToFreshers, saveShowOnFind } from '@/lib/profileSettings'
 import { parseYearsInput } from '@/lib/yearsInput'
 import { ExperienceTab } from '@/components/profile/ExperienceTab'
 import type { ExperienceEntry } from '@/lib/proExperience'
@@ -179,6 +179,14 @@ export default function ProfessionalProfile() {
     return ok
   }, setOpen)
   const findSave = useToggleSave(async (v) => (user?.id ? saveShowOnFind(user.id, v) : false), setShowOnFind)
+  const [freshers, setFreshers] = useState<boolean | null>(null)
+  useEffect(() => {
+    let live = true
+    if (!user?.id) return
+    fetchOpenToFreshers(user.id).then((v) => { if (live) setFreshers(v) }).catch(() => undefined)
+    return () => { live = false }
+  }, [user?.id])
+  const freshersSave = useToggleSave(async (v) => (user?.id ? saveOpenToFreshers(user.id, v) : false), setFreshers)
 
   const saveProfileSnapshot = useCallback(async (snapshot: Record<string, unknown>) => {
     if (!user?.id) return
@@ -459,6 +467,17 @@ export default function ProfessionalProfile() {
                   state={findSave.state}
                   locked={approved ? undefined : 'Add your company and job title first.'}
                 />
+                {freshers !== null && (
+                  <ToggleRow
+                    id="pro-open-freshers"
+                    title="Open to freshers"
+                    description={freshers ? 'Your card says you refer people at the start of their career.' : 'Switch on if you will consider students and recent graduates.'}
+                    checked={approved && freshers}
+                    onChange={freshersSave.run}
+                    state={freshersSave.state}
+                    locked={approved ? undefined : 'Add your company and job title first.'}
+                  />
+                )}
               </div>
               {approved && <div>
                 <div className="flex items-center justify-between text-sm">

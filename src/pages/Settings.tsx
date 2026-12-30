@@ -21,6 +21,7 @@ import { isPwnedPassword } from '@/lib/hibp'
 import { checkPasswordReuse, recordPasswordHistory } from '@/lib/passwordHistory'
 import { hideCompanySupported } from '@/lib/db'
 import { PushToggle } from '@/components/settings/PushToggle'
+import { BlockedPeople } from '@/components/settings/BlockedPeople'
 import { VerificationCard } from '@/components/settings/VerificationCard'
 import { Button } from '@/components/ds'
 
@@ -328,6 +329,7 @@ export default function Settings() {
             </CardContent>
           </Card>
           )}
+          <BlockedPeople userId={user?.id} />
           <DataExportCard userId={user?.id} />
         </TabsContent>
 

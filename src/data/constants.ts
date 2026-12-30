@@ -94,6 +94,9 @@ export interface Professional {
   joinedDaysAgo: number
   lastActiveDays?: number | null
   notAnswering?: boolean
+  openToFreshers?: boolean
+  replyCount?: number | null
+  requestCount?: number | null
   activityScore: number
   referralPolicy: string
   referralNeeds?: ReferralNeed[]
@@ -329,6 +332,14 @@ export interface ReferralRequest {
     workPreference?: string
     whyFit?: string
     college?: string
+    experienceYears?: number | null
+    qualification?: string
+    graduationYear?: number | null
+    projects?: string[]
+    hasCertificate?: boolean
+    githubUrl?: string
+    portfolioUrl?: string
+    targetRole?: string
   }
 }
 

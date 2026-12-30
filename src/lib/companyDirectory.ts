@@ -1,6 +1,6 @@
 import type { Professional } from '@/data/constants'
 
-type DirectoryInput = Pick<Professional, 'id' | 'company' | 'industry' | 'location' | 'verified' | 'openForReferrals' | 'referralsCompleted' | 'openPositions'>
+type DirectoryInput = Pick<Professional, 'id' | 'company' | 'industry' | 'location' | 'verified' | 'openForReferrals' | 'referralsCompleted' | 'openPositions'> & Partial<Pick<Professional, 'openToFreshers' | 'companyLogoUrl'>>
 
 export interface CompanyEntry {
   name: string
@@ -11,6 +11,13 @@ export interface CompanyEntry {
   referralsCompleted: number
   roles: string[]
   locations: string[]
+  freshers: number
+  logoUrl: string | null
+}
+
+export interface UncoveredCompany {
+  name: string
+  industry: string
 }
 
 const distinct = (values: string[]) => {
@@ -51,6 +58,8 @@ export function buildCompanyDirectory(pros: DirectoryInput[]): CompanyEntry[] {
       referralsCompleted: list.reduce((sum, p) => sum + (p.referralsCompleted || 0), 0),
       roles: distinct(list.flatMap((p) => p.openPositions ?? [])),
       locations: distinct(list.map((p) => p.location)),
+      freshers: list.filter((p) => p.openToFreshers === true).length,
+      logoUrl: list.find((p) => p.companyLogoUrl)?.companyLogoUrl ?? null,
     }))
     .sort((a, b) => b.professionals - a.professionals || a.name.localeCompare(b.name))
 }
@@ -62,6 +71,24 @@ export function filterCompanies(list: CompanyEntry[], f: { q: string; verifiedOn
     if (!needle) return true
     return [c.name, c.industry, ...c.roles, ...c.locations].join(' ').toLowerCase().includes(needle)
   })
+}
+
+const companyKey = (s: string) => s.toLowerCase().replace(/\bindia\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
+
+export function uncoveredCompanies(known: { name: string; industry: string }[], covered: CompanyEntry[], q: string = ''): UncoveredCompany[] {
+  const have = new Set(covered.map((c) => companyKey(c.name)))
+  const needle = q.trim().toLowerCase()
+  const seen = new Set<string>()
+  const out: UncoveredCompany[] = []
+  for (const k of known) {
+    const name = k.name.replace(/\s+India$/i, '').trim()
+    const key = companyKey(name)
+    if (!key || have.has(key) || seen.has(key)) continue
+    if (needle && !`${name} ${k.industry}`.toLowerCase().includes(needle)) continue
+    seen.add(key)
+    out.push({ name, industry: k.industry })
+  }
+  return out
 }
 
 export function companySearchHref(prefix: string, company: string): string {

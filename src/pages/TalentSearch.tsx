@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { Button, EmptyState, LIST_CARD, LIST_STACK, NativeSelect, Surface } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { StartReferring } from '@/components/StartReferring'
-import { MatchScore } from '@/components/MatchScore'
+import { skillFit } from '@/lib/honesty'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -20,7 +20,6 @@ import { cn } from '@/lib/utils'
 import { Chip, PeopleSearchBar, RowSkeletons, SkillTags } from '@/pages/peopleSearchParts'
 
 const DEFAULTS = { q: '', source: 'all', min: '0', sort: 'match' }
-const MINS = ['0', '20', '40', '60']
 const matchesByViewer = new Map<string, MatchResult[]>()
 
 export default function TalentSearch() {
@@ -84,7 +83,6 @@ export default function TalentSearch() {
 
   const chips = [
     ...sources.map((s) => ({ key: `src:${s}`, label: s, active: f.source === s, onToggle: () => setFilters({ source: f.source === s ? 'all' : s }) })),
-    ...(matches.length > 0 ? MINS.slice(1).map((m) => ({ key: `min:${m}`, label: `${m}%+ match`, active: f.min === m, onToggle: () => setFilters({ min: f.min === m ? '0' : m }) })) : []),
   ]
 
   if (locked) {
@@ -179,7 +177,7 @@ export default function TalentSearch() {
                           <div className="flex basis-full items-center gap-3 lg:order-3 lg:basis-auto lg:justify-end">
                             {(c.matchScore > 0 || matches.length > 0) && (
                               <div className={cn('min-w-0 shrink-0 items-center', c.matchScore > 0 ? 'flex' : 'hidden lg:flex', matches.length > 0 && 'lg:w-[108px] lg:justify-end')}>
-                                {c.matchScore > 0 && <MatchScore score={c.matchScore} confidence={c.matchConfidence} />}
+                                {skillFit(c.skills, [...mySkills]) && <span className="font-mono text-[11px] tabular-nums text-muted-foreground" data-skill-fit>{skillFit(c.skills, [...mySkills])}</span>}
                               </div>
                             )}
                             {!self && (
