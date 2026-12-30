@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { useBusy } from '@/hooks/useBusy'
-import { type ReferralRequest, DECLINE_REASONS, declineFeedback } from '@/data/constants'
+import { type ReferralRequest, DECLINE_REASONS, declineFeedback, profileUrl } from '@/data/constants'
 import { useMessagesPath } from '@/hooks/useMessagesPath'
 import { lifecycleSupported } from '@/lib/db'
 import type { ReferralAction } from '@/lib/referralFlow'
@@ -97,7 +97,8 @@ export default function Requests({ side }: { side: RequestSide }) {
       const otherName = asked ? pro?.name || r.professionalName || '' : r.student
       const company = asked ? pro?.company ?? '' : me?.company ?? ''
       const row: RequestRow = requestRow(r, side, { other: firstName(otherName, ''), company, reason: declineFeedback(r.declineReason) })
-      return { r, row, otherName, company, first: firstName(otherName, asked ? 'them' : 'them') }
+      const otherPath = asked ? (pro ? profileUrl('professional', pro.id, pro.slug) : null) : r.requesterId ? profileUrl('job_seeker', r.requesterId) : null
+      return { r, row, otherName, otherPath, company, first: firstName(otherName, 'them') }
     })
   }, [requests, professionals, asked, side, user?.id, me?.company])
 
@@ -229,7 +230,7 @@ export default function Requests({ side }: { side: RequestSide }) {
       {view === 'list' && shown.length > 0 && (
         <ul className="list border-t-0">
           {shown.map((x) => {
-            const { r, row, otherName, company } = x
+            const { r, row, otherName, otherPath, company } = x
             const mode = open?.id === r.id ? open.mode : null
             const line = mode === 'withdraw' ? `Withdraw this request? This does not count against ${x.first}.`
               : mode === 'result' ? 'What was the result?'
@@ -242,7 +243,7 @@ export default function Requests({ side }: { side: RequestSide }) {
                   <p className="min-w-0 truncate"><span className="t-strong">{r.role}</span>{company && <span className="t-sub"> · <CompanyName name={company} /></span>}</p>
                   <p className={cn('shrink-0 text-xs', row.step ? 'text-v3-ink' : 'text-v3-mute')}>{row.state}</p>
                 </div>
-                <p className="t-meta mt-1">{asked ? 'Asked' : 'From'} {otherName || (asked ? 'a referrer' : 'someone')} · sent {shortDate(r.createdAt, r.date)}{r.jobRef ? ` · Job ID ${r.jobRef}` : ''}{row.step ? <span className="sm:hidden"> · step {row.step} of 5</span> : null}</p>
+                <p className="t-meta mt-1">{asked ? 'Asked' : 'From'} {otherName && otherPath ? <Link to={otherPath} className="text-v3-ink hover:underline">{otherName}</Link> : otherName || (asked ? 'a referrer' : 'someone')} · sent {shortDate(r.createdAt, r.date)}{r.jobRef ? ` · Job ID ${r.jobRef}` : ''}{row.step ? <span className="sm:hidden"> · step {row.step} of 5</span> : null}</p>
                 <Stepper step={row.step} />
                 {asked && (r.note || r.jobUrl || r.jobRef || r.jobDescription) && (
                   <p className="mt-2"><button type="button" className="link link-tap" aria-expanded={mode === 'details'} onClick={() => toggle(r.id, 'details')}>{mode === 'details' ? 'Hide what you sent' : 'See what you sent'}</button></p>
