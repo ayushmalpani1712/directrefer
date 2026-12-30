@@ -6,6 +6,7 @@ import { indicatorsFor } from '@/lib/capabilities'
 import { cn } from '@/lib/utils'
 import { useApp } from '@/context/AppContext'
 import { Skeleton } from '@/components/ds'
+import { CardPreview } from '@/components/v3/CardPreview'
 
 const StudentProfile = lazy(() => import('@/pages/StudentProfile'))
 const ProfessionalProfile = lazy(() => import('@/pages/ProfessionalProfile'))
@@ -69,6 +70,7 @@ export default function IndividualProfile() {
           <p className="text-xs text-muted-foreground">Private. Nobody can find you in search until you switch it on.</p>
         )}
       </div>
+      {ownProfileLoaded && <CardPreview section={section} />}
       <div role="tabpanel" aria-label={section === 'work' ? 'My Work' : 'What I\'m Looking For'}>
         <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center"><BrandLoader /></div>}>
           {!ownProfileLoaded ? <ProfileLoading /> : section === 'work' ? <ProfessionalProfile /> : <StudentProfile />}

@@ -20,6 +20,17 @@ export function isFresher(c: CandidateFacts | undefined | null): boolean {
   return Boolean(c.qualification || c.college || c.graduationYear || (c.projects?.length ?? 0) > 0)
 }
 
+export function asList<T>(raw: unknown): T[] {
+  if (Array.isArray(raw)) return raw as T[]
+  if (typeof raw !== 'string') return []
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    return Array.isArray(parsed) ? (parsed as T[]) : []
+  } catch {
+    return []
+  }
+}
+
 export function topProjects(raw: unknown, max: number = TOP_PROJECTS): string[] {
   let list: unknown = raw
   if (typeof raw === 'string') {

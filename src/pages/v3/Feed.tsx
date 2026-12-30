@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { useApp } from '@/context/AppContext'
@@ -15,6 +15,10 @@ import { SafetyMenu } from '@/components/SafetyMenu'
 import { CanYouRefer } from '@/components/CanYouRefer'
 import { FindMode } from '@/components/v3/FindMode'
 import { KpiStrip } from '@/components/v3/KpiStrip'
+import { Deck, ViewToggle } from '@/components/v3/Deck'
+import { ReferrerCard, referrerStrip } from '@/components/v3/PersonCard'
+import { DrawerFact, PersonDrawer } from '@/components/v3/PersonDrawer'
+import { type FindView, readFindView, saveFindView } from '@/lib/deck'
 import { cn } from '@/lib/utils'
 import { RequestSheet, SHEET_STATES, type SheetState } from './RequestSheet'
 import { nextMonthStart, replyFact } from './feedText'
@@ -34,7 +38,7 @@ function needsText(p: Professional): string {
   return `Needs ${parts.join(', ')}`
 }
 
-function Row({ p, limited, saved, onSave, search }: { p: Professional; limited: boolean; saved: boolean; onSave: () => void; search: string }) {
+function Row({ p, limited, saved, onSave, onInspect, search }: { p: Professional; limited: boolean; saved: boolean; onSave: () => void; onInspect: () => void; search: string }) {
   const paused = !p.openForReferrals
   const full = !paused && !canTakeRequest(p)
   const label = paused ? 'Paused' : activeLabel(p.lastActiveDays)
@@ -47,7 +51,7 @@ function Row({ p, limited, saved, onSave, search }: { p: Professional; limited: 
       <div className="flex min-w-0 items-center gap-3">
         <Avatar name={p.name} />
         <div className="min-w-0">
-          <p className="t-strong truncate"><Link to={profileUrl('professional', p.id, p.slug)} className="hover:underline">{p.name}</Link></p>
+          <p className="t-strong truncate"><button type="button" className="-my-3 max-w-full truncate py-3 text-left hover:underline" onClick={onInspect} data-inspect>{p.name}</button></p>
           <p className="t-sub truncate">{p.designation}{p.designation && p.company ? ' · ' : ''}{p.company && <CompanyName name={p.company} logoUrl={p.companyLogoUrl} />}{p.location ? ` · ${p.location}` : ''}</p>
         </div>
       </div>
@@ -84,6 +88,10 @@ export default function Feed() {
   const [filter, setFilter] = useState<Filter>('all')
   const [asked, setAsked] = useState<Record<string, boolean>>({})
   const [asking, setAsking] = useState(false)
+  const [view, setView] = useState<FindView>(() => readFindView())
+  const [inspectId, setInspectId] = useState<string | null>(null)
+  const shortlisted = useRef(new Set<string>())
+  const chooseView = (next: FindView) => { setView(next); saveFindView(next) }
   const q = params.get('q') ?? ''
   const setQ = (value: string) => {
     const next = new URLSearchParams(params)
@@ -113,13 +121,13 @@ export default function Feed() {
   }, [people, q, filter])
 
   const feedForced = id ? null : (forced as (typeof ALL_STATES)[number] | null)
-  const view = feedForced === 'loading' || (loading && people.length === 0) ? 'loading'
+  const state = feedForced === 'loading' || (loading && people.length === 0) ? 'loading'
     : feedForced === 'error' ? 'error'
       : feedForced === 'empty' || people.length === 0 ? 'empty'
         : 'list'
   const limited = !canSendReferral || feedForced === 'limit'
   const knownCompanies = useMemo(() => people.map((p) => p.company).filter(Boolean), [people])
-  const wanted = view === 'list' && shown.length === 0 && user?.id ? companyFromSearch(q, knownCompanies) : null
+  const wanted = state === 'list' && shown.length === 0 && user?.id ? companyFromSearch(q, knownCompanies) : null
   const wantedKey = wanted?.toLowerCase() ?? ''
   const search = params.toString() ? `?${params.toString()}` : ''
   const sheetPro = id ? visibleProfessionals.find((p) => p.id === id) : undefined
@@ -133,6 +141,16 @@ export default function Feed() {
     else toast.error(outcome === 'limit' ? 'You have asked for many companies today. Try again tomorrow.' : 'That did not save. Check your connection and try again.')
   }
   const clear = () => { setFilter('all'); setQ('') }
+  const canAsk = (p: Professional) => !limited && p.openForReferrals && canTakeRequest(p)
+  const inspected = inspectId ? visibleProfessionals.find((p) => p.id === inspectId) : undefined
+  const shortlist = (p: Professional) => {
+    if (!bookmarks.includes(p.id)) { shortlisted.current.add(p.id); toggleBookmark(p.id) }
+    if (canAsk(p)) navigate({ pathname: `/app/request-referral/${p.id}`, search })
+    else toast('Saved to Shortlisted in Pipeline', { duration: 2000 })
+  }
+  const undoShortlist = (p: Professional) => {
+    if (shortlisted.current.delete(p.id) && bookmarks.includes(p.id)) toggleBookmark(p.id)
+  }
 
   return (
     <V3Page>
@@ -157,34 +175,51 @@ export default function Feed() {
             <button key={f.key} type="button" role="tab" className="tab" aria-selected={filter === f.key} onClick={() => setFilter(f.key)}>{f.label}</button>
           ))}
         </div>
-        <p className="t-meta hidden shrink-0 sm:block" aria-live="polite">{view === 'list' ? plural(shown.length, 'person', 'people') : ''}</p>
+        <p className="t-meta hidden shrink-0 sm:block" aria-live="polite">{state === 'list' ? plural(shown.length, 'person', 'people') : ''}</p>
       </div>
 
-      {moving && view !== 'loading' && view !== 'error' && (
+      {moving && state !== 'loading' && state !== 'error' && (
         <div className="notice border-t-0" role="status" data-moving>
           <p className="notice-text">Moving your request for <span className="text-v3-ink">{moving.role}</span>. Pick someone below. Your request to {firstName(moving.professionalName, 'the first person')} is withdrawn only when the new one is sent.</p>
           <button type="button" className="btn-secondary shrink-0" onClick={stopMoving}>Keep it as it is</button>
         </div>
       )}
 
-      {view === 'list' && limited && (
+      {state === 'list' && limited && (
         <div className="notice border-t-0" role="status">
           <p className="notice-text">You have sent <span className="num">5</span> requests today, which is the daily limit. You can ask again tomorrow. Saving people still works.</p>
           <Link to="/app/referrals" className="btn-secondary shrink-0">See my requests</Link>
         </div>
       )}
 
-      {view === 'loading' && <SkelRows count={5} label="Loading people" />}
+      {state === 'loading' && <SkelRows count={5} label="Loading people" />}
 
-      {view === 'list' && shown.length > 0 && (
-        <ul className="list border-t-0">
+      {state === 'list' && shown.length > 0 && <div className="mt-4 flex justify-end"><ViewToggle view={view} onChange={chooseView} className="w-full sm:w-48" /></div>}
+
+      {state === 'list' && view === 'list' && shown.length > 0 && (
+        <ul className="list mt-4">
           {shown.map((p) => (
-            <Row key={p.id} p={p} limited={limited} saved={bookmarks.includes(p.id)} onSave={() => toggleBookmark(p.id)} search={search} />
+            <Row key={p.id} p={p} limited={limited} saved={bookmarks.includes(p.id)} onSave={() => toggleBookmark(p.id)} onInspect={() => setInspectId(p.id)} search={search} />
           ))}
         </ul>
       )}
 
-      {view === 'list' && shown.length === 0 && (
+      {state === 'list' && view === 'cards' && shown.length > 0 && (
+        <Deck
+          key={`${filter}|${q}`}
+          items={shown}
+          nameOf={(p) => p.name}
+          render={(p) => <ReferrerCard p={p} />}
+          rightLabel={(p) => (canAsk(p) ? 'Shortlist & ask' : 'Shortlist')}
+          onShortlist={shortlist}
+          onUndo={(p, action) => { if (action === 'shortlist') undoShortlist(p) }}
+          onInspect={(p) => setInspectId(p.id)}
+          onList={() => chooseView('list')}
+          paused={Boolean(id) || Boolean(inspectId)}
+        />
+      )}
+
+      {state === 'list' && shown.length === 0 && (
         <div className="empty border-t-0">
           <p className="t-head">{wanted ? (asked[wantedKey] ? `Noted. We will look for someone at ${wanted}` : `Nobody at ${wanted} yet`) : 'Nobody matches that'}</p>
           <p className="t-sub mx-auto mt-1 max-w-sm">{wanted ? (asked[wantedKey] ? 'These requests tell us which company to bring people from next.' : 'Tell us you want a referrer there, so we know which company to bring people from next.') : 'Try a company name on its own.'}</p>
@@ -195,7 +230,7 @@ export default function Feed() {
         </div>
       )}
 
-      {view === 'empty' && (
+      {state === 'empty' && (
         <div className="empty border-t-0">
           <p className="t-head">No one is listed yet</p>
           <p className="t-sub mx-auto mt-1 max-w-sm">People appear here when they switch on referrals. If you work somewhere, you can be the first.</p>
@@ -203,12 +238,40 @@ export default function Feed() {
         </div>
       )}
 
-      {view === 'error' && (
+      {state === 'error' && (
         <div className="empty border-t-0" role="alert">
           <p className="t-head">This list did not load</p>
           <p className="t-sub mt-1">Check your connection. Nothing you saved is lost.</p>
           <button type="button" className="btn-secondary mt-6" onClick={() => window.location.reload()}>Try again</button>
         </div>
+      )}
+
+      {inspected && !id && (
+        <PersonDrawer
+          name={inspected.name}
+          sub={[inspected.designation, inspected.company].filter(Boolean).join(' at ')}
+          menu={<SafetyMenu targetId={inspected.id} targetName={inspected.name} className="text-v3-mute hover:text-v3-ink" />}
+          onClose={() => setInspectId(null)}
+          summary={
+            <dl className="mt-4 grid gap-4">
+              {inspected.location && <DrawerFact label="Based in">{inspected.location}</DrawerFact>}
+              {inspected.bio && <DrawerFact label="About">{inspected.bio}</DrawerFact>}
+              {inspected.skills.length > 0 && <DrawerFact label="Knows">{inspected.skills.slice(0, 12).join(', ')}</DrawerFact>}
+              {inspected.referralPolicy && <DrawerFact label="How they refer">{inspected.referralPolicy}</DrawerFact>}
+              <DrawerFact label="To refer you">{needsText(inspected)}</DrawerFact>
+              <p className="t-meta border-t border-v3-line pt-3" data-trust-strip>{inspected.verified && <><Tick /><span className="text-v3-ink">Work email checked</span> · </>}{referrerStrip(inspected).join(' · ')}</p>
+              <p><Link to={profileUrl('professional', inspected.id, inspected.slug)} className="link link-tap">Open the full profile</Link></p>
+            </dl>
+          }
+          footer={
+            <>
+              {canAsk(inspected)
+                ? <Link to={{ pathname: `/app/request-referral/${inspected.id}`, search }} className="btn-primary flex-1" onClick={() => setInspectId(null)}>Ask for a referral</Link>
+                : <p className="t-meta flex-1">{!inspected.openForReferrals ? 'Paused' : limited ? 'Daily limit reached' : 'Full this month'}</p>}
+              <button type="button" className="btn-secondary" aria-pressed={bookmarks.includes(inspected.id)} onClick={() => toggleBookmark(inspected.id)}>{bookmarks.includes(inspected.id) ? 'Shortlisted' : 'Shortlist'}</button>
+            </>
+          }
+        />
       )}
 
       {id && <RequestSheet key={id} pro={sheetPro} moveFrom={moving} loading={loading} forced={forced as SheetState | null} onClose={() => navigate({ pathname: '/app/professionals', search })} />}

@@ -7,12 +7,13 @@ import { useMessagesPath } from '@/hooks/useMessagesPath'
 import type { ReferralRequest } from '@/data/constants'
 import type { RequestSide } from '@/lib/requestRows'
 import { Avatar } from '@/components/v3/parts'
+import { ResumeInline } from '@/components/v3/ResumeInline'
 import { RequestDetails } from './RequestDetails'
 
-export type DrawerTab = 'summary' | 'thread'
+export type DrawerTab = 'summary' | 'thread' | 'resume'
 const MESSAGE_MAX = 2000
 
-export function PipelineDrawer({ r, side, otherId, otherName, state, tab, onTab, onResume, onClose }: {
+export function PipelineDrawer({ r, side, otherId, otherName, state, tab, onTab, resume, onClose }: {
   r: ReferralRequest
   side: RequestSide
   otherId: string | undefined
@@ -20,7 +21,7 @@ export function PipelineDrawer({ r, side, otherId, otherName, state, tab, onTab,
   state: string
   tab: DrawerTab
   onTab: (tab: DrawerTab) => void
-  onResume?: () => void
+  resume?: { url: string; name: string } | null
   onClose: () => void
 }) {
   const { conversations, startConversation, sendMessage, markConversationRead } = useApp()
@@ -67,13 +68,20 @@ export function PipelineDrawer({ r, side, otherId, otherName, state, tab, onTab,
           <div className="tabs px-4 sm:px-6" role="tablist" aria-label="Request">
             <button type="button" role="tab" className="tab" aria-selected={tab === 'summary'} onClick={() => onTab('summary')}>Summary</button>
             <button type="button" role="tab" className="tab" aria-selected={tab === 'thread'} onClick={() => onTab('thread')}>Thread{unread > 0 && tab !== 'thread' ? <span className="num text-v3-accent"> {unread}</span> : null}</button>
+            {resume && <button type="button" role="tab" className="tab" aria-selected={tab === 'resume'} onClick={() => onTab('resume')}>Resume</button>}
           </div>
 
           {tab === 'summary' && (
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 sm:px-6" role="tabpanel" aria-label="Summary">
               <RequestDetails r={r} mine={side === 'asked'} />
               {!r.note && !r.jobUrl && !r.jobRef && !r.jobDescription && side === 'asked' && <p className="t-sub mt-4">Nothing extra was sent with this request.</p>}
-              {onResume && <p className="mt-4"><button type="button" className="btn-secondary" onClick={onResume}>See the resume</button></p>}
+              {resume && <p className="mt-4"><button type="button" className="btn-secondary" onClick={() => onTab('resume')}>See the resume</button></p>}
+            </div>
+          )}
+
+          {tab === 'resume' && resume && (
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 sm:px-6" role="tabpanel" aria-label="Resume">
+              <ResumeInline url={resume.url} fileName={resume.name} />
             </div>
           )}
 

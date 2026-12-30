@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Bookmark, BookmarkCheck, MessageSquare, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -7,6 +7,13 @@ import { GAvatar } from '@/components/ui-kit'
 import { StartReferring } from '@/components/StartReferring'
 import { skillFit } from '@/lib/honesty'
 import { FindMode } from '@/components/v3/FindMode'
+import { Deck, ViewToggle } from '@/components/v3/Deck'
+import { CandidateCard, candidateLine, candidateTrust } from '@/components/v3/PersonCard'
+import { DrawerFact, PersonDrawer } from '@/components/v3/PersonDrawer'
+import { SafetyMenu } from '@/components/SafetyMenu'
+import { type FindView, readFindView, saveFindView } from '@/lib/deck'
+import { isFresher } from '@/lib/fresher'
+import { fetchResumePaths } from '@/lib/resumePaths'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
@@ -31,6 +38,11 @@ export default function TalentSearch() {
   const { filters: f, setFilters, resetFilters, activeCount } = useUrlFilters(DEFAULTS)
   const [matches, setMatches] = useState<MatchResult[]>(() => (user?.id ? matchesByViewer.get(user.id) ?? [] : []))
   const [busy, setBusy] = useState<string | null>(null)
+  const [view, setView] = useState<FindView>(() => readFindView())
+  const [inspectId, setInspectId] = useState<string | null>(null)
+  const [resumes, setResumes] = useState<Map<string, string>>(() => new Map())
+  const shortlisted = useRef(new Set<string>())
+  const chooseView = (next: FindView) => { setView(next); saveFindView(next) }
   const { pathname } = useLocation()
   const isPro = role === 'individual' || pathname.startsWith('/app/')
   const viewerRole = isPro ? 'professional' : role
@@ -80,6 +92,28 @@ export default function TalentSearch() {
     } finally {
       setBusy(null)
     }
+  }
+
+  const idsKey = useMemo(() => candidates.map((c) => c.id).join(','), [candidates])
+  useEffect(() => {
+    if (locked || !idsKey) return
+    let cancelled = false
+    fetchResumePaths(idsKey.split(',')).then((m) => { if (!cancelled) setResumes(m) }).catch(() => {})
+    return () => { cancelled = true }
+  }, [locked, idsKey])
+  const mySkillList = useMemo(() => [...mySkills], [mySkills])
+  const inspected = inspectId ? results.find((c) => c.id === inspectId) : undefined
+  const shortlist = useCallback((c: { id: string; name: string }) => {
+    if (!savedCandidates.includes(c.id)) { shortlisted.current.add(c.id); toggleCandidate(c.id) }
+    toast('Shortlisted', { duration: 4000, action: user?.id === c.id ? undefined : { label: isPro ? 'Offer a referral' : 'Message', onClick: () => { void contact(c.id, c.name) } } })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedCandidates, toggleCandidate, user?.id, isPro])
+  const undoShortlist = (c: { id: string }) => {
+    if (shortlisted.current.delete(c.id) && savedCandidates.includes(c.id)) toggleCandidate(c.id)
+  }
+  const pitchOf = (c: (typeof results)[number]) => [c.name, candidateLine(c), c.skills.slice(0, 3).join(', '), c.location].filter(Boolean).join(' | ')
+  const copyPitch = async (c: (typeof results)[number]) => {
+    try { await navigator.clipboard.writeText(pitchOf(c)); toast('Copied', { duration: 1500 }) } catch { toast.error('Could not copy. Select the text and copy it by hand.') }
   }
 
   const chips = [
@@ -141,8 +175,25 @@ export default function TalentSearch() {
                 action={activeCount > 0 ? <Button variant="secondary" size="sm" onClick={resetFilters}><X className="size-3.5" aria-hidden /> Clear filters</Button> : undefined}
               />
             </Surface>
+          ) : view === 'cards' ? (
+            <div className="v3 bg-transparent">
+              <div className="flex justify-end"><ViewToggle view={view} onChange={chooseView} className="w-full sm:w-48" /></div>
+              <Deck
+                key={JSON.stringify(f)}
+                items={results}
+                nameOf={(c) => c.name}
+                render={(c) => <CandidateCard c={c} mySkills={mySkillList} hasResume={resumes.has(c.id)} />}
+                rightLabel={() => (isPro ? 'Shortlist & refer' : 'Shortlist')}
+                onShortlist={shortlist}
+                onUndo={(c, action) => { if (action === 'shortlist') undoShortlist(c) }}
+                onInspect={(c) => setInspectId(c.id)}
+                onList={() => chooseView('list')}
+                paused={Boolean(inspectId)}
+              />
+            </div>
           ) : (
             <>
+              <div className="v3 flex justify-end bg-transparent"><ViewToggle view={view} onChange={chooseView} className="w-full sm:w-48" /></div>
               <ul className={LIST_STACK}>
                 {visible.map((c) => {
                   const saved = savedCandidates.includes(c.id)
@@ -205,6 +256,33 @@ export default function TalentSearch() {
           )}
         </div>
       </div>
+      {inspected && (
+        <PersonDrawer
+          name={inspected.name}
+          sub={candidateLine(inspected) || 'Open to opportunities'}
+          resume={resumes.has(inspected.id) ? { url: resumes.get(inspected.id)!, name: `${inspected.name || 'candidate'}_resume.pdf` } : null}
+          menu={user?.id === inspected.id ? undefined : <SafetyMenu targetId={inspected.id} targetName={inspected.name} className="text-v3-mute hover:text-v3-ink" />}
+          onClose={() => setInspectId(null)}
+          summary={
+            <dl className="mt-4 grid gap-4" data-candidate={isFresher(inspected.facts) ? 'fresher' : 'experienced'}>
+              {inspected.headline && <DrawerFact label="In their words">{inspected.headline}</DrawerFact>}
+              {inspected.role && inspected.role !== 'Open to opportunities' && <DrawerFact label="Wants">{inspected.role}</DrawerFact>}
+              {inspected.location && <DrawerFact label="Based in">{inspected.location}</DrawerFact>}
+              {inspected.skills.length > 0 && <DrawerFact label="Skills">{inspected.skills.slice(0, 12).join(', ')}{skillFit(inspected.skills, mySkillList) ? ` · ${skillFit(inspected.skills, mySkillList)}` : ''}</DrawerFact>}
+              {(inspected.facts?.projects?.length ?? 0) > 0 && <DrawerFact label="Top projects">{inspected.facts!.projects!.join(' · ')}</DrawerFact>}
+              {candidateTrust(inspected, resumes.has(inspected.id)).length > 0 && <p className="t-meta border-t border-v3-line pt-3" data-trust-strip>{candidateTrust(inspected, resumes.has(inspected.id)).join(' · ')}</p>}
+              {!resumes.has(inspected.id) && <p className="t-meta">Their resume shows here once they send you a request.</p>}
+              <p><Link to={profileUrl(inspected.profileRole || 'job-seeker', inspected.id, inspected.slug)} className="link link-tap">Open the full profile</Link></p>
+            </dl>
+          }
+          footer={
+            <>
+              <button type="button" className="btn-secondary" onClick={() => void copyPitch(inspected)} data-copy-pitch>Copy pitch</button>
+              {user?.id !== inspected.id && <button type="button" className="btn-primary flex-1" disabled={busy === inspected.id} onClick={() => { if (!savedCandidates.includes(inspected.id)) toggleCandidate(inspected.id); void contact(inspected.id, inspected.name) }}>{isPro ? 'Shortlist & refer' : 'Message'}</button>}
+            </>
+          }
+        />
+      )}
     </div>
   )
 }

@@ -16,7 +16,7 @@ import { mapNotificationType } from '@/lib/notificationMapping'
 import { isProfessionalVerified, replyHours } from '@/lib/professionalRules'
 import { statValue } from '@/lib/proStats'
 import { MIN_SAMPLE } from '@/lib/honesty'
-import { topProjects } from '@/lib/fresher'
+import { type CandidateFacts, asList, topProjects } from '@/lib/fresher'
 import { supabase } from '@/lib/supabase'
 import { PROFESSIONAL_DIRECTORY_VIEW } from '@/lib/publicColumns'
 import { fetchResumePaths } from '@/lib/resumePaths'
@@ -1064,6 +1064,8 @@ export async function fetchCandidates(_userId?: string): Promise<
     location: string
     exp: number
     profileRole: string
+    headline?: string
+    facts?: CandidateFacts
   }[]
 > {
   try {
@@ -1076,7 +1078,7 @@ export async function fetchCandidates(_userId?: string): Promise<
         .limit(300),
       supabase
         .from('profiles_job_seeker')
-        .select('user_id, skills, experience_years, preferred_role, headline, is_open_to_work')
+        .select('user_id, skills, experience_years, preferred_role, headline, is_open_to_work, experience, college, qualification, graduation_year, projects, certifications, github_url, portfolio_url')
         .eq('is_open_to_work', true)
         .limit(300),
       supabase
@@ -1093,7 +1095,7 @@ export async function fetchCandidates(_userId?: string): Promise<
     const referralCandidates: {
       id: string; slug?: string; name: string; role: string; company: string; stage: string;
       rating: number; source: string; gradient: string; skills: string[];
-      location: string; exp: number; profileRole: string
+      location: string; exp: number; profileRole: string; headline?: string; facts?: CandidateFacts
     }[] = []
 
     // Collect all user IDs needed upfront
@@ -1204,6 +1206,18 @@ export async function fetchCandidates(_userId?: string): Promise<
           location: buildLocation(u.city, u.state, u.country),
           exp: sp.experience_years ?? 0,
           profileRole: 'job-seeker',
+          headline: sp.headline ?? undefined,
+          facts: {
+            experience: asList<{ title: string; org: string }>(sp.experience),
+            experienceYears: sp.experience_years ?? null,
+            qualification: sp.qualification || undefined,
+            graduationYear: typeof sp.graduation_year === 'number' ? sp.graduation_year : null,
+            college: sp.college || undefined,
+            projects: topProjects(sp.projects),
+            hasCertificate: Array.isArray(sp.certifications) ? sp.certifications.length > 0 : topProjects(sp.certifications, 1).length > 0,
+            githubUrl: sp.github_url || undefined,
+            portfolioUrl: sp.portfolio_url || undefined,
+          },
         })
         idx++
       }

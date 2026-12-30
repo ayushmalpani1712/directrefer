@@ -30,6 +30,7 @@ import { autoAwardOnAcceptance } from '@/lib/incentives'
 import { mergeSkills, normalizeSkills } from '@/lib/skills'
 import { FriendlyDbError } from '@/lib/dbErrors'
 import { fetchResumePaths } from '@/lib/resumePaths'
+import type { CandidateFacts } from '@/lib/fresher'
 import { fetchSavedCandidates, setCandidateSaved } from '@/lib/savedCandidates'
 import { syncNotifPrefs } from '@/lib/notifPrefsSync'
 import type { AccountOrigin } from '@/lib/capabilities'
@@ -84,6 +85,9 @@ export interface Candidate {
   skills: string[]
   location: string
   exp: number
+  profileRole?: string
+  headline?: string
+  facts?: CandidateFacts
 }
 
 interface AppState {
@@ -161,7 +165,7 @@ interface AppState {
   setJobs: React.Dispatch<React.SetStateAction<Job[]>>
   updateJob: (id: string, patch: Partial<Job>, opts?: { silent?: boolean }) => Promise<boolean>
 
-  candidates: { id: string; slug?: string; name: string; role: string; company: string; stage: string; rating: number; source: string; gradient: string; skills: string[]; location: string; exp: number; profileRole: string }[]
+  candidates: { id: string; slug?: string; name: string; role: string; company: string; stage: string; rating: number; source: string; gradient: string; skills: string[]; location: string; exp: number; profileRole: string; headline?: string; facts?: CandidateFacts }[]
   refreshCandidates: () => Promise<void>
 
   myReferralCount: number
@@ -297,7 +301,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [notifications, setNotifications] = useState<AppNotification[]>([])
   const [jobs, setJobs] = useState<Job[]>([])
-  const [candidates, setCandidates] = useState<{ id: string; slug?: string; name: string; role: string; company: string; stage: string; rating: number; source: string; gradient: string; skills: string[]; location: string; exp: number; profileRole: string }[]>([])
+  const [candidates, setCandidates] = useState<{ id: string; slug?: string; name: string; role: string; company: string; stage: string; rating: number; source: string; gradient: string; skills: string[]; location: string; exp: number; profileRole: string; headline?: string; facts?: CandidateFacts }[]>([])
 
   const userId = user?.id
   const refreshCandidates = useCallback(async () => {

@@ -349,7 +349,7 @@ export default function Requests({ side }: { side: RequestSide }) {
           state={drawerRow.row.state}
           tab={drawer.tab}
           onTab={(t) => setDrawer({ id: drawer.id, tab: t })}
-          onResume={!asked && drawerRow.r.studentResumeUrl ? () => setResume({ url: drawerRow.r.studentResumeUrl!, name: `${drawerRow.r.student || 'candidate'}_resume.pdf` }) : undefined}
+          resume={!asked && drawerRow.r.studentResumeUrl ? { url: drawerRow.r.studentResumeUrl, name: `${drawerRow.r.student || 'candidate'}_resume.pdf` } : null}
           onClose={() => setDrawer(null)}
         />
       )}
