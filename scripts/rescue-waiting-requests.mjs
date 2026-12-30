@@ -28,6 +28,8 @@ const referrers = referrerIds.map((id) => ({ user_id: id, ...(profiles.find((p) 
 const stuck = stuckByAsker(requests, referrers);
 const siteUrl = (process.env.SITE_URL || 'https://www.directrefer.in').replace(/\/$/, '');
 const testInbox = process.env.EMAIL_TEST_RECIPIENT || '';
+const from = /@/.test(process.env.FROM_EMAIL || '') ? process.env.FROM_EMAIL : 'DirectRefer <noreply@directrefer.in>';
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 const tally = { askers: stuck.size, requests: [...stuck.values()].reduce((n, l) => n + l.length, 0), sent: 0, optedOut: 0, already: 0, noEmail: 0, failed: 0 };
 
 for (const [askerId, list] of stuck) {
@@ -48,11 +50,12 @@ for (const [askerId, list] of stuck) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: process.env.FROM_EMAIL, to: [testInbox || user.email], ...mail }),
+    body: JSON.stringify({ from, to: [testInbox || user.email], ...mail }),
   });
   const body = await res.json().catch(() => ({}));
   await db.from('email_log').update(res.ok ? { status: 'sent', provider_id: body?.id ?? null } : { status: 'failed' }).eq('id', claim.data.id);
-  if (res.ok) tally.sent += 1; else tally.failed += 1;
+  if (res.ok) tally.sent += 1; else { tally.failed += 1; console.error('refused', res.status, body?.name ?? ''); }
+  await pause(700);
 }
 
 console.log(send ? 'SENT' : 'DRY RUN (nothing sent, nothing saved). Add --send to send.');
