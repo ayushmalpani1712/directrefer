@@ -217,14 +217,12 @@ async function professionalSelect(): Promise<{ select: string; showOnFind: boole
   const experience = await professionalExperienceSupported()
   const needs = await referralNeedsSupported()
   const companyDomain = await companyDomainSupported()
-  const notAnswering = await notAnsweringSupported()
   const select = (collegeSupported ? baseProfessionalSelect + ', college' : baseProfessionalSelect)
     + (showOnFind ? ', show_on_find' : '')
     + (experience ? ', experience' : '')
     + (hideCompany ? ', hide_company' : '')
     + (needs ? ', referral_needs' : '')
     + (companyDomain ? ', company_domain, company_logo_url' : '')
-    + (notAnswering ? ', not_answering' : '')
   return { select: select + PRO_USER_JOIN, showOnFind, hideCompany }
 }
 
@@ -316,7 +314,7 @@ export async function fetchProfessionals(currentUserId?: string, opts: { limit?:
   const offset = opts.offset ?? 0
   try {
     const { select: baseSelect, showOnFind, hideCompany } = await professionalSelect()
-    const select = (await listedSupported()) ? `listed, ${baseSelect}` : baseSelect
+    const select = ((await listedSupported()) ? 'listed, ' : '') + ((await notAnsweringSupported()) ? 'not_answering, ' : '') + baseSelect
     const allProfilesRes = await supabase
       .from(PROFESSIONAL_DIRECTORY_VIEW)
       .select(select)
