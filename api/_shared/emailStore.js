@@ -99,17 +99,25 @@ export function createEmailStore() {
       return new Set((data ?? []).map((r) => r.dedupe_key));
     },
     async listProfessionals() {
-      const { data: users, error } = await db.from('users')
-        .select('id, email, full_name, role, status, is_demo, deleted_at, created_at')
-        .eq('role', 'professional').is('deleted_at', null).limit(1000);
-      if (error) throw new Error(error.message);
-      const ids = (users ?? []).map((u) => u.id);
-      if (ids.length === 0) return [];
-      const [{ data: profiles, error: pErr }, { data: refs, error: rErr }] = await Promise.all([
-        db.from('profiles_professional').select('user_id, company_name, job_title').in('user_id', ids),
-        db.from('referrals').select('professional_id, status').in('professional_id', ids),
+      const fields = 'id, email, full_name, role, status, is_demo, deleted_at, created_at';
+      const [{ data: profiles, error: pErr }, { data: byRole, error: uErr }] = await Promise.all([
+        db.from('profiles_professional').select('user_id, company_name, job_title, updated_at, deleted_at').limit(1000),
+        db.from('users').select(fields).eq('role', 'professional').is('deleted_at', null).limit(1000),
       ]);
-      if (pErr || rErr) throw new Error((pErr ?? rErr).message);
+      if (pErr || uErr) throw new Error((pErr ?? uErr).message);
+      const known = new Set((byRole ?? []).map((u) => u.id));
+      const extraIds = (profiles ?? []).map((p) => p.user_id).filter((id) => !known.has(id));
+      let extra = [];
+      if (extraIds.length > 0) {
+        const { data, error } = await db.from('users').select(fields).in('id', extraIds).is('deleted_at', null);
+        if (error) throw new Error(error.message);
+        extra = data ?? [];
+      }
+      const users = [...(byRole ?? []), ...extra];
+      const ids = users.map((u) => u.id);
+      if (ids.length === 0) return [];
+      const { data: refs, error: rErr } = await db.from('referrals').select('professional_id, status').in('professional_id', ids);
+      if (rErr) throw new Error(rErr.message);
       const byUser = new Map((profiles ?? []).map((p) => [p.user_id, p]));
       return users.map((user) => {
         const mine = (refs ?? []).filter((r) => r.professional_id === user.id);

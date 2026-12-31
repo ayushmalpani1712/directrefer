@@ -33,6 +33,19 @@ describe('winbackEligible', () => {
     expect(winbackEligible({ user: pro({ email: 'diag@directrefer.test' }), profile: null, now: NOW })).toBe(false);
     expect(isTestEmail('someone@example.com')).toBe(true);
   });
+  it('takes a job seeker account that started a referrer profile and left it unfinished', () => {
+    const member = pro({ role: 'job_seeker' });
+    expect(winbackEligible({ user: member, profile: { company_name: '', job_title: '', updated_at: '2026-12-01T10:00:00Z' }, now: NOW })).toBe(true);
+    expect(winbackEligible({ user: member, profile: null, now: NOW })).toBe(false);
+    expect(winbackEligible({ user: member, profile: { company_name: 'Acme', job_title: 'Engineer' }, now: NOW })).toBe(false);
+    expect(winbackEligible({ user: pro({ role: 'admin' }), profile: { company_name: '', job_title: '' }, now: NOW })).toBe(false);
+  });
+  it('waits a week after the referrer profile was last changed', () => {
+    const member = pro({ role: 'job_seeker' });
+    expect(winbackEligible({ user: member, profile: { company_name: '', job_title: '', updated_at: '2026-12-18T10:00:00Z' }, now: NOW })).toBe(false);
+    expect(winbackEligible({ user: member, profile: { company_name: '', job_title: '', updated_at: '2026-12-12T10:00:00Z' }, now: NOW })).toBe(true);
+    expect(winbackEligible({ user: member, profile: { company_name: '', job_title: '', deleted_at: '2026-12-01T10:00:00Z' }, now: NOW })).toBe(false);
+  });
 });
 
 describe('renderAccountEmail', () => {
@@ -40,14 +53,23 @@ describe('renderAccountEmail', () => {
     const mail = renderAccountEmail({ template: 'professional_winback', name: 'Asha', asked: 5, waiting: 3, createdAt: '2026-08-29T10:00:00Z', siteUrl: SITE });
     expect(mail.subject).toBe('5 job seekers asked you for a referral on DirectRefer');
     expect(mail.text).toContain('You joined DirectRefer in August 2026. Since then 5 job seekers have asked you for a referral. 3 requests are still waiting for your reply.');
-    expect(mail.text).toContain(`${SITE}/professional/profile?utm_source=email&utm_campaign=winback`);
+    expect(mail.text).toContain(`${SITE}/app/profile?section=work&utm_source=email&utm_campaign=winback`);
     expect(mail.text).toContain('one-time email');
   });
   it('says nothing about requests when there were none', () => {
     const mail = renderAccountEmail({ template: 'professional_winback', name: '', asked: 0, waiting: 0, createdAt: '2026-09-03T10:00:00Z', siteUrl: SITE });
-    expect(mail.subject).toBe('Your DirectRefer profile is missing your company and job title');
+    expect(mail.subject).toBe('Two details and your DirectRefer referrer profile is ready');
     expect(mail.text).toContain('Hi there,');
     expect(mail.text).not.toContain('asked you');
+    expect(mail.text).toContain('Thank you for offering to refer people on DirectRefer.');
+  });
+  it('names Smart fill and says the profile is hidden, not deleted', () => {
+    const mail = renderAccountEmail({ template: 'professional_winback', name: 'Asha', asked: 0, waiting: 0, createdAt: '2026-09-03T10:00:00Z', siteUrl: SITE });
+    expect(mail.text).toContain('it stays hidden from the list');
+    expect(mail.text).toContain('Nothing has been deleted.');
+    expect(mail.text).toContain('Smart fill');
+    expect(mail.text).toContain('Import from resume or LinkedIn');
+    expect(mail.html).toContain('We will not send it again.');
   });
   it('uses singular wording for one request', () => {
     const mail = renderAccountEmail({ template: 'professional_winback', name: 'Asha', asked: 1, waiting: 1, createdAt: '2026-08-29T10:00:00Z', siteUrl: SITE });

@@ -10,7 +10,7 @@ import { fetchWinbackPreview, sendWinback, type WinbackPreview } from '@/lib/ema
 const WELCOME_KEY = 'pro_welcome_email_enabled'
 
 function people(n: number): string {
-  return `${n} professional${n === 1 ? '' : 's'}`
+  return n === 1 ? '1 person' : `${n} people`
 }
 
 export function GrowthEmails({ sent }: { sent?: { welcome_sent: number; winback_sent: number } }) {
@@ -70,7 +70,7 @@ export function GrowthEmails({ sent }: { sent?: { welcome_sent: number; winback_
   return (
     <ProfileSheet>
       <ProfileSection title="Win-back email">
-        <Hint>One email to professionals who joined more than a week ago and still have no company and job title. Each person gets it once. Nothing is sent until you press Send.</Hint>
+        <Hint>One email to people who started a referrer profile, left out their company or job title, and have not touched it for a week. It points them to Smart fill and says their profile is hidden, not deleted. Each person gets it once. Nothing is sent until you press Send.</Hint>
         {preview === undefined && <Empty>Loading</Empty>}
         {preview === null && <Empty>The list could not be loaded. It needs migration 109 and the new site version.</Empty>}
         {preview && (

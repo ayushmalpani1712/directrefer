@@ -37,11 +37,15 @@ export function welcomeDecision({ enabled, user, now = Date.now() }) {
 }
 
 export function winbackEligible({ user, profile, now = Date.now() }) {
-  if (!user || user.role !== 'professional') return false;
+  if (!user || user.role === 'admin') return false;
+  if (user.role !== 'professional' && !profile) return false;
   if (user.deleted_at || user.is_demo || user.status !== 'active' || isTestEmail(user.email)) return false;
-  if (profileListed(profile)) return false;
-  const age = now - new Date(user.created_at).getTime();
-  return Number.isFinite(age) && age >= WINBACK_MIN_AGE_MS;
+  if (profile?.deleted_at || profileListed(profile)) return false;
+  const joined = new Date(user.created_at).getTime();
+  if (!Number.isFinite(joined)) return false;
+  const touched = new Date(profile?.updated_at ?? NaN).getTime();
+  const last = Number.isFinite(touched) ? Math.max(joined, touched) : joined;
+  return now - last >= WINBACK_MIN_AGE_MS;
 }
 
 export function winbackKey(userId) {
@@ -98,22 +102,22 @@ export function renderAccountEmail({ template, name, asked = 0, waiting = 0, cre
     ];
     return { subject, html: layout(subject, [greeting, ...paragraphs], cta, siteUrl), text: plain(greeting, paragraphs, cta, siteUrl) };
   }
-  const cta = { label: 'Finish my profile', href: `${siteUrl}/professional/profile?utm_source=email&utm_campaign=winback` };
+  const cta = { label: 'Finish my profile', href: `${siteUrl}/app/profile?section=work&utm_source=email&utm_campaign=winback` };
   const joined = joinedLabel(createdAt);
   const subject = asked > 0
     ? `${asked === 1 ? '1 job seeker' : `${asked} job seekers`} asked you for a referral on DirectRefer`
-    : 'Your DirectRefer profile is missing your company and job title';
+    : 'Two details and your DirectRefer referrer profile is ready';
   const paragraphs = [];
   if (asked > 0) {
     const tail = waiting > 0 ? ` ${waiting === 1 ? '1 request is' : `${waiting} requests are`} still waiting for your reply.` : '';
     paragraphs.push(`${joined ? `You joined DirectRefer in ${joined}. Since then ` : 'Since you joined DirectRefer, '}${people(asked)} asked you for a referral.${tail}`);
-  } else if (joined) {
-    paragraphs.push(`You joined DirectRefer in ${joined}.`);
+  } else {
+    paragraphs.push('Thank you for offering to refer people on DirectRefer.');
   }
-  paragraphs.push('Your profile does not show your company and job title yet, so job seekers cannot tell who they would be asking.');
-  paragraphs.push('You can fill it from your resume or LinkedIn PDF. Open your profile, choose Import from resume, check what it found, and save.');
-  paragraphs.push('If you no longer want to refer people, switch off Open for referrals on your profile. This is a one-time email.');
-  const heading = asked > 0 ? 'People asked you for a referral' : 'Your profile is missing two details';
+  paragraphs.push('Your referrer profile is still missing your company and job title. Until both are there it stays hidden from the list, so new people cannot find you or ask you. Nothing has been deleted.');
+  paragraphs.push('The quick way is Smart fill. Open your profile, press Import from resume or LinkedIn, check what it found, and save.');
+  paragraphs.push('If now is not a good time, you do not need to do anything. Your profile stays hidden until you finish it.');
+  const heading = asked > 0 ? 'People asked you for a referral' : 'You are two details away';
   return { subject, html: layout(heading, [greeting, ...paragraphs], cta, siteUrl, true), text: plain(greeting, paragraphs, cta, siteUrl, true) };
 }
 
@@ -122,7 +126,7 @@ export async function runWinback({ mode, store, sendMail, admin, siteUrl, now = 
   const done = await store.claimedKeys(candidates.map((c) => winbackKey(c.user.id)));
   const pending = candidates.filter((c) => !done.has(winbackKey(c.user.id)));
   const render = (c) => renderAccountEmail({ template: 'professional_winback', name: firstName(c.user.full_name), asked: c.asked, waiting: c.waiting, createdAt: c.user.created_at, siteUrl });
-  const sampleOf = pending[0] ?? candidates[0] ?? null;
+  const sampleOf = pending[0] ?? null;
   const sample = sampleOf
     ? render(sampleOf)
     : renderAccountEmail({ template: 'professional_winback', name: firstName(admin.full_name), createdAt: null, siteUrl });
