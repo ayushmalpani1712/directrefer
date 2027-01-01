@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Button, FilterBar, SegmentedTabs, IconButton } from '@/components/ds'
@@ -20,6 +21,11 @@ import { exportUsersCSV } from '@/lib/export'
 import { invalidateUserSession } from '@/lib/sessionInvalidation'
 
 const ROLE_NAME: Record<string, string> = { student: 'Member', professional: 'Member', recruiter: 'Recruiter', admin: 'Admin' }
+
+const ROW_COLS = '2xl:grid 2xl:grid-cols-[minmax(0,1fr)_6.5rem_6.5rem_6.5rem_7.5rem_11.5rem] 2xl:gap-x-4'
+const SWITCH_CELL = 'inline-flex items-center gap-2 2xl:justify-center'
+const SWITCH_TEXT = '2xl:sr-only'
+const EMPTY_CELL = 'hidden 2xl:block'
 
 type RoleTab = 'all' | 'givers' | 'open' | 'recruiters'
 
@@ -282,11 +288,19 @@ export default function AdminUsers() {
             />
             Select all {filteredUsers.length} {filteredUsers.length === 1 ? 'person' : 'people'}
           </label>
+          <div aria-hidden className={cn('hidden items-center border-b border-[hsl(var(--surface-border))] bg-muted/40 px-5 py-2.5 text-xs font-medium text-muted-foreground', ROW_COLS)}>
+            <span className="pl-[5rem]">Person</span>
+            <span className="text-center">Takes referrals</span>
+            <span className="text-center">Listed in search</span>
+            <span className="text-center">Open to opportunities</span>
+            <span>Joined</span>
+            <span className="text-right">Actions</span>
+          </div>
           <ul className="divide-y divide-[hsl(var(--surface-border))]">
             {filteredUsers.map((u) => {
               const profileHref = u.role === 'professional' ? `/professionals/${u.id}` : u.role === 'student' ? `/job-seekers/${u.id}` : u.role === 'recruiter' ? `/company/${u.id}` : null
               return (
-                <li key={u.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_auto]">
+                <li key={u.id} className={cn('flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-5', ROW_COLS)}>
                   <div className="flex min-w-0 flex-1 basis-64 items-center gap-3">
                     <input
                       type="checkbox"
@@ -311,29 +325,34 @@ export default function AdminUsers() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground xl:max-w-[26rem] xl:justify-end">
-                    {hasWork(u) && (
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground order-3 basis-full sm:pl-[5rem] 2xl:order-none 2xl:contents">
+                    {hasWork(u) ? (
                       <>
-                        <label className="inline-flex items-center gap-2">
+                        <label className={SWITCH_CELL}>
                           <Switch checked={u.open_for_referrals ?? false} onCheckedChange={() => handleToggleOpenForReferrals(u.id, u.open_for_referrals ?? false)} aria-label="Takes referral requests" />
-                          Takes referrals
+                          <span className={SWITCH_TEXT}>Takes referrals</span>
                         </label>
-                        <label className="inline-flex items-center gap-2">
+                        <label className={SWITCH_CELL}>
                           <Switch checked={u.show_on_find ?? false} onCheckedChange={() => handleToggleShowOnFind(u.id, u.show_on_find ?? false)} aria-label="Listed in search" />
-                          Listed in search
+                          <span className={SWITCH_TEXT}>Listed in search</span>
                         </label>
                       </>
+                    ) : (
+                      <>
+                        <span className={EMPTY_CELL} />
+                        <span className={EMPTY_CELL} />
+                      </>
                     )}
-                    {isPersonal(u) && (
-                      <label className="inline-flex items-center gap-2">
+                    {isPersonal(u) ? (
+                      <label className={SWITCH_CELL}>
                         <Switch checked={u.job_seeker_open_to_work ?? false} onCheckedChange={() => handleToggleJobSeekerOpenToWork(u.id, u.job_seeker_open_to_work ?? false)} aria-label="Open to opportunities" />
-                        Open to opportunities
+                        <span className={SWITCH_TEXT}>Open to opportunities</span>
                       </label>
-                    )}
-                    <span className="tabular-nums">Joined {u.created_at ? new Date(u.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'unknown'}</span>
+                    ) : <span className={EMPTY_CELL} />}
+                    <span className="tabular-nums 2xl:text-[13px]"><span className={SWITCH_TEXT}>Joined </span>{u.created_at ? new Date(u.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'unknown'}</span>
                   </div>
 
-                  <div className="ml-auto flex shrink-0 items-center gap-0.5">
+                  <div className="ml-auto flex shrink-0 items-center justify-end gap-0.5">
                         {profileHref && (
                           <Link to={profileHref} aria-label={`Open ${u.name}'s profile`} title="Open profile" className="tap-target inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                             <Eye className="h-3.5 w-3.5" />
