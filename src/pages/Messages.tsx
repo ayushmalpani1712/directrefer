@@ -125,6 +125,56 @@ function ThreadAbout({ about, company, otherName, show, className }: { about: Th
   )
 }
 
+function ThreadDetails({ active, about, company, profilePath, showRequest }: { active: Conversation; about: ThreadContext | null; company: string; profilePath: string | null; showRequest: boolean }) {
+  const first = active.name.split(' ')[0] || 'them'
+  const files = active.messages.filter((m) => m.kind === 'file').map((m) => ({ id: m.id, file: parseFileContent(m.text) })).filter((x): x is { id: string; file: FileInfo } => !!x.file)
+  const state = about ? requestRow(about.request, about.side, { other: first, company }).state : ''
+  return (
+    <aside className="hidden w-[272px] flex-none flex-col overflow-y-auto border-l border-[hsl(var(--surface-border))] bg-card 2xl:flex" aria-label="Conversation details" data-thread-details>
+      <div className="border-b border-[hsl(var(--surface-border))] px-5 py-5">
+        <GAvatar name={active.name} tint={active.gradient} className="h-12 w-12 text-sm" />
+        <h2 className="mt-3 text-base font-semibold [overflow-wrap:anywhere]">{active.name}</h2>
+        {active.subtitle && <p className="mt-0.5 text-sm text-v3-mute [overflow-wrap:anywhere]">{active.subtitle}</p>}
+        {profilePath && <Link to={profilePath} className="tap-target mt-3 inline-flex items-center text-sm font-medium text-primary">View profile</Link>}
+      </div>
+      {showRequest && (
+        <div className="border-b border-[hsl(var(--surface-border))] px-5 py-5">
+          <h3 className="text-[13px] font-medium text-v3-mute">Referral request</h3>
+          {about ? (
+            <dl className="mt-3 space-y-3 text-sm">
+              <div><dt className="text-[13px] text-v3-mute">Role</dt><dd className="font-medium [overflow-wrap:anywhere]">{about.request.role || 'Referral request'}</dd></div>
+              {company && <div><dt className="text-[13px] text-v3-mute">Company</dt><dd className="[overflow-wrap:anywhere]">{company}</dd></div>}
+              <div><dt className="text-[13px] text-v3-mute">Status</dt><dd>{state}</dd></div>
+              {about.request.jobRef && <div><dt className="text-[13px] text-v3-mute">Job ID</dt><dd className="[overflow-wrap:anywhere]">{about.request.jobRef}</dd></div>}
+              {about.more > 0 && <div><dt className="text-[13px] text-v3-mute">Other requests</dt><dd>{about.more} more with {first}</dd></div>}
+            </dl>
+          ) : (
+            <p className="mt-3 text-sm text-v3-mute">There is no referral request between you and {first} yet.</p>
+          )}
+          {about && <Link to={about.side === 'asked' ? '/app/referrals' : '/app/requests'} className="tap-target mt-3 inline-flex items-center text-sm font-medium text-primary">View request</Link>}
+        </div>
+      )}
+      <div className="px-5 py-5">
+        <h3 className="text-[13px] font-medium text-v3-mute">Files in this chat</h3>
+        {files.length === 0 ? (
+          <p className="mt-3 text-sm text-v3-mute">No files shared yet.</p>
+        ) : (
+          <ul className="mt-2">
+            {files.map(({ id, file }) => (
+              <li key={id}>
+                <button type="button" disabled={!file.url} onClick={() => openStoredFile(file.url).catch((err: Error) => toast.error(err.message))} className="tap-target focus-ring -mx-2 flex w-[calc(100%+1rem)] items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-v3-grey disabled:cursor-default disabled:hover:bg-transparent">
+                  <Paperclip className="size-4 shrink-0 text-v3-mute" aria-hidden />
+                  <span className="min-w-0 truncate">{file.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </aside>
+  )
+}
+
 function linkify(text: string): (string | React.JSX.Element)[] {
   const urlRegex = /(https?:\/\/[^\s]+)/g
   const parts = text.split(urlRegex)
@@ -608,7 +658,7 @@ export default function Messages() {
   return (
     <div className="flex h-[calc(100dvh-7.5rem)] min-h-[520px] flex-col overflow-hidden rounded-2xl border border-v3-line bg-card shadow-xs lg:flex-row">
       {/* Conversation list */}
-      <aside className={cn('w-full flex-1 flex-col bg-card lg:flex lg:w-80 lg:flex-none lg:border-r lg:border-[hsl(var(--surface-border))] xl:w-[360px]', activeId && 'hidden lg:flex')}>
+      <aside className={cn('w-full flex-1 flex-col bg-card lg:flex lg:w-80 lg:flex-none lg:border-r lg:border-[hsl(var(--surface-border))] xl:w-[360px] 2xl:w-80', activeId && 'hidden lg:flex')}>
         <div className="border-b border-[hsl(var(--surface-border))] px-5 pb-4 pt-5">
           <h1 className="text-2xl font-semibold tracking-[-0.025em]">Messages</h1>
           <p className="mt-0.5 text-sm text-v3-mute">
@@ -660,7 +710,7 @@ export default function Messages() {
           </div>
           <IconButton label="Copy conversation" variant="ghost" size="icon" onClick={copyChat}><Copy className="h-4 w-4" aria-hidden="true" /></IconButton>
         </div>
-        <ThreadAbout about={about} company={aboutCompany} otherName={active.name} show={showAbout} className="px-5" />
+        <ThreadAbout about={about} company={aboutCompany} otherName={active.name} show={showAbout} className="px-5 2xl:hidden" />
 
         {/* Messages */}
         <ScrollArea className="flex-1 px-5 py-5">
@@ -749,6 +799,7 @@ export default function Messages() {
         </div>
         </>)}
       </div>
+      {active && <ThreadDetails active={active} about={about} company={aboutCompany} profilePath={profilePath} showRequest={showAbout} />}
     </div>
   )
 }
