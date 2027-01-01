@@ -105,9 +105,11 @@ export default function Requests({ side }: { side: RequestSide }) {
   ]
   const drawerRow = drawer ? rows.find((x) => x.r.id === drawer.id) : undefined
   const needsMe = rows.filter((x) => (asked ? x.r.status === 'referral_submitted' : x.r.status === 'requested' || x.r.status === 'under_review' || x.r.status === 'accepted')).length
+  const toAnswer = asked ? 0 : rows.filter((x) => x.r.status === 'requested' || x.r.status === 'under_review').length
+  const toSubmit = asked ? 0 : rows.filter((x) => x.r.status === 'accepted').length
   const lead = asked
     ? needsMe === 0 ? 'Nothing needs your answer right now.' : needsMe === 1 ? 'One request needs your answer.' : `${needsMe} requests need your answer.`
-    : needsMe === 0 ? 'Nobody is waiting on you.' : needsMe === 1 ? 'One person is waiting on you.' : `${needsMe} people are waiting on you.`
+    : [toAnswer === 1 ? 'One request needs your answer' : toAnswer > 1 ? `${toAnswer} requests need your answer` : '', toSubmit === 1 ? (toAnswer ? 'one accepted referral to submit' : 'One accepted referral to submit') : toSubmit > 1 ? `${toSubmit} accepted referrals to submit` : ''].filter(Boolean).join(', and ').concat('.').replace(/^\.$/, 'Nobody is waiting on you.')
   const view = forced === 'loading' || (loading && rows.length === 0) ? 'loading' : forced === 'error' ? 'error' : forced === 'empty' || rows.length === 0 ? 'empty' : 'list'
   const limited = forced === 'limit' || (asked ? !canSendReferral : !!me && !me.openForReferrals)
   const hidden = !asked && me?.openForReferrals ? hiddenReason(me) : null
