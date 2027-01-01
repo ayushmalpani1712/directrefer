@@ -30,9 +30,9 @@ function RowsEditor({ def, value, onChange }: { def: FieldDef; value: RowValue[]
   }
   return (
     <div className="space-y-3">
-      {value.length === 0 && <p className="text-[13px] text-muted-foreground">Nothing added yet.</p>}
+      {value.length === 0 && <p className="text-sm text-muted-foreground">Nothing added yet.</p>}
       {value.map((row, index) => (
-        <fieldset key={index} className="rounded-2xl border border-[hsl(var(--surface-border))] p-3.5">
+        <fieldset key={index} className="rounded-xl border border-[hsl(var(--surface-border))] p-3.5">
           <legend className="sr-only">{`${def.label} ${index + 1}`}</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             {(def.rows ?? []).map((field) => (
@@ -61,7 +61,7 @@ function RowsEditor({ def, value, onChange }: { def: FieldDef; value: RowValue[]
 function FieldControl({ def, value, onChange }: { def: FieldDef; value: FormValue | undefined; onChange: (next: FormValue) => void }) {
   if (def.kind === 'switch') {
     return (
-      <div className="flex items-start justify-between gap-4 rounded-2xl border border-[hsl(var(--surface-border))] px-3.5 py-3">
+      <div className="flex items-start justify-between gap-4 rounded-xl border border-[hsl(var(--surface-border))] px-3.5 py-3">
         <div className="min-w-0">
           <p className="text-sm font-medium">{def.label}</p>
           {def.hint && <p className="mt-0.5 text-xs text-muted-foreground">{def.hint}</p>}
@@ -241,7 +241,7 @@ export default function AdminUserEdit() {
         )}
       </header>
 
-      <p className="rounded-2xl border border-[hsl(var(--surface-border))] px-4 py-3 text-[13px] text-muted-foreground">
+      <p className="rounded-xl border border-[hsl(var(--surface-border))] px-4 py-3 text-sm text-muted-foreground">
         You are changing another person’s profile. They will see the new details the next time they open the site, and every save is written to Admin history. The email, password, photo and resume file can only be changed by the person.
       </p>
 
@@ -256,11 +256,11 @@ export default function AdminUserEdit() {
           <ProfileSheet>
             <ProfileSection title="What they are looking for">
               {seekerLocked ? (
-                <p className="text-[13px] text-muted-foreground">This section is switched off for this account, so it cannot be edited here.</p>
+                <p className="text-sm text-muted-foreground">This section is switched off for this account, so it cannot be edited here.</p>
               ) : (
                 <>
-                  {!profile.seeker && <p className="mb-4 text-[13px] text-muted-foreground">They have not started this section. If you fill it in and save, it is started for them, with being found switched off.</p>}
-                  {profile.resumeName && <p className="mb-4 text-[13px] text-muted-foreground">Resume on file: {profile.resumeName}</p>}
+                  {!profile.seeker && <p className="mb-4 text-sm text-muted-foreground">They have not started this section. If you fill it in and save, it is started for them, with being found switched off.</p>}
+                  {profile.resumeName && <p className="mb-4 text-sm text-muted-foreground">Resume on file: {profile.resumeName}</p>}
                   <FieldGrid defs={SEEKER_FIELDS} form={forms.seeker} onChange={setField('seeker')} />
                 </>
               )}
@@ -270,10 +270,10 @@ export default function AdminUserEdit() {
           <ProfileSheet>
             <ProfileSection title="Their work">
               {workLocked ? (
-                <p className="text-[13px] text-muted-foreground">This section is switched off for this account, so it cannot be edited here.</p>
+                <p className="text-sm text-muted-foreground">This section is switched off for this account, so it cannot be edited here.</p>
               ) : (
                 <>
-                  {!profile.work && <p className="mb-4 text-[13px] text-muted-foreground">They have not started this section. If you fill it in and save, it is started for them, with referrals and search switched off.</p>}
+                  {!profile.work && <p className="mb-4 text-sm text-muted-foreground">They have not started this section. If you fill it in and save, it is started for them, with referrals and search switched off.</p>}
                   <FieldGrid defs={WORK_FIELDS} form={forms.work} onChange={setField('work')} />
                 </>
               )}
@@ -281,14 +281,14 @@ export default function AdminUserEdit() {
           </ProfileSheet>
         </>
       ) : (
-        <p className="rounded-2xl border border-[hsl(var(--surface-border))] px-4 py-3 text-[13px] text-muted-foreground">
+        <p className="rounded-xl border border-[hsl(var(--surface-border))] px-4 py-3 text-sm text-muted-foreground">
           {role === 'recruiter' ? 'Recruiter company details are edited by the recruiter. Only the account details above can be changed here.' : 'Admin accounts have no public profile. Only the account details above can be changed here.'}
         </p>
       )}
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[hsl(var(--surface-border))] bg-background/95 max-md:bottom-[calc(78px+env(safe-area-inset-bottom,0px))]">
         <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 px-5 py-3 lg:px-7">
-          <p className="min-w-0 truncate text-[13px] text-muted-foreground" role="status">
+          <p className="min-w-0 truncate text-sm text-muted-foreground" role="status">
             {dirty ? `${labels.length} ${labels.length === 1 ? 'change' : 'changes'} not saved` : 'No changes yet'}
           </p>
           <div className="flex shrink-0 items-center gap-2">

@@ -299,14 +299,14 @@ export default function AdminUsers() {
                     <div className="min-w-0">
                       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="truncate text-sm font-semibold">{u.name}</span>
-                        {!isPersonal(u) && <span className="rounded-md border border-[hsl(var(--surface-border))] px-2 py-px text-[11px] font-medium text-muted-foreground">{ROLE_NAME[u.role] ?? u.role}</span>}
-                        {givesReferrals(u) && <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-px text-[11px] font-medium text-foreground">Gives referrals</span>}
-                        {u.status === 'suspended' && <span className="rounded-md border border-destructive/30 px-2 py-px text-[11px] font-medium text-destructive">Suspended</span>}
+                        {!isPersonal(u) && <span className="rounded-md border border-[hsl(var(--surface-border))] px-2 py-px text-[13px] font-medium text-muted-foreground">{ROLE_NAME[u.role] ?? u.role}</span>}
+                        {givesReferrals(u) && <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-px text-[13px] font-medium text-foreground">Gives referrals</span>}
+                        {u.status === 'suspended' && <span className="rounded-md border border-destructive/30 px-2 py-px text-[13px] font-medium text-destructive">Suspended</span>}
                       </div>
                       <div className="truncate text-xs text-muted-foreground">
                         {u.email}
-                        {u.company_name && <> · {u.company_name}</>}
-                        {u.job_title && <> · {u.job_title}</>}
+                        {u.company_name && <>, {u.company_name}</>}
+                        {u.job_title && <>, {u.job_title}</>}
                       </div>
                     </div>
                   </div>

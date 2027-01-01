@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { Briefcase, Building2, IndianRupee, MapPin } from 'lucide-react'
-import { Button, BrandLoader } from '@/components/ds'
-import { Logo } from '@/components/Logo'
-import { ProfileSection, ProfileSheet } from '@/components/profile/ProfileShell'
+import { BrandLoader } from '@/components/ds'
+import { PublicFrame } from '@/components/public/PublicFrame'
+import { PageIntro } from '@/components/public/parts'
 import { applyHead } from '@/lib/applyHead'
 import { PUBLIC_JOBS_VIEW } from '@/lib/publicColumns'
 import { supabase } from '@/lib/supabase'
@@ -69,67 +68,50 @@ export default function PublicJob() {
     return () => { live = false }
   }, [id])
 
-  const meta = job ? [
-    company ? { icon: Building2, text: company } : null,
-    job.location ? { icon: MapPin, text: job.location } : null,
-    job.type || job.department ? { icon: Briefcase, text: [job.type, job.department].filter(Boolean).join(', ') } : null,
-    job.salary_range ? { icon: IndianRupee, text: job.salary_range } : null,
-  ].filter((m): m is { icon: typeof MapPin; text: string } => m !== null) : []
+  const facts = job ? [
+    { label: 'Company', text: company },
+    { label: 'Location', text: job.location ?? '' },
+    { label: 'Type', text: [job.type, job.department].filter(Boolean).join(', ') },
+    { label: 'Salary', text: job.salary_range ?? '' },
+    { label: 'Posted', text: postedLabel(job.posted_at).replace(/^Posted /, '').replace(/^./, (c) => c.toUpperCase()) },
+  ].filter((f) => f.text) : []
 
   return (
-    <div className="min-h-dvh bg-background">
-      <header className="border-b border-[hsl(var(--surface-border))]">
-        <div className="mx-auto flex h-14 w-full max-w-[1320px] items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
-          <Logo />
-          <div className="flex items-center gap-4 text-sm font-medium">
-            <Link to="/login" className="tap-target text-muted-foreground transition-colors hover:text-foreground">Sign in</Link>
-            <Link to="/login" className="tap-target inline-flex h-9 items-center rounded-md bg-primary px-4 text-[13px] text-primary-foreground transition-opacity hover:opacity-90">Get started</Link>
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        {loading ? (
-          <div className="flex min-h-[40vh] items-center justify-center" role="status" aria-label="Loading">
-            <BrandLoader />
-          </div>
-        ) : !job ? (
-          <div className="flex min-h-[50vh] flex-col items-center justify-center text-center">
-            <h1 className="font-display text-2xl font-semibold tracking-tight">This job is not open any more</h1>
-            <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">It may have been filled or taken down. You can still find professionals to ask for a referral.</p>
-            <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
-              <Button asChild><Link to="/login">Sign in</Link></Button>
-              <Button variant="secondary" asChild><Link to="/">Back to home</Link></Button>
+    <PublicFrame>
+      {loading ? (
+        <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label="Loading"><BrandLoader /></div>
+      ) : !job ? (
+        <PageIntro title="This job is not open any more">
+          <p>It may have been filled or taken down. You can still find professionals to ask for a referral.</p>
+          <p className="acts mt-8"><Link className="btn" to="/login">Sign in</Link><Link className="btn btn--line" to="/">Back to home</Link></p>
+        </PageIntro>
+      ) : (
+        <>
+          <header className="in flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-10 pt-12 sm:pt-20">
+            <div className="min-w-0">
+              <h1 className="max-w-[24ch] break-words text-[clamp(2rem,1.4rem+2.2vw,3.25rem)] font-semibold leading-[1.06] tracking-[-0.036em]">{job.title}</h1>
+              <p className="mt-3 text-lg text-v3-mute">{[company, job.location].filter(Boolean).join(', ')}</p>
             </div>
+            <Link className="btn" to="/login">Sign in to apply</Link>
+          </header>
+          <div className="in grid gap-x-16 gap-y-10 border-t border-v3-line pb-28 pt-10 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+            {job.description?.trim() ? (
+              <section className="max-w-[68ch]">
+                <h2 className="text-2xl font-semibold tracking-[-0.024em]">About the job</h2>
+                <p className="mt-4 whitespace-pre-wrap break-words text-[1.0625rem] leading-[1.65] text-v3-ink-2">{job.description}</p>
+              </section>
+            ) : <div />}
+            <aside className="lg:order-last">
+              <div className="card p-6">
+                <dl className="space-y-4">
+                  {facts.map((m) => <div key={m.label}><dt className="text-sm text-v3-mute">{m.label}</dt><dd className="break-words font-medium">{m.text}</dd></div>)}
+                </dl>
+                <p className="mt-5 border-t border-v3-line pt-5 text-[15px] text-v3-mute">Sign in to apply, or to ask a professional at the company for a referral. An account is free.</p>
+              </div>
+            </aside>
           </div>
-        ) : (
-          <div className="space-y-6">
-            <div>
-              <h1 className="break-words font-display text-[28px] font-semibold leading-tight tracking-tight">{job.title}</h1>
-              {meta.length > 0 && (
-                <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-                  {meta.map((m) => (
-                    <li key={m.text} className="inline-flex min-w-0 items-center gap-1.5">
-                      <m.icon className="size-4 shrink-0" aria-hidden /> <span className="break-words">{m.text}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {postedLabel(job.posted_at) && <p className="mt-2 text-[13px] text-muted-foreground">{postedLabel(job.posted_at)}</p>}
-            </div>
-
-            <div className="flex flex-col gap-3 rounded-lg border border-[hsl(var(--surface-border))] bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm leading-relaxed">Sign in to apply, or to ask a professional at the company for a referral. An account is free.</p>
-              <Button asChild className="shrink-0"><Link to="/login">Sign in to apply</Link></Button>
-            </div>
-
-            <ProfileSheet>
-              <ProfileSection title="About the job" empty={!job.description?.trim()}>
-                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{job.description}</p>
-              </ProfileSection>
-            </ProfileSheet>
-          </div>
-        )}
-      </main>
-    </div>
+        </>
+      )}
+    </PublicFrame>
   )
 }

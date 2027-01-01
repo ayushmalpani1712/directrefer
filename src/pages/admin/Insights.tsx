@@ -32,7 +32,7 @@ const SHARE_NAME: Record<string, string> = { job: 'Job links', profile: 'Profile
 
 const pill = (active: boolean) =>
   cn(
-    'h-9 whitespace-nowrap rounded-md border px-3.5 text-[13px] font-medium transition-colors',
+    'h-9 whitespace-nowrap rounded-md border px-3.5 text-sm font-medium transition-colors',
     active ? 'border-primary/40 bg-primary/10 text-foreground' : 'border-[hsl(var(--surface-border))] text-muted-foreground hover:text-foreground',
   )
 
@@ -45,12 +45,12 @@ function StepList({ steps }: { steps: Step[] }) {
   return (
     <ol className="space-y-2.5">
       {steps.map((step, index) => (
-        <li key={step.label} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-3 text-[13px] sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto]">
+        <li key={step.label} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto]">
           <span className={cn('break-words leading-snug', index === 0 ? 'font-medium text-foreground' : 'text-muted-foreground')}>{step.label}</span>
           <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
             <span className="block h-full rounded-full bg-primary" style={{ width: `${barPercent(step.value, total)}%` }} />
           </span>
-          <span className="text-right font-mono tabular-nums">
+          <span className="text-right tabular-nums">
             {step.value}
             {index > 0 && <span className="ml-2 text-muted-foreground">{share(step.value, total)}</span>}
           </span>
@@ -159,7 +159,7 @@ function PeopleTab({ data }: { data: InsightsData }) {
           <Hint>Based on the last time each account signed in. Someone who stays signed in for weeks without signing in again can look quiet here.</Hint>
           {p.roles.length === 0 ? <Empty>No accounts yet.</Empty> : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[420px] text-left text-[13px]">
+              <table className="w-full min-w-[420px] text-left text-sm">
                 <thead className="text-xs text-muted-foreground">
                   <tr>
                     <th className="pb-2 font-medium">Role</th>
@@ -173,10 +173,10 @@ function PeopleTab({ data }: { data: InsightsData }) {
                   {p.roles.map((r) => (
                     <tr key={r.role}>
                       <td className="py-2.5">{ROLE_NAME[r.role] ?? r.role}</td>
-                      <td className="py-2.5 text-right font-mono tabular-nums">{r.total}</td>
-                      <td className="py-2.5 text-right font-mono tabular-nums">{r.active_7}</td>
-                      <td className="py-2.5 text-right font-mono tabular-nums">{r.active_30}</td>
-                      <td className="py-2.5 text-right font-mono tabular-nums">{r.came_back}</td>
+                      <td className="py-2.5 text-right tabular-nums">{r.total}</td>
+                      <td className="py-2.5 text-right tabular-nums">{r.active_7}</td>
+                      <td className="py-2.5 text-right tabular-nums">{r.active_30}</td>
+                      <td className="py-2.5 text-right tabular-nums">{r.came_back}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -223,7 +223,7 @@ function ReferralsTab({ data }: { data: InsightsData }) {
               />
             )}
             {r.total > 0 && (
-              <p className="mt-3 text-[13px] text-muted-foreground">
+              <p className="mt-3 text-sm text-muted-foreground">
                 Of the accepted requests, {r.referred} {r.referred === 1 ? 'has' : 'have'} a referral marked as submitted.
               </p>
             )}
@@ -351,7 +351,7 @@ export default function Insights() {
                   ))}
                 </div>
               ) : (
-                <p className="max-w-[60ch] text-[13px] leading-relaxed text-muted-foreground">Counts every real account and request so far. Test accounts, deleted accounts and admins are left out.</p>
+                <p className="max-w-[60ch] text-sm leading-relaxed text-muted-foreground">Counts every real account and request so far. Test accounts, deleted accounts and admins are left out.</p>
               )}
               <div className="flex flex-wrap gap-2">
                 {data && <DownloadButton name={`growth-${tab}`} rows={csvFor(tab, data)} />}

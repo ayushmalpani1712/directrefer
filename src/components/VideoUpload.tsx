@@ -258,7 +258,7 @@ export function VideoUpload({
   return (
     <div className="space-y-4">
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-error/25 bg-error/5 p-3 text-sm text-error dark:text-error">
+        <div className="flex items-center gap-2 rounded-lg border border-error/25 bg-error/5 p-3 text-sm text-error ">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {error}
         </div>
@@ -272,7 +272,7 @@ export function VideoUpload({
                 <div className="h-2.5 w-2.5 rounded-full bg-error animate-pulse" />
                 <span className="text-sm font-medium">Recording</span>
               </div>
-              <span className="text-sm font-mono text-muted-foreground">{formatTime(recordingTime)}</span>
+              <span className="text-sm text-muted-foreground">{formatTime(recordingTime)}</span>
             </div>
             <video
               ref={videoRef}
@@ -310,7 +310,7 @@ export function VideoUpload({
               style={{ maxHeight: 300 }}
             />
             <div className="flex gap-2">
-              <Button onClick={uploadRecording} className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-1.5">
+              <Button onClick={uploadRecording} className="gap-1.5">
                 <Upload className="h-4 w-4" /> Upload Recording
               </Button>
               <Button variant="secondary" onClick={discardRecording} className="gap-1.5">

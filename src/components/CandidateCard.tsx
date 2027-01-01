@@ -53,7 +53,7 @@ export default function CandidateCard({ request }: { request: ReferralRequest })
         )}
 
         {c.education && c.education.length > 0 && (
-          <Row label="Education">{c.education[0].degree} · {c.education[0].school}</Row>
+          <Row label="Education">{c.education[0].degree}, {c.education[0].school}</Row>
         )}
 
         {c.college && <Row label="College">{c.college}</Row>}

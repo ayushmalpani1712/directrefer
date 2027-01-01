@@ -26,7 +26,7 @@ export const Chip = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttribut
 )
 
 export function ChipCount({ n }: { n: number }) {
-  return <span className="font-mono text-xs font-semibold tabular-nums text-primary">{n}</span>
+  return <span className="text-xs font-semibold tabular-nums text-primary">{n}</span>
 }
 
 export function PeopleSearchBar({
@@ -69,7 +69,7 @@ export function PeopleSearchBar({
         </div>
         {count !== undefined && (
           <p className="shrink-0 text-[13px] text-muted-foreground" aria-live="polite">
-            <span className="font-mono font-semibold tabular-nums text-foreground">{count}</span> {count === 1 ? noun[0] : noun[1]}
+            <span className="font-semibold tabular-nums text-foreground">{count}</span> {count === 1 ? noun[0] : noun[1]}
           </p>
         )}
         {anyActive && (
@@ -106,7 +106,7 @@ export function SkillTags({
         </li>
       ))}
       {hidden.length > 0 && (
-        <li title={hidden.join(', ')} className="inline-flex h-[22px] shrink-0 items-center font-mono text-xs tabular-nums text-muted-foreground">
+        <li title={hidden.join(', ')} className="inline-flex h-[22px] shrink-0 items-center text-xs tabular-nums text-muted-foreground">
           +{hidden.length}<span className="sr-only"> more</span>
         </li>
       )}

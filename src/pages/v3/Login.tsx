@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '@/context/AuthContext'
 import { useApp } from '@/context/AppContext'
+import { AuthFrame } from '@/components/public/AuthFrame'
 import GoogleSignInButton from '@/components/GoogleSignInButton'
 import { LinkedInIcon } from '@/components/v3/brandIcons'
 import { ROLE_META, ROLE_ROUTE, RECRUITER_VISIBLE, type Role } from '@/data/constants'
@@ -13,11 +14,6 @@ import { forgetLastLogin, readLastLogin, rememberLoginMethod } from '@/lib/lastL
 import { PreviewBar, usePreviewState } from '@/components/v3/preview'
 
 const STATES = ['returning', 'loading', 'sent', 'error', 'limit'] as const
-const STEPS = [
-  { title: 'Find a person at the company', text: 'See who is active and what they need from you.' },
-  { title: 'Send one clear request', text: 'Job, resume and a short note.' },
-  { title: 'Follow it to the end', text: 'You always know where your request stands.' },
-]
 const EMAIL = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i
 
 export default function Login() {
@@ -160,29 +156,10 @@ export default function Login() {
   )
 
   return (
-    <div className="v3 min-h-dvh">
-      <h1 className="sr-only">Sign in to DirectRefer</h1>
-      <main className="page page-solo flex min-h-dvh items-center py-12">
-        <div className="grid w-full items-start gap-16 lg:grid-cols-2">
-          <section className="hidden lg:block">
-            <Link to="/" className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-v3-ink"><img src="/logo-emblem.webp" alt="" width={512} height={385} className="h-7 w-auto" />DirectRefer</Link>
-            <p className="mt-12 max-w-sm text-2xl font-semibold tracking-tight text-v3-ink">Ask someone who already works there.</p>
-            <ol className="list mt-8 max-w-sm">
-              {STEPS.map((s, i) => (
-                <li key={s.title} className="flex gap-4 py-4">
-                  <span className="t-meta w-4 pt-0.5">{i + 1}</span>
-                  <div><p className="t-strong">{s.title}</p><p className="t-sub mt-1">{s.text}</p></div>
-                </li>
-              ))}
-            </ol>
-            <p className="t-meta mt-6">Free for everyone.</p>
-          </section>
-
-          <section className="mx-auto w-full max-w-sm lg:pt-[68px]">
-            <Link to="/" className="inline-flex min-h-11 items-center gap-2.5 text-base font-semibold tracking-tight text-v3-ink lg:hidden"><img src="/logo-emblem.webp" alt="" width={512} height={385} className="h-7 w-auto" />DirectRefer</Link>
-
+    <AuthFrame preview={<PreviewBar enabled={enabled} forced={forced} states={STATES} />}>
+            <h1 className="sr-only">Sign in to DirectRefer</h1>
             {view === 'form' && (
-              <div className="mt-4 lg:mt-0">
+              <div>
                 <h2 className="t-title">{isSignUp ? 'Create an account' : 'Sign in or create an account'}</h2>
                 <p className="t-sub mt-2">{finishing ? 'Finishing sign-in. This takes a few seconds.' : company ? 'Company account. Post jobs and hire.' : 'New or returning, it is the same step.'}</p>
 
@@ -219,8 +196,8 @@ export default function Login() {
                     {isSignUp && <span className="field-help">At least 8 characters.</span>}
                   </div>
                   {isSignUp && (
-                    <label className="mt-3 flex min-h-11 items-center gap-3 text-xs text-v3-mute">
-                      <input type="checkbox" className="size-4 shrink-0 accent-[#4258b8]" checked={isAdult} onChange={(e) => setIsAdult(e.target.checked)} />
+                    <label className="mt-3 flex min-h-11 items-center gap-3 text-[13px] leading-[18px] text-v3-mute">
+                      <input type="checkbox" className="size-4 shrink-0 accent-[var(--v3-brand)]" checked={isAdult} onChange={(e) => setIsAdult(e.target.checked)} />
                       <span>I am 18 or older and I agree to the <Link to="/terms" className="link">Terms</Link> and <Link to="/privacy" className="link">Privacy Policy</Link>.</span>
                     </label>
                   )}
@@ -236,7 +213,7 @@ export default function Login() {
             )}
 
             {view === 'returning' && (
-              <div className="mt-4 lg:mt-0">
+              <div>
                 <h2 className="t-title">{returning.name ? `Welcome back, ${returning.name}` : 'Welcome back'}</h2>
                 <p className="t-sub mt-2">You last signed in with {returning.method === 'linkedin' ? 'LinkedIn' : 'Google'}{returning.email ? ` as ${returning.email}` : ''}.</p>
                 {shownError && <div className="notice mt-6" role="alert"><p className="notice-text">{shownError}</p></div>}
@@ -250,7 +227,7 @@ export default function Login() {
             )}
 
             {view === 'sent' && (
-              <div className="mt-4 lg:mt-0" role="status">
+              <div role="status">
                 <h2 className="t-title">Check your inbox</h2>
                 <p className="t-sub mt-2">We sent a link to <span className="text-v3-ink">{verifyFor ?? 'you@example.com'}</span> to confirm your email. Open it, then sign in here.</p>
                 <p className="mt-6"><button type="button" className="link link-tap" onClick={() => { setVerifyFor(null); if (forced) window.location.hash = 'live' }}>Back to sign in</button></p>
@@ -262,10 +239,6 @@ export default function Login() {
             )}
 
             <p className="t-meta mt-8 border-t border-v3-line pt-4">By continuing you agree to the <Link to="/terms" className="link">Terms</Link> and <Link to="/privacy" className="link">Privacy Policy</Link>.</p>
-          </section>
-        </div>
-      </main>
-      <PreviewBar enabled={enabled} forced={forced} states={STATES} />
-    </div>
+    </AuthFrame>
   )
 }

@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { LegalFrame } from '@/components/public/LegalFrame'
 import { Link } from 'react-router'
 import { LEGAL, longDate, operatorLine, PRE_INCORPORATION_NOTE, PRIVACY_UPDATED, SUPPORT_EMAIL } from '@/config/legal'
 import { COOKIE_SUMMARY } from '@/data/storage'
@@ -7,18 +7,7 @@ const LAST_UPDATED = longDate(PRIVACY_UPDATED)
 
 export default function PrivacyPolicy() {
   return (
-    <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-3xl space-y-8">
-        <Link to="/" className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="h-4 w-4" /> Back to home
-        </Link>
-
-        <div className="space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight">Privacy Policy</h1>
-          <p className="text-sm text-muted-foreground">Effective from December 2026. Last updated: {LAST_UPDATED}</p>
-        </div>
-
-        <div className="prose prose-neutral dark:prose-invert max-w-none space-y-6 text-sm leading-relaxed text-muted-foreground">
+    <LegalFrame title="Privacy policy" updated={`Effective from December 2026. Last updated: ${LAST_UPDATED}`}>
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">1. Introduction</h2>
             <p>
@@ -155,8 +144,6 @@ export default function PrivacyPolicy() {
               Website: <a href="https://www.directrefer.in" className="tap-target text-primary hover:underline">www.directrefer.in</a>
             </p>
           </section>
-        </div>
-      </div>
-    </div>
+    </LegalFrame>
   )
 }

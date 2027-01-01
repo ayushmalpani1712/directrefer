@@ -142,23 +142,23 @@ export function ErrorFallback({
         {/* Dev-only: error details */}
         {isDev && (
           <div className="mt-4 rounded-lg bg-background border border-border p-4 text-left">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+            <p className="text-xs font-semibold r text-muted-foreground mb-2">
               Error Details (dev only)
             </p>
-            <pre className="whitespace-pre-wrap break-all text-xs text-error font-mono">
+            <pre className="whitespace-pre-wrap break-all text-xs text-error">
               {error.message}
             </pre>
             {error.stack && (
-              <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-all text-[11px] text-muted-foreground font-mono">
+              <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-all text-2xs text-muted-foreground">
                 {error.stack}
               </pre>
             )}
             {componentStack && (
               <>
-                <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                <p className="mt-3 text-xs font-semibold r text-muted-foreground mb-1">
                   Component Stack
                 </p>
-                <pre className="max-h-32 overflow-auto whitespace-pre-wrap break-all text-[11px] text-muted-foreground font-mono">
+                <pre className="max-h-32 overflow-auto whitespace-pre-wrap break-all text-2xs text-muted-foreground">
                   {componentStack}
                 </pre>
               </>
@@ -169,7 +169,7 @@ export function ErrorFallback({
         <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
           {onRetry && (
             <Button
-              className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200"
+             
               onClick={onRetry}
             >
               <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden="true" />
@@ -178,7 +178,7 @@ export function ErrorFallback({
           )}
           <Button
             variant={onRetry ? 'secondary' : 'primary'}
-            className={onRetry ? 'rounded-full' : 'rounded-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200'}
+            className={onRetry ? 'rounded-full' : 'rounded-full'}
             onClick={handleReload}
             aria-label="Reload page"
           >

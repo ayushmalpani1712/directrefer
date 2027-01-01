@@ -1,0 +1,28 @@
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.5rem, 4.2vw + 0.75rem, 4.5rem);
+  --text-section: clamp(2rem, 2.2vw + 1rem, 3rem); --text-title: clamp(1.25rem, 0.5vw + 1rem, 1.5rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.3125rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  --color-paper: #FFFFFF; --color-paper-2: #F7F8FA; --color-paper-3: #EEF0F4;
+  --color-ink: #090C25; --color-ink-2: #262A42; --color-muted: #5A5F73;
+  --color-rule: #EBEDF1; --color-rule-2: #CDD0DA; --color-field: #858A9C;
+  --color-accent: #2642F5; --color-accent-2: #1B33CF; --color-accent-3: #1527A3; --color-accent-soft: #F2F4FF; --color-accent-ink: #FFFFFF;
+  --color-focus: #2642F5;
+  --color-success: #0E6B43; --color-success-soft: #E4F4EC; --color-warning: #875100; --color-warning-soft: #FFF1D6; --color-error: #B4251D; --color-error-soft: #FDEBE9;
+  --color-night: #090C25; --color-night-2: #1A1E3D; --color-night-rule: #3B4068; --color-night-ink: #FFFFFF; --color-night-muted: #BBBFD9;
+
+  --font-display: "General Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Geist Mono", ui-monospace, monospace;
+  --tracking-display: -0.035em; --display-weight: 500;
+
+  --radius-input: 10px; --radius-card: 16px; --radius-stage: 28px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px rgb(9 12 37 / 0.04);
+  --shadow-lift: 0 1px 2px rgb(9 12 37 / 0.04), 0 24px 48px -32px rgb(9 12 37 / 0.16);
+  --nav-height: 64px;
+}

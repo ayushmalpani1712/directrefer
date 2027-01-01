@@ -103,8 +103,8 @@ describe('smartfill review', () => {
     expect(r.fields.some((f) => f.key === 'education')).toBe(false)
     const row = r.lists.find((l) => l.key === 'education')
     expect(row?.items.map((i) => [i.label, i.present, i.checked])).toEqual([
-      ['IIT · BTech', true, false],
-      ['BITS · MSc', false, true],
+      ['IIT, BTech', true, false],
+      ['BITS, MSc', false, true],
     ])
     expect(buildStudentPatch(r, p, student).education).toEqual([
       { school: 'IIT', degree: 'BTech', period: '2018', detail: '' },

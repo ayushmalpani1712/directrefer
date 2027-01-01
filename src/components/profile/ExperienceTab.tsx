@@ -2,7 +2,7 @@ import { Button, IconButton } from '@/components/ds'
 import { useState } from 'react'
 import { WritingAssist } from '@/components/WritingAssist'
 import { ProfilePanel } from '@/components/profile/ProfileShell'
-import { Pencil, Trash2, Building2, Plus, Briefcase } from 'lucide-react'
+import { Pencil, Trash2, Building2, Plus } from 'lucide-react'
 
 interface Experience {
   title: string
@@ -51,7 +51,7 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
   return (
     <ProfilePanel>
         <div className="flex items-center justify-between mb-3">
-          <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground"><Briefcase className="h-4 w-4 shrink-0 text-primary" aria-hidden />Experience</h3>
+          <h3 className="min-w-0 text-[17px] font-semibold tracking-[-0.016em] text-foreground">Experience</h3>
           <Button
             variant="ghost"
             size="sm"
@@ -134,8 +134,8 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
                           </IconButton>
                         </div>
                       </div>
-                      <div className="text-sm text-muted-foreground truncate">{e.org} &middot; {e.period}</div>
-                      {e.desc && <p className="mt-2 text-sm leading-relaxed text-muted-foreground break-words">{e.desc}</p>}
+                      <div className="text-sm text-muted-foreground truncate">{e.org}, {e.period}</div>
+                      {e.desc && <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground break-words">{e.desc}</p>}
                     </div>
                   )}
                 </div>
@@ -145,13 +145,13 @@ export function ExperienceTab({ experience, onAdd, onEdit, onDelete }: Experienc
         </div>
 
         {deleteIndex !== null && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4">
             <div className="rounded-xl bg-card border border-border p-6 max-w-sm w-full mx-4 space-y-4">
               <h4 className="text-sm font-semibold">Remove experience?</h4>
               <p className="text-sm text-muted-foreground">This will permanently remove this experience entry.</p>
               <div className="flex gap-2 justify-end">
                 <Button size="sm" variant="ghost" onClick={() => setDeleteIndex(null)}>Cancel</Button>
-                <Button size="sm" className="bg-error hover:bg-error text-white" onClick={handleConfirmDelete}>Remove</Button>
+                <Button size="sm" className="bg-error text-white hover:bg-error/90" onClick={handleConfirmDelete}>Remove</Button>
               </div>
             </div>
           </div>

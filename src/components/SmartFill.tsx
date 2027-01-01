@@ -615,7 +615,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
               <div className="space-y-2">
                 {fileButton}
                 {fileName && !busy && !error && <p className="text-xs text-muted-foreground">{fileName}</p>}
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   The file is read on this device. It is only uploaded if you choose to use it as your resume.
                 </p>
               </div>
@@ -672,13 +672,13 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                       <ScanText className="mr-1.5 h-4 w-4" aria-hidden />
                       Read scanned PDF on this device
                     </Button>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-2xs text-muted-foreground">
                       Downloads about 7 MB the first time and can take up to a minute.
                     </p>
                   </div>
                 )}
                 {pasteFallback && (
-                  <p className="mt-2 text-[11px] text-muted-foreground">
+                  <p className="mt-2 text-2xs text-muted-foreground">
                     Your file stays on this device. Nothing is saved until you press Save.
                   </p>
                 )}
@@ -700,7 +700,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                     <label htmlFor={`sf-field-${f.key}`} className="text-xs font-semibold">{f.label}</label>
                     <div className="flex items-center gap-1">
                       {f.confidence === 'low' && (
-                        <span className="rounded-md bg-warning/10 px-2 py-0.5 text-[10px] font-medium text-warning">
+                        <span className="rounded-md bg-warning/10 px-2 py-0.5 text-2xs font-medium text-warning">
                           Check this
                         </span>
                       )}
@@ -724,13 +724,13 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
                     />
                   )}
                   {f.key === 'startDate' && (
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-2xs text-muted-foreground">
                       Tenure: {tenureMonths(f.value) || '—'} (computed, never typed)
                     </p>
                   )}
                   {f.existing && (
                     <>
-                      <p className="mt-2 truncate text-[11px] text-muted-foreground">Current: {f.existing}</p>
+                      <p className="mt-2 truncate text-2xs text-muted-foreground">Current: {f.existing}</p>
                       <div role="group" aria-label={`${f.label}: keep or replace`} className="mt-1.5 flex gap-2">
                         <Button
                           type="button"
@@ -773,7 +773,7 @@ export function SmartFill({ open, onOpenChange, initialMode, onSaved, recruiterE
             </datalist>
 
             {companySuggestion && (
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-2xs text-muted-foreground">
                 Company suggested from your email domain — marked “Self-declared”.
               </p>
             )}

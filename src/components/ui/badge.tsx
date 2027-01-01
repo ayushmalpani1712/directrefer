@@ -5,22 +5,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-colors duration-150",
+  "inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:ring-destructive/20 aria-invalid:border-destructive transition-colors duration-150",
   {
     variants: {
       variant: {
         default:
-          "border-v3-edge bg-transparent text-foreground",
+          "border-transparent bg-v3-raised text-v3-ink-2",
         secondary:
-          "border-v3-line bg-transparent text-muted-foreground",
+          "border-transparent bg-v3-raised text-v3-ink-2",
         destructive:
-          "border-v3-edge bg-transparent text-v3-bad",
+          "border-transparent bg-v3-bad-soft text-v3-bad",
         outline:
           "text-foreground",
         success:
-          "border-v3-edge bg-transparent text-v3-accent",
+          "border-transparent bg-v3-brand-soft text-v3-accent",
         warning:
-          "border-v3-edge bg-transparent text-v3-warn",
+          "border-transparent bg-v3-warn-soft text-v3-warn",
       },
     },
     defaultVariants: {

@@ -1,16 +1,14 @@
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useMemo } from 'react'
-import { motion } from 'framer-motion'
-import { Briefcase, Calendar, Building2, FileText, XCircle, Search, ClipboardList } from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { FileText, Search } from 'lucide-react'
 import { EmptyState } from '@/components/ui-kit'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Button, PageHeader, StatusBadge, statusLabel } from '@/components/ds'
 import { ProfileStats } from '@/components/profile/ProfileShell'
 import { useAuth } from '@/context/AuthContext'
 import { toast } from 'sonner'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import type { ApplicationStatus, Application } from '@/lib/v2/applications'
 
 const STATUS_TABS: { key: string; label: string }[] = [
@@ -41,7 +39,6 @@ interface JobInfo {
 
 export default function Applications() {
   const { user } = useAuth()
-  const navigate = useNavigate()
   const [applications, setApplications] = useState<(Application & { jobs?: JobInfo })[]>([])
   const [loading, setLoading] = useState(true)
   const [withdrawId, setWithdrawId] = useState<string | null>(null)
@@ -132,7 +129,7 @@ export default function Applications() {
 
   return (
     <div className="space-y-6">
-      <PageHeader inBar className="mb-0 md:mb-0" title="My Applications" description="Track your job applications and their status" />
+      <PageHeader inBar className="mb-0 md:mb-0" title="My applications" description="Track your job applications and their status" />
 
       <ProfileStats
         items={[
@@ -147,7 +144,7 @@ export default function Applications() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <TabsList className="w-full justify-start overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-fit">
             {STATUS_TABS.map((tab) => (
-              <TabsTrigger key={tab.key} value={tab.key} className="whitespace-nowrap shrink-0 px-2.5 py-2 text-[11px] sm:px-4 sm:py-2.5 sm:text-xs">
+              <TabsTrigger key={tab.key} value={tab.key} className="shrink-0 whitespace-nowrap text-[15px]">
                 {tab.label}
               </TabsTrigger>
             ))}
@@ -156,11 +153,11 @@ export default function Applications() {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Search by company or role..."
+              placeholder="Search by company or role"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search applications by company or role"
-              className="h-10 w-full rounded-lg border border-input bg-transparent pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/10 sm:h-9 sm:w-64"
+              className="h-11 w-full rounded-md border border-v3-field bg-v3-canvas pl-9 pr-3 text-base text-v3-ink placeholder:text-v3-faint focus:border-v3-brand focus:outline focus:outline-1 focus:outline-v3-brand sm:h-10 sm:w-64 sm:text-[15px]"
             />
           </div>
         </div>
@@ -175,79 +172,31 @@ export default function Applications() {
               primaryCtaHref="/app/browse-jobs"
             />
           ) : (
-            <div className="space-y-3">
-              {filtered.map((app, idx) => {
+            <ul className="mt-5 divide-y divide-v3-line overflow-hidden rounded-xl border border-v3-line bg-card shadow-xs">
+              {filtered.map((app) => {
                 const job = app.jobs
                 return (
-                  <motion.div
-                    key={app.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.2, delay: idx * 0.03 }}
-                  >
-                    <Card
-                      className="cursor-pointer transition-all duration-200 hover:border-border/80 "
-                      onClick={() => navigate(`/jobs/${app.job_id ?? ''}`)}
-                    >
-                      <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-center gap-4">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                            <Briefcase className="h-5 w-5" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-semibold text-foreground truncate">
-                              {job?.title || 'Untitled Position'}
-                            </div>
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                              <span className="inline-flex items-center gap-1">
-                                <Building2 className="h-3 w-3" />
-                                {job?.company || 'Unknown Company'}
-                              </span>
-                              {job?.location && (
-                                <>
-                                  <span className="text-muted-foreground">·</span>
-                                  <span>{job.location}</span>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <Calendar className="h-3.5 w-3.5" />
-                            {formatDate(app.submitted_at)}
-                          </div>
-                          <StatusBadge status={app.status} />
-                          {app.status === 'screening' && (
-                            <Button
-                              size="sm"
-                              className="inline-flex h-10 rounded-lg sm:h-8"
-                              asChild
-                            >
-                              <Link to={`/app/screening/${app.job_id}`} onClick={(e) => e.stopPropagation()}><ClipboardList className="mr-1 h-3.5 w-3.5" /> Take screening</Link>
-                            </Button>
-                          )}
-                          {(app.status === 'submitted' || app.status === 'screening') && (
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              loading={withdrawing.busyKey === app.id}
-                              disabled={withdrawing.busy}
-                              onClick={(e) => { e.stopPropagation(); setWithdrawId(app.id) }}
-                              className="h-10 rounded-lg sm:h-8 border-error/30 text-error hover:bg-error/10 hover:text-error"
-                            >
-                              <XCircle className="mr-1 h-3.5 w-3.5" />
-                              Withdraw
-                            </Button>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
+                  <li key={app.id} className="relative flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-v3-grey sm:flex-row sm:items-center sm:gap-5 sm:px-5">
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-base font-semibold leading-snug tracking-[-0.01em]">
+                        <Link to={`/jobs/${app.job_id ?? ''}`} className="tap-target after:absolute after:inset-0">{job?.title || 'Untitled position'}</Link>
+                      </h2>
+                      <p className="mt-0.5 text-[15px] text-v3-mute">{[job?.company || 'Unknown company', job?.location].filter(Boolean).join(', ')}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="text-sm text-v3-mute">{formatDate(app.submitted_at)}</span>
+                      <StatusBadge status={app.status} />
+                      {app.status === 'screening' && (
+                        <Button size="sm" className="relative z-10" asChild><Link to={`/app/screening/${app.job_id}`}>Take screening</Link></Button>
+                      )}
+                      {(app.status === 'submitted' || app.status === 'screening') && (
+                        <Button variant="secondary" size="sm" className="relative z-10" loading={withdrawing.busyKey === app.id} disabled={withdrawing.busy} onClick={() => setWithdrawId(app.id)}>Withdraw</Button>
+                      )}
+                    </div>
+                  </li>
                 )
               })}
-            </div>
+            </ul>
           )}
         </TabsContent>
       </Tabs>

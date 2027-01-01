@@ -49,7 +49,7 @@ export function TrustBadge({ tier, score, className, showScore = false }: TrustB
 
   return (
     <div className={cn(
-      'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium shrink-0',
+      'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-2xs font-medium shrink-0',
       config.bgColor,
       config.colors,
       className,
@@ -75,7 +75,7 @@ export function TrustScoreBar({ score, className }: { score: number; className?:
           style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
         />
       </div>
-      <span className="font-mono text-[11px] font-medium text-muted-foreground tabular-nums">{score}</span>
+      <span className="text-2xs font-medium text-muted-foreground tabular-nums">{score}</span>
     </div>
   )
 }

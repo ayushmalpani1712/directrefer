@@ -25,7 +25,7 @@ describe('profile tab headings', () => {
       const h = screen.getByRole('heading', { name: title })
       expect(h.className).not.toContain('uppercase')
       expect(h.className).toContain('text-foreground')
-      expect(h.querySelector('svg')).not.toBeNull()
+      expect(h.className).toContain('text-[17px]')
     }
   })
 })

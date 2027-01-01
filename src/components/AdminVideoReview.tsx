@@ -111,11 +111,11 @@ export function AdminVideoReview({
   }, [attemptId, notes, timestampNotes, screeningAnswers, onReviewed])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4">
       <Card className="w-full max-w-4xl max-h-[90vh] overflow-y-auto">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <div>
-            <CardTitle className="text-lg">Video Review</CardTitle>
+            <CardTitle className="text-lg">Video review</CardTitle>
             <p className="text-sm text-muted-foreground">{candidateName}</p>
           </div>
           <div className="flex items-center gap-2">
@@ -197,11 +197,11 @@ export function AdminVideoReview({
           </div>
 
           <div className="flex justify-end gap-2 pt-2 border-t border-border">
-            <Button variant="secondary" className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success" disabled={saving} onClick={() => saveReview(true)}>
+            <Button variant="secondary" className="gap-1 text-success hover:text-success hover:bg-success/10 " disabled={saving} onClick={() => saveReview(true)}>
               {processingAction === 'pass' ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
               Approve
             </Button>
-            <Button variant="secondary" className="gap-1 text-error hover:text-error hover:bg-error/10 dark:text-error" disabled={saving} onClick={() => saveReview(false)}>
+            <Button variant="secondary" className="gap-1 text-error hover:text-error hover:bg-error/10 " disabled={saving} onClick={() => saveReview(false)}>
               {processingAction === 'fail' ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <XCircle className="h-3.5 w-3.5" />}
               Reject
             </Button>

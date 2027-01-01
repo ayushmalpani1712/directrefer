@@ -115,7 +115,7 @@ function RequestScene({ active }: { active: boolean }) {
         {showSend && (
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex items-center justify-between">
             <Button size="sm" className="h-8 rounded-lg text-xs shadow-none hover:shadow-none"><Send className="h-3 w-3" /> Send Request</Button>
-            <div className="flex items-center gap-1.5 font-mono text-xs tabular-nums text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-xs tabular-nums text-muted-foreground">
               <div className="h-2 w-2 rounded-full bg-primary motion-safe:animate-pulse" />{elapsed}s elapsed
             </div>
           </motion.div>
@@ -147,7 +147,7 @@ function TrackScene({ active }: { active: boolean }) {
           {PIPELINE_STEPS.map((label, i) => (
             <div key={label} className="flex-1 text-center">
               <motion.div className={`mb-2 h-[3px] rounded-full ${i < step ? 'bg-primary' : 'bg-foreground/[0.08]'}`} initial={{ scaleX: 0 }} animate={{ scaleX: i < step ? 1 : 0.3 }} transition={{ delay: 0.3 + i * 0.3, duration: 0.4, ease: 'easeOut' }} style={{ transformOrigin: 'left' }} />
-              <span className={`text-[9px] sm:text-xs ${i < step ? 'font-medium text-foreground' : 'text-muted-foreground'}`}>{label}</span>
+              <span className={`text-2xs sm:text-xs ${i < step ? 'font-medium text-foreground' : 'text-muted-foreground'}`}>{label}</span>
               {i < step && (
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.5 + i * 0.3, type: 'spring' }}>
                   <CheckCircle2 className="mx-auto mt-1 h-3 w-3 text-primary" aria-hidden />
@@ -219,7 +219,7 @@ export default function SceneCarousel() {
       <div className="overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card">
         <div className="flex items-center justify-between gap-3 border-b border-[hsl(var(--surface-border))] px-4 py-2.5">
           <span className="flex items-center gap-2.5 text-[13px] font-semibold text-foreground">
-            <span className="font-mono text-xs font-normal tabular-nums text-muted-foreground">{idx + 1}/{SCENE_COUNT}</span>
+            <span className="text-xs font-normal tabular-nums text-muted-foreground">{idx + 1}/{SCENE_COUNT}</span>
             {SCENES[idx].label}
           </span>
           <div className="flex items-center gap-2">

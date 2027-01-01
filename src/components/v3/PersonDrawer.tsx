@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
+import { X } from 'lucide-react'
 import { Avatar } from './parts'
 import { ResumeInline } from './ResumeInline'
 
@@ -16,8 +17,8 @@ export function PersonDrawer({ name, sub, summary, resume, menu, footer, onClose
   return (
     <Dialog.Root open onOpenChange={(open) => { if (!open) onClose() }}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
-        <Dialog.Content aria-describedby={undefined} data-person-drawer className="v3 v3-sheet-in fixed inset-x-0 bottom-0 top-12 z-50 flex flex-col rounded-t-lg border-t border-v3-edge bg-v3-surface outline-none sm:left-auto sm:top-0 sm:w-[30rem] sm:rounded-none sm:border-l sm:border-t-0">
+        <Dialog.Overlay className="v3-overlay" />
+        <Dialog.Content aria-describedby={undefined} data-person-drawer className="v3 v3-sheet-in v3-panel">
           <header className="flex items-center gap-3 border-b border-v3-line px-4 py-4 sm:px-6">
             <Avatar name={name} />
             <div className="min-w-0 flex-1">
@@ -25,7 +26,7 @@ export function PersonDrawer({ name, sub, summary, resume, menu, footer, onClose
               <p className="t-meta truncate">{sub}</p>
             </div>
             {menu}
-            <Dialog.Close className="btn-ghost btn-edge" aria-label="Close">Close</Dialog.Close>
+            <Dialog.Close className="panel-close" aria-label="Close"><X className="size-5" strokeWidth={1.75} aria-hidden /></Dialog.Close>
           </header>
           {resume && (
             <div className="tabs px-4 sm:px-6" role="tablist" aria-label="Person">

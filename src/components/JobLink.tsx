@@ -13,7 +13,7 @@ export function JobLink({ url, className }: { url: string | null | undefined; cl
       className={cn('focus-ring inline-flex max-w-full items-center gap-1.5 rounded text-sm font-medium text-primary hover:underline', className)}
     >
       <ExternalLink className="size-3.5 shrink-0" aria-hidden />
-      <span className="truncate">Job posting · {host}</span>
+      <span className="truncate">Job posting, {host}</span>
     </a>
   )
 }

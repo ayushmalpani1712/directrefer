@@ -44,7 +44,7 @@ export function DataCard({
             <p className={compact ? "text-[13px] font-medium text-muted-foreground" : "text-sm text-muted-foreground"}>{title}</p>
             <p className={cn("tracking-tight tabular-nums", compact ? "text-2xl font-semibold" : "text-2xl font-semibold")}>{value}</p>
             {subtitle && (
-              <p className={compact ? "text-[11px] text-muted-foreground" : "text-xs text-muted-foreground"}>{subtitle}</p>
+              <p className={compact ? "text-2xs text-muted-foreground" : "text-xs text-muted-foreground"}>{subtitle}</p>
             )}
             {trend && (
               <div

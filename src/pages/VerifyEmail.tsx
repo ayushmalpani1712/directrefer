@@ -1,10 +1,7 @@
 import { BrandLoader } from '@/components/ds/BrandLoader'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { motion } from 'framer-motion'
-import { CheckCircle2, Loader2, Mail, RefreshCw } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Logo } from '@/components/Logo'
+import { AuthFrame } from '@/components/public/AuthFrame'
 import { supabase } from '@/lib/supabase'
 import { useApp } from '@/context/AppContext'
 import { ROLE_ROUTE, fromDbRole, type Role } from '@/data/constants'
@@ -110,54 +107,32 @@ export default function VerifyEmail() {
 
   if (verifying) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-lg border border-border bg-card p-8 text-center">
-          <div className="flex justify-center"><BrandLoader size="lg" label="Verifying your email" /></div>
-          <h2 className="mt-6 text-xl font-semibold">Verifying your email…</h2>
-        </motion.div>
-      </div>
+      <AuthFrame>
+        <BrandLoader size="lg" label="Verifying your email" />
+        <h1 className="t-title mt-6">Verifying your email…</h1>
+      </AuthFrame>
     )
   }
 
   if (verified) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-lg border border-border bg-card p-8 text-center">
-          <CheckCircle2 className="mx-auto h-8 w-8 text-v3-accent" />
-          <h2 className="mt-6 text-xl font-semibold">Email Verified!</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Redirecting to your dashboard…</p>
-        </motion.div>
-      </div>
+      <AuthFrame>
+        <div role="status">
+          <h1 className="t-title">Email verified</h1>
+          <p className="t-sub mt-2">Opening your dashboard…</p>
+        </div>
+      </AuthFrame>
     )
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full max-w-md rounded-lg border border-border bg-card p-6 sm:p-8">
-        <div className="mb-6 flex justify-center"><Logo /></div>
-        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-md bg-muted">
-          <Mail className="h-5 w-5 text-muted-foreground" />
-        </div>
-        <h1 className="mt-6 text-center text-xl font-semibold tracking-tight">Verify your email</h1>
-        <p className="mt-2 text-center text-sm text-muted-foreground">
-          We sent a verification link to<br />
-          <span className="font-medium text-foreground">{userEmail || 'your email'}</span>
-        </p>
-        <p className="mt-4 text-center text-xs text-muted-foreground">
-          Professionals must verify their email before accessing the platform. Check your inbox and click the verification link.
-        </p>
-        <Button onClick={handleResend} disabled={resending} className="mt-6 w-full">
-          {resending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-          {resending ? 'Sending…' : 'Resend verification email'}
-        </Button>
-        <p className="mt-4 text-center text-xs text-muted-foreground">
-          Didn't receive it? Check your spam folder, or{' '}
-          <button onClick={() => navigate('/login')} className="tap-target text-foreground underline decoration-v3-edge underline-offset-4">sign in with a different account</button>
-        </p>
-        <Button variant="ghost" onClick={() => navigate('/login')} className="mt-2 w-full">
-          Skip for now
-        </Button>
-      </motion.div>
-    </div>
+    <AuthFrame>
+      <h1 className="t-title">Verify your email</h1>
+      <p className="t-sub mt-2">We sent a verification link to <span className="break-words text-v3-ink">{userEmail || 'your email'}</span>.</p>
+      <p className="t-sub mt-4">Professionals must verify their email before they can use the platform. Open your inbox and click the link.</p>
+      <button type="button" onClick={handleResend} disabled={resending} className="btn-primary mt-8 w-full">{resending ? 'Sending…' : 'Resend verification email'}</button>
+      <button type="button" onClick={() => navigate('/login')} className="btn-secondary mt-3 w-full">Skip for now</button>
+      <p className="t-sub mt-4">Didn’t receive it? Check your spam folder, or <button type="button" onClick={() => navigate('/login')} className="link">sign in with a different account</button>.</p>
+    </AuthFrame>
   )
 }

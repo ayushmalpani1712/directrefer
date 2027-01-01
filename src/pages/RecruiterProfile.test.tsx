@@ -41,6 +41,7 @@ vi.mock('@/components/ProfileImportButton', () => ({
     return null
   },
 }))
+vi.mock('@/hooks/use-mobile', () => ({ useCompactShell: () => false, useIsMobile: () => false }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('@/hooks/useOtherRoleLanguages', () => ({ useOtherRoleLanguages: () => ({ checked: true, available: false, items: [], save: vi.fn() }) }))
 

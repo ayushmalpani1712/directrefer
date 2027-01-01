@@ -6,10 +6,10 @@ export function Logo({ compact, className }: { compact?: boolean; className?: st
     window.location.assign('/')
   }
   return (
-    <a href="/" onClick={handleClick} className={cn('tap-target focus-ring flex items-center gap-3 rounded-lg', className)} aria-label="DirectRefer — Go to homepage">
-      <img src="/logo-emblem.webp" alt="DirectRefer" width={512} height={385} decoding="async" className="logo-mark h-8 w-auto shrink-0" />
+    <a href="/" onClick={handleClick} className={cn('tap-target focus-ring flex items-center gap-2.5 rounded-md', className)} aria-label="DirectRefer — Go to homepage">
+      <img src="/logo-emblem.webp" alt="DirectRefer" width={512} height={385} decoding="async" className="logo-mark h-[26px] w-auto shrink-0" />
       {!compact && (
-        <span className="font-display text-[19px] font-semibold tracking-tight text-foreground">
+        <span className="text-lg font-semibold tracking-[-0.015em] text-foreground">
           DirectRefer
         </span>
       )}

@@ -7,12 +7,11 @@ import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { fetchPlatformAnalytics, type PlatformAnalytics } from '@/lib/db'
 
-const fadeUp = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 } }
 
 const ROLE_COLORS: Record<string, string> = {
   student: 'bg-primary',
   professional: 'bg-primary',
-  recruiter: 'bg-brand-purple',
+  recruiter: 'bg-v3-raised',
   admin: 'bg-warning',
   unknown: 'bg-muted',
 }
@@ -64,7 +63,7 @@ export default function AdminAnalytics() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <motion.div {...fadeUp} transition={{ delay: 0 }}>
+        <div>
           <Link to="/admin/users">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
@@ -78,8 +77,8 @@ export default function AdminAnalytics() {
               </CardContent>
             </Card>
           </Link>
-        </motion.div>
-        <motion.div {...fadeUp} transition={{ delay: 0.05 }}>
+        </div>
+        <div>
           <Link to="/admin/referrals">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
@@ -93,13 +92,13 @@ export default function AdminAnalytics() {
               </CardContent>
             </Card>
           </Link>
-        </motion.div>
-        <motion.div {...fadeUp} transition={{ delay: 0.1 }}>
+        </div>
+        <div>
           <Link to="/admin/messages">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-purple/10">
-                  <MessageSquare className="h-5 w-5 text-brand-purple" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-v3-raised">
+                  <MessageSquare className="h-5 w-5 text-v3-ink-2" />
                 </div>
                 <div>
                   <div className="text-2xl font-semibold">{analytics.totalMessages}</div>
@@ -108,8 +107,8 @@ export default function AdminAnalytics() {
               </CardContent>
             </Card>
           </Link>
-        </motion.div>
-        <motion.div {...fadeUp} transition={{ delay: 0.15 }}>
+        </div>
+        <div>
           <Card className="cursor-default">
             <CardContent className="flex items-center gap-4 p-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-warning/10">
@@ -121,8 +120,8 @@ export default function AdminAnalytics() {
               </div>
             </CardContent>
           </Card>
-        </motion.div>
-        <motion.div {...fadeUp} transition={{ delay: 0.2 }}>
+        </div>
+        <div>
           <Link to="/admin/users">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
@@ -136,8 +135,8 @@ export default function AdminAnalytics() {
               </CardContent>
             </Card>
           </Link>
-        </motion.div>
-        <motion.div {...fadeUp} transition={{ delay: 0.25 }}>
+        </div>
+        <div>
           <Link to="/admin/referrals">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
@@ -151,11 +150,11 @@ export default function AdminAnalytics() {
               </CardContent>
             </Card>
           </Link>
-        </motion.div>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <motion.div {...fadeUp} transition={{ delay: 0.3 }}>
+        <div>
           <Card className="">
             <CardHeader><CardTitle className="text-base">Users by Role</CardTitle></CardHeader>
             <CardContent className="space-y-3 pt-2">
@@ -181,12 +180,12 @@ export default function AdminAnalytics() {
               )}
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
 
-        <motion.div {...fadeUp} transition={{ delay: 0.35 }}>
+        <div>
           <Card className="">
             <CardHeader>
-              <CardTitle className="text-base">Referral Status Breakdown</CardTitle>
+              <CardTitle className="text-base">Referral status breakdown</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 pt-2">
               {analytics.referralStatusBreakdown.length === 0 ? (
@@ -205,11 +204,11 @@ export default function AdminAnalytics() {
               )}
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       </div>
 
       {analytics.conversionRate > 0 && (
-        <motion.div {...fadeUp} transition={{ delay: 0.4 }}>
+        <div>
           <Card className="border-primary/20 from-primary/[0.03] ">
             <CardContent className="flex items-center gap-4 p-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
@@ -221,7 +220,7 @@ export default function AdminAnalytics() {
               </div>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       )}
     </div>
   )

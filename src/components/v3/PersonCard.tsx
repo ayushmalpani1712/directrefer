@@ -43,16 +43,16 @@ export function candidateTrust(c: DeckCandidate, hasResume: boolean): string[] {
 export function candidateLine(c: DeckCandidate): string {
   if (isFresher(c.facts)) return studyLine(c.facts!)
   const role = c.role === 'Open to opportunities' ? '' : c.role
-  return [role, c.exp ? `${c.exp} ${c.exp === 1 ? 'yr' : 'yrs'} experience` : ''].filter(Boolean).join(' · ')
+  return [role, c.exp ? `${c.exp} ${c.exp === 1 ? 'yr' : 'yrs'} experience` : ''].filter(Boolean).join(', ')
 }
 
 function Shell({ name, line, place, children, strip }: { name: string; line: ReactNode; place?: string; children: ReactNode; strip: ReactNode }) {
   return (
-    <div className="flex min-h-[19rem] flex-col p-5" data-person-card>
+    <div className="flex min-h-[19rem] flex-col p-6" data-person-card>
       <div className="flex items-start gap-3">
-        <Avatar name={name} className="size-11" />
+        <Avatar name={name} className="size-14 text-base" />
         <div className="min-w-0 flex-1">
-          <h2 className="t-head break-words">{name}</h2>
+          <h2 className="text-xl font-semibold leading-tight tracking-[-0.02em] break-words">{name}</h2>
           <p className="t-sub break-words">{line}</p>
           {place && <p className="t-meta mt-0.5">{place}</p>}
         </div>
@@ -79,8 +79,8 @@ export function ReferrerCard({ p }: { p: Professional }) {
     <Shell
       name={p.name}
       line={<>{p.designation}{p.designation && p.company ? ' at ' : ''}{p.company && <CompanyName name={p.company} logoUrl={p.companyLogoUrl} />}</>}
-      place={[p.location, active].filter(Boolean).join(' · ')}
-      strip={<>{p.verified && <><Tick /><span className="text-v3-ink">Work email checked</span>{strip.length > 0 ? ' · ' : ''}</>}{strip.join(' · ')}</>}
+      place={[p.location, active].filter(Boolean).join('. ')}
+      strip={<>{p.verified && <><Tick /><span className="text-v3-ink">Work email checked</span>{strip.length > 0 ? '. ' : ''}</>}{strip.join(', ')}</>}
     >
       {p.skills.length > 0 && <Fact label="Knows">{p.skills.slice(0, 3).join(', ')}</Fact>}
       {p.bio && <Fact label="About"><span className="line-clamp-3">{p.bio}</span></Fact>}
@@ -95,11 +95,11 @@ export function CandidateCard({ c, mySkills, hasResume }: { c: DeckCandidate; my
   const strip = candidateTrust(c, hasResume)
   const wants = c.role && c.role !== 'Open to opportunities' ? c.role : ''
   return (
-    <Shell name={c.name} line={candidateLine(c) || 'Open to opportunities'} place={c.location} strip={strip.join(' · ')}>
+    <Shell name={c.name} line={candidateLine(c) || 'Open to opportunities'} place={c.location} strip={strip.join(', ')}>
       {fresher && wants && <Fact label="Wants">{wants}</Fact>}
       {!fresher && c.headline && c.headline !== c.role && <Fact label="About"><span className="line-clamp-2">{c.headline}</span></Fact>}
-      {c.skills.length > 0 && <Fact label="Top skills">{c.skills.slice(0, 3).join(', ')}{fit ? <span className="text-v3-mute" data-skill-fit> · {fit}</span> : null}</Fact>}
-      {fresher && (c.facts?.projects?.length ?? 0) > 0 && <Fact label="Top projects">{c.facts!.projects!.join(' · ')}</Fact>}
+      {c.skills.length > 0 && <Fact label="Top skills">{c.skills.slice(0, 3).join(', ')}{fit ? <span className="text-v3-mute" data-skill-fit>, {fit}</span> : null}</Fact>}
+      {fresher && (c.facts?.projects?.length ?? 0) > 0 && <Fact label="Top projects">{c.facts!.projects!.join(', ')}</Fact>}
     </Shell>
   )
 }

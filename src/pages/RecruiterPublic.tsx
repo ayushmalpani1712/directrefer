@@ -1,7 +1,7 @@
+import { cn } from '@/lib/utils'
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
-import { motion } from 'framer-motion'
 import {
   BadgeCheck, Building2, Globe, Send, Users,
 } from 'lucide-react'
@@ -116,9 +116,9 @@ export default function RecruiterPublic() {
 
   return (
     <ProfilePage>
-      <BackButton />
+      <BackButton className={cn(user && 'hidden lg:inline-flex')} />
 
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+      <div>
         <ProfileHero
           avatar={<CompanyChip name={c.company_name} className="size-16 rounded-full text-lg sm:size-[72px] sm:text-xl" />}
           title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{c.company_name}</span>{c.user.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-primary" aria-label="Verified" />}</span>}
@@ -143,7 +143,7 @@ export default function RecruiterPublic() {
             <ReportDialog targetUserId={recruiter?.user.id ?? ''} targetUserName={c.company_name} />
           </>}
         />
-      </motion.div>
+      </div>
 
       <ProfileStats items={[{ label: 'Active jobs', value: activeJobs.length }]} />
 
@@ -154,7 +154,7 @@ export default function RecruiterPublic() {
               <ExpandableText text={c.company_description ?? ''} />
             </ProfileSection>
 
-            <ProfileSection title={<>Open positions <span className="font-mono text-xs font-normal tabular-nums text-muted-foreground">{activeJobs.length}</span></>}>
+            <ProfileSection title={<>Open positions <span className="text-xs font-normal tabular-nums text-muted-foreground">{activeJobs.length}</span></>}>
               {activeJobs.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No active job postings right now.</p>
               ) : (
@@ -163,7 +163,7 @@ export default function RecruiterPublic() {
                     <li key={j.id} className="flex flex-col gap-3 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
                         <div className="break-words text-sm font-semibold">{j.title}</div>
-                        <div className="mt-0.5 text-xs text-muted-foreground">{[j.location, j.type, j.salary].filter(Boolean).join(' · ')}</div>
+                        <div className="mt-0.5 text-xs text-muted-foreground">{[j.location, j.type, j.salary].filter(Boolean).join(', ')}</div>
                       </div>
                       {(!user || role === 'individual') && (
                         <Button size="sm" variant="secondary" className="shrink-0 self-start sm:self-auto" asChild>
@@ -193,7 +193,7 @@ export default function RecruiterPublic() {
 
             {c.user.verified && (
               <ProfileSection title={<><BadgeCheck className="h-4 w-4 text-primary" aria-hidden="true" /> Verified account</>}>
-                <p className="text-[13px] leading-relaxed text-muted-foreground">
+                <p className="text-sm leading-relaxed text-v3-mute">
                   This recruiter's account has been verified by DirectRefer.
                 </p>
               </ProfileSection>

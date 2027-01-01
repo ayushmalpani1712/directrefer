@@ -178,7 +178,7 @@ function experienceRow(parsed: ParsedProfile, current: { title?: string; org?: s
         const present = have.has(expKey(e))
         return {
           id: String(i),
-          label: [e.title, e.org].filter((s) => s.trim()).join(' · ') || e.period || 'Role without a title',
+          label: [e.title, e.org].filter((s) => s.trim()).join(', ') || e.period || 'Role without a title',
           detail: present ? 'Already on your profile' : e.period,
           present,
           checked: !present,
@@ -203,7 +203,7 @@ function listRows(parsed: ParsedProfile, student: StudentProfile | undefined): L
         const years = e.startYear ? `${e.startYear}${e.endYear ? `-${e.endYear}` : ''}` : e.endYear ? String(e.endYear) : ''
         return {
           id: String(i),
-          label: [e.school, e.degree ?? ''].filter((s) => s.trim()).join(' · ') || 'School without a name',
+          label: [e.school, e.degree ?? ''].filter((s) => s.trim()).join(', ') || 'School without a name',
           detail: present ? 'Already on your profile' : years,
           present,
           checked: !present,

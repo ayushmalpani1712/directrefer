@@ -17,13 +17,16 @@ function CoveredRow({ c }: { c: CompanyEntry }) {
     c.industry && c.industry !== 'Technology' ? c.industry : '',
   ].filter(Boolean)
   return (
-    <li className="item grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-8" data-covered>
-      <div className="min-w-0">
-        <p className="t-strong truncate"><CompanyLogo name={c.name} logoUrl={c.logoUrl} className="mr-2 align-[-3px]" />{c.name}</p>
-        <p className="t-meta mt-1">{facts.join(' · ')}</p>
-        {c.roles.length > 0 && <p className="t-meta mt-1 truncate">Can refer for {c.roles.slice(0, 3).join(', ')}</p>}
+    <li className="flex flex-col rounded-xl border border-v3-line p-5 shadow-xs" data-covered>
+      <div className="flex items-center gap-3">
+        <CompanyLogo name={c.name} logoUrl={c.logoUrl} className="size-10 rounded-lg text-sm" />
+        <div className="min-w-0">
+          <h3 className="t-head truncate">{c.name}</h3>
+          <p className="t-sub truncate">{facts.join(', ')}</p>
+        </div>
       </div>
-      <Link to={`/app/professionals?q=${encodeURIComponent(c.filterValue)}`} className="btn-calm sm:w-44" aria-label={`See referrers at ${c.name}`}>See referrers</Link>
+      {c.roles.length > 0 && <p className="t-sub mt-4 line-clamp-2">Can refer for {c.roles.slice(0, 3).join(', ')}</p>}
+      <div className="mt-auto pt-5"><Link to={`/app/professionals?q=${encodeURIComponent(c.filterValue)}`} className="btn-calm w-full" aria-label={`See referrers at ${c.name}`}>See referrers</Link></div>
     </li>
   )
 }
@@ -76,17 +79,17 @@ export default function Companies() {
         </div>
       </div>
 
-      {loading && directory.length === 0 ? <div className="mt-6 border-t border-v3-line"><SkelRows count={4} label="Loading companies" /></div> : (
+      {loading && directory.length === 0 ? <div className="mt-7"><SkelRows count={4} label="Loading companies" /></div> : (
         <>
           {covered.length > 0 && (
-            <section className="mt-6 border-t border-v3-line" aria-labelledby="covered-h">
+            <section className="mt-7" aria-labelledby="covered-h">
               <h2 id="covered-h" className="sr-only">Companies with active referrers</h2>
-              <ul className="list border-t-0">{covered.map((c) => <CoveredRow key={c.name} c={c} />)}</ul>
+              <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{covered.map((c) => <CoveredRow key={c.name} c={c} />)}</ul>
             </section>
           )}
 
           {directory.length === 0 && !q && (
-            <div className="empty mt-6">
+            <div className="empty mt-7">
               <p className="t-head">No active referrers yet</p>
               <p className="t-sub mx-auto mt-1 max-w-sm">Companies appear here when someone who works there switches on referrals. If you work somewhere, you can be the first.</p>
               <Link to="/app/profile" className="btn-primary mt-6">Offer referrals at my company</Link>
@@ -94,7 +97,7 @@ export default function Companies() {
           )}
 
           {shownUncovered.length > 0 && (
-            <section className="mt-10" aria-labelledby="uncovered-h" data-request-coverage>
+            <section className="mt-12" aria-labelledby="uncovered-h" data-request-coverage>
               <h2 id="uncovered-h" className="t-head">Request coverage</h2>
               <p className="t-sub mt-1">Nobody here works at these companies yet. Tell us which one you want and we look for a referrer there. Work at one of them? <Link to="/app/profile" className="link">Be the first referrer</Link>.</p>
               <ul className="list mt-4">
@@ -115,7 +118,7 @@ export default function Companies() {
           )}
 
           {q && covered.length === 0 && uncovered.length === 0 && (
-            <div className="empty mt-6">
+            <div className="empty mt-7">
               <p className="t-head">{typed ? (asked[typed] ? `Noted. We will look for someone at ${typed}` : `Nobody at ${typed} yet`) : 'No company matches that'}</p>
               <p className="t-sub mx-auto mt-1 max-w-sm">{typed ? 'Tell us you want a referrer there, so we know which company to bring people from next.' : 'Try the company name on its own.'}</p>
               <div className="mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row">

@@ -4,8 +4,8 @@ export type Stage = 'requested' | 'connected' | 'referred' | 'applied' | 'closed
 export type PipelineFilter = 'active' | 'shortlisted' | Stage
 
 export const STAGES: { key: Stage; label: string }[] = [
-  { key: 'requested', label: 'Requested' },
-  { key: 'connected', label: 'Connected' },
+  { key: 'requested', label: 'Sent' },
+  { key: 'connected', label: 'Accepted' },
   { key: 'referred', label: 'Referred' },
   { key: 'applied', label: 'Applied' },
   { key: 'closed', label: 'Closed' },

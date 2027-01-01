@@ -18,11 +18,11 @@ export function ConsentScreen({ onAccept, onSignOut }: { onAccept: () => Promise
   })
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
-      <div className="surface w-full max-w-md p-6 sm:p-8">
+    <main className="flex min-h-dvh items-center justify-center bg-v3-grey px-4 py-10">
+      <div className="surface w-full max-w-[460px] rounded-2xl p-6 sm:p-9">
         <LogoMark className="h-8" />
-        <h1 className="mt-5 font-display text-xl font-semibold text-foreground">One thing before you continue</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <h1 className="mt-6 text-2xl font-semibold leading-tight tracking-[-0.025em] text-v3-ink">One thing before you continue</h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-v3-mute">
           Please confirm your age and that you agree to how DirectRefer works. We ask once and keep a record of your answer.
         </p>
 

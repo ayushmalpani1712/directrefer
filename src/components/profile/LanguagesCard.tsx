@@ -1,6 +1,6 @@
 import { Button, IconButton, Skeleton } from '@/components/ds'
 import { useState } from 'react'
-import { Languages, Pencil, Plus, X } from 'lucide-react'
+import { Pencil, Plus, X } from 'lucide-react'
 import { ProfileSection, editInputClass } from '@/components/profile/ProfileShell'
 import { LanguageTags } from '@/components/profile/ProfileLists'
 import { formatLanguage, parseStoredLanguage, type Language } from '@/lib/resumeLists'
@@ -55,15 +55,14 @@ export function LanguagesCard({
 
   const action =
     onSave && !editing ? (
-      <Button variant="ghost" size="sm" className="h-8 text-primary" onClick={start} aria-label="Edit languages">
+      <Button variant="ghost" size="sm" onClick={start} aria-label="Edit languages">
         <Pencil className="h-3.5 w-3.5" />
       </Button>
     ) : null
 
   return (
     <ProfileSection
-      title="Languages"
-      icon={<Languages className="h-4 w-4 text-primary" />}
+      title="Languages" 
       action={action}
       empty={!onSave && items.length === 0}
       className={className}

@@ -1,11 +1,4 @@
-const FACES = [
-  '400 1em "Plus Jakarta Sans"',
-  '500 1em "Plus Jakarta Sans"',
-  '600 1em "Plus Jakarta Sans"',
-  '700 1em "Plus Jakarta Sans"',
-  '500 1em "JetBrains Mono"',
-  '600 1em "JetBrains Mono"',
-]
+const FACES = ['400 1em "Hanken Grotesk"', '600 1em "Hanken Grotesk"']
 
 export function warmFonts(): void {
   if (typeof document === 'undefined' || !document.fonts?.load) return

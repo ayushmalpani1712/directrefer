@@ -35,7 +35,7 @@ export default function Growth() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-[75ch] text-[13px] leading-relaxed text-muted-foreground">
+        <p className="max-w-[75ch] text-sm leading-relaxed text-muted-foreground">
           Counts real accounts only. Test and demo accounts, deleted accounts and admins are left out.
         </p>
         <Button variant="secondary" size="sm" onClick={() => void load()} disabled={loading}>
@@ -77,10 +77,10 @@ export default function Growth() {
                       { label: 'Verified', value: pro.verified, note: share(pro.verified, pro.registered) },
                     ]}
                   />
-                  <p className="mt-3 text-[13px] text-muted-foreground">
-                    <span className="font-mono tabular-nums text-foreground">{pro.empty}</span> have an empty profile,{' '}
-                    <span className="font-mono tabular-nums text-foreground">{pro.open}</span> are open to referrals and{' '}
-                    <span className="font-mono tabular-nums text-foreground">{pro.asked}</span> have been asked for a referral at least once.
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    <span className="tabular-nums text-foreground">{pro.empty}</span> have an empty profile,{' '}
+                    <span className="tabular-nums text-foreground">{pro.open}</span> are open to referrals and{' '}
+                    <span className="tabular-nums text-foreground">{pro.asked}</span> have been asked for a referral at least once.
                   </p>
                 </ProfileSection>
                 <ProfileSection title="Job seekers, from sign-up to ready">
@@ -127,11 +127,11 @@ export default function Growth() {
                       {fill.map((row) => (
                         <li key={row.role} className="py-3 first:pt-0 last:pb-0">
                           <p className="text-sm font-medium">{ROLE_NAME[row.role] ?? row.role}</p>
-                          <p className="mt-0.5 text-[13px] text-muted-foreground">
-                            Opened <span className="font-mono tabular-nums text-foreground">{row.opened}</span>, read{' '}
-                            <span className="font-mono tabular-nums text-foreground">{row.read}</span>, saved{' '}
-                            <span className="font-mono tabular-nums text-foreground">{row.saved}</span>, found nothing{' '}
-                            <span className="font-mono tabular-nums text-foreground">{row.failed}</span>
+                          <p className="mt-0.5 text-sm text-muted-foreground">
+                            Opened <span className="tabular-nums text-foreground">{row.opened}</span>, read{' '}
+                            <span className="tabular-nums text-foreground">{row.read}</span>, saved{' '}
+                            <span className="tabular-nums text-foreground">{row.saved}</span>, found nothing{' '}
+                            <span className="tabular-nums text-foreground">{row.failed}</span>
                           </p>
                         </li>
                       ))}

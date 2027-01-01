@@ -27,12 +27,12 @@ const SCORE_LABELS: Record<number, string> = {
 }
 
 const SCORE_COLORS: Record<number, string> = {
-  1: 'bg-error text-white',
-  2: 'bg-error text-white',
-  3: 'bg-warning text-white',
-  4: 'bg-warning text-white',
-  5: 'bg-warning text-white',
-  6: 'bg-warning text-white',
+  1: 'bg-primary text-white',
+  2: 'bg-primary text-white',
+  3: 'bg-primary text-white',
+  4: 'bg-primary text-white',
+  5: 'bg-primary text-white',
+  6: 'bg-primary text-white',
   7: 'bg-primary text-white',
   8: 'bg-primary text-white',
   9: 'bg-primary text-white',
@@ -95,12 +95,12 @@ export function NPSSurveyModal({ open, onOpenChange, userId }: NPSSurveyModalPro
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/50 animate-in fade-in duration-200"
+        className="absolute inset-0 bg-[rgb(9_12_37/0.32)] animate-in fade-in duration-200"
         onClick={handleSkip}
       />
 
       {/* Modal */}
-      <div className="relative w-full max-w-md rounded-2xl border border-border bg-card shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-300 ease-out">
+      <div className="relative w-full max-w-md rounded-2xl border border-border bg-card shadow-lg overflow-hidden animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-300 ease-out">
         {/* Close button */}
         <button
           onClick={handleSkip}
@@ -185,7 +185,7 @@ export function NPSSurveyModal({ open, onOpenChange, userId }: NPSSurveyModalPro
             {/* Actions */}
             <div className="mt-6 flex flex-col gap-2.5">
               <Button
-                className="w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200"
+                className="w-full"
                 onClick={handleSubmit}
                 disabled={score === null || submitting}
               >

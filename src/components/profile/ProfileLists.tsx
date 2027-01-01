@@ -10,12 +10,12 @@ export function CertificationList({ items }: { items: string[] }) {
         <li key={`${c.title}-${i}`} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2 first:pt-0 last:pb-0">
           <span className="min-w-0 break-words font-medium">{c.title}</span>
           {c.issuer && (
-            <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">{c.issuer}</span>
+            <span className="rounded-md bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">{c.issuer}</span>
           )}
           {c.status && (
             <span
               className={cn(
-                'rounded-md px-2 py-0.5 text-[11px] font-medium',
+                'rounded-md px-2 py-0.5 text-2xs font-medium',
                 c.status === 'In progress' ? 'bg-warning/10 text-warning' : 'bg-success/10 text-success',
               )}
             >

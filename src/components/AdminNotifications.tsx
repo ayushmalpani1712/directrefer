@@ -85,7 +85,7 @@ export default function AdminNotifications() {
           Admin alerts
         </span>
         {unreadCount > 0 && (
-          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-[11px] tabular-nums text-primary-foreground">
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-2xs tabular-nums text-primary-foreground">
             {unreadCount}
           </span>
         )}

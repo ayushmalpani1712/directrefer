@@ -414,7 +414,7 @@ export default function AdminSettings() {
               <CardHeader><CardTitle className="text-base">New announcement</CardTitle></CardHeader>
               <CardContent className="space-y-3">
                 <input type="text" placeholder="Title" value={newAnnTitle} onChange={(e) => setNewAnnTitle(e.target.value)} className="w-full rounded-md border border-border bg-background px-4 py-2 text-sm" />
-                <textarea placeholder="Message" value={newAnnBody} onChange={(e) => setNewAnnBody(e.target.value)} rows={3} className="w-full rounded-2xl border border-border bg-background px-4 py-2 text-sm resize-none" />
+                <textarea placeholder="Message" value={newAnnBody} onChange={(e) => setNewAnnBody(e.target.value)} rows={3} className="w-full rounded-xl border border-border bg-background px-4 py-2 text-sm resize-none" />
                 <div className="flex flex-wrap items-center gap-3">
                   <select value={newAnnType} onChange={(e) => setNewAnnType(e.target.value)} className="rounded-md border border-border bg-background px-4 py-2 text-sm">
                     <option value="info">Info</option>
@@ -618,7 +618,7 @@ export default function AdminSettings() {
                       <div className="min-w-0 flex-1">
                         <div className="text-sm font-medium">{c.name}</div>
                         <div className="text-xs text-muted-foreground">
-                          Category: {c.category} · Global
+                          Category: {c.category}, global
                         </div>
                       </div>
                       <Badge variant="outline" className={c.is_active ? 'border-success/30 bg-success/10 text-success' : 'text-muted-foreground'}>
@@ -653,7 +653,7 @@ export default function AdminSettings() {
                           <div key={u.id} className="flex items-center justify-between rounded-xl border border-border p-3">
                             <div className="min-w-0 flex-1">
                               <div className="text-sm font-medium">{u.full_name}</div>
-                              <div className="text-xs text-muted-foreground">{u.email} · Joined {new Date(u.created_at).toLocaleDateString()}</div>
+                              <div className="text-xs text-muted-foreground">{u.email}, joined {new Date(u.created_at).toLocaleDateString()}</div>
                             </div>
                             <div className="flex items-center gap-2">
                               <Button variant="ghost" size="sm" loading={working.busyKey === `export:${u.id}`} disabled={working.busy} onClick={() => working.run(() => handleExportUserData(u.id, u.email), `export:${u.id}`)}>
@@ -681,7 +681,7 @@ export default function AdminSettings() {
                             <div className="min-w-0 flex-1">
                               <div className="text-sm font-medium">{u.full_name}</div>
                               <div className="text-xs text-muted-foreground">
-                                {u.email} · Retention expires {new Date(u.data_retention_until).toLocaleDateString()}
+                                {u.email}, retention expires {new Date(u.data_retention_until).toLocaleDateString()}
                               </div>
                             </div>
                             <div className="flex items-center gap-2">

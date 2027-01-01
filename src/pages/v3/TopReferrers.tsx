@@ -23,25 +23,25 @@ function downloadCard(lines: { name: string; role: string; stats: string; url: s
   canvas.height = 630
   const ctx = canvas.getContext('2d')
   if (!ctx) return
-  const font = (weight: number, size: number) => `${weight} ${size}px "Geist Variable", Geist, system-ui, sans-serif`
-  ctx.fillStyle = '#0a0d12'
+  const font = (weight: number, size: number) => `${weight} ${size}px "Hanken Grotesk Variable", system-ui, sans-serif`
+  ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, 1200, 630)
-  ctx.strokeStyle = '#2a3240'
+  ctx.strokeStyle = '#e7e9ef'
   ctx.lineWidth = 2
   ctx.strokeRect(41, 41, 1118, 548)
-  ctx.fillStyle = '#8f99aa'
+  ctx.fillStyle = '#5d6277'
   ctx.font = font(400, 28)
   ctx.fillText('DirectRefer', 96, 132)
-  ctx.fillStyle = '#e8ecf2'
+  ctx.fillStyle = '#090c25'
   ctx.font = font(600, 64)
   ctx.fillText(lines.name, 96, 290)
-  ctx.fillStyle = '#8f99aa'
+  ctx.fillStyle = '#5d6277'
   ctx.font = font(400, 36)
   ctx.fillText(lines.role, 96, 348)
-  ctx.fillStyle = '#e8ecf2'
+  ctx.fillStyle = '#090c25'
   ctx.font = font(500, 40)
   ctx.fillText(lines.stats, 96, 456)
-  ctx.fillStyle = '#8f99aa'
+  ctx.fillStyle = '#5d6277'
   ctx.font = font(400, 28)
   ctx.fillText(lines.url, 96, 520)
   const a = document.createElement('a')
@@ -95,8 +95,8 @@ export default function TopReferrers() {
         : 'list'
   const name = boardName(student.name || me?.name || '')
   const link = me ? `${SITE}${profileUrl('professional', me.id, me.slug)}` : SITE
-  const stats = `${card.confirmed} confirmed${me?.avgReplyHours != null ? ` · ${replyText(me.avgReplyHours)}` : ''}`
-  const role = [me?.designation, me?.company].filter(Boolean).join(' · ')
+  const stats = `${card.confirmed} confirmed${me?.avgReplyHours != null ? `, ${replyText(me.avgReplyHours)}` : ''}`
+  const role = [me?.designation, me?.company].filter(Boolean).join(', ')
 
   const toggle = useCallback(async () => {
     if (!user?.id || optIn?.state !== 'ready' || saving) return
@@ -137,22 +137,22 @@ export default function TopReferrers() {
           </div>
 
           {view === 'list' && board && (
-            <ol className="list border-t-0">
+            <ol className="list mt-5">
               {board.rows.map((r, i) => (
-                <li key={`${r.slug ?? r.name}-${i}`} className="item grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-4">
+                <li key={`${r.slug ?? r.name}-${i}`} className="item grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-4 first:rounded-t-xl last:rounded-b-xl" data-rank={i + 1}>
                   <span className="t-meta">{i + 1}</span>
                   <div className="flex min-w-0 items-center gap-3">
-                    <Avatar name={r.name} />
+                    <Avatar name={r.name} className={i < 3 ? 'size-11 text-sm' : undefined} />
                     <div className="min-w-0">
                       <p className="t-strong truncate">{r.name}{r.is_me && <span className="t-meta"> You</span>}</p>
                       <p className="t-meta mt-0.5">
-                        <span className="block truncate sm:inline">{r.company && <CompanyName name={r.company} logoUrl={r.slug ? logos.get(r.slug) : undefined} />}{r.company && r.reply_hours != null ? ' · ' : ''}{r.reply_hours != null ? replyText(r.reply_hours) : ''}{!r.company && r.reply_hours == null ? 'Referrer' : ''}</span>
-                        <span className="hidden sm:inline"> · </span>
+                        <span className="block truncate sm:inline">{r.company && <CompanyName name={r.company} logoUrl={r.slug ? logos.get(r.slug) : undefined} />}{r.company && r.reply_hours != null ? ', ' : ''}{r.reply_hours != null ? replyText(r.reply_hours) : ''}{!r.company && r.reply_hours == null ? 'Referrer' : ''}</span>
+                        <span className="hidden sm:inline">. </span>
                         <span className="mt-0.5 block sm:mt-0 sm:inline">{r.work_email_checked ? 'Work email checked' : 'Work email not checked'}</span>
                       </p>
                     </div>
                   </div>
-                  <span className="num text-right text-base font-semibold tracking-tight" aria-label={`${r.confirmed} confirmed referrals`}>{r.confirmed}</span>
+                  <span className={`num text-right font-semibold tracking-tight ${i < 3 ? 'text-2xl' : 'text-base'}`} aria-label={`${r.confirmed} confirmed referrals`}>{r.confirmed}</span>
                 </li>
               ))}
             </ol>
@@ -161,7 +161,7 @@ export default function TopReferrers() {
           {view === 'loading' && <SkelRows count={5} label="Loading the board" />}
 
           {view === 'empty' && (
-            <div className="empty border-t-0">
+            <div className="empty mt-5">
               <p className="t-head">The board is not open yet</p>
               <p className="t-sub mx-auto mt-1 max-w-sm">
                 It opens when <span className="num">{board?.needed ?? 5}</span> people have a confirmed referral.
@@ -172,7 +172,7 @@ export default function TopReferrers() {
           )}
 
           {view === 'error' && (
-            <div className="empty border-t-0" role="alert">
+            <div className="empty mt-5" role="alert">
               <p className="t-head">The board did not load</p>
               <p className="t-sub mt-1">Check your connection. Your scorecard is not affected.</p>
               <button type="button" className="btn-secondary mt-6" onClick={() => setReload((n) => n + 1)}>Try again</button>
@@ -180,7 +180,7 @@ export default function TopReferrers() {
           )}
 
           <h2 className="t-head mt-12">How the board works</h2>
-          <dl className="list mt-4">
+          <dl className="list mt-4 px-5">
             <div className="grid gap-1 py-4 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-6"><dt className="t-strong">What counts</dt><dd className="t-sub">A referral counts only when the person who asked confirms it. Signing in, accepting and messaging earn nothing.</dd></div>
             <div className="grid gap-1 py-4 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-6"><dt className="t-strong">Fair play</dt><dd className="t-sub">The same two people count once a month. Confirming accounts must be at least <span className="num">7</span> days old.</dd></div>
             <div className="grid gap-1 py-4 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-6"><dt className="t-strong">Privacy</dt><dd className="t-sub">Listing is off until you switch it on. It shows your first name, company and your numbers. You can leave at any time.</dd></div>
@@ -190,9 +190,9 @@ export default function TopReferrers() {
         <aside aria-labelledby="mine" className="min-w-0 lg:pt-[61px]">
           <h2 id="mine" className="t-head">Your scorecard</h2>
           {forced === 'loading' ? (
-            <div className="mt-4 border-y border-v3-line py-4" aria-busy="true" aria-label="Loading your scorecard"><span className="skel h-3 w-32" /><span className="skel mt-3 h-6 w-48" /></div>
+            <div className="mt-4 rounded-xl border border-v3-line p-5" aria-busy="true" aria-label="Loading your scorecard"><span className="skel h-3 w-32" /><span className="skel mt-3 h-6 w-48" /></div>
           ) : (
-            <dl className="mt-4 grid grid-cols-3 gap-4 border-y border-v3-line py-4">
+            <dl className="mt-4 grid grid-cols-3 gap-4 rounded-xl border border-v3-line p-5">
               <div><dt className="t-meta">Confirmed</dt><dd className="num mt-1 text-xl font-semibold leading-7 tracking-tight">{card.confirmed}</dd></div>
               <div><dt className="t-meta">Usual reply</dt><dd className="num mt-1 text-xl font-semibold leading-7 tracking-tight">{replyShort(me?.avgReplyHours)}</dd></div>
               <div><dt className="t-meta">Answered</dt><dd className="num mt-1 text-xl font-semibold leading-7 tracking-tight">{card.total > 0 ? `${card.answered} of ${card.total}` : 'None yet'}</dd></div>
@@ -226,7 +226,7 @@ export default function TopReferrers() {
           {visible && (
             <div className="pt-6">
               <h2 className="t-head">Share your card</h2>
-              <div className="mt-4 rounded-md border border-v3-edge p-4">
+              <div className="mt-4 rounded-xl border border-v3-line p-5 shadow-xs">
                 <p className="t-meta">DirectRefer</p>
                 <p className="t-strong mt-4">{name}</p>
                 {role && <p className="t-sub">{role}</p>}

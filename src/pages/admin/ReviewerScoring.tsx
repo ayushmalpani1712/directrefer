@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Button, FilterBar, BackButton } from '@/components/ds'
 import { onScreeningPassed } from '@/lib/v2/behaviorScore'
-import { motion } from 'framer-motion'
 import {
   CheckCircle2, XCircle, Loader2, FileText, Clock,
   Star,  History,
@@ -243,8 +242,8 @@ export default function ReviewerScoring() {
             </Card>
           ) : (
             <div className="space-y-2 max-h-[calc(100dvh-280px)] overflow-y-auto">
-              {filtered.map((attempt, i) => (
-                <motion.div key={attempt.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}>
+              {filtered.map((attempt) => (
+                <div key={attempt.id}>
                   <Card
                     className={cn('cursor-pointer transition-all duration-200 hover:border-border/80 hover:shadow-sm', selectedAttempt?.id === attempt.id && 'border-primary/50 ring-1 ring-primary/20')}
                     onClick={() => setSelectedAttempt(attempt)}
@@ -264,7 +263,7 @@ export default function ReviewerScoring() {
                       </div>
                     </CardContent>
                   </Card>
-                </motion.div>
+                </div>
               ))}
             </div>
           )}
@@ -324,7 +323,7 @@ export default function ReviewerScoring() {
                     <div className="flex-1 space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-sm text-muted-foreground">Score</span>
-                        <Badge variant="secondary" className="text-sm font-mono">{score[0]}/100</Badge>
+                        <Badge variant="secondary" className="text-sm">{score[0]}/100</Badge>
                       </div>
                       <Slider value={score} onValueChange={setScore} min={0} max={100} step={1} />
                     </div>
@@ -342,10 +341,10 @@ export default function ReviewerScoring() {
                   </div>
                   <Textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Add review notes..." className="min-h-[80px]" />
                   <div className="flex justify-end gap-2">
-                    <Button variant="secondary" className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success" disabled={saving} onClick={() => handleReview(true)}>
+                    <Button variant="secondary" className="gap-1 text-success hover:text-success hover:bg-success/10 " disabled={saving} onClick={() => handleReview(true)}>
                       {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />} Approve
                     </Button>
-                    <Button variant="secondary" className="gap-1 text-error hover:text-error hover:bg-error/10 dark:text-error" disabled={saving} onClick={() => handleReview(false)}>
+                    <Button variant="secondary" className="gap-1 text-error hover:text-error hover:bg-error/10 " disabled={saving} onClick={() => handleReview(false)}>
                       {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />} Reject
                     </Button>
                   </div>
@@ -360,7 +359,7 @@ export default function ReviewerScoring() {
                           <Badge variant="outline" className={cn('text-xs', h.passed ? 'border-success/25 bg-success/10 text-success' : 'border-error/25 bg-error/10 text-error')}>
                             {h.passed ? 'Passed' : 'Failed'}
                           </Badge>
-                          <span className="font-mono">{h.score}/100</span>
+                          <span className="tabular-nums">{h.score}/100</span>
                           <span className="text-muted-foreground">by {h.reviewer_name}</span>
                           <span className="text-muted-foreground ml-auto">{new Date(h.reviewed_at).toLocaleDateString()}</span>
                         </div>

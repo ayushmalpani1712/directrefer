@@ -27,7 +27,7 @@ interface FilterBarProps {
 export function FilterBar({ search, onSearch, placeholder = 'Search', chips = [], count, noun = ['result', 'results'], onClear, trailing, sticky = true, className }: FilterBarProps) {
   const anyActive = search.trim().length > 0 || chips.some((c) => c.active)
   return (
-    <div className={cn(sticky && 'sticky top-[calc(var(--header-height)+env(safe-area-inset-top))] z-20 -mx-4 bg-background px-4 py-3 md:top-[var(--header-height)] md:-mx-8 md:px-8', className)}>
+    <div className={cn(sticky && 'sticky top-[calc(var(--header-height)+env(safe-area-inset-top))] z-20 -mx-4 bg-background px-4 py-3 md:top-[var(--header-height)] md:-mx-5 md:px-5 lg:-mx-7 lg:px-7', className)}>
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -57,20 +57,20 @@ export function FilterBar({ search, onSearch, placeholder = 'Search', chips = []
                 aria-pressed={chip.active}
                 onClick={chip.onToggle}
                 className={cn(
-                  'focus-ring tap-target relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors duration-fast',
+                  'focus-ring tap-target relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors duration-fast',
                   chip.active
-                    ? 'border-primary/50 bg-primary/15 text-foreground'
-                    : 'border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] text-muted-foreground hover:text-foreground',
+                    ? 'border-v3-ink bg-v3-ink text-white'
+                    : 'border-v3-edge bg-v3-canvas text-v3-ink-2 hover:border-v3-field',
                 )}
               >
                 {chip.label}
-                {chip.count !== undefined && chip.count > 0 && <span className="font-mono text-[11px] tabular-nums opacity-70">{chip.count}</span>}
+                {chip.count !== undefined && chip.count > 0 && <span className="text-2xs tabular-nums opacity-70">{chip.count}</span>}
               </button>
             ))}
           </div>
           {count !== undefined && (
             <p className="shrink-0 text-xs text-muted-foreground" aria-live="polite">
-              <span className="font-mono tabular-nums">{count}</span> {count === 1 ? noun[0] : noun[1]}
+              <span className="tabular-nums">{count}</span> {count === 1 ? noun[0] : noun[1]}
             </p>
           )}
           {anyActive && onClear && (

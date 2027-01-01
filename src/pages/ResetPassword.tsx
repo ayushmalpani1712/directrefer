@@ -1,12 +1,8 @@
 import { BrandLoader } from '@/components/ds/BrandLoader'
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { motion } from 'framer-motion'
-import { CheckCircle2, Eye, EyeOff, KeyRound, Loader2, AlertCircle, ArrowLeft } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Logo } from '@/components/Logo'
+import { Eye, EyeOff } from 'lucide-react'
+import { AuthFrame, BackToSignIn } from '@/components/public/AuthFrame'
 import { toast } from 'sonner'
 import { isPwnedPassword } from '@/lib/hibp'
 
@@ -17,10 +13,10 @@ function getPasswordStrength(pw: string): { score: number; label: string; color:
   if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++
   if (/\d/.test(pw)) score++
   if (/[^a-zA-Z0-9]/.test(pw)) score++
-  if (score <= 1) return { score, label: 'Weak', color: 'bg-error' }
-  if (score <= 2) return { score, label: 'Fair', color: 'bg-warning' }
-  if (score <= 3) return { score, label: 'Good', color: 'bg-primary' }
-  return { score, label: 'Strong', color: 'bg-primary' }
+  if (score <= 1) return { score, label: 'Weak', color: 'bg-v3-bad' }
+  if (score <= 2) return { score, label: 'Fair', color: 'bg-v3-warn' }
+  if (score <= 3) return { score, label: 'Good', color: 'bg-v3-brand' }
+  return { score, label: 'Strong', color: 'bg-v3-brand' }
 }
 
 export default function ResetPassword() {
@@ -110,163 +106,63 @@ export default function ResetPassword() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4">
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md rounded-2xl border border-border bg-card p-10 text-center shadow-lg">
-          <div className="mb-6 flex justify-center"><Logo /></div>
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
-            <AlertCircle className="h-8 w-8 text-destructive" />
-          </div>
-          <h2 className="mt-6 text-xl font-semibold text-foreground">Reset link invalid</h2>
-          <p className="mt-2 text-sm text-muted-foreground">{error}</p>
-          <div className="mt-6 flex flex-col gap-2">
-            <Link
-              to="/forgot-password"
-              className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white"
-            >
-              Request a new link
-            </Link>
-            <Link
-              to="/login"
-              className="inline-flex items-center justify-center gap-2 text-sm font-medium text-primary hover:underline"
-            >
-              <ArrowLeft className="h-4 w-4" /> Back to sign in
-            </Link>
-          </div>
-        </motion.div>
-      </div>
+      <AuthFrame>
+        <h1 className="t-title">This reset link does not work</h1>
+        <p className="t-sub mt-2" role="alert">{error}</p>
+        <Link to="/forgot-password" className="btn-primary mt-8 w-full">Request a new link</Link>
+        <BackToSignIn />
+      </AuthFrame>
     )
   }
 
   if (success) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4">
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md rounded-2xl border border-border bg-card p-10 text-center shadow-lg">
-          <div className="mb-6 flex justify-center"><Logo /></div>
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
-            <CheckCircle2 className="h-8 w-8 text-success" />
-          </div>
-          <h2 className="mt-6 text-xl font-semibold text-foreground">Password updated!</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Your password has been changed. Redirecting to sign in…
-          </p>
-          <Button onClick={() => navigate('/login', { replace: true })} className="mt-6 h-10 w-full rounded-lg bg-primary font-semibold text-white">
-            Sign in with new password
-          </Button>
-        </motion.div>
-      </div>
+      <AuthFrame>
+        <div role="status">
+          <h1 className="t-title">Password updated</h1>
+          <p className="t-sub mt-2">Your password has been changed. You can sign in with it now.</p>
+        </div>
+        <button type="button" onClick={() => navigate('/login', { replace: true })} className="btn-primary mt-8 w-full">Sign in with new password</button>
+      </AuthFrame>
     )
   }
 
   if (verifying) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4">
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md rounded-2xl border border-border bg-card p-10 text-center shadow-lg">
-          <div className="flex justify-center"><BrandLoader size="lg" label="Verifying reset link" /></div>
-          <h2 className="mt-6 text-xl font-semibold text-foreground">Verifying reset link…</h2>
-          <p className="mt-2 text-sm text-muted-foreground">This won't take long.</p>
-        </motion.div>
-      </div>
+      <AuthFrame>
+        <BrandLoader size="lg" label="Verifying reset link" />
+        <h1 className="t-title mt-6">Verifying reset link…</h1>
+        <p className="t-sub mt-2">This won’t take long.</p>
+      </AuthFrame>
     )
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md rounded-2xl border border-border bg-card p-10 shadow-lg">
-        <div className="mb-6 flex justify-center"><Logo /></div>
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-          <KeyRound className="h-8 w-8 text-primary" />
+    <AuthFrame>
+      <h1 className="t-title">Set a new password</h1>
+      <p className="t-sub mt-2">Choose a strong password for your account.</p>
+      <form onSubmit={handleSubmit} className="mt-8">
+        <label htmlFor="password" className="field-label">New password</label>
+        <div className="relative">
+          <input id="password" type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} className="field !pr-12" autoFocus autoComplete="new-password" aria-describedby="password-help" />
+          <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-0 top-0 inline-flex size-11 items-center justify-center rounded-md text-v3-mute hover:text-v3-ink">
+            {showPassword ? <EyeOff className="size-[18px]" strokeWidth={1.75} aria-hidden /> : <Eye className="size-[18px]" strokeWidth={1.75} aria-hidden />}
+          </button>
         </div>
-        <h1 className="mt-6 text-center text-2xl font-semibold text-foreground">Set new password</h1>
-        <p className="mt-2 text-center text-sm text-muted-foreground">
-          Choose a strong password for your account.
-        </p>
-        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="password" className="text-foreground">New password</Label>
-            <div className="relative">
-              <Input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Min. 8 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="h-10 pr-10 bg-background text-foreground"
-                autoFocus
-                autoComplete="new-password"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-            {password.length > 0 && (
-              <div className="space-y-1.5 pt-1">
-                <div className="flex gap-1">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className={`h-1 flex-1 rounded-full transition-colors ${
-                        i < strength.score ? strength.color : 'bg-muted'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Password strength: <span className="font-medium">{strength.label}</span>
-                </p>
-              </div>
-            )}
+        {password.length > 0 && (
+          <div className="mt-2 flex gap-1" aria-hidden>
+            {Array.from({ length: 5 }).map((_, i) => <div key={i} className={`h-1 flex-1 rounded-full transition-colors ${i < strength.score ? strength.color : 'bg-v3-line'}`} />)}
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="confirm" className="text-foreground">Confirm password</Label>
-            <div className="relative">
-              <Input
-                id="confirm"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Re-enter password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="h-10 pr-10 bg-background text-foreground"
-                autoComplete="new-password"
-              />
-              {confirmPassword.length > 0 && (
-                <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                  {passwordsMatch ? (
-                    <CheckCircle2 className="h-4 w-4 text-success" />
-                  ) : (
-                    <AlertCircle className="h-4 w-4 text-error" />
-                  )}
-                </div>
-              )}
-            </div>
-            {confirmPassword.length > 0 && !passwordsMatch && (
-              <p className="text-xs text-error">Passwords do not match</p>
-            )}
-          </div>
-          <Button
-            type="submit"
-            disabled={loading || !password || !confirmPassword || !passwordsMatch}
-            className="h-10 w-full rounded-lg bg-primary font-semibold text-white"
-          >
-            {loading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <KeyRound className="mr-2 h-4 w-4" />
-            )}
-            {loading ? 'Updating…' : 'Update password'}
-          </Button>
-        </form>
-        <Link
-          to="/login"
-          className="mt-6 inline-flex items-center justify-center gap-2 text-sm font-medium text-primary hover:underline w-full"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to sign in
-        </Link>
-      </motion.div>
-    </div>
+        )}
+        <p id="password-help" className="field-help" aria-live="polite">{password.length > 0 ? `Password strength: ${strength.label}` : 'At least 8 characters.'}</p>
+        <div className="mt-4">
+          <label htmlFor="confirm" className="field-label">Confirm password</label>
+          <input id="confirm" type={showPassword ? 'text' : 'password'} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="field" autoComplete="new-password" aria-invalid={confirmPassword.length > 0 && !passwordsMatch} aria-describedby="confirm-help" />
+          <p id="confirm-help" aria-live="polite" className={confirmPassword.length > 0 && !passwordsMatch ? 'field-error' : 'field-help'}>{confirmPassword.length === 0 ? '' : passwordsMatch ? 'Passwords match.' : 'Passwords do not match.'}</p>
+        </div>
+        <button type="submit" disabled={loading || !password || !confirmPassword || !passwordsMatch} className="btn-primary mt-5 w-full">{loading ? 'Updating…' : 'Update password'}</button>
+      </form>
+      <BackToSignIn />
+    </AuthFrame>
   )
 }

@@ -12,15 +12,15 @@ import {
   LazyPieChart, LazyPie, LazyCell,
 } from '@/components/Charts'
 
-const TICK = { fill: '#9A9BA8', fontSize: 12 } as const
+const TICK = { fill: 'var(--v3-mute)', fontSize: 12 } as const
 
 function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ name: string; value: number; color?: string }>; label?: string }) {
   if (!active || !payload?.length) return null
   return (
-    <div style={{ background: '#13141A', border: '1px solid #26272F', borderRadius: 10, padding: '10px 14px', fontSize: 12, color: '#F2F2F5' }}>
-      {label && <div style={{ marginBottom: 4, fontWeight: 600, color: '#F2F2F5' }}>{label}</div>}
+    <div style={{ background: 'var(--v3-canvas)', border: '1px solid #26272F', borderRadius: 10, padding: '10px 14px', fontSize: 12, color: 'var(--v3-ink)' }}>
+      {label && <div style={{ marginBottom: 4, fontWeight: 600, color: 'var(--v3-ink)' }}>{label}</div>}
       {payload.map((p, i) => (
-        <div key={i} style={{ color: p.color || '#F2F2F5' }}>
+        <div key={i} style={{ color: p.color || 'var(--v3-ink)' }}>
           {p.name} : {p.value}
         </div>
       ))}
@@ -128,7 +128,7 @@ export default function ScreeningAnalytics() {
 
   return (
     <div className="space-y-6">
-      <PageHeader className="mb-0 md:mb-0" title="Screening Analytics" description="Metrics and insights for candidate screening performance" />
+      <PageHeader className="mb-0 md:mb-0" title="Screening analytics" description="Metrics and insights for candidate screening performance" />
 
       <StatGrid>
         <StatTile icon={Users} label="Total screenings" value={total} />
@@ -183,7 +183,7 @@ export default function ScreeningAnalytics() {
                     ))}
                   </LazyPie>
                   <LazyTooltip content={<ChartTooltip />} />
-                  <LazyLegend wrapperStyle={{ fontSize: 12, color: '#9A9BA8' }} />
+                  <LazyLegend wrapperStyle={{ fontSize: 12, color: 'var(--v3-mute)' }} />
                 </LazyPieChart>
               </LazyResponsiveContainer>
             )}
@@ -204,7 +204,7 @@ export default function ScreeningAnalytics() {
                   <LazyXAxis dataKey="category" axisLine={false} tickLine={false} tick={TICK} />
                   <LazyYAxis axisLine={false} tickLine={false} tick={TICK} />
                   <LazyTooltip content={<ChartTooltip />} cursor={{ fill: 'hsl(var(--muted))' }} />
-                  <LazyLegend wrapperStyle={{ fontSize: 12, color: '#9A9BA8' }} />
+                  <LazyLegend wrapperStyle={{ fontSize: 12, color: 'var(--v3-mute)' }} />
                   <LazyBar dataKey="pass" stackId="a" fill="hsl(160 84% 39%)" name="Passed" />
                   <LazyBar dataKey="fail" stackId="a" fill="hsl(350 89% 60%)" name="Failed" radius={[4, 4, 0, 0]} />
                 </LazyBarChart>

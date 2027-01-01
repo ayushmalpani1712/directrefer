@@ -1,0 +1,65 @@
+/* DirectRefer premium direction. One set of tokens and parts, shared by the landing page and the dashboard. */
+@font-face { font-family: "Hanken Grotesk"; src: url("fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  color-scheme: light;
+  --font: "Hanken Grotesk", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --page: #FFFFFF; --grey: #F7F8FA; --grey-2: #EFF1F5;
+  --line: #E7E9EF; --line-2: #D3D6E0; --field: #858A9C;
+  --ink: #090C25; --ink-2: #33374D; --quiet: #5D6277;
+  --blue: #2642F5; --blue-2: #1B33CF; --blue-3: #1527A3; --blue-soft: #F0F3FF;
+  --ok: #0E6B43; --ok-soft: #E8F5EE; --warn: #875100; --warn-soft: #FFF4DF; --bad: #B4251D; --bad-soft: #FDEEEC;
+  --r-s: 8px; --r-m: 12px; --r-l: 16px;
+  --shadow-1: 0 1px 2px rgb(9 12 37 / .04);
+  --shadow-2: 0 1px 2px rgb(9 12 37 / .04), 0 12px 32px -12px rgb(9 12 37 / .10);
+  --shadow-3: 0 2px 4px rgb(9 12 37 / .03), 0 40px 80px -40px rgb(9 12 37 / .18);
+  --fast: 120ms; --mid: 220ms; --ease: cubic-bezier(.2, .8, .2, 1);
+}
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation-duration: 120ms; }
+::view-transition-new(root) { animation-duration: 220ms; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: 96px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 1rem/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.icon { flex: none; width: 18px; height: 18px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--blue); border-radius: var(--r-s); background: var(--blue); color: #FFFFFF; font-size: .9375rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color var(--fast) ease, border-color var(--fast) ease, transform var(--fast) var(--ease); }
+.btn:hover { background: var(--blue-2); border-color: var(--blue-2); }
+.btn:active { background: var(--blue-3); transform: translateY(1px); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn--line { border-color: var(--line-2); background: var(--page); color: var(--ink); box-shadow: var(--shadow-1); }
+.btn--line:hover { border-color: var(--field); background: var(--grey); }
+.btn--line:active { background: var(--grey-2); }
+.btn--s { min-height: 36px; padding: 0 14px; font-size: .875rem; }
+
+.pill { display: inline-flex; flex: none; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--grey-2); color: var(--ink-2); font-size: .8125rem; font-weight: 500; white-space: nowrap; }
+.pill--blue { background: var(--blue-soft); color: var(--blue-2); }
+.pill--ok { background: var(--ok-soft); color: var(--ok); }
+.pill--warn { background: var(--warn-soft); color: var(--warn); }
+
+.card { border: 1px solid var(--line); border-radius: var(--r-m); background: var(--page); box-shadow: var(--shadow-1); }
+
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1.125rem; font-weight: 600; letter-spacing: -.015em; text-decoration: none; }
+.brand img { width: auto; height: 26px; }
+
+.track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.track i { height: 3px; border-radius: 3px; background: var(--line); }
+.track i.on { background: var(--blue); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

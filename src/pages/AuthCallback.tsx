@@ -1,6 +1,7 @@
 import { BrandLoader } from '@/components/ds/BrandLoader'
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router'
+import { AuthFrame } from '@/components/public/AuthFrame'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { useApp } from '@/context/AppContext'
@@ -145,23 +146,18 @@ export default function AuthCallback() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="text-center max-w-sm">
-          <div className="text-sm font-medium text-destructive mb-3">{error}</div>
-          <button onClick={() => navigate('/login', { replace: true })} className="text-sm text-primary hover:underline">
-            Return to login
-          </button>
-        </div>
-      </div>
+      <AuthFrame>
+        <h1 className="t-title">You are not signed in</h1>
+        <p className="t-sub mt-2" role="alert">{error}</p>
+        <button type="button" onClick={() => navigate('/login', { replace: true })} className="btn-primary mt-8 w-full">Return to sign in</button>
+      </AuthFrame>
     )
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <BrandLoader label="Signing you in" />
-        <p className="mt-4 text-sm text-muted-foreground">Signing you in...</p>
-      </div>
+    <div className="v3 flex min-h-dvh flex-col items-center justify-center">
+      <BrandLoader label="Signing you in" />
+      <p className="t-sub mt-4">Signing you in…</p>
     </div>
   )
 }

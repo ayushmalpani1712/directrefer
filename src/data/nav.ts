@@ -1,6 +1,6 @@
 import {
-  Activity, Bell, Bookmark, Briefcase, ClipboardList, FileText, LayoutDashboard,
-  LineChart, MessageSquare, Search, Send, Settings, Trophy, User, Users, Building2,
+  Bell, Bookmark, Briefcase, Building2, CircleQuestionMark, ClipboardList, FileText, Inbox,
+  LayoutDashboard, LineChart, MessageSquare, Search, Send, Settings, Trophy, Users,
   type LucideIcon,
 } from 'lucide-react'
 import { ADMIN_GROUPS } from '@/data/admin-nav'
@@ -25,6 +25,7 @@ export interface NavCounts {
   pendingRequests: number
   unreadMessages: number
   receivedWaiting?: number
+  unreadNotifications?: number
 }
 
 export function navCounts(requests: { status: string; professionalId: string }[], conversations: { unread: number }[], userId: string | undefined): NavCounts {
@@ -40,78 +41,116 @@ export interface NavOptions {
   candidates?: boolean
 }
 
-export function navFor(role: Role, counts: NavCounts, options: NavOptions = {}): { primary: NavItem[]; more: NavItem[]; groups?: NavGroup[] } {
-  const nav = fullNavFor(role, counts, options)
-  const keep = (i: NavItem) => !isHiddenPath(i.href, role)
-  return { ...nav, primary: nav.primary.filter(keep), more: nav.more.filter(keep) }
+export interface SideNav {
+  top: NavItem[]
+  groups: NavGroup[]
+  foot: NavItem[]
 }
 
-function fullNavFor(role: Role, counts: NavCounts, options: NavOptions): { primary: NavItem[]; more: NavItem[]; groups?: NavGroup[] } {
+export function sideNavFor(role: Role, counts: NavCounts, options: NavOptions = {}): SideNav {
+  const nav = fullSideNavFor(role, counts, options)
+  const keep = (i: NavItem) => !isHiddenPath(i.href, role)
+  return {
+    top: nav.top.filter(keep),
+    groups: nav.groups.map((g) => ({ ...g, items: g.items.filter(keep) })).filter((g) => g.items.length > 0),
+    foot: nav.foot.filter(keep),
+  }
+}
+
+function fullSideNavFor(role: Role, counts: NavCounts, options: NavOptions): SideNav {
   const prefix = ROLE_ROUTE[role]
   const messages: NavItem = { label: 'Messages', href: getMessagesPath(role), icon: MessageSquare, badge: counts.unreadMessages || undefined }
+  const notifications: NavItem = { label: 'Notifications', href: `${prefix}/notifications`, icon: Bell, match: ['/notifications'], badge: counts.unreadNotifications || undefined }
+  const help: NavItem = { label: 'Help', href: `${prefix}/help`, icon: CircleQuestionMark, match: ['/help'] }
 
   if (role === 'admin') {
-    const side = ADMIN_GROUPS.find((g) => g.id === 'more')
     return {
-      primary: [],
-      more: (side?.items ?? []).filter((i) => i.to !== '/admin/settings').map((i) => ({ label: i.label, href: i.to, icon: i.icon })),
-      groups: ADMIN_GROUPS.filter((g) => g.id !== 'more').map((g) => ({ label: g.label, items: g.items.map((i) => ({ label: i.label, href: i.to, icon: i.icon })) })),
+      top: [],
+      groups: ADMIN_GROUPS.map((g) => ({ label: g.label, items: g.items.map((i) => ({ label: i.label, href: i.to, icon: i.icon })) })),
+      foot: [messages, { ...notifications, match: undefined }, help],
     }
   }
 
+  const foot: NavItem[] = [{ label: 'Settings', href: `${prefix}/settings`, icon: Settings, match: ['/settings'] }, help]
+
   if (role === 'individual') {
     return {
-      primary: [
-        { label: 'Find', href: '/app/professionals', icon: Search, match: ['/app/request-referral', ...(options.candidates ? ['/app/talent'] : [])] },
-        { label: 'Companies', href: '/app/companies', icon: Building2 },
-        { label: 'Pipeline', href: '/app/referrals', icon: Send, badge: (counts.receivedWaiting ?? 0) + counts.unreadMessages || undefined, match: ['/app/requests', '/app/messages'] },
-        { label: 'Profile', href: '/app/profile', icon: User },
+      top: [{ label: 'Overview', short: 'Home', href: '/app/dashboard', icon: LayoutDashboard }, messages, notifications],
+      groups: [
+        {
+          label: 'Get a referral',
+          items: [
+            { label: 'Find professionals', short: 'Find', href: '/app/professionals', icon: Search, match: ['/app/request-referral', '/professionals'] },
+            { label: 'My requests', short: 'Requests', href: '/app/referrals', icon: Send },
+            { label: 'Companies', href: '/app/companies', icon: Building2, match: ['/company'] },
+            { label: 'Jobs', href: '/app/browse-jobs', icon: Briefcase, match: ['/jobs'] },
+            { label: 'Applications', href: '/app/applications', icon: FileText, match: ['/app/screening', '/app/screening-results'] },
+            { label: 'Job alerts', href: '/app/job-alerts', icon: Bell },
+            { label: 'Bookmarks', href: '/app/bookmarks', icon: Bookmark, match: ['/bookmarks'] },
+          ],
+        },
+        {
+          label: 'Give a referral',
+          items: [
+            { label: 'Requests to me', href: '/app/requests', icon: Inbox, badge: counts.receivedWaiting || undefined },
+            { label: options.candidates ? 'Candidates' : 'Start referring', href: '/app/talent', icon: Users, match: ['/job-seekers'] },
+            { label: 'Top referrers', href: '/app/top-referrers', icon: Trophy },
+          ],
+        },
       ],
-      more: [
-        { label: 'Overview', href: '/app/dashboard', icon: LayoutDashboard },
-        ...(options.candidates ? [] : [{ label: 'Give a referral', short: 'Refer', href: '/app/talent', icon: Users }]),
-        { label: 'Top referrers', href: '/app/top-referrers', icon: Trophy },
-        { label: 'Jobs', href: '/app/browse-jobs', icon: Briefcase, match: ['/jobs'] },
-        { label: 'Applications', href: '/app/applications', icon: FileText, match: ['/app/screening', '/app/screening-results'] },
-        { label: 'Job alerts', href: '/app/job-alerts', icon: Bell },
-        { label: 'Bookmarks', href: `${prefix}/bookmarks`, icon: Bookmark },
-        { label: 'Activity', href: `${prefix}/activity`, icon: Activity },
-        { label: 'Analytics', href: `${prefix}/analytics`, icon: LineChart },
-      ],
+      foot,
     }
   }
 
   if (role === 'recruiter' && RECRUITER_VISIBLE) {
     return {
-      primary: [
-        { label: 'Dashboard', short: 'Home', href: '/recruiter/dashboard', icon: LayoutDashboard },
-        { label: 'Jobs', href: '/recruiter/jobs', icon: Briefcase },
-        { label: 'Screening', href: '/recruiter/screening', icon: ClipboardList },
-        { label: 'Talent', href: '/recruiter/talent', icon: Users },
-        messages,
+      top: [{ label: 'Dashboard', short: 'Home', href: '/recruiter/dashboard', icon: LayoutDashboard }, messages, notifications],
+      groups: [
+        {
+          label: 'Hiring',
+          items: [
+            { label: 'Jobs', href: '/recruiter/jobs', icon: Briefcase, match: ['/jobs'] },
+            { label: 'Screening', href: '/recruiter/screening', icon: ClipboardList },
+            { label: 'Talent', href: '/recruiter/talent', icon: Users, match: ['/job-seekers'] },
+            { label: 'Analytics', href: '/recruiter/analytics', icon: LineChart },
+          ],
+        },
+        { label: 'Company', items: [{ label: 'Company profile', href: '/recruiter/profile', icon: Building2 }] },
       ],
-      more: [
-        { label: 'Company profile', href: '/recruiter/profile', icon: User },
-        { label: 'Activity', href: `${prefix}/activity`, icon: Activity },
-        { label: 'Analytics', href: `${prefix}/analytics`, icon: LineChart },
-      ],
+      foot,
     }
   }
 
-  return { primary: [], more: [] }
+  return { top: [], groups: [], foot }
+}
+
+const BOTTOM: Partial<Record<Role, string[]>> = {
+  individual: ['/app/dashboard', '/app/professionals', '/app/referrals', '/app/messages'],
+  recruiter: ['/recruiter/dashboard', '/recruiter/jobs', '/recruiter/talent', '/recruiter/messages'],
+  admin: ['/admin/overview', '/admin/users', '/admin/referrals', '/admin/growth'],
+}
+
+function allItems(nav: SideNav): NavItem[] {
+  return [...nav.top, ...nav.groups.flatMap((g) => g.items), ...nav.foot]
 }
 
 export function bottomNavFor(role: Role, counts: NavCounts, options: NavOptions = {}): NavItem[] {
-  if (role === 'admin') {
-    return [
-      { label: 'Home', href: '/admin/overview', icon: LayoutDashboard },
-      { label: 'People', href: '/admin/users', icon: Users, match: ['/admin/approvals', '/admin/moderation'] },
-      { label: 'Referrals', href: '/admin/referrals', icon: Send },
-      { label: 'Numbers', href: '/admin/growth', icon: LineChart, match: ['/admin/visitors', '/admin/time-spent'] },
-      { label: 'More', href: '/admin/settings', icon: Settings, match: ['/admin/outreach', '/admin/audit-log'] },
-    ].filter((i) => !isHiddenPath(i.href, 'admin'))
-  }
-  return navFor(role, counts, options).primary.slice(0, 5)
+  const items = allItems(sideNavFor(role, counts, options))
+  return (BOTTOM[role] ?? [])
+    .map((href) => items.find((i) => i.href === href))
+    .filter((i): i is NavItem => Boolean(i))
+    .map((i) => {
+      if (i.href === '/admin/users') return { ...i, label: 'People', match: ['/admin/approvals', '/admin/moderation'] }
+      if (i.href === '/admin/growth') return { ...i, label: 'Numbers', match: ['/admin/visitors', '/admin/time-spent'] }
+      return i
+    })
+}
+
+export function moreNavFor(role: Role, counts: NavCounts, options: NavOptions = {}): NavGroup[] {
+  const shown = new Set(BOTTOM[role] ?? [])
+  const nav = sideNavFor(role, counts, options)
+  const rest = (items: NavItem[]) => items.filter((i) => !shown.has(i.href))
+  return [...nav.groups.map((g) => ({ ...g, items: rest(g.items) })), { label: 'Account', items: rest([...nav.top, ...nav.foot]) }].filter((g) => g.items.length > 0)
 }
 
 export function isNavActive(item: NavItem, pathname: string): boolean {

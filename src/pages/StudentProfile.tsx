@@ -3,15 +3,14 @@ import { profileSavedToast } from '@/lib/profileToast'
 import { useMemo, useState, useRef, useEffect } from 'react'
 import { profileLink } from '@/lib/safeHref'
 import { Link } from 'react-router'
-import { motion } from 'framer-motion'
-import { Briefcase, FileText, BadgeCheck, Award, Download, Pencil, Linkedin, Github, Globe, Trash2, Upload } from 'lucide-react'
+import { FileText, Download, Pencil, Linkedin, Github, Globe, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import ResumePreview from '@/components/ResumePreview'
 import { openStoredFile } from '@/lib/fileUrl'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { TabsContent } from '@/components/ui/tabs'
 import { GAvatar, Chip } from '@/components/ui-kit'
 import { Button, ExpandableText, StatusBadge } from '@/components/ds'
-import { EditField, OwnerColumns, ProfileFacts, ProfilePage, ProfileSection, ProfileStats, editInputClass } from '@/components/profile/ProfileShell'
+import { EditField, OwnerColumns, ProfileFacts, ProfilePage, ProfileSection, ProfileStats, editInputClass, ProfileTabs } from '@/components/profile/ProfileShell'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { HIDDEN } from '@/config/features'
 import { resumeDownloadAction } from '@/lib/resumeDownload'
@@ -359,14 +358,14 @@ export default function StudentProfile() {
     { label: 'Work preference', value: s.workPreference || missing },
   ]
   const editLink = (label: string, onClick: () => void) => (
-    <Button variant="ghost" size="sm" className="h-8 text-primary" onClick={onClick} aria-label={label}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>
+    <Button variant="ghost" size="sm" onClick={onClick} aria-label={label}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>
   )
 
   return (
     <ProfilePage>
       <input ref={resumeInputRef} type="file" accept=".pdf" className="hidden" onChange={handleResumeUpload} />
 
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+      <div>
         <ProfileHeader
           student={s}
           userId={user?.id}
@@ -390,7 +389,7 @@ export default function StudentProfile() {
           onResumeDownload={handleDownloadResume}
           importAction={<ProfileImportButton role="student" loaded={ownProfileReady} />}
         />
-      </motion.div>
+      </div>
 
       <ProfileStats
         loading={!requestsLoaded}
@@ -406,13 +405,8 @@ export default function StudentProfile() {
         stickyRail={false}
         railAfter={user?.id && !HIDDEN.trustHistory ? <TrustScoreHistory userId={user.id} /> : undefined}
         main={<>
-          <Tabs id="profile-tabs" value={profileTab} onValueChange={setProfileTab} className="w-full scroll-mt-24">
-            <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-[hsl(var(--surface-border))] bg-transparent px-3 pt-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden">
-              {profileTabs.map(({ value, label }) => (
-                <TabsTrigger key={value} value={value} className="-mb-px h-11 flex-none shrink-0 whitespace-nowrap rounded-none border-0 border-b-2 border-transparent px-3 py-0 dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none sm:text-sm">{label}</TabsTrigger>
-              ))}
-            </TabsList>
-            <TabsContent value="about" className="mt-0">
+          <ProfileTabs tabs={profileTabs} value={profileTab} onChange={setProfileTab}>
+            <TabsContent value="about" className="mt-0 space-y-5">
               <AboutTab student={s} onEdit={startEditing} />
           <LanguagesCard
             items={s.languages}
@@ -426,8 +420,7 @@ export default function StudentProfile() {
           <>
             <TextListCard
               title="Certifications"
-              noun="certification"
-              icon={<BadgeCheck className="h-4 w-4 text-primary" />}
+              noun="certification" 
               items={splitCertifications(s.certifications)}
               placeholder="e.g. AWS Cloud Practitioner, Amazon"
               renderItems={(items) => <CertificationList items={items} />}
@@ -439,8 +432,7 @@ export default function StudentProfile() {
             />
             <TextListCard
               title="Achievements"
-              noun="achievement"
-              icon={<Award className="h-4 w-4 text-primary" />}
+              noun="achievement" 
               items={s.achievements}
               placeholder="e.g. Won the college hackathon, 2025"
               onSave={async (achievements) => {
@@ -451,20 +443,20 @@ export default function StudentProfile() {
             />
           </>
             </TabsContent>
-            <TabsContent value="experience" className="mt-0">
+            <TabsContent value="experience" className="mt-0 space-y-5">
               <ExperienceTab experience={s.experience} onAdd={handleAddExperience} onEdit={handleEditExperience} onDelete={handleDeleteExperience} />
             </TabsContent>
-            <TabsContent value="education" className="mt-0">
+            <TabsContent value="education" className="mt-0 space-y-5">
               <EducationTab education={s.education} onAdd={handleAddEducation} onEdit={handleEditEducation} onDelete={handleDeleteEducation} />
             </TabsContent>
-            <TabsContent value="projects" className="mt-0">
+            <TabsContent value="projects" className="mt-0 space-y-5">
               <ProjectsTab projects={s.projects} onAdd={handleAddProject} onEdit={handleEditProject} onDelete={handleDeleteProject} />
             </TabsContent>
-            <TabsContent value="skills" className="mt-0">
+            <TabsContent value="skills" className="mt-0 space-y-5">
               <SkillsTab skills={s.skills} onAdd={handleAddSkill} onRemove={handleRemoveSkill} />
             </TabsContent>
-            <TabsContent value="preferences" className="mt-0">
-          <ProfileSection title="Career preferences" icon={<Briefcase className="h-4 w-4 text-primary" />} action={!showCareerEdit && editLink('Edit career preferences', () => setShowCareerEdit(true))}>
+            <TabsContent value="preferences" className="mt-0 space-y-5">
+          <ProfileSection title="Career preferences"  action={!showCareerEdit && editLink('Edit career preferences', () => setShowCareerEdit(true))}>
             {showCareerEdit ? (
               <div className="space-y-3">
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -501,7 +493,7 @@ export default function StudentProfile() {
             )}
           </ProfileSection>
 
-          <ProfileSection title="Job preferences" icon={<Briefcase className="h-4 w-4 text-primary" />} action={!showJobPrefEdit && editLink('Edit job preferences', () => setShowJobPrefEdit(true))}>
+          <ProfileSection title="Job preferences"  action={!showJobPrefEdit && editLink('Edit job preferences', () => setShowJobPrefEdit(true))}>
             {showJobPrefEdit ? (
               <div className="space-y-3">
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -551,11 +543,10 @@ export default function StudentProfile() {
             )}
           </ProfileSection>
             </TabsContent>
-            <TabsContent value="referrals" className="mt-0">
+            <TabsContent value="referrals" className="mt-0 space-y-5">
           <ProfileSection
-            title="Referral history"
-            icon={<FileText className="h-4 w-4 text-primary" />}
-            action={<Button variant="ghost" size="sm" className="h-8 text-primary" asChild><Link to="/app/referrals">View all</Link></Button>}
+            title="Referral history" 
+            action={<Button variant="ghost" size="sm" asChild><Link to="/app/referrals">View all</Link></Button>}
           >
             {myRequests.length === 0 ? (
               <p className="text-sm text-muted-foreground">No referral requests yet. <Link to="/app/professionals" className="tap-target text-primary hover:underline">Find a professional</Link></p>
@@ -569,7 +560,7 @@ export default function StudentProfile() {
                       <GAvatar name={p.name} tint={p.gradient} className="h-9 w-9 shrink-0 text-xs" />
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-medium">{r.role}</div>
-                        <div className="truncate text-xs text-muted-foreground">via {p.name}, {p.company} &middot; {r.date}</div>
+                        <div className="truncate text-xs text-muted-foreground">via {p.name}, {p.company}, {r.date}</div>
                       </div>
                       <StatusBadge status={r.status} />
                     </li>
@@ -579,17 +570,16 @@ export default function StudentProfile() {
             )}
           </ProfileSection>
             </TabsContent>
-          </Tabs>
+          </ProfileTabs>
         </>}
         rail={<>
-          <ProfileSection title="At a glance" action={!editing && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit your details" onClick={startEditing}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}>
+          <ProfileSection title="At a glance" action={!editing && <Button variant="ghost" size="sm" aria-label="Edit your details" onClick={startEditing}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}>
             <ProfileFacts items={glance} />
           </ProfileSection>
 
           <div id="profile-resume" className="scroll-mt-24">
             <ProfileSection
-              title="Resume"
-              icon={<FileText className="h-4 w-4 text-primary" />}
+              title="Resume" 
               action={s.resumeFile && <Button variant="ghost" size="sm" className="h-8 text-destructive" onClick={() => setShowResumeConfirm(true)} aria-label="Delete resume"><Trash2 className="h-3.5 w-3.5" /></Button>}
             >
               {s.resumeFile ? (
@@ -598,7 +588,7 @@ export default function StudentProfile() {
                     <FileText className="h-8 w-8 shrink-0 text-muted-foreground" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium">{s.resumeFile.name}</div>
-                      <div className="text-xs text-muted-foreground">{s.resumeFile.size} &middot; Uploaded {s.resumeFile.date}</div>
+                      <div className="text-xs text-muted-foreground">{s.resumeFile.size}, Uploaded {s.resumeFile.date}</div>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -622,7 +612,7 @@ export default function StudentProfile() {
             <ul className="space-y-2 text-sm">
               <li>
                 {s.links.linkedin
-                  ? <a href={profileLink(s.links.linkedin, 'linkedin')} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a>
+                  ? <a href={profileLink(s.links.linkedin, 'linkedin')} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 hover:text-primary"><Linkedin className="h-4 w-4" /> LinkedIn</a>
                   : <button type="button" onClick={startEditing} className="tap-target inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
               </li>
               <li>

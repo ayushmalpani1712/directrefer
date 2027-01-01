@@ -17,20 +17,18 @@ export function Avatar({ name, className }: { name: string; className?: string }
 }
 
 export function CompanyName({ name, logoUrl }: { name: string; logoUrl?: string | null }) {
-  return <><CompanyLogo name={name} logoUrl={logoUrl} className="mr-1.5 align-[-3px]" />{name}</>
+  return <><CompanyLogo name={name} logoUrl={logoUrl} className="mx-1 align-[-3px]" />{name}</>
 }
 
 export function V3Page({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('v3 -mx-4 px-4 pb-8 md:-mx-5 md:px-5 lg:-mx-7 lg:px-7', className)}>
-      <div className="page pt-2 sm:pt-6">{children}</div>
-    </div>
+    <div className={cn('v3', className)}>{children}</div>
   )
 }
 
 export function SkelRows({ count, label }: { count: number; label: string }) {
   return (
-    <ul className="list border-t-0" aria-busy="true" aria-label={label}>
+    <ul className="list" aria-busy="true" aria-label={label}>
       {Array.from({ length: count }, (_, i) => (
         <li key={i} className="item flex items-center gap-3" aria-hidden="true">
           <span className="skel size-9 rounded-full" />

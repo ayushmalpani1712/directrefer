@@ -102,7 +102,7 @@ export default function AdminModeration() {
   ]
 
   const statusBadge = (status: string) => {
-    const pill = 'inline-flex items-center gap-1 rounded-md border px-2 py-px text-[11px] font-medium'
+    const pill = 'inline-flex items-center gap-1 rounded-md border px-2 py-px text-[13px] font-medium'
     switch (status) {
       case 'open':
       case 'under_review':
@@ -145,7 +145,7 @@ export default function AdminModeration() {
                   <span className="text-sm font-semibold">{report.reporter_name}</span>
                   <span className="text-xs text-muted-foreground">reported</span>
                   <Link to={`/admin/users?q=${encodeURIComponent(report.target_email || report.target_name)}`} className="tap-target text-sm font-semibold hover:underline">{report.target_name}</Link>
-                  <span className="rounded-md border border-[hsl(var(--surface-border))] px-2 py-px text-[11px] text-muted-foreground">{ROLE_NAME[report.target_role] ?? report.target_role}</span>
+                  <span className="rounded-md border border-[hsl(var(--surface-border))] px-2 py-px text-[13px] text-muted-foreground">{ROLE_NAME[report.target_role] ?? report.target_role}</span>
                   {statusBadge(report.status)}
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">

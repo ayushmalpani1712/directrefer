@@ -11,7 +11,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
 
   return (
     <Sonner
-      theme="dark"
+      theme="light"
       className="toaster group"
       mobileOffset={{ bottom: "calc(80px + env(safe-area-inset-bottom, 0px))" }}
       icons={{

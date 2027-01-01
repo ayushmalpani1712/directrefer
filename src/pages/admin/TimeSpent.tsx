@@ -29,10 +29,10 @@ function TimeBars({ rows }: { rows: { label: string; seconds: number; note?: str
   return (
     <ul className="space-y-3">
       {rows.map((row) => (
-        <li key={row.label} className="text-[13px]">
+        <li key={row.label} className="text-sm">
           <div className="flex items-baseline justify-between gap-3">
             <span className="min-w-0 truncate text-muted-foreground" title={row.label}>{row.label}</span>
-            <span className="shrink-0 whitespace-nowrap text-right font-mono tabular-nums">
+            <span className="shrink-0 whitespace-nowrap text-right tabular-nums">
               {longDuration(row.seconds)}
               {row.note && <span className="ml-2 font-sans text-muted-foreground">{row.note}</span>}
             </span>
@@ -51,12 +51,12 @@ function CountBars({ rows, total }: { rows: { label: string; value: number }[]; 
   return (
     <ul className="space-y-2.5">
       {rows.map((row) => (
-        <li key={row.label} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-3 text-[13px] sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]">
+        <li key={row.label} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]">
           <span className="break-words leading-snug text-muted-foreground">{row.label}</span>
           <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
             <span className="block h-full rounded-full bg-primary" style={{ width: `${barPercent(row.value, max)}%` }} />
           </span>
-          <span className="text-right font-mono tabular-nums">
+          <span className="text-right tabular-nums">
             {row.value}
             <span className="ml-2 text-muted-foreground">{share(row.value, total)}</span>
           </span>
@@ -100,7 +100,7 @@ export default function TimeSpent() {
               aria-pressed={days === p.days}
               onClick={() => setDays(p.days)}
               className={cn(
-                'h-9 whitespace-nowrap rounded-md border px-3.5 text-[13px] font-medium transition-colors',
+                'h-9 whitespace-nowrap rounded-md border px-3.5 text-sm font-medium transition-colors',
                 days === p.days ? 'border-primary/40 bg-primary/10 text-foreground' : 'border-[hsl(var(--surface-border))] text-muted-foreground hover:text-foreground',
               )}
             >
@@ -129,7 +129,7 @@ export default function TimeSpent() {
           <div className="space-y-2">
             <p className="max-w-[75ch] text-[15px] leading-relaxed">{timeSummary(t, period.text)}</p>
             {partial && data.first_event && (
-              <p className="max-w-[75ch] rounded-2xl border border-warning/40 px-4 py-3 text-[13px] leading-relaxed text-muted-foreground">
+              <p className="max-w-[75ch] rounded-xl border border-warning/40 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
                 <span className="font-medium text-foreground">Only {trackedFor(data.first_event)} of data exists so far.</span> Longer periods show the same numbers until tracking has been running that long.
               </p>
             )}

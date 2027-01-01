@@ -6,9 +6,9 @@ import { PIPELINE_STAGES } from '@/data/constants'
 
 describe('status labels have one source', () => {
   it('uses sentence-case labels for referral steps', () => {
-    expect(statusLabel('under_review')).toBe('Under review')
-    expect(statusLabel('referral_submitted')).toBe('Referral submitted')
-    expect(statusLabel('application_submitted')).toBe('Confirmed')
+    expect(statusLabel('under_review')).toBe('In review')
+    expect(statusLabel('referral_submitted')).toBe('Referred')
+    expect(statusLabel('application_submitted')).toBe('Applied')
     expect(statusLabel('rejected')).toBe('Not selected')
     expect(statusLabel('paid')).toBe('Paid')
     expect(statusLabel('some_new_state')).toBe('Some new state')

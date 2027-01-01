@@ -1,13 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router'
-import { motion } from 'framer-motion'
 import { Users, TrendingUp, Target, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 
-const fadeUp = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 } }
 
 interface AcquisitionMetrics {
   totalUsers: number
@@ -191,7 +189,7 @@ export default function AcquisitionDashboard() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <motion.div {...fadeUp} transition={{ delay: 0 }}>
+        <div>
           <Link to="/admin/users">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
@@ -205,8 +203,8 @@ export default function AcquisitionDashboard() {
               </CardContent>
             </Card>
           </Link>
-        </motion.div>
-        <motion.div {...fadeUp} transition={{ delay: 0.05 }}>
+        </div>
+        <div>
           <Link to="/admin/users">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
@@ -220,13 +218,13 @@ export default function AcquisitionDashboard() {
               </CardContent>
             </Card>
           </Link>
-        </motion.div>
-        <motion.div {...fadeUp} transition={{ delay: 0.1 }}>
+        </div>
+        <div>
           <Link to="/admin/users">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-purple/10">
-                  <Users className="h-5 w-5 text-brand-purple" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-v3-raised">
+                  <Users className="h-5 w-5 text-v3-ink-2" />
                 </div>
                 <div>
                   <div className="text-2xl font-semibold">{metrics.verifiedReferrers}</div>
@@ -235,8 +233,8 @@ export default function AcquisitionDashboard() {
               </CardContent>
             </Card>
           </Link>
-        </motion.div>
-        <motion.div {...fadeUp} transition={{ delay: 0.15 }}>
+        </div>
+        <div>
           <Link to="/admin/referrals">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
@@ -250,8 +248,8 @@ export default function AcquisitionDashboard() {
               </CardContent>
             </Card>
           </Link>
-        </motion.div>
-        <motion.div {...fadeUp} transition={{ delay: 0.2 }}>
+        </div>
+        <div>
           <Link to="/admin/referrals">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
@@ -262,8 +260,8 @@ export default function AcquisitionDashboard() {
               </CardContent>
             </Card>
           </Link>
-        </motion.div>
-        <motion.div {...fadeUp} transition={{ delay: 0.25 }}>
+        </div>
+        <div>
           <Link to="/admin/referrals">
             <Card className="cursor-pointer transition-colors hover:bg-muted/50">
               <CardContent className="flex items-center gap-4 p-4">
@@ -274,8 +272,8 @@ export default function AcquisitionDashboard() {
               </CardContent>
             </Card>
           </Link>
-        </motion.div>
-        <motion.div {...fadeUp} transition={{ delay: 0.3 }}>
+        </div>
+        <div>
           <Card className="cursor-default">
             <CardContent className="flex items-center gap-4 p-4">
               <div>
@@ -284,8 +282,8 @@ export default function AcquisitionDashboard() {
               </div>
             </CardContent>
           </Card>
-        </motion.div>
-        <motion.div {...fadeUp} transition={{ delay: 0.35 }}>
+        </div>
+        <div>
           <Card className="cursor-default">
             <CardContent className="flex items-center gap-4 p-4">
               <div>
@@ -294,13 +292,13 @@ export default function AcquisitionDashboard() {
               </div>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       </div>
 
       {/* Weekly Signups Chart */}
       <Card className="">
         <CardHeader>
-          <CardTitle className="text-base">Weekly Signups</CardTitle>
+          <CardTitle className="text-base">Weekly signups</CardTitle>
         </CardHeader>
         <CardContent>
           {metrics.weeklySignups.every(w => w.count === 0) ? (
@@ -319,7 +317,7 @@ export default function AcquisitionDashboard() {
                         style={{ height: `${height}%` }}
                         title={`${w.week}: ${w.count}`}
                       />
-                      <span className="text-[9px] text-muted-foreground truncate w-full text-center">{w.week}</span>
+                      <span className="text-[13px] text-muted-foreground truncate w-full text-center">{w.week}</span>
                     </div>
                   )
                 })}
@@ -333,7 +331,7 @@ export default function AcquisitionDashboard() {
       <div className="grid gap-4 sm:grid-cols-2">
         <Card className="">
           <CardHeader>
-            <CardTitle className="text-base">Acquisition Sources</CardTitle>
+            <CardTitle className="text-base">Acquisition sources</CardTitle>
           </CardHeader>
           <CardContent>
             {metrics.sourceBreakdown.length > 0 ? (
@@ -365,14 +363,14 @@ export default function AcquisitionDashboard() {
         {/* Funnel */}
         <Card className="">
           <CardHeader>
-            <CardTitle className="text-base">Conversion Funnel</CardTitle>
+            <CardTitle className="text-base">Conversion funnel</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
               {[
                 { label: 'Registered', value: metrics.totalUsers, color: 'bg-primary' },
                 { label: 'Activated (sent request)', value: metrics.activatedCandidates, color: 'bg-primary' },
-                { label: 'Requests accepted', value: metrics.acceptedRequests, color: 'bg-brand-purple' },
+                { label: 'Requests accepted', value: metrics.acceptedRequests, color: 'bg-v3-raised' },
                 { label: 'Completed', value: metrics.completedReferrals, color: 'bg-primary' },
               ].map((step, _i, arr) => {
                 const maxVal = arr[0].value || 1
@@ -398,7 +396,7 @@ export default function AcquisitionDashboard() {
       {metrics.companyDemand.length > 0 && (
         <Card className="">
           <CardHeader>
-            <CardTitle className="text-base">Company Demand vs Supply</CardTitle>
+            <CardTitle className="text-base">Company demand vs supply</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
@@ -410,7 +408,7 @@ export default function AcquisitionDashboard() {
                   <div key={c.company}>
                     <div className="flex items-center justify-between text-sm">
                       <span className="font-medium">{c.company}</span>
-                      <span className="text-muted-foreground">{c.demand} demand · {c.supply} professionals</span>
+                      <span className="text-muted-foreground">{c.demand} demand, {c.supply} professionals</span>
                     </div>
                     <div className="mt-1 flex h-2 overflow-hidden rounded-full bg-muted">
                       <div className="bg-warning" style={{ width: `${demandPct}%` }} />
@@ -431,7 +429,7 @@ export default function AcquisitionDashboard() {
       {/* Diagnostic Rules */}
       <Card className="">
         <CardHeader>
-          <CardTitle className="text-base">Diagnostic Rules</CardTitle>
+          <CardTitle className="text-base">Diagnostic rules</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">

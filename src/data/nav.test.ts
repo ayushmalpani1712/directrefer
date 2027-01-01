@@ -1,47 +1,65 @@
 import { describe, it, expect } from 'vitest'
-import { bottomNavFor } from './nav'
+import { bottomNavFor, isNavActive, moreNavFor, sideNavFor } from './nav'
 
 const counts = { pendingRequests: 0, unreadMessages: 0 }
-const labels = (role: Parameters<typeof bottomNavFor>[0]) => bottomNavFor(role, counts).map((i) => i.short ?? i.label)
+const roles = ['individual', 'recruiter', 'admin'] as const
 
 describe('phone bottom navigation', () => {
-  it('gives every personal account the same four tabs', () => {
-    expect(labels('individual')).toEqual(['Find', 'Companies', 'Pipeline', 'Profile'])
+  it('gives every personal account the same four tabs, next to More', () => {
+    expect(bottomNavFor('individual', counts).map((i) => i.short ?? i.label)).toEqual(['Home', 'Find', 'Requests', 'Messages'])
   })
 
-  it('counts requests waiting for the person on the Referrals tab', () => {
-    const referrals = bottomNavFor('individual', { ...counts, receivedWaiting: 3 }).find((i) => i.href === '/app/referrals')
-    expect(referrals?.badge).toBe(3)
+  it('shows unread chats on Messages', () => {
+    const messages = bottomNavFor('individual', { ...counts, unreadMessages: 2 }).find((i) => i.href === '/app/messages')
+    expect(messages?.badge).toBe(2)
   })
 
-  it('adds unread chats to the Pipeline badge, since chats live there', () => {
-    const pipeline = bottomNavFor('individual', { ...counts, receivedWaiting: 3, unreadMessages: 2 }).find((i) => i.href === '/app/referrals')
-    expect(pipeline?.badge).toBe(5)
-    expect(pipeline?.match).toContain('/app/messages')
+  it('leaves room for the More button', () => {
+    for (const role of roles) expect(bottomNavFor(role, counts)).toHaveLength(4)
   })
 
-  it('never shows more than five tabs', () => {
-    for (const role of ['individual', 'recruiter', 'admin'] as const) {
-      expect(bottomNavFor(role, counts).length).toBeLessThanOrEqual(5)
+  it('reaches every side menu page from the tabs or More, with no repeats', () => {
+    for (const role of roles) {
+      const nav = sideNavFor(role, counts)
+      const all = [...nav.top, ...nav.groups.flatMap((g) => g.items), ...nav.foot].map((i) => i.href).sort()
+      const phone = [...bottomNavFor(role, counts), ...moreNavFor(role, counts).flatMap((g) => g.items)].map((i) => i.href).sort()
+      expect(phone).toEqual(all)
     }
   })
 })
 
-describe('candidates tab', () => {
-  const zero = { pendingRequests: 0, unreadMessages: 0 }
-  it('keeps Profile in the bottom bar for people who cannot view candidates', () => {
-    const bar = bottomNavFor('individual', zero).map((i) => i.href)
-    expect(bar).toContain('/app/profile')
-    expect(bar).not.toContain('/app/talent')
+describe('side menu', () => {
+  it('groups the personal pages by getting and giving a referral', () => {
+    const nav = sideNavFor('individual', counts, { candidates: true })
+    expect(nav.groups.map((g) => g.label)).toEqual(['Get a referral', 'Give a referral'])
+    expect(nav.groups[1].items.map((i) => i.label)).toEqual(['Requests to me', 'Candidates', 'Top referrers'])
   })
-  it('keeps four tabs for eligible viewers and puts candidates under Find', () => {
-    const items = bottomNavFor('individual', zero, { candidates: true })
-    expect(items).toHaveLength(4)
-    expect(items.map((i) => i.href)).toContain('/app/profile')
-    expect(items[0].match).toContain('/app/talent')
+
+  it('counts requests waiting for the person on Requests to me', () => {
+    const nav = sideNavFor('individual', { ...counts, receivedWaiting: 3 })
+    expect(nav.groups[1].items[0].badge).toBe(3)
   })
-  it('never gives a recruiter or admin the individual Candidates tab', () => {
-    expect(bottomNavFor('recruiter', zero, { candidates: true }).map((i) => i.href)).not.toContain('/app/talent')
-    expect(bottomNavFor('admin', zero, { candidates: true }).map((i) => i.href)).not.toContain('/app/talent')
+
+  it('invites people who cannot view candidates to start referring', () => {
+    const talent = sideNavFor('individual', counts).groups[1].items.find((i) => i.href === '/app/talent')
+    expect(talent?.label).toBe('Start referring')
+  })
+
+  it('never lists a page that is switched off', () => {
+    const nav = sideNavFor('individual', counts)
+    expect(nav.groups.flatMap((g) => g.items).map((i) => i.href)).not.toContain('/app/job-alerts')
+  })
+
+  it('never gives a recruiter or admin the individual Candidates page', () => {
+    for (const role of ['recruiter', 'admin'] as const) {
+      const hrefs = sideNavFor(role, counts, { candidates: true }).groups.flatMap((g) => g.items).map((i) => i.href)
+      expect(hrefs).not.toContain('/app/talent')
+    }
+  })
+
+  it('marks one item at most as the current page', () => {
+    const nav = sideNavFor('individual', counts, { candidates: true })
+    const items = [...nav.top, ...nav.groups.flatMap((g) => g.items), ...nav.foot]
+    for (const item of items) expect(items.filter((i) => isNavActive(i, item.href))).toHaveLength(1)
   })
 })

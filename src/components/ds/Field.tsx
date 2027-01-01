@@ -2,7 +2,7 @@ import * as React from 'react'
 import { cn } from '@/lib/utils'
 
 export const fieldControlClass =
-  'w-full rounded-field border border-v3-edge bg-v3-canvas px-3 text-base sm:text-sm text-foreground placeholder:text-v3-faint transition-colors duration-fast outline-none hover:border-v3-edge-strong focus:border-v3-accent disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-error/60 aria-[invalid=true]:focus:ring-error/20 md:text-sm'
+  'w-full rounded-field border border-v3-field bg-v3-canvas px-3 text-base sm:text-[15px] text-foreground placeholder:text-v3-faint transition-colors duration-fast outline-none hover:border-v3-mute focus:border-v3-brand focus:outline focus:outline-1 focus:outline-v3-brand disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-v3-bad'
 
 interface FieldProps {
   label: React.ReactNode
@@ -20,13 +20,13 @@ export function Field({ label, hint, error, required, className, children }: Fie
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
   return (
     <div className={cn('space-y-1.5', className)}>
-      <label htmlFor={id} className="block text-xs text-muted-foreground">
+      <label htmlFor={id} className="block text-sm font-medium text-foreground">
         {label}
         {required && <span className="ml-0.5 text-error" aria-hidden>*</span>}
       </label>
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined, required })}
-      {hint && !error && <p id={hintId} className="text-xs text-muted-foreground">{hint}</p>}
-      {error && <p id={errorId} role="alert" className="text-xs font-medium text-error">{error}</p>}
+      {hint && !error && <p id={hintId} className="text-[13px] text-muted-foreground">{hint}</p>}
+      {error && <p id={errorId} role="alert" className="text-[13px] font-medium text-error">{error}</p>}
     </div>
   )
 }
@@ -46,7 +46,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
 export const NativeSelect = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
   function NativeSelect({ className, children, ...props }, ref) {
     return (
-      <select ref={ref} className={cn(fieldControlClass, 'h-11 appearance-none bg-[length:16px] bg-[position:right_0.75rem_center] bg-no-repeat pr-9', className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8b94' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} {...props}>
+      <select ref={ref} className={cn(fieldControlClass, 'h-11 appearance-none bg-[length:16px] bg-[position:right_0.75rem_center] bg-no-repeat pr-9', className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6277' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} {...props}>
         {children}
       </select>
     )

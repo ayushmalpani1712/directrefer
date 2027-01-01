@@ -143,7 +143,7 @@ export function CompanyPicker({ value, onChange, id, placeholder = 'Start typing
       {term && (value.domain || manual) && (
         <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground" data-company-preview>
           <CompanyLogo key={value.domain ?? 'none'} name={term} logoUrl={logoUrlForDomain(value.domain)} className="size-5" />
-          <span className="min-w-0 truncate"><span className="text-foreground">{term}</span>{value.domain ? ` · ${value.domain}` : ''}</span>
+          <span className="min-w-0 truncate"><span className="text-foreground">{term}</span>{value.domain ? ` (${value.domain})` : ''}</span>
         </p>
       )}
     </div>

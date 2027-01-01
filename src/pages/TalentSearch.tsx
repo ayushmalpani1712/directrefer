@@ -198,7 +198,7 @@ export default function TalentSearch() {
                 {visible.map((c) => {
                   const saved = savedCandidates.includes(c.id)
                   const self = c.id === user?.id
-                  const sub = [c.role === 'Open to opportunities' ? '' : c.role, c.exp ? `${c.exp} yrs` : ''].filter(Boolean).join(' · ')
+                  const sub = [c.role === 'Open to opportunities' ? '' : c.role, c.exp ? `${c.exp} yrs` : ''].filter(Boolean).join(', ')
                   return (
                     <li key={c.id} className={LIST_CARD}>
                       <article className="relative flex flex-wrap items-center gap-x-3.5 gap-y-3 px-4 py-4 transition-colors duration-150 hover:bg-[hsl(var(--surface-hover))] lg:flex-nowrap lg:gap-x-4">
@@ -210,10 +210,10 @@ export default function TalentSearch() {
                           {sub && <p className="mt-0.5 line-clamp-2 break-words text-[13px] text-muted-foreground lg:line-clamp-1">{sub}</p>}
                           <p className="mt-1 flex min-w-0 items-center gap-2 text-xs text-muted-foreground empty:hidden">
                             {c.location && <span className="truncate">{c.location}</span>}
-                            {f.source === 'all' && <span className={cn('inline-flex h-[21px] shrink-0 items-center rounded-md border px-2 text-[11px]', c.source === 'Referral' ? 'border-primary/40 text-primary' : 'border-[hsl(var(--surface-border))]')}>{c.source}</span>}
+                            {f.source === 'all' && <span className={cn('inline-flex h-[21px] shrink-0 items-center rounded-md border px-2 text-2xs', c.source === 'Referral' ? 'border-primary/40 text-primary' : 'border-[hsl(var(--surface-border))]')}>{c.source}</span>}
                           </p>
                           {c.matchReasons.length > 0 && (
-                            <p className="mt-1 line-clamp-2 text-xs text-muted-foreground lg:line-clamp-1">{c.matchReasons.slice(0, 2).join(' · ')}</p>
+                            <p className="mt-1 line-clamp-2 text-xs text-muted-foreground lg:line-clamp-1">{c.matchReasons.slice(0, 2).join(', ')}</p>
                           )}
                         </div>
                         <button
@@ -230,7 +230,7 @@ export default function TalentSearch() {
                           <div className="flex basis-full items-center gap-3 lg:order-3 lg:basis-auto lg:justify-end">
                             {(c.matchScore > 0 || matches.length > 0) && (
                               <div className={cn('min-w-0 shrink-0 items-center', c.matchScore > 0 ? 'flex' : 'hidden lg:flex', matches.length > 0 && 'lg:w-[108px] lg:justify-end')}>
-                                {skillFit(c.skills, [...mySkills]) && <span className="font-mono text-[11px] tabular-nums text-muted-foreground" data-skill-fit>{skillFit(c.skills, [...mySkills])}</span>}
+                                {skillFit(c.skills, [...mySkills]) && <span className="text-2xs tabular-nums text-muted-foreground" data-skill-fit>{skillFit(c.skills, [...mySkills])}</span>}
                               </div>
                             )}
                             {!self && (
@@ -268,9 +268,9 @@ export default function TalentSearch() {
               {inspected.headline && <DrawerFact label="In their words">{inspected.headline}</DrawerFact>}
               {inspected.role && inspected.role !== 'Open to opportunities' && <DrawerFact label="Wants">{inspected.role}</DrawerFact>}
               {inspected.location && <DrawerFact label="Based in">{inspected.location}</DrawerFact>}
-              {inspected.skills.length > 0 && <DrawerFact label="Skills">{inspected.skills.slice(0, 12).join(', ')}{skillFit(inspected.skills, mySkillList) ? ` · ${skillFit(inspected.skills, mySkillList)}` : ''}</DrawerFact>}
-              {(inspected.facts?.projects?.length ?? 0) > 0 && <DrawerFact label="Top projects">{inspected.facts!.projects!.join(' · ')}</DrawerFact>}
-              {candidateTrust(inspected, resumes.has(inspected.id)).length > 0 && <p className="t-meta border-t border-v3-line pt-3" data-trust-strip>{candidateTrust(inspected, resumes.has(inspected.id)).join(' · ')}</p>}
+              {inspected.skills.length > 0 && <DrawerFact label="Skills">{inspected.skills.slice(0, 12).join(', ')}{skillFit(inspected.skills, mySkillList) ? `. ${skillFit(inspected.skills, mySkillList)}` : ''}</DrawerFact>}
+              {(inspected.facts?.projects?.length ?? 0) > 0 && <DrawerFact label="Top projects">{inspected.facts!.projects!.join(', ')}</DrawerFact>}
+              {candidateTrust(inspected, resumes.has(inspected.id)).length > 0 && <p className="t-meta border-t border-v3-line pt-3" data-trust-strip>{candidateTrust(inspected, resumes.has(inspected.id)).join(', ')}</p>}
               {!resumes.has(inspected.id) && <p className="t-meta">Their resume shows here once they send you a request.</p>}
               <p><Link to={profileUrl(inspected.profileRole || 'job-seeker', inspected.id, inspected.slug)} className="link link-tap">Open the full profile</Link></p>
             </dl>

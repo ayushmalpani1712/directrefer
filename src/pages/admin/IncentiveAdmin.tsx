@@ -145,7 +145,7 @@ export default function IncentiveAdmin() {
       case 'points':
         return <Coins className="h-4 w-4 text-warning" />
       case 'badge':
-        return <Trophy className="h-4 w-4 text-brand-purple" />
+        return <Trophy className="h-4 w-4 text-v3-ink-2" />
       case 'monetary':
         return <CreditCard className="h-4 w-4 text-success" />
       default:

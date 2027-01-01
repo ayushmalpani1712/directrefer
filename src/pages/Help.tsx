@@ -1,16 +1,14 @@
 import { useLocation } from 'react-router'
 import { useState } from 'react'
-import { motion } from 'framer-motion'
-import {
-  BookOpen, ChevronRight, LifeBuoy, Mail, Search, Send, Zap,
-} from 'lucide-react'
+import { Search } from 'lucide-react'
 import { toast } from 'sonner'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
-import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Button, PageHeader, BackButton } from '@/components/ds'
+import { BackButton, Button, PageHeader } from '@/components/ds'
+import { PublicFrame } from '@/components/public/PublicFrame'
+import { PageIntro } from '@/components/public/parts'
 import { HELP_FAQS } from '@/data/faqs'
 import { SUPPORT_EMAIL } from '@/config/legal'
 
@@ -27,88 +25,70 @@ export default function Help() {
     ? FAQS.filter((f) => f.q.toLowerCase().includes(searchQ.toLowerCase()) || f.a.toLowerCase().includes(searchQ.toLowerCase()))
     : FAQS
 
-  return (
-    <div className="mx-auto max-w-4xl space-y-10 pb-12">
-      <BackButton className={inApp ? 'hidden md:inline-flex' : undefined} />
-      <PageHeader inBar className="mb-0 md:mb-0" title="Help & Support" description="Answers, guides, and a human when you need one" />
-
-      {/* Email support — premium card */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <Card className="overflow-hidden border-0 bg-primary text-white ">
-          <CardContent className="flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-foreground/15">
-                <Mail className="h-7 w-7" />
-              </div>
-              <div>
-                <h2 className="font-display text-xl font-semibold">Email support</h2>
-                <p className="mt-1 text-sm text-white/90">{SUPPORT_EMAIL} · replies on business days</p>
-              </div>
-            </div>
-            <Button
-              variant="secondary"
-              className="border-foreground/30 bg-transparent text-white hover:bg-foreground/10 shrink-0"
-              onClick={() => window.location.href = `mailto:${SUPPORT_EMAIL}?subject=Support%20Request`}
-            >
-              Send email <ChevronRight className="ml-1 h-4 w-4" />
-            </Button>
-          </CardContent>
-        </Card>
-      </motion.div>
-
-      {/* FAQ */}
-      <div>
-        <h3 className="mb-3 flex items-center gap-2 text-base font-semibold"><BookOpen className="h-4.5 w-4.5 text-primary" /> Frequently asked questions</h3>
-        <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={searchQ} onChange={(e) => setSearchQ(e.target.value)} placeholder="Search FAQs…" aria-label="Search FAQs" className="h-10 pl-9" />
+  const body = (
+    <div className="grid items-start gap-x-14 gap-y-12 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <section aria-label="Questions" className="min-w-0">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-v3-mute" strokeWidth={1.75} aria-hidden />
+          <Input value={searchQ} onChange={(e) => setSearchQ(e.target.value)} placeholder="Search questions" aria-label="Search FAQs" className="h-[52px] rounded-xl pl-11 text-base shadow-xs" />
         </div>
-        <Card className="">
-          <CardContent className="px-5 py-2">
-            <Accordion type="single" collapsible>
-              {filteredFaqs.map((f, i) => (
-                <AccordionItem key={i} value={`f${i}`}>
-                  <AccordionTrigger className="text-left text-sm font-medium">{f.q}</AccordionTrigger>
-                  <AccordionContent className="text-sm leading-relaxed text-muted-foreground">{f.a}</AccordionContent>
+        {filteredFaqs.length === 0
+          ? <p className="mt-6 text-v3-mute" role="status">No question matches that. Try another word, or write to us.</p>
+          : (
+            <Accordion type="single" collapsible className="mt-4">
+              {filteredFaqs.map((f) => (
+                <AccordionItem key={f.q} value={f.q} className="border-b border-v3-line">
+                  <AccordionTrigger className="min-h-14 py-3 text-left text-base font-semibold tracking-[-0.01em]">{f.q}</AccordionTrigger>
+                  <AccordionContent className="max-w-[62ch] pb-5 text-[15px] leading-relaxed text-v3-mute">{f.a}</AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Contact form */}
-      <Card className="">
-        <CardContent className="p-6">
-          <h3 className="flex items-center gap-2 text-base font-semibold"><LifeBuoy className="h-4.5 w-4.5 text-primary" /> Contact support</h3>
-          {sent ? (
-            <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="mt-5 flex flex-col items-center rounded-xl bg-success/5 py-10 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-success/15 text-success"><Zap className="h-6 w-6" /></div>
-              <div className="mt-4 font-semibold">Your email is ready to send</div>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground">Send it from your email app. We reply by email on business days. If nothing opened, write to {SUPPORT_EMAIL}.</p>
-              <Button variant="secondary" size="sm" className="mt-4" onClick={() => setSent(false)}>Write another</Button>
-            </motion.div>
-          ) : (
-            <form
-              className="mt-4 grid gap-4"
-              onSubmit={(e) => {
-                e.preventDefault()
-                const body = `Category: ${category}\n\n${message}`
-                setSent(true)
-                toast.success('Opening your email app')
-                window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-              }}
-            >
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5"><Label>Subject</Label><Input required aria-label="Subject" placeholder="e.g. Referral stuck in pending" value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
-                <div className="space-y-1.5"><Label>Category</Label><Input required aria-label="Category" placeholder="e.g. Referrals" value={category} onChange={(e) => setCategory(e.target.value)} /></div>
-              </div>
-              <div className="space-y-1.5"><Label>Describe the issue</Label><Textarea required aria-label="Describe the issue" rows={4} placeholder="Tell us what happened and what you expected…" className="resize-none" value={message} onChange={(e) => setMessage(e.target.value)} /></div>
-              <Button type="submit" className="w-fit bg-primary"><Send className="mr-1.5 h-4 w-4" aria-hidden /> Write email</Button>
-            </form>
           )}
-        </CardContent>
-      </Card>
+      </section>
+
+      <section className="surface p-5 sm:p-6" aria-labelledby="contact-support">
+        <h2 id="contact-support" className="text-lg font-semibold tracking-[-0.015em]">Contact support</h2>
+        <p className="mt-1 text-[15px] text-v3-mute">Write to <a href={`mailto:${SUPPORT_EMAIL}?subject=Support%20Request`} className="font-medium text-v3-ink underline underline-offset-[3px]">{SUPPORT_EMAIL}</a>. We reply on business days.</p>
+        {sent ? (
+          <div className="mt-5 rounded-xl bg-v3-ok-soft p-5" role="status">
+            <p className="font-semibold text-v3-ok">Your email is ready to send</p>
+            <p className="mt-1 text-[15px] text-v3-ink-2">Send it from your email app. We reply by email on business days. If nothing opened, write to {SUPPORT_EMAIL}.</p>
+            <Button variant="secondary" size="sm" className="mt-4" onClick={() => setSent(false)}>Write another</Button>
+          </div>
+        ) : (
+          <form
+            className="mt-5 grid gap-4"
+            onSubmit={(e) => {
+              e.preventDefault()
+              const text = `Category: ${category}\n\n${message}`
+              setSent(true)
+              toast.success('Opening your email app')
+              window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`
+            }}
+          >
+            <div className="space-y-1.5"><Label htmlFor="help-subject">Subject</Label><Input id="help-subject" required placeholder="Referral stuck in review" value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
+            <div className="space-y-1.5"><Label htmlFor="help-category">Category</Label><Input id="help-category" required placeholder="Referrals" value={category} onChange={(e) => setCategory(e.target.value)} /></div>
+            <div className="space-y-1.5"><Label htmlFor="help-message">Describe the issue</Label><Textarea id="help-message" required rows={5} placeholder="What happened, and what you expected" className="resize-none" value={message} onChange={(e) => setMessage(e.target.value)} /></div>
+            <Button type="submit">Write email</Button>
+          </form>
+        )}
+      </section>
+    </div>
+  )
+
+  if (!inApp) {
+    return (
+      <PublicFrame>
+        <PageIntro title="Help and support" className="!pb-10 sm:!pb-12">Answers, guides, and a human when you need one.</PageIntro>
+        <div className="in pb-28"><BackButton className="mb-6" />{body}</div>
+      </PublicFrame>
+    )
+  }
+  return (
+    <div>
+      <BackButton className="mb-4 hidden lg:inline-flex" />
+      <PageHeader title="Help and support" description="Answers, guides, and a human when you need one." />
+      {body}
     </div>
   )
 }

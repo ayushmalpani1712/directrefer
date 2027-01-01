@@ -22,7 +22,7 @@ export function FacetPicker({
   return (
     <fieldset aria-labelledby={`${id}-t`}>
       <div className="mb-2 flex items-center justify-between">
-        <legend id={`${id}-t`} className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</legend>
+        <legend id={`${id}-t`} className="text-xs font-medium text-muted-foreground">{title}</legend>
         {selected.length > 0 && (
           <button type="button" onClick={() => onChange([])} className="focus-ring rounded text-xs text-primary hover:underline">Clear</button>
         )}
@@ -51,7 +51,7 @@ export function FacetPicker({
                   {on && <Check className="size-3" strokeWidth={3} />}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{o.value}</span>
-                {o.count !== undefined && <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{o.count}</span>}
+                {o.count !== undefined && <span className="text-2xs tabular-nums text-muted-foreground">{o.count}</span>}
               </label>
             </li>
           )

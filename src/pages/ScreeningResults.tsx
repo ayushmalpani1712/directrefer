@@ -1,7 +1,6 @@
 import { Button, BackButton } from '@/components/ds'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router'
-import { motion } from 'framer-motion'
 import {
   CheckCircle2, XCircle, Trophy, RotateCcw,
   ChevronRight, FileText, Clock, Star,
@@ -140,11 +139,11 @@ export default function ScreeningResults() {
     return (
       <div className="flex flex-col items-center justify-center gap-4 py-20">
         <FileText className="h-12 w-12 text-muted-foreground/30" />
-        <h2 className="text-lg font-semibold">No Screening Results</h2>
+        <h1 className="text-lg font-semibold">No screening results</h1>
         <p className="text-sm text-muted-foreground text-center max-w-sm">
           You haven&apos;t completed the screening for this position yet.
         </p>
-        <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
+        <Button asChild>
           <Link to="/app/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
@@ -175,7 +174,7 @@ export default function ScreeningResults() {
       </div>
 
       {/* Header card */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+      <div>
         <Card>
           <CardContent className="p-6 text-center space-y-4">
             <div className={cn(
@@ -192,7 +191,7 @@ export default function ScreeningResults() {
             </div>
 
             <div>
-              <h1 className="text-lg font-semibold">Screening Results</h1>
+              <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.03em]">Screening results</h1>
               <p className="text-sm text-muted-foreground">{jobTitle}</p>
             </div>
 
@@ -202,7 +201,7 @@ export default function ScreeningResults() {
                   <Trophy className={cn('h-5 w-5', results.passed ? 'text-success' : 'text-warning')} />
                   <span className="text-3xl font-semibold">{results.bestScore !== null ? `${results.bestScore}%` : '–'}</span>
                 </div>
-                <p className="text-xs text-muted-foreground mt-0.5">Best Score</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Best score</p>
               </div>
               <div className="h-8 w-px bg-border" />
               <div className="text-center">
@@ -218,7 +217,7 @@ export default function ScreeningResults() {
 
             <p className={cn(
               'text-sm font-medium',
-              results.passed ? 'text-success dark:text-success' : 'text-warning dark:text-warning',
+              results.passed ? 'text-success ' : 'text-warning ',
             )}>
               {results.passed
                 ? 'Congratulations! You passed the screening.'
@@ -228,14 +227,14 @@ export default function ScreeningResults() {
             </p>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
 
       {/* Score breakdown */}
       {Object.keys(categoryScores).length > 0 && (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+        <div>
           <Card>
             <CardContent className="p-5 space-y-4">
-              <h3 className="text-sm font-semibold">Category Breakdown</h3>
+              <h2 className="text-[17px] font-semibold tracking-[-0.016em]">Category breakdown</h2>
               {Object.entries(categoryScores).map(([cat, scores]) => {
                 const pct = scores.total > 0 ? Math.round((scores.correct / scores.total) * 100) : 0
                 return (
@@ -250,26 +249,26 @@ export default function ScreeningResults() {
               })}
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       )}
 
       {/* Reviewer feedback */}
       {results.feedback && (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+        <div>
           <Card>
             <CardContent className="p-5 space-y-2">
-              <h3 className="text-sm font-semibold">Reviewer Feedback</h3>
+              <h2 className="text-[17px] font-semibold tracking-[-0.016em]">Reviewer feedback</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">{results.feedback}</p>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       )}
 
       {/* Attempt history */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+      <div>
         <Card>
           <CardContent className="p-5 space-y-3">
-            <h3 className="text-sm font-semibold">Attempt History</h3>
+            <h2 className="text-[17px] font-semibold tracking-[-0.016em]">Attempt history</h2>
             <div className="space-y-2">
               {results.submissions.map((attempt) => (
                 <div
@@ -277,7 +276,7 @@ export default function ScreeningResults() {
                   className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2.5"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-mono text-muted-foreground">#{attempt.attempt_number}</span>
+                    <span className="text-xs text-muted-foreground">#{attempt.attempt_number}</span>
                     <div>
                       <div className="flex items-center gap-2">
                         {attempt.score !== null && <span className="text-sm font-medium">{attempt.score}%</span>}
@@ -300,18 +299,18 @@ export default function ScreeningResults() {
             </div>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
 
       {/* Actions */}
       <div className="flex gap-3">
         {results.passed ? (
-          <Button className="flex-1 w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-2" asChild>
+          <Button className="flex-1 w-full gap-2" asChild>
             <Link to="/app/browse-jobs">Continue <ChevronRight className="h-4 w-4" /></Link>
           </Button>
         ) : (
           <>
             {canRetake ? (
-              <Button className="flex-1 w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-2" asChild>
+              <Button className="flex-1 w-full gap-2" asChild>
                 <Link to={`/app/screening/${jobId}`}><RotateCcw className="h-4 w-4" /> Retake screening</Link>
               </Button>
             ) : (

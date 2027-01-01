@@ -25,8 +25,8 @@ export function PageHeader({ title, description, eyebrow, actions, back, inBar, 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           {eyebrow && <p className="mb-1 text-xs text-muted-foreground">{eyebrow}</p>}
-          <h1 className={cn('text-xl font-semibold leading-7 tracking-[-0.025em] text-foreground sm:text-2xl sm:leading-8', inBar && '[.mobile-shell_&]:sr-only')}>{title}</h1>
-          {description && <p className={cn('max-w-2xl text-sm leading-5 text-muted-foreground', inBar ? 'mt-1 [.mobile-shell_&]:mt-0' : 'mt-1')}>{description}</p>}
+          <h1 className={cn('text-2xl font-semibold leading-tight tracking-[-0.025em] text-foreground sm:text-[28px]', inBar && '[.mobile-shell_&]:sr-only')}>{title}</h1>
+          {description && <p className={cn('max-w-2xl text-[15px] leading-relaxed text-muted-foreground', inBar ? 'mt-1 [.mobile-shell_&]:mt-0' : 'mt-1')}>{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>

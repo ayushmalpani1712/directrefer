@@ -7,14 +7,14 @@ import AdminNotifications from '@/components/AdminNotifications'
 import { adminGroupForPath, adminItemForPath } from '@/data/admin-nav'
 import { EMPTY_ADMIN_QUEUE, adminQueueCount, fetchAdminQueue, type AdminQueue } from '@/lib/admin/queue'
 
-const pill = 'inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-md border px-3.5 text-[13px] font-medium transition-colors'
-const pillOn = 'border-primary/40 bg-primary/10 text-foreground'
-const pillOff = 'border-[hsl(var(--surface-border))] text-muted-foreground hover:text-foreground'
+const pill = 'focus-ring -mb-px inline-flex h-11 items-center gap-2 whitespace-nowrap border-b-2 text-[15px] font-medium transition-colors'
+const pillOn = 'border-v3-ink text-v3-ink'
+const pillOff = 'border-transparent text-v3-mute hover:text-v3-ink'
 const scroller = '-mx-4 overflow-x-auto px-4 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden'
 
 function Count({ value }: { value: number }) {
   if (value <= 0) return null
-  return <span className="rounded-md bg-primary px-1.5 font-mono text-[11px] leading-[18px] tabular-nums text-primary-foreground" aria-label={`${value} waiting`}>{value}</span>
+  return <span className="rounded-md bg-primary px-1.5 text-[13px] leading-[18px] tabular-nums text-primary-foreground" aria-label={`${value} waiting`}>{value}</span>
 }
 
 export default function AdminShell() {
@@ -51,20 +51,18 @@ export default function AdminShell() {
       <header className="space-y-4">
         {!isDetail && (
           <div>
-            <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px]">{group.items.length > 1 ? group.label : current.label}</h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">{current.summary}</p>
+            <h1 className="text-[26px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[34px]">{current.label}</h1>
+            <p className="mt-2 text-base text-v3-mute">{current.summary}</p>
           </div>
         )}
         {group.items.length > 1 && !isDetail && (
-          <nav aria-label={`${group.label} pages`} className={scroller}>
-            <ul className="flex w-max gap-1.5 sm:w-auto sm:flex-wrap">
+          <nav aria-label={`${group.label} pages`} className={cn(scroller, 'lg:hidden')}>
+            <ul className="flex w-max min-w-full gap-6 border-b border-v3-line">
               {group.items.map((item) => {
                 const active = pathname === item.to || pathname.startsWith(item.to + '/')
-                const Icon = item.icon
                 return (
                   <li key={item.to}>
                     <Link to={item.to} aria-current={active ? 'page' : undefined} className={cn(pill, active ? pillOn : pillOff)}>
-                      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
                       {item.label}
                       <Count value={adminQueueCount(queue, item.to)} />
                     </Link>

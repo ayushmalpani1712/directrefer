@@ -44,9 +44,9 @@ export function CompanyDemand() {
               {rows.map((row) => (
                 <li key={row.company_name} className="flex items-baseline justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                   <span className="min-w-0 break-words text-sm font-medium">{row.company_name}</span>
-                  <span className="shrink-0 text-[13px] text-muted-foreground">
-                    <span className="font-mono tabular-nums text-foreground">{row.people}</span> {Number(row.people) === 1 ? 'person' : 'people'}
-                    {' · '}last {new Date(row.last_asked).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+                  <span className="shrink-0 text-sm text-muted-foreground">
+                    <span className="tabular-nums text-foreground">{row.people}</span> {Number(row.people) === 1 ? 'person' : 'people'}
+                    {', '}last {new Date(row.last_asked).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
                   </span>
                 </li>
               ))}

@@ -48,7 +48,7 @@ export function topProjects(raw: unknown, max: number = TOP_PROJECTS): string[] 
 
 export function studyLine(c: CandidateFacts): string {
   const degree = [c.qualification, c.graduationYear ? String(c.graduationYear) : ''].filter(Boolean).join(', ')
-  return [degree, c.college].filter(Boolean).join(' · ')
+  return [degree, c.college].filter(Boolean).join(', ')
 }
 
 export function candidateStrip(c: CandidateFacts | undefined | null, hasResume: boolean): string[] {

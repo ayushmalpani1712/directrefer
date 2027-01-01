@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Bookmark, Search } from 'lucide-react'
 import { toast } from 'sonner'
+import { Chip } from '@/components/ui-kit'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { type Professional, profileUrl } from '@/data/constants'
@@ -47,31 +49,25 @@ function Row({ p, limited, saved, onSave, onInspect, search }: { p: Professional
   const fact = replyFact(p)
   const status = paused ? 'Paused' : full ? 'Full this month' : limited ? 'Daily limit reached' : null
   return (
-    <li className="item grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_auto] lg:items-center lg:gap-8">
-      <div className="flex min-w-0 items-center gap-3">
-        <Avatar name={p.name} />
-        <div className="min-w-0">
+    <li className="item grid gap-4 transition-colors duration-fast hover:bg-v3-grey lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-8">
+      <div className="flex min-w-0 items-start gap-3.5">
+        <Avatar name={p.name} className="size-11 text-sm" />
+        <div className="min-w-0 flex-1">
           <p className="t-strong truncate"><button type="button" className="-my-3 max-w-full truncate py-3 text-left hover:underline" onClick={onInspect} data-inspect>{p.name}</button></p>
-          <p className="t-sub truncate">{p.designation}{p.designation && p.company ? ' · ' : ''}{p.company && <CompanyName name={p.company} logoUrl={p.companyLogoUrl} />}{p.location ? ` · ${p.location}` : ''}</p>
+          <p className="t-sub">{p.designation}{p.designation && p.company ? ' at ' : ''}{p.company && <CompanyName name={p.company} logoUrl={p.companyLogoUrl} />}{p.location ? `, ${p.location}` : ''}</p>
+          <ul className="mt-2.5 flex flex-wrap gap-1.5">
+            {p.verified && <li><Chip className="bg-v3-ok-soft text-v3-ok">Work email checked</Chip></li>}
+            {p.openToFreshers && <li data-open-to-freshers><Chip>Open to freshers</Chip></li>}
+            {label && <li><Chip className={week ? 'bg-v3-brand-soft text-v3-accent' : undefined}>{label}</Chip></li>}
+          </ul>
+          <p className="t-meta mt-2.5">{[!paused && fact ? fact.charAt(0).toUpperCase() + fact.slice(1) : '', left.charAt(0).toUpperCase() + left.slice(1), needsText(p)].filter(Boolean).join('. ')}.</p>
         </div>
       </div>
-      <div className="min-w-0 pl-12 lg:pl-0">
-        <p className="t-meta">
-          {label && <><span className={week ? 'text-v3-ink' : undefined}>{label}</span> · </>}
-          {!paused && fact && <>{fact} · </>}
-          {left}
-        </p>
-        <p className="t-meta mt-1">
-          {p.openToFreshers && <><span className="block text-v3-ink sm:inline" data-open-to-freshers>Open to freshers</span><span className="hidden sm:inline"> · </span></>}
-          {p.verified && <><span className="block sm:inline"><Tick /><span className="text-v3-ink">Work email checked</span></span><span className="hidden sm:inline"> · </span></>}
-          <span className="mt-1 block sm:mt-0 sm:inline">{needsText(p)}</span>
-        </p>
-      </div>
-      <div className="flex items-center gap-1 pl-12 lg:justify-end lg:pl-0">
+      <div className="flex items-center gap-1 pl-[58px] lg:justify-end lg:pl-0">
         {status
           ? <p className="t-meta flex h-11 flex-1 items-center sm:h-10 lg:w-44 lg:flex-none lg:justify-end">{status}</p>
           : <Link to={{ pathname: `/app/request-referral/${p.id}`, search }} className="btn-calm flex-1 lg:w-44 lg:flex-none" aria-label={`Ask ${p.name} for a referral`}>Ask for a referral</Link>}
-        <button type="button" className="btn-ghost btn-edge w-16 justify-end" aria-pressed={saved} aria-label={saved ? `Remove ${p.name} from saved` : `Save ${p.name}`} onClick={onSave}>{saved ? 'Saved' : 'Save'}</button>
+        <button type="button" className="btn-ghost !px-3" aria-pressed={saved} aria-label={saved ? `Remove ${p.name} from saved` : `Save ${p.name}`} onClick={onSave}><Bookmark className={cn('size-[18px]', saved && 'fill-current text-v3-brand')} strokeWidth={1.75} aria-hidden /></button>
         <SafetyMenu targetId={p.id} targetName={p.name} className="text-v3-mute hover:text-v3-ink" />
       </div>
     </li>
@@ -146,7 +142,7 @@ export default function Feed() {
   const shortlist = (p: Professional) => {
     if (!bookmarks.includes(p.id)) { shortlisted.current.add(p.id); toggleBookmark(p.id) }
     if (canAsk(p)) navigate({ pathname: `/app/request-referral/${p.id}`, search })
-    else toast('Saved to Shortlisted in Pipeline', { duration: 2000 })
+    else toast('Saved to Shortlisted in My requests', { duration: 2000 })
   }
   const undoShortlist = (p: Professional) => {
     if (shortlisted.current.delete(p.id) && bookmarks.includes(p.id)) toggleBookmark(p.id)
@@ -154,50 +150,49 @@ export default function Feed() {
 
   return (
     <V3Page>
-      <FindMode mode="get" className="mb-6" />
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="t-title [.mobile-shell_&]:sr-only">Get a referral</h1>
-          <p className="t-sub mt-1">People who can refer you inside their company.</p>
+      <FindMode mode="get" className="mb-5 lg:hidden" />
+      <h1 className="t-title">Find professionals</h1>
+      <p className="t-sub mt-1">People who can refer you inside their company.</p>
+
+      <div className="relative mt-5">
+        <label className="sr-only" htmlFor="feed-q">Search by company, role, city or skill</label>
+        <Search className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-v3-mute" strokeWidth={1.75} aria-hidden />
+        <input id="feed-q" type="search" className="field !h-[52px] !rounded-xl !pl-11 !text-base shadow-xs" placeholder="Search company, role, city or skill" value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Show">
+          {FILTERS.map((f) => (
+            <button key={f.key} type="button" className="pick" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>{f.label}</button>
+          ))}
         </div>
-        <div className="w-full sm:w-72">
-          <label className="sr-only" htmlFor="feed-q">Search by company, role, city or skill</label>
-          <input id="feed-q" type="search" className="field" placeholder="Search company, role, city or skill" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="flex w-full items-center justify-between gap-4 sm:w-auto">
+          <p className="t-meta" aria-live="polite">{state === 'list' ? plural(shown.length, 'person', 'people') : ''}</p>
+          {state === 'list' && shown.length > 0 && <ViewToggle view={view} onChange={chooseView} className="w-40" />}
         </div>
       </div>
 
       <KpiStrip />
-      <div className="mt-6 empty:hidden"><CanYouRefer /></div>
-
-      <div className="mt-6 flex items-center justify-between gap-4 border-b border-v3-line">
-        <div className="-mb-px flex gap-6 overflow-x-auto" role="tablist" aria-label="Show">
-          {FILTERS.map((f) => (
-            <button key={f.key} type="button" role="tab" className="tab" aria-selected={filter === f.key} onClick={() => setFilter(f.key)}>{f.label}</button>
-          ))}
-        </div>
-        <p className="t-meta hidden shrink-0 sm:block" aria-live="polite">{state === 'list' ? plural(shown.length, 'person', 'people') : ''}</p>
-      </div>
+      <div className="mt-5 empty:hidden"><CanYouRefer /></div>
 
       {moving && state !== 'loading' && state !== 'error' && (
-        <div className="notice border-t-0" role="status" data-moving>
+        <div className="notice mt-5" role="status" data-moving>
           <p className="notice-text">Moving your request for <span className="text-v3-ink">{moving.role}</span>. Pick someone below. Your request to {firstName(moving.professionalName, 'the first person')} is withdrawn only when the new one is sent.</p>
           <button type="button" className="btn-secondary shrink-0" onClick={stopMoving}>Keep it as it is</button>
         </div>
       )}
 
       {state === 'list' && limited && (
-        <div className="notice border-t-0" role="status">
+        <div className="notice mt-5" role="status">
           <p className="notice-text">You have sent <span className="num">5</span> requests today, which is the daily limit. You can ask again tomorrow. Saving people still works.</p>
           <Link to="/app/referrals" className="btn-secondary shrink-0">See my requests</Link>
         </div>
       )}
 
-      {state === 'loading' && <SkelRows count={5} label="Loading people" />}
-
-      {state === 'list' && shown.length > 0 && <div className="mt-4 flex justify-end"><ViewToggle view={view} onChange={chooseView} className="w-full sm:w-48" /></div>}
+      {state === 'loading' && <div className="mt-5"><SkelRows count={5} label="Loading people" /></div>}
 
       {state === 'list' && view === 'list' && shown.length > 0 && (
-        <ul className="list mt-4">
+        <ul className="list mt-5 overflow-hidden">
           {shown.map((p) => (
             <Row key={p.id} p={p} limited={limited} saved={bookmarks.includes(p.id)} onSave={() => toggleBookmark(p.id)} onInspect={() => setInspectId(p.id)} search={search} />
           ))}
@@ -220,7 +215,7 @@ export default function Feed() {
       )}
 
       {state === 'list' && shown.length === 0 && (
-        <div className="empty border-t-0">
+        <div className="empty mt-5">
           <p className="t-head">{wanted ? (asked[wantedKey] ? `Noted. We will look for someone at ${wanted}` : `Nobody at ${wanted} yet`) : 'Nobody matches that'}</p>
           <p className="t-sub mx-auto mt-1 max-w-sm">{wanted ? (asked[wantedKey] ? 'These requests tell us which company to bring people from next.' : 'Tell us you want a referrer there, so we know which company to bring people from next.') : 'Try a company name on its own.'}</p>
           <div className={cn('mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row')}>
@@ -231,7 +226,7 @@ export default function Feed() {
       )}
 
       {state === 'empty' && (
-        <div className="empty border-t-0">
+        <div className="empty mt-5">
           <p className="t-head">No one is listed yet</p>
           <p className="t-sub mx-auto mt-1 max-w-sm">People appear here when they switch on referrals. If you work somewhere, you can be the first.</p>
           <Link to="/app/profile" className="btn-primary mt-6">Offer referrals at my company</Link>
@@ -239,7 +234,7 @@ export default function Feed() {
       )}
 
       {state === 'error' && (
-        <div className="empty border-t-0" role="alert">
+        <div className="empty mt-5" role="alert">
           <p className="t-head">This list did not load</p>
           <p className="t-sub mt-1">Check your connection. Nothing you saved is lost.</p>
           <button type="button" className="btn-secondary mt-6" onClick={() => window.location.reload()}>Try again</button>
@@ -259,7 +254,7 @@ export default function Feed() {
               {inspected.skills.length > 0 && <DrawerFact label="Knows">{inspected.skills.slice(0, 12).join(', ')}</DrawerFact>}
               {inspected.referralPolicy && <DrawerFact label="How they refer">{inspected.referralPolicy}</DrawerFact>}
               <DrawerFact label="To refer you">{needsText(inspected)}</DrawerFact>
-              <p className="t-meta border-t border-v3-line pt-3" data-trust-strip>{inspected.verified && <><Tick /><span className="text-v3-ink">Work email checked</span> · </>}{referrerStrip(inspected).join(' · ')}</p>
+              <p className="t-meta border-t border-v3-line pt-3" data-trust-strip>{inspected.verified && <><Tick /><span className="text-v3-ink">Work email checked</span>, </>}{referrerStrip(inspected).join(', ')}</p>
               <p><Link to={profileUrl('professional', inspected.id, inspected.slug)} className="link link-tap">Open the full profile</Link></p>
             </dl>
           }

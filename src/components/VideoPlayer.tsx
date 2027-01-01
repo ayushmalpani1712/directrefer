@@ -259,7 +259,7 @@ export function VideoPlayer({
                   {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
                 </Button>
 
-                <span className="text-xs text-white/70 font-mono ml-1">
+                <span className="text-xs text-white/70 ml-1">
                   {formatTime(currentTime)} / {formatTime(duration)}
                 </span>
               </div>
@@ -285,7 +285,7 @@ export function VideoPlayer({
                   onClick={changeSpeed}
                   aria-label={`Playback speed ${playbackSpeed}x`}
                   title={`Playback speed ${playbackSpeed}x`}
-                  className="text-white hover:bg-foreground/20 text-xs font-mono h-7 px-2"
+                  className="text-white hover:bg-foreground/20 text-xs h-7 px-2"
                 >
                   {playbackSpeed}x
                 </Button>
@@ -334,7 +334,7 @@ export function VideoPlayer({
                     <div className="flex items-center justify-between">
                       <button
                         onClick={() => seekTo(note.timestamp)}
-                        className="text-xs font-mono text-primary hover:underline"
+                        className="text-xs text-primary hover:underline"
                       >
                         {formatTime(note.timestamp)}
                       </button>
@@ -373,7 +373,7 @@ export function VideoPlayer({
                 size="sm"
                 onClick={addNote}
                 disabled={!noteText.trim()}
-                className="w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 text-xs"
+                className="w-full text-xs"
               >
                 Add note
               </Button>

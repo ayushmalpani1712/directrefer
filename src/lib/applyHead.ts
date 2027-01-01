@@ -24,7 +24,7 @@ export function applyHead({ title, description, robots, pathname }: HeadInput) {
   document.title = title
   setTag('name', 'description', description)
   setTag('name', 'robots', robots)
-  setTag('name', 'theme-color', '#0A0A0F')
+  setTag('name', 'theme-color', '#ffffff')
   setTag('property', 'og:title', title)
   setTag('property', 'og:description', description)
   setTag('property', 'og:type', 'website')

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Preview of the new DirectRefer landing page: find an employee at the company you want and ask them for a referral.">
+<title>DirectRefer landing page preview, design C</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="landing-c.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="container">
+    <div class="nav__bar">
+      <a class="brand" href="/" aria-label="DirectRefer home"><img src="logo-emblem.webp" width="512" height="385" alt=""><span>DirectRefer</span></a>
+      <nav aria-label="Main">
+        <ul class="nav__links">
+          <li><a href="/app/professionals">Find professionals</a></li>
+          <li><a href="/referral-jobs">Referral jobs</a></li>
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#trust">Why trust it</a></li>
+          <li><a href="/guides">Guides</a></li>
+        </ul>
+      </nav>
+      <div class="nav__end">
+        <a class="nav__signin" href="/login">Sign in</a>
+        <a class="btn btn--pill" href="/login?mode=signup" aria-label="Create free account"><span class="long">Create free account</span><span class="short">Sign up</span></a>
+        <details class="menu">
+          <summary>Menu</summary>
+          <ul>
+            <li><a href="/app/professionals">Find professionals</a></li>
+            <li><a href="/referral-jobs">Referral jobs</a></li>
+            <li><a href="#how-it-works">How it works</a></li>
+            <li><a href="#trust">Why trust it</a></li>
+            <li><a href="/guides">Guides</a></li>
+            <li><a href="/login">Sign in</a></li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+  <section class="hero">
+    <div class="container">
+      <form role="search" action="/app/professionals" method="get">
+        <h1><label for="q">Get referred by someone who works at</label></h1>
+        <div class="askline">
+          <input id="q" type="search" name="q" placeholder="company name" autocomplete="off" enterkeyhint="search">
+          <button class="btn" type="submit" aria-label="Find professionals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </form>
+      <div class="hero__foot">
+        <p class="lead">Type the company you want. Find an employee there and ask them directly.</p>
+        <p class="hero__terms">Free for job seekers, with no fees. Or <a href="/referral-jobs">browse referral jobs</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="line-wrap" id="how-it-works" aria-label="How a referral request moves">
+    <div class="container">
+      <ol class="line">
+        <li class="is-you"><h2>Requested</h2><span class="pill pill--live who">You</span><p>You send your resume, a short note and the job link or Job ID.</p></li>
+        <li><h2>In review</h2><span class="pill who">The professional</span><p>A real employee reads it. We remind them before it expires.</p></li>
+        <li><h2>Accepted</h2><span class="pill who">The professional</span><p>They accept, or decline with a reason you can learn from.</p></li>
+        <li><h2>Referred</h2><span class="pill who">The professional</span><p>They put your application forward inside their company.</p></li>
+        <li class="is-you"><h2>Applied</h2><span class="pill pill--live who">You</span><p>You apply on the company site, then mark it as applied.</p></li>
+      </ol>
+      <p class="line-note">A request with no reply closes after 14 days, and you can then ask someone else.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="see">
+        <div>
+          <h2>You ask a person, not a job board</h2>
+          <p class="lead">Open roles are there too when recruiters post them.</p>
+          <ul class="ticks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Direct connections</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Verified profiles</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Transparent tracking</li>
+          </ul>
+        </div>
+        <figure class="sample layers">
+          <div class="sheet sheet--back" data-slot="step-find" role="img" aria-label="Sample list of three professionals at one company, each with a role, a check status and an Ask button.">
+              <div class="sheet__row" data-keep>
+                <span class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                <div class="sheet__grow"><div class="sheet__title">Software engineer</div><div class="sheet__sub">Work email checked, active this week</div></div>
+                                <span class="ghost ghost--fill">Ask</span>
+              </div>
+              <div class="sheet__row" data-keep>
+                <span class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                <div class="sheet__grow"><div class="sheet__title">Product manager</div><div class="sheet__sub">Work email checked, active this month</div></div>
+                                <span class="ghost">Ask</span>
+              </div>
+              <div class="sheet__row" data-keep>
+                <span class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                <div class="sheet__grow"><div class="sheet__title">Data scientist</div><div class="sheet__sub">Open to referrals, not checked yet</div></div>
+                                <span class="ghost">Ask</span>
+              </div>
+            </div>
+          <div class="sheet sheet--front" data-slot="step-ask" role="img" aria-label="Sample request form with a job link, an attached resume, a short note and a Send request button.">
+              <div class="field" data-keep><span class="field__label">Job link or Job ID</span><span class="field__box">Link to the role on the company careers page</span></div>
+              <div class="field" data-keep><span class="field__label">Resume</span><span class="field__box">Your resume, PDF or Word</span></div>
+              <div class="field" data-keep><span class="field__label">Note to the professional</span><span class="field__box field__box--tall">A few lines on the role you want and why you fit it. A note helper gets you started.</span></div>
+              <div class="sheet__row" data-keep><span class="sheet__sub sheet__grow">You can hold up to 5 active requests</span><span class="ghost ghost--fill">Send request</span></div>
+            </div>
+          <figcaption>Sample content, shown to explain the product.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="container">
+      <div class="head head--center">
+        <h2>One free account, both sides</h2>
+        <p class="lead">Every feature below is live now.</p>
+      </div>
+      <div class="mirror">
+        <div class="mirror__heads">
+          <div><h3>Get a referral</h3><p>Ask the right person, and always know where your request stands.</p></div>
+          <div><h3>Give a referral</h3><p>Refer people you would vouch for, on your own terms. Your referral bonus stays yours.</p></div>
+        </div>
+        <ul class="mirror__rows">
+          <li class="mirror__row"><div><span class="pill side">Get a referral</span><h4>Find the right person</h4><p>Search professionals by company, role or skill. See who has a checked work email and who is open to referrals.</p></div><div><span class="pill pill--live side">Give a referral</span><h4>Verify your employer</h4><p>A code sent to your work email adds the verified badge. No company mailbox? Ask for a profile review.</p></div></li>
+          <li class="mirror__row"><div><span class="pill side">Get a referral</span><h4>Send one clear request</h4><p>Add your resume, a short note and the job link or Job ID. A note helper gets you started.</p></div><div><span class="pill pill--live side">Give a referral</span><h4>Read before you answer</h4><p>Every request comes with the resume, a note and the job. Accept, or decline with a reason the candidate can learn from.</p></div></li>
+          <li class="mirror__row"><div><span class="pill side">Get a referral</span><h4>Track every step</h4><p>Requested, In review, Accepted, Referred, Applied. We remind the professional, and a request with no reply closes after 14 days.</p></div><div><span class="pill pill--live side">Give a referral</span><h4>You set the limit</h4><p>Choose how many requests you take each month, or switch off “open to referrals” whenever you need a break.</p></div></li>
+          <li class="mirror__row"><div><span class="pill side">Get a referral</span><h4>Let professionals find you</h4><p>Switch on “Let professionals find me” and they can offer you a referral first.</p></div><div><span class="pill pill--live side">Give a referral</span><h4>Find candidates yourself</h4><p>Search job seekers who match your skills and offer a referral.</p></div></li>
+          <li class="mirror__row"><div><span class="pill side">Get a referral</span><h4>Build your profile in minutes</h4><p>Fill it from your resume (PDF or Word) or from your LinkedIn profile.</p></div><div><span class="pill pill--live side">Give a referral</span><h4>One account, both sides</h4><p>Give referrals and look for your own next role from the same profile.</p></div></li>
+        </ul>
+      </div>
+      <div class="more">
+        <div><h3>More for job seekers</h3><dl>
+          <div><dt>Browse referral jobs</dt><dd>See open roles, how well your skills match, and answer a few screening questions when a job asks for them.</dd></div>
+          <div><dt>No one at your company yet?</dt><dd>Ask for a referrer at that company with one tap, so we know where people are needed.</dd></div>
+        </dl></div>
+        <div><h3>For recruiters</h3><dl>
+          <div><dt>Post jobs</dt><dd>Add a role with its details and your own screening questions.</dd></div>
+          <div><dt>Search talent</dt><dd>Find job seekers by skill, role and location.</dd></div>
+          <div><dt>Run your pipeline</dt><dd>Move applicants across a simple board, from applied to hired.</dd></div>
+        </dl></div>
+        <div><h3>For everyone</h3><dl>
+          <div><dt>Messages</dt><dd>Talk inside DirectRefer once you are connected.</dd></div>
+          <div><dt>Notifications</dt><dd>In the app and by email when something changes.</dd></div>
+          <div><dt>Share links</dt><dd>Share your profile or a job with one link.</dd></div>
+          <div><dt>Works like an app</dt><dd>Add it to your phone home screen.</dd></div>
+        </dl></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="trust">
+    <div class="container">
+      <div class="split">
+        <div class="head"><h2>Rules that keep both sides safe</h2></div>
+        <ul class="rows">
+          <li><h3>Verified professionals</h3><p>Professionals verify their employer with a code sent to their work email before earning a verified badge.</p></li>
+          <li><h3>Request limits</h3><p>Candidates can hold up to 5 active requests. No spam, no unlimited messages.</p></li>
+          <li><h3>Private contacts</h3><p>Contact details are hidden until a request is accepted. No cold outreach to inboxes.</p></li>
+          <li><h3>Honest outcomes</h3><p>A referral is an opportunity, not a guarantee. No fabricated jobs, users, or success stories.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="head">
+        <h2>Why not just use LinkedIn?</h2>
+        <p class="lead">LinkedIn is great for networking. When you need a referral, it has three gaps.</p>
+      </div>
+      <table class="compare">
+        <thead><tr><td></td><th scope="col">LinkedIn</th><th scope="col" class="is-us">DirectRefer</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">You don’t know who refers</th><td data-col="LinkedIn">Finding someone who can actually refer you at a specific company means scrolling through endless profiles.</td><td data-col="DirectRefer" class="is-us">DirectRefer shows you exactly who’s verified, available, and accepting referral requests, filtered by company and role.</td></tr>
+          <tr><th scope="row">No verification layer</th><td data-col="LinkedIn">Anyone can claim to work anywhere on LinkedIn. You can’t tell real insiders from people who just updated their headline.</td><td data-col="DirectRefer" class="is-us">Professionals can verify their employer with a code sent to their work email. The verified badge appears only after they do.</td></tr>
+          <tr><th scope="row">Cold DMs get ignored</th><td data-col="LinkedIn">Cold messages are easy to miss, and most referral asks never get a reply.</td><td data-col="DirectRefer" class="is-us">DirectRefer requests are structured, professional, and include your resume and note. Professionals have capacity limits, so they actually read them.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section section--last">
+    <div class="container">
+      <div class="split">
+        <div class="head"><h2>Questions people ask first</h2></div>
+        <div class="faq">
+          <details open><summary>Is DirectRefer free for job seekers?</summary><p>Yes. Creating an account, browsing professionals, and sending referral requests are completely free.</p></details>
+          <details><summary>What happens after I send a referral request?</summary><p>The professional receives your request with your note and resume. They can accept, pass, or message you back. You see the status change as your request moves forward.</p></details>
+          <details><summary>How is this different from LinkedIn?</summary><p>DirectRefer lists professionals who are open to referrals, shows who has verified their employer, and gives every request a clear status, so you are not sending cold messages.</p></details>
+          <details><summary>Are referrals guaranteed?</summary><p>No. A referral is an opportunity to be considered, not a guarantee of a job or interview. Professionals participate voluntarily and within their employer policies.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="container">
+      <form class="close" role="search" action="/app/professionals" method="get">
+        <div>
+          <h2><label for="q2">Don’t just apply. Get referred at</label></h2>
+          <div class="askline">
+            <input id="q2" type="search" name="q" placeholder="company name" autocomplete="off" enterkeyhint="search">
+            <button class="btn" type="submit" aria-label="Find professionals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <p class="lead">Your next role can start with one introduction. Or <a href="/referral-jobs">browse referral jobs</a>.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <div>
+        <a class="brand" href="/" aria-label="DirectRefer home"><img src="logo-emblem.webp" width="512" height="385" alt="" loading="lazy"><span>DirectRefer</span></a>
+        <p class="footer__line">Ask for the referral, without the awkward cold DM.</p>
+      </div>
+      <nav class="footer__links" aria-label="Footer">
+        <div><h3>Product</h3><ul><li><a href="/app/professionals">Browse professionals</a></li><li><a href="/referral-jobs">Referral jobs</a></li><li><a href="/guides">Guides</a></li></ul></div>
+        <div><h3>Company</h3><ul><li><a href="/about">About us</a></li><li><a href="/contact">Contact</a></li><li><a href="https://linkedin.com/in/direct-refer" rel="noopener noreferrer">LinkedIn</a></li><li><a href="https://x.com/directrefer" rel="noopener noreferrer">X</a></li></ul></div>
+        <div><h3>Support</h3><ul><li><a href="/help">Help centre</a></li><li><a href="/login">Sign in</a></li></ul></div>
+        <div><h3>Legal</h3><ul><li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms of service</a></li><li><a href="/cookies">Cookie policy</a></li></ul></div>
+      </nav>
+    </div>
+    <p class="colophon">© 2027 DirectRefer, founded by Ayush Malpani, India. Write to <a href="mailto:support@directrefer.in">support@directrefer.in</a>. Made with care in India.</p>
+  </div>
+</footer>
+
+</body>
+</html>

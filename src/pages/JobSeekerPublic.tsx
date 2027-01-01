@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { profileIntro } from '@/lib/profileIntro'
 import { applyHead } from '@/lib/applyHead'
 import { fetchSharedJobSeeker, landedShareCode, type SharedJobSeeker } from '@/lib/shareLinks'
@@ -6,7 +7,6 @@ import { CertificationList } from '@/components/profile/ProfileLists'
 import { useState, useEffect } from 'react'
 import { safeHref, profileLink } from '@/lib/safeHref'
 import { Link, useParams, useNavigate } from 'react-router'
-import { motion } from 'framer-motion'
 import {
   Briefcase, Clock, ExternalLink,
   Globe, Github, Lock, MapPin, MessageSquare, Send,
@@ -213,9 +213,9 @@ export default function JobSeekerPublic() {
 
   return (
     <ProfilePage>
-      <BackButton />
+      <BackButton className={cn(user && 'hidden lg:inline-flex')} />
 
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+      <div>
         <ProfileHero
           avatar={<GAvatar name={seeker.name} userId={seeker.id} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
           title={seeker.name}
@@ -244,7 +244,7 @@ export default function JobSeekerPublic() {
             </Button>
           </> : undefined}
         />
-      </motion.div>
+      </div>
 
       <ProfileColumns
         main={<>
@@ -309,7 +309,7 @@ export default function JobSeekerPublic() {
             </ProfileSection>
 
             <ProfileSection title="Achievements" empty={seeker.achievements.length === 0}>
-              <ul className="space-y-2 text-[13px] leading-relaxed text-muted-foreground">
+              <ul className="space-y-2 text-sm leading-relaxed text-v3-mute">
                 {seeker.achievements.map((a, i) => <li key={i} className="break-words">{a}</li>)}
               </ul>
             </ProfileSection>

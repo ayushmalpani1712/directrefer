@@ -124,7 +124,7 @@ function staticSite(mode: string): Plugin {
 
       const shell = readFileSync(path.join(outDir, "index.html"), "utf8")
       const pages = staticPages(live)
-      const fonts = readdirSync(path.join(outDir, "assets")).filter((f) => /^(inter-latin-400|plus-jakarta-sans-latin-600)-normal-[\w-]+\.woff2$/.test(f)).map((f) => `/assets/${f}`)
+      const fonts = readdirSync(path.join(outDir, "assets")).filter((f) => /^hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/.test(f)).map((f) => `/assets/${f}`)
       for (const page of pages) {
         const target = path.join(outDir, page.file)
         mkdirSync(path.dirname(target), { recursive: true })

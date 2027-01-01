@@ -39,7 +39,7 @@ function isTyping(): boolean {
 }
 
 const optionClass =
-  'focus-ring tap-target relative group flex min-h-9 w-full items-center gap-3 rounded-lg border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-3 py-1.5 text-left text-[13px] font-medium transition-colors hover:bg-[hsl(var(--surface-hover))] md:min-h-10'
+  'focus-ring tap-target relative group flex min-h-[52px] w-full items-center gap-3 border-t border-v3-line px-4 py-2 text-left text-[15px] font-medium text-v3-ink transition-colors first:border-t-0 hover:bg-v3-grey'
 
 export function WelcomePanel() {
   const { user } = useAuth()
@@ -144,19 +144,19 @@ export function WelcomePanel() {
           }}
           side={isMobile ? 'bottom' : 'right'}
           className={cn(
-            'gap-0 overflow-y-auto outline-none [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:right-2 [&>button:last-child]:top-2',
+            'gap-0 overflow-y-auto outline-none [&>button:last-child]:flex [&>button:last-child]:size-10 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:right-2 [&>button:last-child]:top-2',
             isMobile
               ? 'max-h-[88dvh] rounded-t-2xl pb-[max(1rem,env(safe-area-inset-bottom,0px))]'
-              : 'w-full sm:max-w-[420px]',
+              : 'w-full sm:max-w-[440px]',
           )}
         >
-          <SheetHeader className="p-5 pb-3 pr-12">
-            <SheetTitle className="text-lg">{TITLE}</SheetTitle>
-            <SheetDescription>{SUBTITLES[panelRole]}</SheetDescription>
+          <SheetHeader className="p-6 pb-5 pr-14">
+            <SheetTitle className="text-[22px] tracking-[-0.022em]">{TITLE}</SheetTitle>
+            <SheetDescription className="text-[15px] leading-relaxed">{SUBTITLES[panelRole]}</SheetDescription>
           </SheetHeader>
-          <div className="flex flex-col gap-4 px-5 pb-5">
+          <div className="flex flex-col gap-5 px-6 pb-6">
             <div>
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <div className="flex items-center justify-between text-sm text-v3-mute">
                 <span>Profile</span>
                 <span className="tabular-nums">{fieldsDone} of {items.length} fields complete</span>
               </div>
@@ -173,15 +173,15 @@ export function WelcomePanel() {
             </div>
 
             {confirmCard.pending && (
-              <section aria-label="Is this you?" className="rounded-xl border border-primary/25 bg-primary/[0.04] p-3">
-                <p className="text-sm font-semibold">Is this you?</p>
-                <p className="truncate text-base font-semibold">{confirmCard.name}</p>
-                <p className="truncate text-xs text-muted-foreground">{user?.email} · only you can see this</p>
+              <section aria-label="Is this you?" className="rounded-xl border border-v3-line bg-v3-grey p-4">
+                <p className="text-sm text-v3-mute">Is this you?</p>
+                <p className="mt-1 truncate text-base font-semibold text-v3-ink">{confirmCard.name}</p>
+                <p className="truncate text-sm text-v3-mute">{user?.email}. Only you can see this.</p>
                 {confirmCard.companyGuess && (
-                  <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
-                    <BadgeCheck className="h-3.5 w-3.5 text-success" />
+                  <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm">
+                    <BadgeCheck className="size-4 text-v3-ok" aria-hidden />
                     <span className="font-medium">{confirmCard.companyGuess}</span>
-                    <span className="rounded-md bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-warning">
+                    <span className="rounded-full bg-v3-warn-soft px-2 py-0.5 text-xs font-medium text-v3-warn">
                       Self-declared
                     </span>
                     <span className="text-muted-foreground">suggested from your work email</span>
@@ -198,27 +198,27 @@ export function WelcomePanel() {
               </section>
             )}
 
-            <div className="flex flex-col gap-2">
+            <div className="overflow-hidden rounded-xl border border-v3-line shadow-xs">
               {OPTIONS.map(({ mode, label, icon: Icon }) => (
                 <button key={mode} type="button" className={optionClass} onClick={() => choose(mode)}>
-                  <Icon className="size-4 shrink-0 text-primary" aria-hidden />
+                  <Icon className="size-[18px] shrink-0 text-v3-mute" strokeWidth={1.75} aria-hidden />
                   <span className="flex-1">{label}</span>
                   <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </button>
               ))}
               <button type="button" className={optionClass} onClick={fillMyself}>
-                <PenLine className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <PenLine className="size-[18px] shrink-0 text-v3-mute" strokeWidth={1.75} aria-hidden />
                 <span className="flex-1">Fill it in myself</span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
               </button>
             </div>
 
             {askFind && panelRole === 'student' && (
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[hsl(var(--surface-border))] p-3">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-v3-line p-4">
                 <Switch checked={findOn} onCheckedChange={(on) => { setFindOn(on); setFindTouched(true) }} aria-label={FIND_ME_LABEL} className="mt-0.5 shrink-0" />
                 <span className="min-w-0">
-                  <span className="block text-sm font-medium">{FIND_ME_LABEL}</span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{FIND_ME_DETAIL}</span>
+                  <span className="block text-[15px] font-medium text-v3-ink">{FIND_ME_LABEL}</span>
+                  <span className="mt-0.5 block text-sm leading-relaxed text-v3-mute">{FIND_ME_DETAIL}</span>
                 </span>
               </label>
             )}

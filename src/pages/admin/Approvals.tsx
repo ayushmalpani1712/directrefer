@@ -102,7 +102,7 @@ function RoleChangeRequestsSection() {
     <section className="overflow-hidden rounded-lg border border-[hsl(var(--surface-border))] bg-card">
       <div className="p-5 sm:p-6">
         <h2 className="text-[15px] font-semibold tracking-tight">Role change requests</h2>
-        <p className="mt-1 text-[13px] text-muted-foreground">{loading ? 'Loading' : `${pending.length} waiting, ${reviewed.length} reviewed`}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{loading ? 'Loading' : `${pending.length} waiting, ${reviewed.length} reviewed`}</p>
       </div>
       {loading ? (
         <div className="border-t border-[hsl(var(--surface-border))] p-5 sm:p-6"><ListSkeleton count={3} /></div>

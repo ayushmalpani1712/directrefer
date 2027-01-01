@@ -132,7 +132,7 @@ export function UserMenuHeader({ onAction }: { onAction?: () => void } = {}) {
           {student?.headline || ROLE_META[urlRole]?.label || 'User'}
         </div>
         {isViewingOther && (
-          <div className="truncate text-[11px] font-medium text-primary">Viewing as: {ROLE_META[viewingAs]?.label}</div>
+          <div className="truncate text-2xs font-medium text-primary">Viewing as: {ROLE_META[viewingAs]?.label}</div>
         )}
       </div>
     </div>

@@ -32,7 +32,7 @@ export function DataTable<T>({ rows, columns, rowKey, onRowClick, caption, empty
           <thead>
             <tr className="border-b border-[hsl(var(--surface-border))]">
               {columns.map((c) => (
-                <th key={c.key} scope="col" className={cn('px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground', c.className)}>
+                <th key={c.key} scope="col" className={cn('px-4 py-3 bg-v3-grey text-left text-[13px] font-medium text-muted-foreground', c.className)}>
                   {c.header}
                 </th>
               ))}
@@ -46,7 +46,7 @@ export function DataTable<T>({ rows, columns, rowKey, onRowClick, caption, empty
                 className={cn('border-b border-[hsl(var(--surface-border))] last:border-0 transition-colors duration-fast', onRowClick && 'cursor-pointer hover:bg-[hsl(var(--surface-hover))]')}
               >
                 {columns.map((c) => (
-                  <td key={c.key} className={cn('px-4 py-3 align-middle', c.className)}>{c.cell(row)}</td>
+                  <td key={c.key} className={cn('px-4 py-3.5 align-middle', c.className)}>{c.cell(row)}</td>
                 ))}
               </tr>
             ))}
@@ -62,7 +62,7 @@ export function DataTable<T>({ rows, columns, rowKey, onRowClick, caption, empty
                 <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-body-sm">
                   {rest.map((c) => (
                     <div key={c.key} className="min-w-0">
-                      <dt className="text-2xs uppercase tracking-wide text-muted-foreground">{c.header}</dt>
+                      <dt className="text-xs text-muted-foreground">{c.header}</dt>
                       <dd className="truncate">{c.cell(row)}</dd>
                     </div>
                   ))}

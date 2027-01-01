@@ -8,12 +8,12 @@ import type { ApplicationStatus } from '@/lib/v2/applications'
 export type BadgeStatus = ReferralStatus | ApplicationStatus | 'active' | 'paused' | 'draft' | 'pending' | 'approved' | 'suspended'
 
 const TONE: Record<StatusTone, string> = {
-  neutral: 'text-muted-foreground',
-  info: 'text-foreground',
-  progress: 'text-v3-accent',
-  success: 'text-v3-accent',
-  warning: 'text-v3-warn',
-  danger: 'text-v3-bad',
+  neutral: 'bg-v3-raised text-v3-ink-2',
+  info: 'bg-v3-raised text-v3-ink-2',
+  progress: 'bg-v3-brand-soft text-v3-accent',
+  success: 'bg-v3-ok-soft text-v3-ok',
+  warning: 'bg-v3-warn-soft text-v3-warn',
+  danger: 'bg-v3-bad-soft text-v3-bad',
 }
 
 export function StatusBadge({ status, className, label }: { status: BadgeStatus | string; size?: 'sm' | 'md'; className?: string; label?: string }) {
@@ -21,13 +21,11 @@ export function StatusBadge({ status, className, label }: { status: BadgeStatus 
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-medium tabular-nums',
-        'text-xs',
+        'inline-flex min-h-6 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium leading-none tabular-nums',
         TONE[meta.tone],
         className,
       )}
     >
-      <span className="size-1.5 rounded-full bg-current" aria-hidden />
       {meta.label}
     </span>
   )

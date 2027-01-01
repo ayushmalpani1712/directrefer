@@ -4,6 +4,9 @@ module.exports = {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)"],
+      },
       backgroundColor: {
         primary: { DEFAULT: "hsl(var(--primary-fill))" },
       },
@@ -28,6 +31,14 @@ module.exports = {
           accent: "var(--v3-accent)",
           warn: "var(--v3-warn)",
           bad: "var(--v3-bad)",
+          grey: "var(--v3-grey)",
+          "ink-2": "var(--v3-ink-2)",
+          field: "var(--v3-field)",
+          "brand-soft": "var(--v3-brand-soft)",
+          ok: "var(--v3-ok)",
+          "ok-soft": "var(--v3-ok-soft)",
+          "warn-soft": "var(--v3-warn-soft)",
+          "bad-soft": "var(--v3-bad-soft)",
         },
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -84,13 +95,14 @@ module.exports = {
         },
       },
       fontSize: {
-        "2xs": ["0.6875rem", { lineHeight: "1rem" }],
+        "2xs": ["0.75rem", { lineHeight: "1rem" }],
+        "xs": ["0.8125rem", { lineHeight: "1.125rem" }],
         "body-sm": ["0.8125rem", { lineHeight: "1.25rem" }],
       },
       transitionDuration: {
-        fast: "150ms",
-        base: "200ms",
-        slow: "250ms",
+        fast: "120ms",
+        base: "180ms",
+        slow: "220ms",
       },
       transitionTimingFunction: {
         out: "cubic-bezier(0.16, 1, 0.3, 1)",
@@ -98,13 +110,13 @@ module.exports = {
       borderRadius: {
         card: "var(--radius-card)",
         field: "var(--radius-field)",
-        "3xl": "var(--radius)",
-        "2xl": "var(--radius)",
-        xl: "var(--radius)",
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
-        xs: "calc(var(--radius) - 6px)",
+        "3xl": "16px",
+        "2xl": "12px",
+        xl: "12px",
+        lg: "8px",
+        md: "8px",
+        sm: "6px",
+        xs: "4px",
       },
       spacing: {
         "4.5": "1.125rem",
@@ -115,13 +127,13 @@ module.exports = {
         "5": "1.25rem",
       },
       boxShadow: {
-        xs: "none",
-        sm: "none",
-        DEFAULT: "none",
-        md: "none",
-        lg: "none",
-        xl: "none",
-        "2xl": "none",
+        xs: "var(--shadow-xs)",
+        sm: "var(--shadow-sm)",
+        DEFAULT: "var(--shadow-sm)",
+        md: "var(--shadow-md)",
+        lg: "var(--shadow-lg)",
+        xl: "var(--shadow-xl)",
+        "2xl": "var(--shadow-xl)",
       },
       keyframes: {
         "accordion-down": {

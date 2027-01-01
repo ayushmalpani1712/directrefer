@@ -27,12 +27,12 @@ export const BADGE_CONFIG: Record<BadgeLevel, { label: string; className: string
   },
   endorsed: {
     label: 'Endorsed',
-    className: 'border-brand-purple/25 bg-brand-purple/10 text-foreground',
+    className: 'border-v3-line bg-v3-raised text-foreground',
     hint: 'Vouched by people they have worked with.',
   },
   proven: {
     label: 'Proven',
-    className: 'border-success/25 bg-success/10 text-success dark:text-success',
+    className: 'border-success/25 bg-success/10 text-success ',
     hint: 'Referrals confirmed by the other party.',
   },
   'profile-reviewed': {
@@ -42,7 +42,7 @@ export const BADGE_CONFIG: Record<BadgeLevel, { label: string; className: string
   },
   'verified-employer': {
     label: 'Work email verified',
-    className: 'border-success/30 bg-success/15 text-success dark:text-success',
+    className: 'border-success/30 bg-success/15 text-success ',
     hint: 'They entered a code sent to their company email address. Checked again every 6 months.',
   },
 }
@@ -66,7 +66,7 @@ export function badgeText(level: BadgeLevel, info: { checkedAt?: string | null; 
   const label = BADGE_CONFIG[level].label
   if (level === 'verified-employer' || level === 'profile-reviewed') {
     const when = formatMonthYear(info.checkedAt)
-    return when ? `${label} · ${when}` : label
+    return when ? `${label}, ${when}` : label
   }
   if (level === 'endorsed' && info.vouchCount) return `${label} (${info.vouchCount})`
   if (level === 'proven' && info.provenCount) return `${label} (${info.provenCount})`
@@ -154,7 +154,7 @@ export function TrustLabel({ professionalId, linkedin, workEmailVerified, classN
       data-level={level}
       title={config.hint}
       className={cn(
-        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium',
+        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-2xs font-medium',
         config.className,
         className,
       )}

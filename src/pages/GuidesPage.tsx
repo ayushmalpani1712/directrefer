@@ -1,8 +1,8 @@
-import { BackButton } from '@/components/ds'
 import type { ReactNode } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
-import { ArrowRight, BookOpen, Clock, Users } from 'lucide-react'
-import { Logo } from '@/components/Logo'
+import { ArrowLeft } from 'lucide-react'
+import { PublicFrame } from '@/components/public/PublicFrame'
+import { PageIntro } from '@/components/public/parts'
 import { GUIDES, GUIDE_AUTHOR, readMinutes, type GuideBlock } from '@/data/guides'
 import { longDate } from '@/config/legal'
 
@@ -16,19 +16,19 @@ function withLinks(text: string): ReactNode[] {
 }
 
 function Block({ block }: { block: GuideBlock }) {
-  if (typeof block === 'string') return <p className="text-foreground leading-relaxed">{withLinks(block)}</p>
+  if (typeof block === 'string') return <p>{withLinks(block)}</p>
   if ('template' in block) {
     return (
-      <figure className="rounded-xl border border-border/50 bg-muted/30 p-5">
+      <figure className="rounded-xl border border-v3-line bg-v3-grey p-5 sm:p-6">
         <figcaption className="text-sm font-semibold">{block.label}</figcaption>
-        <blockquote className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{block.template}</blockquote>
+        <blockquote className="mt-2 whitespace-pre-line text-base leading-relaxed text-v3-ink-2">{block.template}</blockquote>
       </figure>
     )
   }
   const List = 'steps' in block ? 'ol' : 'ul'
   const items = 'steps' in block ? block.steps : block.list
   return (
-    <List className={`${'steps' in block ? 'list-decimal' : 'list-disc'} space-y-2 pl-5 text-foreground leading-relaxed`}>
+    <List className={`${'steps' in block ? 'list-decimal' : 'list-disc'} space-y-2 pl-5`}>
       {items.map((item) => <li key={item}>{withLinks(item)}</li>)}
     </List>
   )
@@ -43,90 +43,84 @@ export default function GuidesPage() {
     const guide = GUIDES.find(g => g.slug === topic)
     if (!guide) {
       return (
-        <div className="min-h-screen bg-background flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="font-display text-2xl font-semibold tracking-tight">Guide not found</h1>
-            <Link to="/guides" className="tap-target mt-4 inline-block text-primary hover:underline">Browse all guides</Link>
-          </div>
-        </div>
+        <PublicFrame>
+          <PageIntro title="Guide not found"><Link to="/guides" className="font-medium text-v3-ink underline underline-offset-[3px]">Browse all guides</Link></PageIntro>
+        </PublicFrame>
       )
     }
+    const anchors = guide.sections.map((section, i) => ({ id: `part-${i + 1}`, section }))
     return (
-      <div className="min-h-screen bg-background">
-        <header className="border-b border-border/50 bg-background/80 ">
-          <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4">
-            <Logo />
-            <Link to="/guides" className="tap-target text-sm text-muted-foreground hover:text-foreground">All guides</Link>
-          </div>
-        </header>
-        <main>
-        <article className="mx-auto max-w-3xl px-4 py-12">
-          <BackButton label="Back to guides" fallback="/guides" className="mb-6" />
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <BookOpen className="h-3.5 w-3.5" /> {guide.category} &middot; {readMinutes(guide)} min read
-          </div>
-          <h1 className="font-display mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{guide.title}</h1>
-          <p className="mt-3 text-lg text-muted-foreground">{guide.description}</p>
-          <p className="mt-4 text-sm text-muted-foreground">
-            By <a href={GUIDE_AUTHOR.url} target="_blank" rel="noopener noreferrer author" className="tap-target font-medium text-foreground underline underline-offset-4">{GUIDE_AUTHOR.name}</a>, {GUIDE_AUTHOR.role}
-            <br />
-            Published <time dateTime={guide.published}>{longDate(guide.published)}</time>. Updated <time dateTime={guide.updated}>{longDate(guide.updated)}</time>.
-          </p>
-          <div className="mt-8 space-y-4">
-            {guide.intro.map((para) => <Block key={para} block={para} />)}
-          </div>
-          {guide.sections.map((section) => (
-            <section key={section.heading} className="mt-10 space-y-4">
-              <h2 className="font-display text-2xl font-semibold tracking-tight">{section.heading}</h2>
-              {section.blocks.map((block, i) => <Block key={i} block={block} />)}
-            </section>
-          ))}
-          <div className="mt-12 rounded-xl border border-border/50 bg-muted/30 p-6 text-center">
-            <h2 className="font-semibold">Ready to put this into practice?</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Choose a company and ask someone who works there.</p>
-            <Link to="/referral" className="tap-target mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-              Browse companies <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </article>
-        </main>
-      </div>
-    )
-  }
-
-  return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border/50 bg-background/80 ">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
-          <Logo />
-          <Link to="/login" className="tap-target rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Sign up</Link>
-        </div>
-      </header>
-      <main>
-      <section className="px-4 py-16 text-center">
-        <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Career & Referral Guides</h1>
-        <p className="mt-4 text-lg text-muted-foreground">Practical advice on employee referrals, job hunting, and career growth.</p>
-      </section>
-      <section className="mx-auto max-w-5xl px-4 pb-16">
-        {CATEGORIES.map(cat => (
-          <div key={cat} className="mb-10">
-            <h2 className="mb-4 font-display text-2xl font-semibold tracking-tight">{cat}</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
-              {GUIDES.filter(g => g.category === cat).map(guide => (
-                <Link key={guide.slug} to={`/guides/${guide.slug}`} className="tap-target group flex flex-col rounded-xl border border-border/50 bg-card p-5 hover:shadow-md transition-shadow h-full">
-                  <h3 className="font-semibold group-hover:text-primary transition-colors">{guide.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{guide.description}</p>
-                  <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {readMinutes(guide)} min read</span>
-                    <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {guide.category}</span>
-                  </div>
-                </Link>
+      <PublicFrame>
+        <article>
+          <header className="in pb-12 pt-12 sm:pt-16">
+            <Link to="/guides" viewTransition className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-v3-ink-2 hover:text-v3-accent"><ArrowLeft className="size-[18px]" strokeWidth={1.75} aria-hidden /> All guides</Link>
+            <h1 className="mt-4 max-w-[22ch] text-[clamp(2.125rem,1.5rem+2.4vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.036em]">{guide.title}</h1>
+            <p className="mt-5 max-w-[60ch] text-[1.1875rem] leading-[1.55] text-v3-mute">{guide.description}</p>
+            <p className="mt-6 text-[15px] text-v3-mute">
+              By <a href={GUIDE_AUTHOR.url} target="_blank" rel="noopener noreferrer author" className="tap-target font-medium text-v3-ink underline underline-offset-[3px]">{GUIDE_AUTHOR.name}</a>, {GUIDE_AUTHOR.role}. {readMinutes(guide)} min read.
+              <br />
+              Published <time dateTime={guide.published}>{longDate(guide.published)}</time>. Updated <time dateTime={guide.updated}>{longDate(guide.updated)}</time>.
+            </p>
+          </header>
+          <div className="in grid gap-x-16 gap-y-8 border-t border-v3-line pb-24 pt-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+            <nav aria-label="In this guide" className="hidden lg:block">
+              <div className="sticky top-24">
+                <p className="font-semibold">In this guide</p>
+                <ol className="mt-2">{anchors.map((x) => <li key={x.id}><a href={`#${x.id}`} className="block py-1.5 text-[15px] leading-snug text-v3-mute hover:text-v3-ink">{x.section.heading}</a></li>)}</ol>
+              </div>
+            </nav>
+            <div className="max-w-[68ch] text-[1.0625rem] leading-[1.65] text-v3-ink-2">
+              <div className="space-y-4">{guide.intro.map((para) => <Block key={para} block={para} />)}</div>
+              {anchors.map(({ id, section }) => (
+                <section key={id} id={id} className="mt-12 space-y-4">
+                  <h2 className="text-[1.625rem] font-semibold leading-tight tracking-[-0.026em] text-v3-ink">{section.heading}</h2>
+                  {section.blocks.map((block, i) => <Block key={i} block={block} />)}
+                </section>
               ))}
             </div>
           </div>
-        ))}
-      </section>
-      </main>
-    </div>
+        </article>
+        <section className="end !mt-0">
+          <div className="in">
+            <div><h2>Ready to put this into practice?</h2><p>Choose a company and ask someone who works there.</p></div>
+            <div className="acts"><Link className="btn" to="/referral">Browse companies</Link></div>
+          </div>
+        </section>
+      </PublicFrame>
+    )
+  }
+
+  const [lead, ...rest] = GUIDES
+  return (
+    <PublicFrame>
+      <PageIntro title="Career and referral guides" className="!pb-12">Practical advice on employee referrals, job hunting, and career growth.</PageIntro>
+      <div className="in pb-28">
+        <Link to={`/guides/${lead.slug}`} viewTransition className="group block rounded-2xl border border-v3-line bg-v3-grey p-6 transition-colors duration-fast hover:border-v3-edge sm:p-12">
+          <h2 className="max-w-[24ch] text-[clamp(1.75rem,1.3rem+1.6vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.032em] group-hover:text-v3-accent">{lead.title}</h2>
+          <p className="mt-4 max-w-[60ch] text-lg text-v3-mute">{lead.description}</p>
+          <p className="mt-6 text-[15px] text-v3-ink-2">{readMinutes(lead)} min read, {lead.category}</p>
+        </Link>
+        {CATEGORIES.map((cat) => {
+          const guides = rest.filter((g) => g.category === cat)
+          if (guides.length === 0) return null
+          return (
+            <section key={cat} className="mt-16">
+              <h2 className="text-2xl font-semibold tracking-[-0.024em]">{cat}</h2>
+              <ul className="mt-5 grid gap-x-16 md:grid-cols-2">
+                {guides.map((guide) => (
+                  <li key={guide.slug} className="border-t border-v3-line">
+                    <Link to={`/guides/${guide.slug}`} viewTransition className="group block py-6">
+                      <h3 className="text-[1.1875rem] font-semibold leading-snug tracking-[-0.015em] group-hover:text-v3-accent">{guide.title}</h3>
+                      <p className="mt-1.5 text-v3-mute">{guide.description}</p>
+                      <p className="mt-2.5 text-sm text-v3-ink-2">{readMinutes(guide)} min read</p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        })}
+      </div>
+    </PublicFrame>
   )
 }

@@ -1,58 +1,14 @@
-import { Link } from "react-router"
-import { motion } from "framer-motion"
-import { AlertTriangle, Home, RotateCcw } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Link } from 'react-router'
+import { Button } from '@/components/ds'
+import { SystemMessage } from '@/components/system/SystemMessage'
 
 export default function ServerError() {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.4 }}
-        className="flex flex-col items-center"
-      >
-        <motion.div
-          className="relative mb-6"
-          animate={{ y: [0, -4, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <div className="flex size-20 items-center justify-center rounded-2xl bg-warning/10">
-            <AlertTriangle className="size-10 text-warning" />
-          </div>
-          <motion.div
-            className="absolute -inset-2 rounded-3xl border-2 border-warning/20"
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.4 }}
-          />
-        </motion.div>
-
-        <div className="text-[64px] font-semibold leading-none tracking-tight tabular-nums text-v3-mute">
-          500
-        </div>
-
-        <h1 className="font-display mt-2 text-2xl font-semibold">Something went wrong</h1>
-        <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-          Our servers encountered an error. Please try again or contact support
-          if the problem persists.
-        </p>
-
-        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-          <Button
-            onClick={() => window.location.reload()}
-          >
-            <RotateCcw className="mr-1.5 size-4" />
-            Try again
-          </Button>
-          <Button variant="outline" asChild>
-            <Link to="/">
-              <Home className="mr-1.5 size-4" />
-              Go home
-            </Link>
-          </Button>
-        </div>
-      </motion.div>
-    </div>
+    <SystemMessage title="Something went wrong" actions={<>
+      <Button onClick={() => window.location.reload()}>Try again</Button>
+      <Button variant="secondary" asChild><Link to="/">Go home</Link></Button>
+    </>}>
+      Our servers had a problem. Try again, or contact support if it keeps happening.
+    </SystemMessage>
   )
 }

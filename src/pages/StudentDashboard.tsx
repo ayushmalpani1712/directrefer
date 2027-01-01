@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { MIN_SAMPLE } from '@/lib/honesty'
-import { ArrowRight, Bookmark, Briefcase, Search, Send } from 'lucide-react'
-import { Button, EmptyState, SectionHeading, SkeletonRows, Surface } from '@/components/ds'
-import { GAvatar } from '@/components/ui-kit'
+import { Bookmark, Briefcase, ChevronRight, Send } from 'lucide-react'
+import { Button, Surface } from '@/components/ds'
+import { Chip, GAvatar } from '@/components/ui-kit'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
 import { CanYouRefer } from '@/components/CanYouRefer'
-import { ReferralRow, firstName, greeting } from '@/components/dashboard/parts'
+import { DashColumns, DashHeader, DashPanel, NextStep, PanelEmpty, PanelLink, PanelSkeleton, ROW, ROW_STILL, ReferralRow, RowText, firstName, greeting } from '@/components/dashboard/parts'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
@@ -19,7 +19,7 @@ import { HIDDEN } from '@/config/features'
 const ACTIVE = new Set(['requested', 'under_review'])
 const ACCEPTED = new Set(['accepted', 'referral_submitted', 'application_submitted', 'interviewing', 'hired', 'not_selected', 'closed'])
 
-export default function StudentDashboard() {
+export default function StudentDashboard({ tabs }: { tabs?: ReactNode }) {
   const { visibleProfessionals: professionals, student, bookmarks, requests, loading } = useApp()
   const { user } = useAuth()
   const onboarding = useOnboardingData()
@@ -55,42 +55,32 @@ export default function StudentDashboard() {
   const asked = new Set(mine.map((r) => r.professionalId))
   const suggestions = professionals.filter((p) => !asked.has(p.id) && p.id !== user?.id).slice(0, 3)
   const step = needsAttention[0]
-  const statItems: [string, string | number][] = [
-    ['Sent', stats.total],
-    ['Waiting', stats.active],
-    ['Accepted', stats.accepted],
-    ...(stats.rate === null ? [] : [['Accept rate', `${stats.rate}%`] as [string, string]]),
+  const statItems = [
+    { label: 'Sent', value: stats.total },
+    { label: 'Waiting', value: stats.active },
+    { label: 'Accepted', value: stats.accepted },
+    ...(stats.rate === null ? [] : [{ label: 'Accept rate', value: `${stats.rate}%` }]),
   ]
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-        <div className="min-w-0">
-          <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight">{name ? `${greeting()}, ${name}` : greeting()}</h1>
-          <p className="mt-1 text-muted-foreground">
-            {stats.active > 0
-              ? `${stats.active} request${stats.active === 1 ? '' : 's'} waiting on a professional.`
-              : 'Find someone at a company you want to join and ask for a referral.'}
-          </p>
-        </div>
-          <dl className="grid w-full grid-cols-4 divide-x divide-[hsl(var(--surface-border))] rounded-card border border-[hsl(var(--surface-border))] bg-card py-3 sm:flex sm:w-auto sm:justify-start sm:gap-7 sm:divide-x-0 sm:border-0 sm:bg-transparent sm:p-0">
-            {statItems.map(([label, value]) => (
-              <div key={label} className="flex min-w-0 flex-col-reverse px-1 text-center sm:px-0">
-                <dt className="truncate text-xs text-muted-foreground">{label}</dt>
-                <dd className="font-mono text-xl font-semibold tabular-nums">{value}</dd>
-              </div>
-            ))}
-          </dl>
-      </header>
+    <div className="space-y-5">
+      <DashHeader
+        title={name ? `${greeting()}, ${name}` : greeting()}
+        line={stats.active > 0
+          ? `${stats.active} request${stats.active === 1 ? '' : 's'} waiting on a professional.`
+          : 'Find someone at a company you want to join and ask for a referral.'}
+        stats={statItems}
+        tabs={tabs}
+      />
 
       {findMe.needsAnswer && (
         <Surface className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className="font-display text-base font-semibold">Professionals cannot find you yet</h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Your profile is hidden from them. Turn this on so professionals and recruiters can see it and offer you a referral. You can turn it off any time in My Profile.</p>
+            <h2 className="text-base font-semibold">Professionals cannot find you yet</h2>
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">Your profile is hidden from them. Turn this on so professionals and recruiters can see it and offer you a referral. You can turn it off any time in My Profile.</p>
           </div>
           <div className="flex shrink-0 gap-2">
-            <Button loading={findBusy.busy} onClick={() => findBusy.run(async () => { await findMe.turnOn() })}>Let them find me</Button>
+            <Button variant="secondary" loading={findBusy.busy} onClick={() => findBusy.run(async () => { await findMe.turnOn() })}>Let them find me</Button>
             <Button variant="ghost" onClick={findMe.decline}>Not now</Button>
           </div>
         </Surface>
@@ -98,134 +88,98 @@ export default function StudentDashboard() {
 
       <CanYouRefer />
 
-      <section className="next-panel" aria-labelledby="next-title">
-        <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-wider opacity-70">Your next step</p>
-          <h2 id="next-title" className="mt-1 font-display text-[19px] font-semibold leading-snug tracking-tight">
-            {step ? `You were referred for ${step.role || 'a role'}` : mine.length === 0 ? 'Send your first referral request' : 'Ask one more professional'}
-          </h2>
-          <p className="mt-1 text-sm opacity-75">
-            {step
-              ? 'Apply on the company site with the referral, then mark it as applied here.'
-              : 'Search by company, pick someone open to referrals, and send one short request.'}
-          </p>
-        </div>
-        <Link to={step ? '/app/referrals' : '/app/professionals'} className="tap-target next-panel-btn focus-ring">
-          {step ? 'Mark as applied' : <><Search className="size-4" aria-hidden /> Get a referral</>}
-          <ArrowRight className="size-4" aria-hidden />
-        </Link>
-      </section>
+      {step ? (
+        <NextStep title={`You were referred for ${step.role || 'a role'}`} body="Apply on the company site with the referral, then mark it as applied here." to="/app/referrals" label="Mark as applied" done={4} />
+      ) : (
+        <NextStep title={mine.length === 0 ? 'Send your first referral request' : 'Ask one more professional'} body="Search by company, pick someone open to referrals, and send one short request." to="/app/professionals" label="Find professionals" />
+      )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="space-y-6">
-          <Surface as="section" aria-labelledby="referrals-title">
-            <SectionHeading
-              title={<span id="referrals-title">Your referrals</span>}
-              action={mine.length > 0 ? <Link to="/app/referrals" className="tap-target focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">View all <ArrowRight className="size-3.5" aria-hidden /></Link> : undefined}
-            />
-            {loading ? (
-              <SkeletonRows rows={4} className="mt-4" />
-            ) : mine.length === 0 ? (
-              <EmptyState
-                compact
-                icon={Send}
-                title="No requests yet"
-                description="Browse professionals at companies you like and send your first request."
-                action={<Button asChild variant="secondary" size="sm"><Link to="/app/professionals">Get a referral</Link></Button>}
-              />
-            ) : (
-              <ul className="mt-2 divide-y divide-[hsl(var(--surface-border))]">
-                {mine.slice(0, 5).map((r) => (
-                  <ReferralRow key={r.id} r={r} actor="requester" otherName={proName(r.professionalId, r.professionalName)} otherId={r.professionalId} href="/app/referrals" />
-                ))}
-              </ul>
+      <DashColumns
+        main={
+          <>
+            <DashPanel title="Your referrals" action={mine.length > 0 ? <PanelLink to="/app/referrals">View all</PanelLink> : undefined}>
+              {loading ? (
+                <PanelSkeleton rows={4} />
+              ) : mine.length === 0 ? (
+                <PanelEmpty
+                  icon={Send}
+                  title="No requests yet"
+                  description="Browse professionals at companies you like and send your first request."
+                  action={<Button asChild variant="secondary" size="sm"><Link to="/app/professionals">Find professionals</Link></Button>}
+                />
+              ) : (
+                <ul>
+                  {mine.slice(0, 5).map((r) => (
+                    <ReferralRow key={r.id} r={r} actor="requester" otherName={proName(r.professionalId, r.professionalName)} otherId={r.professionalId} href="/app/referrals" />
+                  ))}
+                </ul>
+              )}
+            </DashPanel>
+
+            {!loading && suggestions.length > 0 && (
+              <DashPanel title="People you could ask next" action={<PanelLink to="/app/professionals">See all</PanelLink>}>
+                <ul>
+                  {suggestions.map((p) => (
+                    <li key={p.id} className={ROW_STILL}>
+                      <Link to={profileUrl('professional', p.id, p.slug)} viewTransition className="focus-ring flex min-w-0 flex-1 items-center gap-3.5 rounded-md">
+                        <GAvatar name={p.name} userId={p.id} className="size-9 text-[13px]" />
+                        <RowText title={p.name} text={[p.designation, p.company].filter(Boolean).join(' at ') || p.skills.slice(0, 3).join(', ') || 'Open to referrals'} />
+                      </Link>
+                      <Button asChild variant="secondary" size="sm" className="shrink-0">
+                        <Link to={`/app/request-referral/${p.id}`} aria-label={`Ask ${p.name}`}>Ask</Link>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </DashPanel>
             )}
-          </Surface>
 
-          <OnboardingChecklist role="student" data={onboarding.seekerData} />
-
-          {!loading && suggestions.length > 0 && (
-            <Surface as="section" aria-labelledby="suggest-title">
-              <SectionHeading
-                title={<span id="suggest-title">People you could ask next</span>}
-                action={<Link to="/app/professionals" className="tap-target focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">See all <ArrowRight className="size-3.5" aria-hidden /></Link>}
-              />
-              <ul className="-mt-2 divide-y divide-[hsl(var(--surface-border))]">
-                {suggestions.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 py-3">
-                    <Link to={profileUrl('professional', p.id, p.slug)} className="tap-target focus-ring flex min-w-0 flex-1 items-center gap-3 rounded-lg">
-                      <GAvatar name={p.name} userId={p.id} className="size-10 text-xs" />
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold">{p.name}</span>
-                        <span className="block truncate text-[13px] text-muted-foreground">{[[p.designation, p.company].filter(Boolean).join(' at '), p.skills.slice(0, 3).join(', ')].filter(Boolean).join(' · ') || 'Open to referrals'}</span>
-                      </span>
-                    </Link>
-                    <Button asChild variant="secondary" size="sm" className="shrink-0">
-                      <Link to={`/app/request-referral/${p.id}`}>Request</Link>
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </Surface>
-          )}
-
-          {!HIDDEN.jobBoard && <Surface as="section" aria-labelledby="jobs-title">
-            <SectionHeading
-              title={<span id="jobs-title">Jobs that match your skills</span>}
-              action={<Link to="/app/browse-jobs" className="tap-target focus-ring inline-flex items-center gap-1 rounded text-sm text-primary hover:underline">Browse jobs <ArrowRight className="size-3.5" aria-hidden /></Link>}
-            />
-            {jobRecs === null ? (
-              <SkeletonRows rows={3} className="mt-4" />
-            ) : jobRecs.length === 0 ? (
-              <EmptyState compact icon={Briefcase} title="No matches yet" description="Add skills to your profile to see jobs that fit." />
-            ) : (
-              <ul className="mt-2 divide-y divide-[hsl(var(--surface-border))]">
-                {jobRecs.map((j) => (
-                  <li key={j.job_id}>
-                    <Link to={`/jobs/${j.job_id}`} className="tap-target focus-ring -mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-[hsl(var(--surface-hover))]">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted"><Briefcase className="size-4 text-muted-foreground" aria-hidden /></span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{j.title}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{[j.company, j.location].filter(Boolean).join(' · ')}</span>
-                      </span>
-                      {j.matching_skills.length > 0 && (
-                        <span className="hidden shrink-0 text-xs text-muted-foreground sm:block">{j.matching_skills.length} matching skill{j.matching_skills.length === 1 ? '' : 's'}</span>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+            {!HIDDEN.jobBoard && (
+              <DashPanel title="Jobs that match your skills" action={<PanelLink to="/app/browse-jobs">Browse jobs</PanelLink>}>
+                {jobRecs === null ? (
+                  <PanelSkeleton />
+                ) : jobRecs.length === 0 ? (
+                  <PanelEmpty icon={Briefcase} title="No matches yet" description="Add skills to your profile to see jobs that fit." />
+                ) : (
+                  <ul>
+                    {jobRecs.map((j) => (
+                      <li key={j.job_id}>
+                        <Link to={`/jobs/${j.job_id}`} viewTransition className={ROW}>
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-v3-raised"><Briefcase className="size-[18px] text-v3-ink-2" strokeWidth={1.75} aria-hidden /></span>
+                          <RowText title={j.title} text={[j.company, j.location].filter(Boolean).join(', ')} />
+                          {j.matching_skills.length > 0 && <Chip>{j.matching_skills.length} matching skill{j.matching_skills.length === 1 ? '' : 's'}</Chip>}
+                          <ChevronRight className="hidden size-[18px] shrink-0 text-v3-field sm:block" strokeWidth={1.75} aria-hidden />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </DashPanel>
             )}
-          </Surface>}
-        </div>
-
-        <div className="space-y-6">
-          <Surface as="section" aria-labelledby="saved-title">
-            <SectionHeading
-              title={<span id="saved-title">Saved professionals</span>}
-              action={saved.length > 0 && !HIDDEN.jobBoard ? <Link to="/app/bookmarks" className="tap-target focus-ring rounded text-sm text-primary hover:underline">All</Link> : undefined}
-            />
-            {saved.length === 0 ? (
-              <EmptyState compact icon={Bookmark} title="Nothing saved" description="Save professionals to come back to them." />
-            ) : (
-              <ul className="mt-2 space-y-1">
-                {saved.map((p) => (
-                  <li key={p.id}>
-                    <Link to={profileUrl('professional', p.id, p.slug)} className="tap-target focus-ring -mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[hsl(var(--surface-hover))]">
-                      <GAvatar name={p.name} userId={p.id} className="size-8 text-xs" />
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-medium">{p.name}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{[p.designation, p.company].filter(Boolean).join(' at ')}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Surface>
-
-        </div>
-      </div>
+          </>
+        }
+        side={
+          <>
+            <OnboardingChecklist role="student" data={onboarding.seekerData} />
+            <DashPanel title="Saved professionals" action={saved.length > 0 && !HIDDEN.jobBoard ? <PanelLink to="/app/bookmarks">All</PanelLink> : undefined}>
+              {saved.length === 0 ? (
+                <PanelEmpty icon={Bookmark} title="Nothing saved" description="Save professionals to come back to them." />
+              ) : (
+                <ul>
+                  {saved.map((p) => (
+                    <li key={p.id}>
+                      <Link to={profileUrl('professional', p.id, p.slug)} viewTransition className={ROW}>
+                        <GAvatar name={p.name} userId={p.id} className="size-7 text-xs" />
+                        <RowText title={p.name} text={[p.designation, p.company].filter(Boolean).join(' at ')} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </DashPanel>
+          </>
+        }
+      />
     </div>
   )
 }

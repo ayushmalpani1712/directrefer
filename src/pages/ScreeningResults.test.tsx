@@ -54,7 +54,7 @@ describe('ScreeningResults', () => {
   it('shows an unreviewed submission as one attempt awaiting review, not as a failure', async () => {
     state.attempts = [r('c', at(1000)), r('b', at(2000)), r('a', at(3000))]
     open()
-    expect(await screen.findByRole('heading', { name: 'Screening Results' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Screening results' })).toBeTruthy()
     expect(screen.getByText('Attempts').previousElementSibling?.textContent).toBe('1')
     expect(screen.getAllByText('Awaiting review').length).toBeGreaterThan(0)
     expect(screen.getByText('Your answers are with a reviewer. Your result will show here.')).toBeTruthy()

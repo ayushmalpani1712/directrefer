@@ -1,12 +1,12 @@
 export type StatusTone = 'neutral' | 'info' | 'progress' | 'success' | 'warning' | 'danger'
 
 const STATUS: Record<string, { label: string; tone: StatusTone }> = {
-  requested: { label: 'Requested', tone: 'info' },
-  under_review: { label: 'Under review', tone: 'progress' },
+  requested: { label: 'Sent', tone: 'info' },
+  under_review: { label: 'In review', tone: 'progress' },
   accepted: { label: 'Accepted', tone: 'success' },
   declined: { label: 'Declined', tone: 'danger' },
-  referral_submitted: { label: 'Referral submitted', tone: 'success' },
-  application_submitted: { label: 'Confirmed', tone: 'success' },
+  referral_submitted: { label: 'Referred', tone: 'success' },
+  application_submitted: { label: 'Applied', tone: 'success' },
   interviewing: { label: 'Interviewing', tone: 'progress' },
   hired: { label: 'Offer', tone: 'success' },
   not_selected: { label: 'Not selected', tone: 'neutral' },

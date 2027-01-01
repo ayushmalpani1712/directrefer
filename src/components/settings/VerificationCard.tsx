@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Building2, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -18,12 +18,12 @@ const TONE: Record<VerificationCopy['tone'], string> = {
 
 function Tile({ title, copy, busy, onAction }: { title: string; copy: VerificationCopy; busy?: boolean; onAction?: () => void }) {
   return (
-    <div className={cn('min-w-0 rounded-2xl border p-4', copy.tone === 'good' ? 'border-success/30' : 'border-muted')}>
+    <div className={cn('min-w-0 border-t border-v3-line py-4')}>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-medium">{title}</span>
+        <span className="text-[15px] font-medium">{title}</span>
         <Badge variant="outline" className={TONE[copy.tone]}>{copy.chip}</Badge>
       </div>
-      <p className="mt-2 break-words text-xs leading-relaxed text-muted-foreground">{copy.body}</p>
+      <p className="mt-1.5 break-words text-sm leading-relaxed text-muted-foreground">{copy.body}</p>
       {copy.action && onAction && (
         <Button variant="secondary" size="sm" className="mt-3 w-full sm:w-auto" onClick={onAction} disabled={busy}>
           {copy.action}
@@ -115,7 +115,7 @@ function WorkEmailDialog({ open, onOpenChange, userId, onDone }: { open: boolean
         {sent && (
           <Field label="6-digit code" error={error} hint="The code works for 10 minutes. Check spam if you do not see it.">
             {(control) => (
-              <TextInput {...control} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" value={code} disabled={busy} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} className="text-center font-mono text-lg tracking-[0.3em]" />
+              <TextInput {...control} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" value={code} disabled={busy} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} className="text-center text-lg tracking-[0.3em]" />
             )}
           </Field>
         )}
@@ -210,12 +210,12 @@ export function VerificationCard({ userId, role, signInMethod, onChanged }: { us
     <>
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Building2 className="h-4 w-4 text-primary" /> Work verification
+          <CardTitle className="text-[17px] tracking-[-0.016em]">
+            Work verification
           </CardTitle>
           <CardDescription>Optional. You can give referrals without it. Each badge on your profile says exactly what was checked.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent>
           {failed ? (
             <div className="rounded-xl border border-muted p-4">
               <p className="text-sm">We could not load your verification status.</p>

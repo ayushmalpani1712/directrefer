@@ -287,8 +287,8 @@ describe('SmartFill', () => {
     expect(screen.queryByText('Phone')).toBeNull()
     expect(screen.queryByText('About / summary')).toBeNull()
 
-    expect(screen.getByRole('checkbox', { name: /Engineer · Acme/ })).not.toBeChecked()
-    expect(screen.getByRole('checkbox', { name: /Intern · Beta/ })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /Engineer, Acme/ })).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /Intern, Beta/ })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: /^AWS SAA/ })).not.toBeChecked()
     expect(screen.getByRole('checkbox', { name: /^CKA/ })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: /^Ledger/ })).not.toBeChecked()
@@ -445,7 +445,7 @@ describe('SmartFill', () => {
     })
     expect(screen.queryByText('Phone')).toBeNull()
     expect(screen.queryByDisplayValue('+91 98765 43210')).toBeNull()
-    expect(screen.getByRole('checkbox', { name: /Intern · Beta/ })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /Intern, Beta/ })).toBeChecked()
     await ui.click(screen.getByRole('checkbox', { name: ACCURACY }))
     await ui.click(screen.getByRole('button', { name: 'Save' }))
 

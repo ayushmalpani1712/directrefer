@@ -41,7 +41,7 @@ describe('ScreeningSubmit', () => {
     state.criteria = [q('a', 'Experience', 'min_experience_years', null, '2026-09-01T00:00:00Z')]
     open()
     expect(await screen.findByRole('heading', { name: 'Job not found' })).toBeTruthy()
-    expect(screen.queryByPlaceholderText('Type your answer here...')).toBeNull()
+    expect(screen.queryByPlaceholderText('Type your answer here')).toBeNull()
     expect(screen.getByRole('link', { name: 'Browse jobs' }).getAttribute('href')).toBe('/app/browse-jobs')
   })
 
@@ -56,7 +56,7 @@ describe('ScreeningSubmit', () => {
     open()
     expect(await screen.findByRole('heading', { name: /Screening: Backend Engineer/ })).toBeTruthy()
     expect(screen.getByText('Answer all 2 questions to complete the screening')).toBeTruthy()
-    expect(screen.getAllByPlaceholderText('Type your answer here...')).toHaveLength(2)
+    expect(screen.getAllByPlaceholderText('Type your answer here')).toHaveLength(2)
     expect(screen.getByText('Minimum experience')).toBeTruthy()
     expect(screen.getByText('Required skills')).toBeTruthy()
     expect(screen.queryByText('min_experience_years')).toBeNull()

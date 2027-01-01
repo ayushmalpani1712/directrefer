@@ -21,7 +21,7 @@ export function MatchScore({ score, confidence, className, showLabel = true }: M
 
   return (
     <div className={cn(
-      'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium',
+      'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-2xs font-medium',
       bgColor,
       color,
       className,
@@ -51,7 +51,7 @@ export function MatchScoreBar({ score, className }: { score: number; className?:
           style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
         />
       </div>
-      <span className="font-mono text-[11px] font-medium text-muted-foreground tabular-nums">{score}%</span>
+      <span className="text-2xs font-medium text-muted-foreground tabular-nums">{score}%</span>
     </div>
   )
 }

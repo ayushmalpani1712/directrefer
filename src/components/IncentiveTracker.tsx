@@ -20,7 +20,7 @@ const TIER_THRESHOLDS = [
   { label: 'Bronze', min: 300, color: 'text-warning' },
   { label: 'Silver', min: 700, color: 'text-muted-foreground' },
   { label: 'Gold', min: 1500, color: 'text-warning' },
-  { label: 'Platinum', min: 3000, color: 'text-brand-purple' },
+  { label: 'Platinum', min: 3000, color: 'text-v3-ink-2' },
 ]
 
 function getNextTier(points: number) {
@@ -33,7 +33,7 @@ function getNextTier(points: number) {
 function typeIcon(t: string) {
   switch (t) {
     case 'points': return <Star className="h-4 w-4 text-warning" />
-    case 'badge': return <Trophy className="h-4 w-4 text-brand-purple" />
+    case 'badge': return <Trophy className="h-4 w-4 text-v3-ink-2" />
     case 'monetary': return <CircleDollarSign className="h-4 w-4 text-success" />
     default: return <Gift className="h-4 w-4" />
   }
@@ -107,8 +107,8 @@ export function IncentiveTracker() {
           <Card>
             <CardContent className="p-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-purple/10">
-                  <Trophy className="h-5 w-5 text-brand-purple" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-v3-raised">
+                  <Trophy className="h-5 w-5 text-v3-ink-2" />
                 </div>
                 <div>
                   <div className="text-2xl font-semibold">{summary.total_badges}</div>
@@ -202,7 +202,7 @@ export function IncentiveTracker() {
         <TabsContent value="chart" className="mt-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm">Monthly Points Earned</CardTitle>
+              <CardTitle className="text-sm">Monthly points earned</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-64">

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Bookmark, BookmarkCheck, Briefcase, CalendarClock, ChevronRight, Share2, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { LIST_CARD, LIST_STACK, Button, EmptyState, FilterBar, NativeSelect, SkeletonRows } from '@/components/ds'
+import { LIST_CARD, LIST_STACK, Button, EmptyState, FilterBar, NativeSelect, PageHeader, SkeletonRows } from '@/components/ds'
 import { cn } from '@/lib/utils'
 import { CompanyChip, GAvatar } from '@/components/ui-kit'
 import { companyLogo } from '@/lib/companyLogo'
@@ -100,12 +100,7 @@ export default function BrowseJobs() {
 
   return (
     <div className="w-full space-y-6">
-      <header>
-        <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px] [.mobile-shell_&]:sr-only">Jobs</h1>
-        <p className="mt-1.5 [.mobile-shell_&]:mt-0 text-sm text-muted-foreground">
-          {loading ? 'Open roles you can ask to be referred for.' : `${liveCount} open role${liveCount === 1 ? '' : 's'} you can ask to be referred for.`}
-        </p>
-      </header>
+      <PageHeader inBar className="mb-0 md:mb-0" title="Jobs" description={loading ? 'Open roles you can ask to be referred for.' : `${liveCount} open role${liveCount === 1 ? '' : 's'} you can ask to be referred for.`} />
 
       <FilterBar
         search={f.q}
@@ -159,14 +154,14 @@ export default function BrowseJobs() {
                       </span>
                     )}
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-semibold leading-snug">
+                      <h2 className="text-base font-semibold leading-snug tracking-[-0.01em]">
                         <Link to={`/jobs/${j.id}`} className="tap-target after:absolute after:inset-0 focus-visible:outline-none">{j.title}</Link>
-                      </h3>
-                      {facts.length > 0 && <p className="mt-0.5 text-[13px] text-muted-foreground">{facts.join(' · ')}</p>}
-                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      </h2>
+                      {facts.length > 0 && <p className="mt-0.5 text-[15px] text-muted-foreground">{facts.join(', ')}</p>}
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                         <span>{j.postedDaysAgo === 0 ? 'Posted today' : `Posted ${j.postedDaysAgo} day${j.postedDaysAgo === 1 ? '' : 's'} ago`}</span>
-                        <span><span className="font-mono tabular-nums">{j.applicants}</span> applied</span>
-                        {j.referrals > 0 && <span><span className="font-mono tabular-nums">{j.referrals}</span> referred</span>}
+                        <span><span className="tabular-nums">{j.applicants}</span> applied</span>
+                        {j.referrals > 0 && <span><span className="tabular-nums">{j.referrals}</span> referred</span>}
                         {left !== null && left > 0 && left <= 14 && (
                           <span className={left <= 7 ? 'inline-flex items-center gap-1 font-medium text-warning' : 'inline-flex items-center gap-1'}>
                             <CalendarClock className="size-3" aria-hidden />

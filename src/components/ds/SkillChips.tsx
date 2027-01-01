@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { normalizeSkills } from '@/lib/skills'
 import { cn } from '@/lib/utils'
 
-const CHIP = 'inline-block rounded-md border px-2.5 py-0.5 text-xs leading-5'
+const CHIP = 'inline-block rounded-full border px-2.5 py-0.5 text-xs leading-5'
 const COMPACT = 'max-w-[11rem] truncate'
 const FULL = 'max-w-full break-words'
 
@@ -35,7 +35,7 @@ export function SkillChips({
       {shown.map((s) => {
         const on = highlight?.has(s.toLowerCase())
         return (
-          <li key={s} title={s} className={cn(CHIP, wrap ? FULL : COMPACT, on ? 'border-primary/30 text-primary' : 'border-[hsl(var(--surface-border))] text-muted-foreground')}>{s}</li>
+          <li key={s} title={s} className={cn(CHIP, wrap ? FULL : COMPACT, on ? 'border-transparent bg-v3-brand-soft text-v3-accent' : 'border-transparent bg-v3-raised text-v3-ink-2')}>{s}</li>
         )
       })}
       {hidden.length > 0 && (

@@ -19,7 +19,7 @@ describe('fresher', () => {
     expect(topProjects(null)).toEqual([])
   })
   it('builds the study line from what exists', () => {
-    expect(studyLine({ qualification: 'B.Tech', graduationYear: 2026, college: 'NIT' })).toBe('B.Tech, 2026 · NIT')
+    expect(studyLine({ qualification: 'B.Tech', graduationYear: 2026, college: 'NIT' })).toBe('B.Tech, 2026, NIT')
     expect(studyLine({ college: 'NIT' })).toBe('NIT')
   })
   it('shows only true facts in the strip', () => {

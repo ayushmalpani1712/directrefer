@@ -1,10 +1,10 @@
 import { useEffect, type ReactNode } from 'react'
 import { ThemeProvider } from 'next-themes'
 
-const THEME_COLOR = '#0a0d12'
+const THEME_COLOR = '#ffffff'
 
-export function forcedThemeFor(): 'dark' {
-  return 'dark'
+export function forcedThemeFor(): 'light' {
+  return 'light'
 }
 
 function ThemeColorSync() {
@@ -18,7 +18,7 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider
       attribute="class"
-      defaultTheme="dark"
+      defaultTheme="light"
       enableSystem={false}
       forcedTheme={forcedThemeFor()}
       disableTransitionOnChange

@@ -24,18 +24,18 @@ const listClass = {
 }
 
 const tabClass = {
-  segmented: 'focus-ring relative -mb-px flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 text-sm transition-colors sm:h-10',
-  pill: 'focus-ring tap-target relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-3 text-sm transition-colors',
+  segmented: 'focus-ring relative -mb-px flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 text-[15px] font-medium transition-colors',
+  pill: 'focus-ring tap-target relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors',
 }
 
 const stateClass = {
   segmented: { on: 'border-foreground text-foreground', off: 'border-transparent text-muted-foreground hover:text-foreground' },
-  pill: { on: 'border-v3-edge bg-v3-raised text-foreground', off: 'border-v3-line text-muted-foreground hover:text-foreground' },
+  pill: { on: 'border-v3-ink bg-v3-ink text-white', off: 'border-v3-edge bg-v3-canvas text-v3-ink-2 hover:border-v3-field' },
 }
 
 const countClass = {
-  segmented: 'text-xs tabular-nums text-muted-foreground',
-  pill: 'text-xs tabular-nums text-muted-foreground',
+  segmented: 'inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-v3-raised px-1.5 text-xs font-medium tabular-nums text-v3-ink-2',
+  pill: 'text-xs tabular-nums opacity-70',
 }
 
 export function SegmentedTabs<K extends string>({ label, tabs, value, onChange, variant = 'segmented', stretch = false, className }: SegmentedTabsProps<K>) {

@@ -1,21 +1,17 @@
-import { Button, BackButton, IconButton } from '@/components/ds'
+import { useAuth } from '@/context/AuthContext'
+import { Button, BackButton, IconButton, StatusBadge } from '@/components/ds'
+import { cn } from '@/lib/utils'
 import { useEffect, useState } from 'react'
 import { safeHref } from '@/lib/safeHref'
 import { useParams, Link } from 'react-router'
-import { motion } from 'framer-motion'
 import {
-  Briefcase, MapPin, Clock, DollarSign, Building2, 
-  Bookmark, BookmarkCheck, Share2, Users, Star, ExternalLink,
-  CalendarClock, AlertTriangle,
-} from 'lucide-react'
+  Briefcase, 
+  Bookmark, BookmarkCheck, Share2, ExternalLink,
+  CalendarClock, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import { ShareSheet } from '@/components/ShareSheet'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
 import { CompanyChip, EmptyState } from '@/components/ui-kit'
 import { useApp } from '@/context/AppContext'
-import { useAuth } from '@/context/AuthContext'
 import { ListSkeleton } from '@/components/ui/skeleton'
 import { supabase } from '@/lib/supabase'
 import { profileUrl } from '@/data/constants'
@@ -212,28 +208,35 @@ export default function JobDetailPage() {
     )
   }
 
-  const postedDate = new Date(job.posted_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-  const daysAgo = Math.floor((Date.now() - new Date(job.posted_at).getTime()) / 86400000)
+  const postedDate = new Date(job.posted_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+  const deadline = job.expires_at ? new Date(job.expires_at) : null
+  const daysLeft = deadline ? Math.ceil((deadline.getTime() - Date.now()) / 86400000) : null
+  const expired = daysLeft !== null && daysLeft <= 0
+  const urgent = daysLeft !== null && daysLeft > 0 && daysLeft <= 7
+  const directUrl = safeHref(job.application_url)
+  const backTo = role === 'recruiter' ? '/recruiter/jobs' : '/app/browse-jobs'
+  const experience = extractExperience(job.description)
+  const facts = [
+    { label: 'Location', value: job.location },
+    { label: 'Job type', value: job.type },
+    { label: 'Experience', value: experience },
+    { label: 'Salary', value: job.salary },
+    { label: 'Department', value: job.department },
+    { label: 'Track', value: job.track ? <span className="capitalize">{job.track.replace(/_/g, ' ')}</span> : null },
+    { label: 'Deadline', value: deadline ? deadline.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null },
+    { label: 'Posted', value: postedDate },
+    { label: 'Applicants', value: job.applicants },
+    { label: 'Referrals', value: job.referrals },
+  ].filter((f) => f.value !== null && f.value !== undefined && f.value !== '')
 
-  const hasSecondaryActions = role === 'individual' || !!safeHref(job.application_url)
   const primaryActions = role === 'individual' ? (
     <>
       {applied ? (
-        <Button className="w-full" disabled variant="secondary">
-          Application submitted
-        </Button>
-      ) : job.expires_at && new Date(job.expires_at) < new Date() ? (
-        <Button className="w-full" disabled>
-          Applications closed
-        </Button>
+        <Button className="w-full" disabled variant="secondary">Application submitted</Button>
+      ) : expired ? (
+        <Button className="w-full" disabled>Applications closed</Button>
       ) : (
-        <Button
-          className="w-full bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200"
-          onClick={handleApply}
-          disabled={applying}
-        >
-          {applying ? 'Submitting…' : 'Apply via DirectRefer'}
-        </Button>
+        <Button className="w-full" onClick={handleApply} disabled={applying}>{applying ? 'Submitting…' : 'Apply via DirectRefer'}</Button>
       )}
       <Button variant="secondary" className="w-full" asChild>
         <Link to={`/app/request-referral?role=${encodeURIComponent(job.title)}`}>Request referral</Link>
@@ -242,276 +245,119 @@ export default function JobDetailPage() {
   ) : null
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-36 pt-6 sm:px-6 lg:px-8 lg:pb-10">
-      {sharing && id && job && (
+    <div className="mx-auto w-full max-w-6xl px-4 pb-36 pt-6 sm:px-6 lg:px-8 lg:pb-12">
+      {sharing && id && (
         <ShareSheet open onOpenChange={setSharing} kind="job" path={`/jobs/${id}`} title="Share this job" label={job.title} text={`${job.title} on DirectRefer`} />
       )}
-      <div className="flex items-center gap-2">
-        <BackButton to={role === 'recruiter' ? '/recruiter/jobs' : '/app/browse-jobs'} label="Back to jobs" />
-      </div>
+      <BackButton to={backTo} label="Back to jobs" />
 
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-          <CardContent className="p-4 sm:p-6">
-            <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-              {job.recruiter_id ? (
-                <Link to={profileUrl('recruiter', job.recruiter_id, job.recruiter_slug)}>
-                  <CompanyChip name={job.recruiter_name || 'Co'} className="h-12 w-12 rounded-xl text-sm hover:ring-2 hover:ring-primary/30 transition-all" />
-                </Link>
-              ) : (
-                <CompanyChip name={job.recruiter_name || 'Co'} className="h-12 w-12 rounded-xl text-sm" />
-              )}
-              <div className="min-w-0 flex-1">
-                <h1 className="text-xl font-semibold">{job.title}</h1>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                  {job.recruiter_name && (
-                    <Link to={profileUrl('recruiter', job.recruiter_id, job.recruiter_slug)} className="tap-target hover:text-foreground transition-colors">
-                      {job.recruiter_name}
-                    </Link>
-                  )}
-                  <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {job.location}</span>
-                  <span className="flex items-center gap-1"><Briefcase className="h-3.5 w-3.5" /> {job.type}</span>
-                  {job.salary && <span className="flex items-center gap-1"><DollarSign className="h-3.5 w-3.5" /> {job.salary}</span>}
-                  {job.department && <span className="flex items-center gap-1"><Building2 className="h-3.5 w-3.5" /> {job.department}</span>}
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                {job.status === 'active' ? (
-                  <Badge variant="outline" className="border-success/25 bg-success/10 text-success text-xs">Active</Badge>
-                ) : (
-                  <Badge variant="outline" className="text-xs capitalize text-muted-foreground">{job.status.replace(/_/g, ' ')}</Badge>
-                )}
-                <IconButton label={bookmarked ? 'Remove from saved jobs' : 'Save job'}
-                  variant="secondary"
-                  size="icon"
-                 
-                  onClick={toggleBookmark}
-                  disabled={bookmarkLoading}
-                >
-                  {bookmarked ? <BookmarkCheck className="h-4 w-4 text-primary fill-primary" /> : <Bookmark className="h-4 w-4" />}
-                </IconButton>
-                <IconButton label="Share job" variant="secondary" size="icon" onClick={() => setSharing(true)}>
-                  <Share2 className="h-4 w-4" />
-                </IconButton>
-              </div>
-            </div>
+      <header className="mt-5 flex flex-col gap-5 border-b border-v3-line pb-7 sm:flex-row sm:items-start">
+        {job.recruiter_id ? (
+          <Link to={profileUrl('recruiter', job.recruiter_id, job.recruiter_slug)} className="focus-ring shrink-0 self-start rounded-xl" aria-label={`${job.recruiter_name || 'Company'} profile`}>
+            <CompanyChip name={job.recruiter_name || 'Co'} className="size-14 rounded-xl text-base" />
+          </Link>
+        ) : (
+          <CompanyChip name={job.recruiter_name || 'Co'} className="size-14 rounded-xl text-base" />
+        )}
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[26px] font-semibold leading-[1.12] tracking-[-0.03em] text-v3-ink [overflow-wrap:anywhere] sm:text-[34px]">{job.title}</h1>
+          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-v3-mute">
+            {job.recruiter_name && <Link to={profileUrl('recruiter', job.recruiter_id, job.recruiter_slug)} className="tap-target font-medium text-v3-ink-2 hover:underline">{job.recruiter_name}</Link>}
+            {job.location && <span>{job.location}</span>}
+            {job.type && <span>{job.type}</span>}
+          </p>
+          {(expired || urgent) && (
+            <p className={cn('mt-4 inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium', expired ? 'bg-error/10 text-error' : 'bg-warning/10 text-warning')}>
+              {expired ? <AlertTriangle className="size-4 shrink-0" aria-hidden /> : <CalendarClock className="size-4 shrink-0" aria-hidden />}
+              {expired ? 'Application deadline has passed' : `Application deadline in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`}
+            </p>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <StatusBadge status={job.status} />
+          <IconButton label={bookmarked ? 'Remove from saved jobs' : 'Save job'} variant="secondary" size="icon" onClick={toggleBookmark} disabled={bookmarkLoading}>
+            {bookmarked ? <BookmarkCheck className="size-4 text-primary" /> : <Bookmark className="size-4" />}
+          </IconButton>
+          <IconButton label="Share job" variant="secondary" size="icon" onClick={() => setSharing(true)}><Share2 className="size-4" /></IconButton>
+        </div>
+      </header>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1"><Users className="h-4 w-4" /> {job.applicants} applicants</span>
-              <span className="flex items-center gap-1 text-primary"><Star className="h-4 w-4" /> {job.referrals} referrals</span>
-              <span className="flex items-center gap-1"><Clock className="h-4 w-4" /> Posted {postedDate} ({daysAgo}d ago)</span>
-            </div>
-
-            {job.expires_at && (() => {
-              const deadline = new Date(job.expires_at)
-              const now = new Date()
-              const daysLeft = Math.ceil((deadline.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-              const isExpired = daysLeft <= 0
-              const isUrgent = daysLeft > 0 && daysLeft <= 7
-              return (
-                <div className={`mt-4 flex items-center gap-2 rounded-lg border px-4 py-3 text-sm ${
-                  isExpired
-                    ? 'border-error/25 bg-error/5 text-error'
-                    : isUrgent
-                    ? 'border-warning/25 bg-warning/5 text-warning'
-                    : 'border-border bg-muted/30 text-foreground'
-                }`}>
-                  {isExpired ? <AlertTriangle className="h-4 w-4 shrink-0" /> : <CalendarClock className="h-4 w-4 shrink-0" />}
-                  <span className="font-medium">
-                    {isExpired
-                      ? 'Application deadline has passed'
-                      : isUrgent
-                      ? `Application deadline in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`
-                      : `Application deadline: ${deadline.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`
-                    }
-                  </span>
-                </div>
-              )
-            })()}
-          </CardContent>
-        </Card>
-      </motion.div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14">
+        <div className="min-w-0 space-y-10">
           {job.description && (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-              <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-                <CardContent className="p-4 sm:p-6">
-                  <h2 className="text-base font-semibold">About the role</h2>
-                  <Separator className="my-3" />
-                  <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap text-muted-foreground">
-                    {job.description}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+            <section>
+              <h2 className="text-xl font-semibold tracking-[-0.02em]">About the role</h2>
+              <div className="mt-3 max-w-[68ch] whitespace-pre-wrap text-base leading-relaxed text-v3-ink-2 [overflow-wrap:anywhere]">{job.description}</div>
+            </section>
           )}
-
           {job.requirements && (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-              <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-                <CardContent className="p-4 sm:p-6">
-                  <h2 className="text-base font-semibold">Requirements</h2>
-                  <Separator className="my-3" />
-                  <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap text-muted-foreground">
-                    {job.requirements}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+            <section>
+              <h2 className="text-xl font-semibold tracking-[-0.02em]">Requirements</h2>
+              <div className="mt-3 max-w-[68ch] whitespace-pre-wrap text-base leading-relaxed text-v3-ink-2 [overflow-wrap:anywhere]">{job.requirements}</div>
+            </section>
           )}
-
           {!job.description && !job.requirements && (
-            <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-              <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                <Briefcase className="h-10 w-10 text-muted-foreground/30 mb-3" />
-                <p className="text-sm text-muted-foreground">No detailed description available for this position.</p>
-                <p className="text-xs text-muted-foreground mt-1">Contact the recruiter for more information.</p>
-              </CardContent>
-            </Card>
+            <section>
+              <h2 className="text-xl font-semibold tracking-[-0.02em]">About the role</h2>
+              <p className="mt-3 text-base text-v3-mute">No detailed description available for this position. Contact the recruiter for more information.</p>
+            </section>
           )}
-        </div>
-
-        <div className="space-y-6 lg:sticky lg:top-6">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-              <CardContent className="p-4 sm:p-6 space-y-4">
-                <h2 className="text-base font-semibold">Job details</h2>
-                <Separator />
-                <div className="space-y-3 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Location</span>
-                    <span className="font-medium">{job.location}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Job type</span>
-                    <span className="font-medium">{job.type}</span>
-                  </div>
-                  {extractExperience(job.description) && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Experience</span>
-                      <span className="font-medium">{extractExperience(job.description)}</span>
-                    </div>
-                  )}
-                  {job.salary && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Salary</span>
-                      <span className="font-medium">{job.salary}</span>
-                    </div>
-                  )}
-                  {job.department && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Department</span>
-                      <span className="font-medium">{job.department}</span>
-                    </div>
-                  )}
-                  {job.track && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Track</span>
-                      <span className="font-medium capitalize">{job.track.replace(/_/g, " ")}</span>
-                    </div>
-                  )}
-                  {job.expires_at && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Deadline</span>
-                      <span className="font-medium">
-                        {new Date(job.expires_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          <motion.div className={hasSecondaryActions ? undefined : 'hidden lg:block'} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
-            <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-              <CardContent className="p-4 sm:p-6 space-y-3">
-                <h2 className="text-base font-semibold">Actions</h2>
-                <Separator />
-                {primaryActions && <div className="hidden space-y-3 lg:block">{primaryActions}</div>}
-                {role === 'individual' && (
-                  <Button variant="secondary" className="w-full" asChild>
-                    <Link to="/app/professionals">Find a professional</Link>
-                  </Button>
-                )}
-                {safeHref(job.application_url) && (
-                  <Button variant="secondary" className="w-full gap-2" asChild>
-                    <a href={safeHref(job.application_url)} target="_blank" rel="noopener noreferrer">Apply directly <ExternalLink className="h-3.5 w-3.5" /></a>
-                  </Button>
-                )}
-              </CardContent>
-            </Card>
-          </motion.div>
-
           {skillGap && role === 'individual' && (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 }}>
-              <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-                <CardContent className="p-4 sm:p-6 space-y-3">
-                  <h2 className="text-base font-semibold">Skill match</h2>
-                  <Separator />
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Match score</span>
-                    <span className={`font-semibold ${skillGap.gap_score >= 70 ? 'text-success' : skillGap.gap_score >= 40 ? 'text-amber-500' : 'text-rose-500'}`}>
-                      {skillGap.gap_score}%
-                    </span>
+            <section>
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 className="text-xl font-semibold tracking-[-0.02em]">Skill match</h2>
+                <span className="text-xl font-semibold tabular-nums">{skillGap.gap_score}%</span>
+              </div>
+              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-v3-raised"><div className="h-full rounded-full bg-primary" style={{ width: `${skillGap.gap_score}%` }} /></div>
+              <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                {skillGap.matching.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-medium">Matching skills</h3>
+                    <ul className="mt-2 flex flex-wrap gap-1.5">{skillGap.matching.map((s) => <li key={s} className="rounded-full bg-success/10 px-3 py-1 text-[13px] text-success">{s}</li>)}</ul>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                    <div
-                      className={`h-full rounded-full transition-all duration-500 ${skillGap.gap_score >= 70 ? 'bg-primary' : skillGap.gap_score >= 40 ? 'bg-amber-500' : 'bg-rose-500'}`}
-                      style={{ width: `${skillGap.gap_score}%` }}
-                    />
+                )}
+                {skillGap.missing.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-medium">Missing skills</h3>
+                    <ul className="mt-2 flex flex-wrap gap-1.5">{skillGap.missing.map((s) => <li key={s} className="rounded-full bg-v3-raised px-3 py-1 text-[13px] text-v3-ink-2">{s}</li>)}</ul>
                   </div>
-                  {skillGap.matching.length > 0 && (
-                    <div>
-                      <div className="text-xs font-medium text-success mb-1.5">Matching skills</div>
-                      <div className="flex flex-wrap gap-1">
-                        {skillGap.matching.map((s) => (
-                          <span key={s} className="rounded-md bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">{s}</span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {skillGap.missing.length > 0 && (
-                    <div>
-                      <div className="text-xs font-medium text-error mb-1.5">Missing skills</div>
-                      <div className="flex flex-wrap gap-1">
-                        {skillGap.missing.map((s) => (
-                          <span key={s} className="rounded-md bg-error/10 px-2 py-0.5 text-[11px] font-medium text-error">{s}</span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </motion.div>
-          )}
-
-          {job.recruiter_id && (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
-                <CardContent className="p-4 sm:p-6">
-                  <h2 className="text-base font-semibold mb-3">Posted by</h2>
-                  <Link to={profileUrl('recruiter', job.recruiter_id, job.recruiter_slug)} className="tap-target flex items-center gap-3 group">
-                    <CompanyChip name={job.recruiter_name || 'Co'} className="h-10 w-10 rounded-xl text-xs group-hover:ring-2 group-hover:ring-primary/30 transition-all" />
-                    <div>
-                      <p className="text-sm font-medium group-hover:text-primary transition-colors">{job.recruiter_name || 'Recruiter'}</p>
-                      <p className="text-xs text-muted-foreground">View company profile</p>
-                    </div>
-                  </Link>
-                </CardContent>
-              </Card>
-            </motion.div>
+                )}
+              </div>
+            </section>
           )}
         </div>
+
+        <aside className="space-y-6 lg:sticky lg:top-6">
+          {(role === 'individual' || directUrl) && (
+            <div className="space-y-2.5">
+              {primaryActions && <div className="hidden space-y-2.5 lg:block">{primaryActions}</div>}
+              {role === 'individual' && <Button variant="secondary" className="w-full" asChild><Link to="/app/professionals">Find a professional</Link></Button>}
+              {directUrl && <Button variant="secondary" className="w-full gap-2" asChild><a href={directUrl} target="_blank" rel="noopener noreferrer">Apply directly <ExternalLink className="size-3.5" aria-hidden /></a></Button>}
+            </div>
+          )}
+          <section className="rounded-xl border border-v3-line bg-card p-5 shadow-xs">
+            <h2 className="text-[17px] font-semibold tracking-[-0.016em]">Job details</h2>
+            <dl className="mt-3 divide-y divide-v3-line text-[15px]">
+              {facts.map((f) => (
+                <div key={f.label} className="flex justify-between gap-4 py-2.5">
+                  <dt className="text-v3-mute">{f.label}</dt>
+                  <dd className="min-w-0 text-right font-medium tabular-nums [overflow-wrap:anywhere]">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+            {job.recruiter_id && (
+              <Link to={profileUrl('recruiter', job.recruiter_id, job.recruiter_slug)} className="tap-target mt-2 flex items-center gap-3 border-t border-v3-line pt-4 hover:underline">
+                <CompanyChip name={job.recruiter_name || 'Co'} className="size-9 rounded-lg text-xs" />
+                <span className="min-w-0 text-[15px] font-medium">Posted by {job.recruiter_name || 'Recruiter'}</span>
+              </Link>
+            )}
+          </section>
+        </aside>
       </div>
 
       {primaryActions && (
-        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-border/40 bg-background/95 pb-[env(safe-area-inset-bottom,0px)] lg:hidden">
-          <div className="grid grid-cols-2 gap-2 p-3 [&>*:only-child]:col-span-2 [&_button]:h-11 [&_a]:h-11">
-            {primaryActions}
-          </div>
+        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-v3-line bg-background pb-[env(safe-area-inset-bottom,0px)] lg:hidden">
+          <div className="grid grid-cols-2 gap-2 p-3 [&>*:only-child]:col-span-2 [&_a]:h-11 [&_button]:h-11">{primaryActions}</div>
         </div>
       )}
     </div>

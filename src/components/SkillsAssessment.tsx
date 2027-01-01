@@ -261,7 +261,7 @@ export function SkillsAssessment({
               <RotateCcw className="h-4 w-4" /> Retake
             </Button>
           )}
-          <Button onClick={submitResults} className="flex-1 bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-2">
+          <Button onClick={submitResults} className="flex-1 gap-2">
             Continue <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
@@ -407,7 +407,7 @@ export function SkillsAssessment({
           {!showFeedback && selectedAnswer && (
             <Button
               onClick={() => handleSubmitAnswer()}
-              className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-1.5"
+              className="gap-1.5"
             >
               Submit answer
             </Button>
@@ -415,7 +415,7 @@ export function SkillsAssessment({
           {showFeedback && (
             <Button
               onClick={handleNext}
-              className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-1.5"
+              className="gap-1.5"
             >
               {currentIndex < questions.length - 1 ? (
                 <>Next <ChevronRight className="h-4 w-4" /></>

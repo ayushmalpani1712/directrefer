@@ -1,6 +1,6 @@
 import { Button } from '@/components/ds'
 import { ProfilePanel } from '@/components/profile/ProfileShell'
-import { Pencil, User, Info } from 'lucide-react'
+import { Pencil, User } from 'lucide-react'
 import type { StudentProfile } from '@/context/AppContext'
 
 interface AboutTabProps {
@@ -13,13 +13,13 @@ export function AboutTab({ student: s, onEdit }: AboutTabProps) {
     <div className="divide-y divide-[hsl(var(--surface-border))]">
       <ProfilePanel>
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground"><Info className="h-4 w-4 shrink-0 text-primary" aria-hidden />About</h3>
+            <h3 className="min-w-0 text-[17px] font-semibold tracking-[-0.016em] text-foreground">About</h3>
             {s.headline && onEdit && (
-              <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit headline" onClick={onEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>
+              <Button variant="ghost" size="sm" aria-label="Edit headline" onClick={onEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>
             )}
           </div>
           {s.headline ? (
-            <p className="text-sm leading-relaxed text-foreground">{s.headline}</p>
+            <p className="text-[15px] leading-relaxed text-foreground">{s.headline}</p>
           ) : (
             <div className="flex flex-col items-center justify-center py-10 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted">

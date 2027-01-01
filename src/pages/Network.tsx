@@ -1,17 +1,13 @@
 import { useBusy } from '@/hooks/useBusy'
 import { useState, useMemo } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { motion } from 'framer-motion'
 import {
   Activity as ActivityIcon, Bell, Bookmark as BookmarkIcon, BookmarkCheck, CheckCheck,
-  Filter, Mail, MessageSquare, Search, Send, Settings2, Sparkles, User,
-} from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
+  Mail, MessageSquare, Search, Send, Settings2, Info, User } from 'lucide-react'
 import { Input } from '@/components/ui/input'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Pagination } from '@/components/ui/pagination'
 import { EmptyState } from '@/components/ui-kit'
-import { Button, PageHeader } from '@/components/ds'
+import { Button, PageHeader, SegmentedTabs } from '@/components/ds'
 import { useApp } from '@/context/AppContext'
 import { ROLE_ROUTE, getRoleFromPath, type AppNotification } from '@/data/constants'
 import { cn } from '@/lib/utils'
@@ -21,14 +17,14 @@ import { ListSkeleton } from '@/components/ui/skeleton'
 import { dateGroup } from '@/lib/notificationGroups'
 
 
-const ICONS: Record<string, { icon: typeof Bell; cls: string }> = {
-  accepted: { icon: CheckCheck, cls: 'bg-success/10 text-success' },
-  rejected: { icon: Mail, cls: 'bg-error/10 text-error' },
-  declined: { icon: Mail, cls: 'bg-error/10 text-error' },
-  message: { icon: MessageSquare, cls: 'bg-primary/10 text-primary' },
-  view: { icon: Search, cls: 'bg-primary/10 text-primary' },
-  reminder: { icon: Bell, cls: 'bg-warning/10 text-warning' },
-  system: { icon: Sparkles, cls: 'bg-brand-purple/10 text-brand-purple' },
+const ICONS: Record<string, typeof Bell> = {
+  accepted: CheckCheck,
+  rejected: Mail,
+  declined: Mail,
+  message: MessageSquare,
+  view: Search,
+  reminder: Bell,
+  system: Info,
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -122,65 +118,53 @@ export function NotificationsPage() {
         <Input
           value={searchQuery}
           onChange={(e) => { setSearchQuery(e.target.value); setPage(1) }}
-          placeholder="Search notifications..."
+          placeholder="Search notifications"
           aria-label="Search notifications"
           className="h-11 pl-9 md:h-10"
         />
       </div>
 
-      <Tabs value={filter} onValueChange={(v) => { setFilter(v); setPage(1) }}>
-        <TabsList className="h-auto w-full [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden justify-start overflow-x-auto md:w-fit md:flex-wrap">
-          {['all', 'unread', 'accepted', 'rejected', 'message', 'system'].map((t) => (
-            <TabsTrigger key={t} value={t} className="capitalize">{t}</TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <SegmentedTabs
+        label="Show notifications"
+        tabs={[{ key: 'all', label: 'All' }, { key: 'unread', label: 'Unread' }, { key: 'accepted', label: 'Accepted' }, { key: 'rejected', label: 'Declined' }, { key: 'message', label: 'Messages' }, { key: 'system', label: 'System' }]}
+        value={filter}
+        onChange={(v) => { setFilter(v); setPage(1) }}
+      />
 
       {shown.length === 0 ? (
         <EmptyState icon={Bell} title="All caught up" description="No notifications in this category right now." />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-8">
           {groups.map((group) => (
-            <div key={group.label} className="space-y-2.5">
-              <div className="flex items-center gap-3 px-1">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{group.label}</span>
-                <div className="h-px flex-1 bg-border/60" />
-              </div>
-              {group.items.map((n, i) => {
-                const cfg = ICONS[n.type] ?? { icon: Bell, cls: 'bg-muted text-muted-foreground' }
-                const deepLink = notificationRoute(n.entity_type, n.entity_id, prefix, n.type)
-                return (
-                  <motion.button
-                    key={n.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.03 }}
-                    onClick={() => {
-                      markNotificationRead(n.id)
-                      if (deepLink) navigate(deepLink)
-                    }}
-                    className={cn('flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-all hover:border-primary/30 active:bg-muted/50 md:gap-3.5 md:p-4', n.read ? 'border-border bg-card' : 'border-primary/25 bg-primary/[0.03]')}
-                  >
-                    <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-full', cfg.cls)}><cfg.icon className="h-4.5 w-4.5" /></div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-sm font-semibold">{n.title}</span>
-                        <span className="hidden items-center rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground sm:inline-flex">{TYPE_LABELS[n.type] ?? 'Other'}</span>
-                        {n.entity_type && n.entity_type.toLowerCase() !== (TYPE_LABELS[n.type] ?? '').toLowerCase() && (
-                          <span className="hidden items-center rounded-md bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary capitalize sm:inline-flex">{n.entity_type}</span>
-                        )}
-                        {!n.read && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
-                      </div>
-                      <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground md:line-clamp-none">{n.description}</p>
-                      <span className="mt-1 block text-xs text-muted-foreground">{getRelativeTime(n.time)}</span>
-                    </div>
-                    {deepLink && (
-                      <span className="hidden shrink-0 self-center text-xs text-primary/60 hover:text-primary sm:block">Go →</span>
-                    )}
-                  </motion.button>
-                )
-              })}
-            </div>
+            <section key={group.label}>
+              <h2 className="text-[17px] font-semibold tracking-[-0.016em]">{group.label === 'This Week' ? 'This week' : group.label}</h2>
+              <ul className="mt-3 divide-y divide-v3-line overflow-hidden rounded-xl border border-v3-line bg-card shadow-xs">
+                {group.items.map((n) => {
+                  const Icon = ICONS[n.type] ?? Bell
+                  const deepLink = notificationRoute(n.entity_type, n.entity_id, prefix, n.type)
+                  return (
+                    <li key={n.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          markNotificationRead(n.id)
+                          if (deepLink) navigate(deepLink)
+                        }}
+                        className="focus-ring flex w-full items-start gap-4 px-4 py-4 text-left transition-colors hover:bg-v3-grey sm:px-5"
+                      >
+                        <Icon className="mt-0.5 size-5 shrink-0 text-v3-mute" aria-hidden />
+                        <span className="min-w-0 flex-1">
+                          <span className={cn('block text-[15px] leading-snug text-v3-ink', n.read ? 'font-medium' : 'font-semibold')}>{n.title}</span>
+                          <span className="mt-0.5 block text-[15px] leading-snug text-v3-mute">{n.description}</span>
+                          <span className="mt-1.5 block text-sm text-v3-mute">{TYPE_LABELS[n.type] ?? 'Other'}, {getRelativeTime(n.time)}</span>
+                        </span>
+                        {!n.read && <span className="shrink-0 rounded-full bg-v3-brand-soft px-2.5 py-0.5 text-[13px] font-medium text-v3-accent">New</span>}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
           ))}
         </div>
       )}
@@ -218,11 +202,11 @@ export function BookmarksPage() {
   )
 }
 
-const ACT_ICON: Record<string, { icon: typeof Bell; cls: string }> = {
-  referral: { icon: Send, cls: 'bg-primary/10 text-primary' },
-  profile: { icon: User, cls: 'bg-success/10 text-success' },
-  bookmark: { icon: BookmarkCheck, cls: 'bg-warning/10 text-warning' },
-  message: { icon: MessageSquare, cls: 'bg-primary/10 text-primary' },
+const ACT_ICON: Record<string, typeof Bell> = {
+  referral: Send,
+  profile: User,
+  bookmark: BookmarkCheck,
+  message: MessageSquare,
 }
 
 export function ActivityPage() {
@@ -232,38 +216,29 @@ export function ActivityPage() {
   return (
     <div className="space-y-6">
       <PageHeader className="mb-0 md:mb-0" title="Activity feed" description="A timeline of everything happening on your account" />
-      <Card className="">
-        <CardContent className="p-6">
-          {activity.length === 0 ? (
-            <EmptyState
-              icon={ActivityIcon}
-              title="No activity yet"
-              description="Your referral activity will appear here as you send requests and interact with professionals."
-              bordered={false}
-            />
-          ) : (
-          <div className="relative space-y-6 before:absolute before:bottom-2 before:left-[19px] before:top-2 before:w-px before:bg-border">
-            {activity.map((a, i) => {
-              const cfg = ACT_ICON[a.kind] ?? ACT_ICON.profile
-              return (
-                <motion.div key={a.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }} className="relative flex gap-4">
-                  <div className={cn('z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full ring-4 ring-card', cfg.cls)}>
-                    <cfg.icon className="h-4.5 w-4.5" />
-                  </div>
-                  <div className="min-w-0 pt-1.5">
-                    <p className="text-sm leading-snug">{a.text}</p>
-                    <span className="text-xs text-muted-foreground">{a.time}</span>
-                  </div>
-                </motion.div>
-              )
-            })}
-          </div>
-          )}
-        </CardContent>
-      </Card>
-      <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-        <ActivityIcon className="h-3.5 w-3.5" /> Activity is retained for 90 days · <Filter className="h-3 w-3" /> Export available in Settings
-      </div>
+      {activity.length === 0 ? (
+        <EmptyState
+          icon={ActivityIcon}
+          title="No activity yet"
+          description="Your referral activity will appear here as you send requests and interact with professionals."
+        />
+      ) : (
+        <ol className="divide-y divide-v3-line overflow-hidden rounded-xl border border-v3-line bg-card shadow-xs">
+          {activity.map((a) => {
+            const Icon = ACT_ICON[a.kind] ?? User
+            return (
+              <li key={a.id} className="flex items-start gap-4 px-4 py-4 sm:px-5">
+                <Icon className="mt-0.5 size-5 shrink-0 text-v3-mute" aria-hidden />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] leading-snug">{a.text}</p>
+                  <p className="mt-1 text-sm text-v3-mute">{a.time}</p>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+      <p className="text-sm text-v3-mute">Activity is kept for 90 days. You can export your data in Settings.</p>
     </div>
   )
 }

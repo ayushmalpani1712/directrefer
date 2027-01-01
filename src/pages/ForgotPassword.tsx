@@ -1,11 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { motion } from 'framer-motion'
-import { ArrowLeft, Loader2, Mail, Send } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Logo } from '@/components/Logo'
+import { AuthFrame, BackToSignIn } from '@/components/public/AuthFrame'
 import { toast } from 'sonner'
 
 export default function ForgotPassword() {
@@ -48,90 +42,27 @@ export default function ForgotPassword() {
 
   if (sent) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md rounded-2xl border border-border bg-card p-10 shadow-lg"
-        >
-          <div className="mb-6 flex justify-center"><Logo /></div>
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
-            <Mail className="h-8 w-8 text-success" />
-          </div>
-          <h1 className="mt-6 text-center text-2xl font-semibold text-foreground">Check your email</h1>
-          <p className="mt-2 text-center text-sm text-muted-foreground">
-            We sent a password reset link to<br />
-            <span className="font-medium text-foreground">{email}</span>
-          </p>
-          <p className="mt-4 text-center text-xs text-muted-foreground">
-            Didn't receive it? Check your spam folder, or{' '}
-            <button type="button" onClick={() => { setSent(false); setEmail('') }} className="font-medium text-primary hover:underline">
-              try a different email
-            </button>
-          </p>
-          <Link
-            to="/login"
-            className="mt-6 inline-flex items-center justify-center gap-2 text-sm font-medium text-primary hover:underline w-full"
-          >
-            <ArrowLeft className="h-4 w-4" /> Back to sign in
-          </Link>
-        </motion.div>
-      </div>
+      <AuthFrame>
+        <div role="status">
+          <h1 className="t-title">Check your email</h1>
+          <p className="t-sub mt-2">We sent a password reset link to <span className="break-words text-v3-ink">{email}</span>.</p>
+          <p className="t-sub mt-4">Didn’t receive it? Check your spam folder, or <button type="button" onClick={() => { setSent(false); setEmail('') }} className="link">try a different email</button>.</p>
+        </div>
+        <BackToSignIn />
+      </AuthFrame>
     )
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md rounded-2xl border border-border bg-card p-10 shadow-lg"
-      >
-        <div className="mb-6 flex justify-center"><Logo /></div>
-
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-          <Send className="h-8 w-8 text-primary" />
-        </div>
-        <h1 className="mt-6 text-center text-2xl font-semibold text-foreground">Forgot your password?</h1>
-        <p className="mt-2 text-center text-sm text-muted-foreground">
-          Enter your email and we'll send you a reset link.
-        </p>
-
-        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="email" className="text-foreground">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="h-10 bg-background text-foreground"
-              autoFocus
-              autoComplete="email"
-            />
-          </div>
-          <Button
-            type="submit"
-            disabled={loading}
-            className="h-10 w-full rounded-lg bg-primary font-semibold text-white"
-          >
-            {loading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Mail className="mr-2 h-4 w-4" />
-            )}
-            {loading ? 'Sending…' : 'Send reset link'}
-          </Button>
-        </form>
-
-        <Link
-          to="/login"
-          className="mt-6 inline-flex items-center justify-center gap-2 text-sm font-medium text-primary hover:underline w-full"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to sign in
-        </Link>
-      </motion.div>
-    </div>
+    <AuthFrame>
+      <h1 className="t-title">Forgot your password?</h1>
+      <p className="t-sub mt-2">Enter your email and we’ll send you a reset link.</p>
+      <form onSubmit={handleSubmit} className="mt-8" noValidate>
+        <label htmlFor="email" className="field-label">Email</label>
+        <input id="email" type="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="field" autoFocus autoComplete="email" />
+        <button type="submit" disabled={loading} className="btn-primary mt-4 w-full">{loading ? 'Sending…' : 'Send reset link'}</button>
+      </form>
+      <BackToSignIn />
+    </AuthFrame>
   )
 }

@@ -42,7 +42,7 @@ export default function Outreach() {
 
   return (
     <div className="space-y-6">
-      <p className="max-w-[75ch] text-[13px] leading-relaxed text-muted-foreground">
+      <p className="max-w-[75ch] text-sm leading-relaxed text-muted-foreground">
         Nothing on this page sends anything. It gives you a link that can be counted and the words to send with it. You send each message yourself.
       </p>
 
@@ -59,7 +59,7 @@ export default function Outreach() {
                     aria-pressed={c.id === channelId}
                     onClick={() => setChannelId(c.id)}
                     className={cn(
-                      'h-9 rounded-md border px-3.5 text-[13px] font-medium transition-colors',
+                      'h-9 rounded-md border px-3.5 text-sm font-medium transition-colors',
                       c.id === channelId
                         ? 'border-primary/40 bg-primary/10 text-foreground'
                         : 'border-[hsl(var(--surface-border))] text-muted-foreground hover:text-foreground',
@@ -69,7 +69,7 @@ export default function Outreach() {
                   </button>
                 ))}
               </div>
-              <label className="mt-4 block text-[13px] font-medium" htmlFor="campaign-name">Batch name</label>
+              <label className="mt-4 block text-sm font-medium" htmlFor="campaign-name">Batch name</label>
               <input
                 id="campaign-name"
                 value={campaign}
@@ -78,14 +78,14 @@ export default function Outreach() {
                 placeholder="e.g. Dec week 4 engineers"
                 className="mt-1.5 h-10 w-full max-w-sm rounded-xl border border-[hsl(var(--surface-border))] bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
-              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[hsl(var(--surface-border))] px-4 py-3">
-                <code className="min-w-0 flex-1 break-all font-mono text-[13px]">{link}</code>
+              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[hsl(var(--surface-border))] px-4 py-3">
+                <code className="min-w-0 flex-1 break-all text-sm">{link}</code>
                 <Button variant="secondary" size="sm" onClick={() => void copy(link, 'Link')}>
                   <Copy className="size-4" aria-hidden /> Copy link
                 </Button>
               </div>
-              <p className="mt-2 text-[13px] text-muted-foreground">
-                Shows in the results as <span className="font-mono text-foreground">{trackedAs(channel, campaign)}</span>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Shows in the results as <span className="text-foreground">{trackedAs(channel, campaign)}</span>
                 {campaignSlug(campaign) ? '.' : '. Add a batch name to tell batches apart.'}
               </p>
             </ProfileSection>
@@ -100,13 +100,13 @@ export default function Outreach() {
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-sm font-medium">{m.title}</p>
-                        <p className="mt-0.5 text-[13px] text-muted-foreground">{m.when}</p>
+                        <p className="mt-0.5 text-sm text-muted-foreground">{m.when}</p>
                       </div>
                       <Button variant="secondary" size="sm" onClick={() => void copy(m.body, m.title)}>
                         <Copy className="size-4" aria-hidden /> Copy
                       </Button>
                     </div>
-                    <p className="mt-3 whitespace-pre-wrap break-words rounded-2xl bg-[hsl(var(--surface-hover))] px-4 py-3 text-[13px] leading-relaxed">{m.body}</p>
+                    <p className="mt-3 whitespace-pre-wrap break-words rounded-xl bg-[hsl(var(--surface-hover))] px-4 py-3 text-sm leading-relaxed">{m.body}</p>
                   </li>
                 ))}
               </ul>
@@ -129,11 +129,11 @@ export default function Outreach() {
                 <ul className="divide-y divide-[hsl(var(--surface-border))]">
                   {campaigns.map((c) => (
                     <li key={c.source} className="py-3 first:pt-0 last:pb-0">
-                      <p className="break-all font-mono text-[13px]">{c.source}</p>
-                      <p className="mt-0.5 text-[13px] text-muted-foreground">
-                        <span className="font-mono tabular-nums text-foreground">{c.visits}</span> visit{c.visits === 1 ? '' : 's'},{' '}
-                        <span className="font-mono tabular-nums text-foreground">{c.signed_in}</span> signed in,{' '}
-                        <span className="font-mono tabular-nums text-foreground">{c.professionals}</span> as a professional
+                      <p className="break-all text-sm">{c.source}</p>
+                      <p className="mt-0.5 text-sm text-muted-foreground">
+                        <span className="tabular-nums text-foreground">{c.visits}</span> visit{c.visits === 1 ? '' : 's'},{' '}
+                        <span className="tabular-nums text-foreground">{c.signed_in}</span> signed in,{' '}
+                        <span className="tabular-nums text-foreground">{c.professionals}</span> as a professional
                       </p>
                     </li>
                   ))}

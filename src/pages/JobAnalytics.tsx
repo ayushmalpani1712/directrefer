@@ -13,7 +13,7 @@ import {
 import { EmptyState } from '@/components/ui-kit'
 import { PageHeader, StatGrid, StatTile } from '@/components/ds'
 
-const TICK = { fill: '#9A9BA8', fontSize: 12 } as const
+const TICK = { fill: 'var(--v3-mute)', fontSize: 12 } as const
 
 const STATUS_COLORS: Record<string, string> = {
   submitted: 'hsl(227 77% 56%)',
@@ -38,10 +38,10 @@ const STATUS_LABELS: Record<string, string> = {
 function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ name: string; value: number; color?: string }>; label?: string }) {
   if (!active || !payload?.length) return null
   return (
-    <div style={{ background: '#13141A', border: '1px solid #26272F', borderRadius: 10, padding: '10px 14px', fontSize: 12, color: '#F2F2F5' }}>
-      {label && <div style={{ marginBottom: 4, fontWeight: 600, color: '#F2F2F5' }}>{label}</div>}
+    <div style={{ background: 'var(--v3-canvas)', border: '1px solid #26272F', borderRadius: 10, padding: '10px 14px', fontSize: 12, color: 'var(--v3-ink)' }}>
+      {label && <div style={{ marginBottom: 4, fontWeight: 600, color: 'var(--v3-ink)' }}>{label}</div>}
       {payload.map((p, i) => (
-        <div key={i} style={{ color: p.color || '#F2F2F5' }}>
+        <div key={i} style={{ color: p.color || 'var(--v3-ink)' }}>
           {p.name} : {p.value}
         </div>
       ))}
@@ -142,7 +142,7 @@ export default function JobAnalytics() {
 
   return (
     <div className="space-y-6">
-      <PageHeader className="mb-0 md:mb-0" title="Job Analytics" description="Per-job performance metrics for your listings" />
+      <PageHeader className="mb-0 md:mb-0" title="Job analytics" description="Per-job performance metrics for your listings" />
 
       <StatGrid>
         <StatTile icon={Users} label="Total applications" value={totalApps} />
@@ -170,7 +170,7 @@ export default function JobAnalytics() {
                   <LazyXAxis dataKey="name" axisLine={false} tickLine={false} tick={TICK} />
                   <LazyYAxis axisLine={false} tickLine={false} tick={TICK} />
                   <LazyTooltip content={<ChartTooltip />} cursor={{ fill: 'hsl(var(--muted))' }} />
-                  <LazyLegend wrapperStyle={{ fontSize: 12, color: '#9A9BA8' }} />
+                  <LazyLegend wrapperStyle={{ fontSize: 12, color: 'var(--v3-mute)' }} />
                   {allStatuses.map((status) => (
                     <LazyBar
                       key={status}
@@ -234,7 +234,7 @@ export default function JobAnalytics() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{j.title}</p>
-                      <p className="text-xs text-muted-foreground">{j.total} applications · {j.avg_response_days}d avg response</p>
+                      <p className="text-xs text-muted-foreground">{j.total} applications, {j.avg_response_days}d avg response</p>
                     </div>
                     {j.screening_total > 0 && (
                       <span className="shrink-0 text-xs text-muted-foreground">

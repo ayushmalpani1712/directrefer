@@ -47,7 +47,7 @@ export function Timeline({ steps, className }: { steps: TimelineStep[]; classNam
                 </span>
               </p>
               {(step.at || step.by) && (
-                <p className="mt-0.5 text-xs text-muted-foreground">{[step.at, step.by].filter(Boolean).join(' · ')}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{[step.at, step.by].filter(Boolean).join(', ')}</p>
               )}
               {step.detail && <p className="mt-1 text-body-sm text-muted-foreground">{step.detail}</p>}
             </div>

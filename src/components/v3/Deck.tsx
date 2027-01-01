@@ -86,9 +86,9 @@ export function Deck<T extends { id: string }>({ items, nameOf, render, rightLab
 
   if (!card) {
     return (
-      <div className="empty border-t-0" data-deck="done">
+      <div className="empty mt-5" data-deck="done">
         <p className="t-head">{items.length === 0 ? 'Nobody matches that' : 'You have seen everyone here'}</p>
-        <p className="t-sub mx-auto mt-1 max-w-sm">{items.length === 0 ? 'Try a different search or filter.' : 'People you shortlisted are saved in Pipeline, under Shortlisted.'}</p>
+        <p className="t-sub mx-auto mt-1 max-w-sm">{items.length === 0 ? 'Try a different search or filter.' : 'People you shortlisted are saved under Shortlisted in your requests.'}</p>
         <div className="mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row">
           {moves.length > 0 && <button type="button" className="btn-secondary" onClick={() => setMoves([])}>Start again</button>}
           <button type="button" className="btn-secondary" onClick={onList}>Show the list</button>
@@ -112,7 +112,7 @@ export function Deck<T extends { id: string }>({ items, nameOf, render, rightLab
         key={card.id}
         data-deck-card={card.id}
         data-leaning={leaning ?? undefined}
-        className={cn('v3-card-in touch-pan-y select-none rounded-lg border bg-v3-surface', leaning === 'pass' ? 'border-v3-bad' : leaning === 'shortlist' ? 'border-v3-accent' : 'border-v3-edge', !drag.current && 'transition-transform duration-150 ease-out')}
+        className={cn('v3-card-in touch-pan-y select-none rounded-2xl border bg-v3-canvas shadow-md', leaning === 'pass' ? 'border-v3-bad' : leaning === 'shortlist' ? 'border-v3-accent' : 'border-v3-line', !drag.current && 'transition-transform duration-150 ease-out')}
         style={{ transform: dx ? `translate3d(${still ? 0 : dx}px, 0, 0) rotate(${tilt}deg)` : undefined }}
         onPointerDown={(e) => {
           if (e.button !== 0 || (e.target as HTMLElement).closest('a, button, input, textarea, select')) return
@@ -130,7 +130,7 @@ export function Deck<T extends { id: string }>({ items, nameOf, render, rightLab
         <button type="button" className="btn-secondary" onClick={() => onInspect(card)} data-deck-inspect>Inspect</button>
         <button type="button" className="btn-primary min-w-0" disabled={!allowRight} onClick={() => act('shortlist')} data-deck-shortlist><span className="truncate">{rightLabel(card)}</span></button>
       </div>
-      <p className="t-meta mt-3 hidden text-center lg:block" aria-hidden="true">Left arrow to pass · Enter to inspect · Right arrow to shortlist · Z to undo</p>
+      <p className="t-meta mt-3 hidden text-center lg:block" aria-hidden="true">Left arrow to pass, Enter to inspect, right arrow to shortlist, Z to undo</p>
       <p className="sr-only" role="status" aria-live="polite">{said}</p>
     </section>
   )

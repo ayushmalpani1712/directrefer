@@ -13,7 +13,7 @@ export function GAvatar({ name, className, ring }: { name: string; userId?: stri
   return (
     <div
       className={cn(
-        'flex shrink-0 select-none items-center justify-center rounded-full bg-v3-raised font-medium text-v3-mute',
+        'flex shrink-0 select-none items-center justify-center rounded-full bg-v3-raised font-semibold text-v3-ink-2',
         ring && 'ring-2 ring-background',
         className ?? 'h-10 w-10 text-sm',
       )}
@@ -164,14 +164,15 @@ export function ProgressRing({ value, size = 64, stroke = 5, label }: { value: n
 }
 
 // ── Skill chip ──────────────────────────────────────────────
-export function Chip({ children, tone = 'default' }: { children: ReactNode; tone?: 'default' | 'primary' | 'outline' }) {
+export function Chip({ children, tone = 'default', className }: { children: React.ReactNode; tone?: 'default' | 'primary' | 'outline'; className?: string }) {
   return (
-    <span className={cn(
-      'inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium',
-      tone === 'default' && 'border border-[hsl(var(--surface-border))] text-muted-foreground',
-      tone === 'primary' && 'border border-primary/30 text-primary',
-      tone === 'outline' && 'border border-border text-muted-foreground',
-    )}>
+    <span
+      className={cn(
+        'inline-flex min-h-6 max-w-full items-center gap-1 truncate rounded-full px-2.5 text-[13px] font-medium leading-5',
+        tone === 'primary' ? 'bg-v3-brand-soft text-v3-accent' : tone === 'outline' ? 'border border-v3-line text-v3-ink-2' : 'bg-v3-raised text-v3-ink-2',
+        className,
+      )}
+    >
       {children}
     </span>
   )

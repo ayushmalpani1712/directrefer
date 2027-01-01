@@ -39,12 +39,12 @@ function Bars({ rows }: { rows: { label: string; value: number }[] }) {
   return (
     <ul className="space-y-2.5">
       {rows.map((row) => (
-        <li key={row.label} className="grid grid-cols-[7.5rem_minmax(0,1fr)_2.5rem] items-center gap-3 text-[13px]">
+        <li key={row.label} className="grid grid-cols-[7.5rem_minmax(0,1fr)_2.5rem] items-center gap-3 text-sm">
           <span className="truncate text-muted-foreground">{row.label}</span>
           <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
             <span className="block h-full rounded-full bg-primary" style={{ width: `${barPercent(row.value, max)}%` }} />
           </span>
-          <span className="text-right font-mono tabular-nums">{row.value}</span>
+          <span className="text-right tabular-nums">{row.value}</span>
         </li>
       ))}
     </ul>
@@ -54,7 +54,7 @@ function Bars({ rows }: { rows: { label: string; value: number }[] }) {
 function Section({ title, action, empty, children }: { title: string; action?: React.ReactNode; empty?: React.ReactNode; children: React.ReactNode }) {
   return (
     <ProfileSection title={title} action={action}>
-      {children || <p className="text-[13px] text-muted-foreground">{empty}</p>}
+      {children || <p className="text-sm text-muted-foreground">{empty}</p>}
     </ProfileSection>
   )
 }
@@ -67,7 +67,7 @@ function QueueRow({ icon, label, hint, count, to }: { icon: React.ReactNode; lab
         <span className="block text-sm font-medium">{label}</span>
         <span className="block text-xs text-muted-foreground">{hint}</span>
       </span>
-      <span className={cn('font-mono text-lg font-semibold tabular-nums', count === 0 && 'text-muted-foreground')}>{count}</span>
+      <span className={cn('text-lg font-semibold tabular-nums', count === 0 && 'text-muted-foreground')}>{count}</span>
       <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
     </Link>
   )
@@ -127,8 +127,8 @@ export default function AdminOverview() {
           <ProfileSheet>
             <div className="flex items-center justify-between gap-3 p-5 sm:p-6">
               <div>
-                <h2 className="text-[15px] font-semibold">What to do today</h2>
-                <p className="mt-1 text-[13px] text-muted-foreground">
+                <h2 className="text-[17px] font-semibold tracking-[-0.016em]">What to do today</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
                   {!loaded
                     ? 'Checking what is waiting for you.'
                     : waiting > 0
@@ -144,12 +144,12 @@ export default function AdminOverview() {
             <QueueRow icon={<UserCog />} label="Role change requests" hint="People asking to change their account type" count={queue.roleChanges} to="/admin/approvals" />
             <QueueRow icon={<Flag />} label="Open reports" hint="Reports from users that have not been resolved or dismissed" count={queue.reports} to="/admin/moderation" />
             <div className="border-t border-[hsl(var(--surface-border))] p-5 sm:p-6">
-              <h3 className="text-[13px] font-semibold">Once a week</h3>
+              <h3 className="text-[15px] font-semibold">Once a week</h3>
               <ul className="mt-3 grid gap-2 sm:grid-cols-3">
                 {WEEKLY.map((w) => (
                   <li key={w.to}>
-                    <Link to={w.to} className="tap-target group flex h-full flex-col rounded-2xl border border-[hsl(var(--surface-border))] p-3.5 transition-colors hover:bg-muted/40">
-                      <span className="flex items-center justify-between gap-2 text-[13px] font-medium">{w.label}<ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
+                    <Link to={w.to} className="tap-target group flex h-full flex-col rounded-xl border border-[hsl(var(--surface-border))] p-3.5 transition-colors hover:bg-muted/40">
+                      <span className="flex items-center justify-between gap-2 text-sm font-medium">{w.label}<ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
                       <span className="mt-1 text-xs text-muted-foreground">{w.hint}</span>
                     </Link>
                   </li>
@@ -171,11 +171,11 @@ export default function AdminOverview() {
         <aside aria-label="System and recent activity" className="min-w-0 space-y-6">
           <ProfileSheet>
             <Section title="System">
-              {!loaded ? <p className="text-[13px] text-muted-foreground" role="status">Loading</p> : (
-                <dl className="space-y-2.5 text-[13px]">
-                  <div className="flex items-center justify-between gap-4"><dt className="text-muted-foreground">Database response</dt><dd className="font-mono tabular-nums">{health && health.apiResponseTime > 0 ? `${health.apiResponseTime} ms` : 'Not measured'}</dd></div>
-                  <div className="flex items-center justify-between gap-4"><dt className="text-muted-foreground">Errors in the last 24 hours</dt><dd className="font-mono tabular-nums">{health?.errors24h ?? 0}</dd></div>
-                  <div className="flex items-center justify-between gap-4"><dt className="text-muted-foreground">Critical errors</dt><dd className={cn('font-mono tabular-nums', (health?.criticalErrors24h ?? 0) > 0 && 'text-destructive')}>{health?.criticalErrors24h ?? 0}</dd></div>
+              {!loaded ? <p className="text-sm text-muted-foreground" role="status">Loading</p> : (
+                <dl className="space-y-2.5 text-sm">
+                  <div className="flex items-center justify-between gap-4"><dt className="text-muted-foreground">Database response</dt><dd className="tabular-nums">{health && health.apiResponseTime > 0 ? `${health.apiResponseTime} ms` : 'Not measured'}</dd></div>
+                  <div className="flex items-center justify-between gap-4"><dt className="text-muted-foreground">Errors in the last 24 hours</dt><dd className="tabular-nums">{health?.errors24h ?? 0}</dd></div>
+                  <div className="flex items-center justify-between gap-4"><dt className="text-muted-foreground">Critical errors</dt><dd className={cn('tabular-nums', (health?.criticalErrors24h ?? 0) > 0 && 'text-destructive')}>{health?.criticalErrors24h ?? 0}</dd></div>
                 </dl>
               )}
             </Section>
@@ -186,8 +186,8 @@ export default function AdminOverview() {
                     <li key={err.id} className="flex gap-3">
                       <TriangleAlert className={cn('mt-0.5 h-4 w-4 shrink-0', err.severity === 'critical' ? 'text-destructive' : 'text-muted-foreground')} aria-hidden />
                       <div className="min-w-0">
-                        <p className="line-clamp-2 break-words text-[13px]">{err.message}</p>
-                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{[words(err.severity), err.page, when(err.created_at)].filter(Boolean).join(' · ')}</p>
+                        <p className="line-clamp-2 break-words text-sm">{err.message}</p>
+                        <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{[words(err.severity), err.page, when(err.created_at)].filter(Boolean).join(', ')}</p>
                       </div>
                     </li>
                   ))}
@@ -202,8 +202,8 @@ export default function AdminOverview() {
                 <ul className="space-y-3">
                   {actions.map((a) => (
                     <li key={a.id} className="min-w-0">
-                      <p className="truncate text-[13px]"><span className="font-medium">{words(a.action)}</span>{a.target_name && a.target_name !== 'Unknown' ? ` · ${a.target_name}` : ''}</p>
-                      <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{a.admin_name} · {when(a.created_at)}</p>
+                      <p className="truncate text-sm"><span className="font-medium">{words(a.action)}</span>{a.target_name && a.target_name !== 'Unknown' ? `, ${a.target_name}` : ''}</p>
+                      <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{a.admin_name}, {when(a.created_at)}</p>
                     </li>
                   ))}
                 </ul>
@@ -214,7 +214,7 @@ export default function AdminOverview() {
                 <ul className="space-y-3">
                   {liveAnnouncements.map((a) => (
                     <li key={a.id} className="min-w-0">
-                      <p className="truncate text-[13px] font-medium">{a.title}</p>
+                      <p className="truncate text-sm font-medium">{a.title}</p>
                       <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{a.content}</p>
                     </li>
                   ))}

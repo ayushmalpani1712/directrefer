@@ -436,7 +436,7 @@ export default function RequestReferral() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 text-sm font-semibold">{p.name} {p.verified && <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-label="Work email verified" />}</div>
                         <TrustLabel professionalId={p.id} linkedin={p.linkedinUrl} className="mb-1" />
-                        {(p.designation || p.company) && <div className="truncate text-xs text-muted-foreground">{[p.designation, p.company].filter(Boolean).join(' · ')}</div>}
+                        {(p.designation || p.company) && <div className="truncate text-xs text-muted-foreground">{[p.designation, p.company].filter(Boolean).join(', ')}</div>}
                         <div className="mt-0.5 text-xs text-muted-foreground sm:hidden"><span className="font-semibold text-success">{p.responseRate !== null ? `${p.responseRate}% responds` : 'New'}</span> · {slotsLeft(p)} slots left</div>
                         {activeLabel(p.lastActiveDays) && <div className={cn('mt-0.5 text-xs', activeBucket(p.lastActiveDays) === 'week' ? 'font-medium text-success' : 'text-muted-foreground')}>{activeLabel(p.lastActiveDays)}</div>}
                       </div>
@@ -478,7 +478,7 @@ export default function RequestReferral() {
                 )}
                 {(needs.length > 0 || pro?.referralPolicy?.trim()) && (
                   <div className="mt-4 rounded-xl border border-border bg-muted/30 p-4">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">What {firstName} asks for</div>
+                    <div className="text-xs font-semibold r text-muted-foreground">What {firstName} asks for</div>
                     {needs.length > 0 && (
                       <ul className="mt-2.5 grid gap-1.5 sm:grid-cols-2">
                         <li className="flex items-center gap-2 text-sm">{draft.resumeName ? <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden /> : <Circle className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />} Resume</li>
@@ -617,7 +617,7 @@ export default function RequestReferral() {
                   <div className="flex items-start gap-3">
                     <Handshake className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
                     <div>
-                      <div className="text-sm font-semibold text-warning dark:text-warning">Referral etiquette</div>
+                      <div className="text-sm font-semibold text-warning ">Referral etiquette</div>
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{POLICY_ACKNOWLEDGMENT}</p>
                       <label className="mt-1.5 flex min-h-11 cursor-pointer items-center gap-2 md:mt-2.5 md:min-h-0 md:items-start">
                         <input
@@ -692,7 +692,7 @@ export default function RequestReferral() {
                   </div>
                   {(draft.linkedinUrl || draft.githubUrl || draft.portfolioUrl) && (
                     <div className="rounded-xl border border-border bg-muted/30 p-4">
-                      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Preview — what the professional will see</div>
+                      <div className="text-xs font-semibold r text-muted-foreground mb-2">Preview — what the professional will see</div>
                       <div className="flex flex-wrap gap-2">
                         {draft.linkedinUrl && (
                           <a href={profileLink(draft.linkedinUrl, 'linkedin')} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
@@ -756,24 +756,24 @@ export default function RequestReferral() {
                     <GAvatar name={pro.name} tint={pro.gradient} className="h-12 w-12 shrink-0 text-sm" />
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-semibold">{pro.name}</div>
-                      {(pro.designation || pro.company) && <div className="text-xs text-muted-foreground">{[pro.designation, pro.company].filter(Boolean).join(' · ')}</div>}
+                      {(pro.designation || pro.company) && <div className="text-xs text-muted-foreground">{[pro.designation, pro.company].filter(Boolean).join(', ')}</div>}
                     </div>
                     {pro.company && <CompanyChip name={pro.company} />}
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-border p-4">
                       <div className="flex items-center justify-between">
-                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Target role</div>
-                        <button onClick={() => setStep(2)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
+                        <div className="text-xs font-semibold r text-muted-foreground">Target role</div>
+                        <button onClick={() => setStep(2)} className="-m-2 p-2 text-2xs font-medium text-primary hover:underline">Edit</button>
                       </div>
                       <div className="mt-1 text-sm font-medium">{draft.role || pro.openPositions[0] || 'Open role'}</div>
                       <JobLink url={jobLink.url} className="mt-1" />
-                      {jobRef.ref && <p className="mt-1 text-sm"><span className="text-muted-foreground">Job ID: </span><span className="break-all font-mono text-[13px]">{jobRef.ref}</span></p>}
+                      {jobRef.ref && <p className="mt-1 text-sm"><span className="text-muted-foreground">Job ID: </span><span className="break-all text-[13px]">{jobRef.ref}</span></p>}
                     </div>
                     <div className="rounded-xl border border-border p-4">
                       <div className="flex items-center justify-between">
-                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Resume</div>
-                        <button onClick={() => setStep(4)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
+                        <div className="text-xs font-semibold r text-muted-foreground">Resume</div>
+                        <button onClick={() => setStep(4)} className="-m-2 p-2 text-2xs font-medium text-primary hover:underline">Edit</button>
                       </div>
                       <div className="mt-1 flex items-center gap-1.5 text-sm font-medium"><FileText className="h-4 w-4 text-primary" /> {draft.resumeName}</div>
                     </div>
@@ -781,8 +781,8 @@ export default function RequestReferral() {
                   {jobDescription.text && (
                     <div className="rounded-xl border border-border p-4">
                       <div className="flex items-center justify-between">
-                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Job description</div>
-                        <button onClick={() => setStep(2)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
+                        <div className="text-xs font-semibold r text-muted-foreground">Job description</div>
+                        <button onClick={() => setStep(2)} className="-m-2 p-2 text-2xs font-medium text-primary hover:underline">Edit</button>
                       </div>
                       <p className="mt-1.5 line-clamp-4 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{jobDescription.text}</p>
                     </div>
@@ -790,8 +790,8 @@ export default function RequestReferral() {
                   {draft.relationshipType && (
                     <div className="rounded-xl border border-border p-4">
                       <div className="flex items-center justify-between">
-                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Connection</div>
-                        <button onClick={() => setStep(3)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
+                        <div className="text-xs font-semibold r text-muted-foreground">Connection</div>
+                        <button onClick={() => setStep(3)} className="-m-2 p-2 text-2xs font-medium text-primary hover:underline">Edit</button>
                       </div>
                       <div className="mt-1 text-sm font-medium">{REFERRAL_RELATIONSHIPS.find((r) => r.value === draft.relationshipType)?.label}</div>
                       {draft.relationshipNote && <div className="mt-0.5 text-xs text-muted-foreground">{draft.relationshipNote}</div>}
@@ -800,8 +800,8 @@ export default function RequestReferral() {
                   {(draft.linkedinUrl || draft.portfolioUrl || draft.githubUrl) && (
                     <div className="rounded-xl border border-border p-4">
                       <div className="flex items-center justify-between">
-                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Links</div>
-                        <button onClick={() => setStep(4)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
+                        <div className="text-xs font-semibold r text-muted-foreground">Links</div>
+                        <button onClick={() => setStep(4)} className="-m-2 p-2 text-2xs font-medium text-primary hover:underline">Edit</button>
                       </div>
                       <div className="mt-1.5 flex flex-wrap gap-2 break-all">
                         {draft.linkedinUrl && <Chip tone="primary"><Linkedin className="mr-1 h-3 w-3 text-[#0A66C2]" /> {draft.linkedinUrl}</Chip>}
@@ -812,14 +812,14 @@ export default function RequestReferral() {
                   )}
                   <div className="rounded-xl border border-border p-4">
                     <div className="flex items-center justify-between">
-                      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Message</div>
-                      <button onClick={() => setStep(5)} className="-m-2 p-2 text-[11px] font-medium text-primary hover:underline">Edit</button>
+                      <div className="text-xs font-semibold r text-muted-foreground">Message</div>
+                      <button onClick={() => setStep(5)} className="-m-2 p-2 text-2xs font-medium text-primary hover:underline">Edit</button>
                     </div>
                     <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">"{draft.message}"</p>
                   </div>
                   {(draft.noticePeriod.trim() || student.noticePeriod || student.workPreference || student.whyFit) && (
                     <div className="rounded-xl border border-primary/20 bg-primary/[0.03] p-4">
-                      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Candidate snapshot</div>
+                      <div className="text-xs font-semibold r text-muted-foreground">Candidate snapshot</div>
                       <div className="mt-1.5 flex flex-wrap gap-2">
                         {(draft.noticePeriod.trim() || student.noticePeriod) && <Chip tone="primary"><Clock className="mr-1 h-3 w-3" /> {draft.noticePeriod.trim() || student.noticePeriod}</Chip>}
                         {student.workPreference && <Chip tone="primary"><Briefcase className="mr-1 h-3 w-3" /> {student.workPreference}</Chip>}

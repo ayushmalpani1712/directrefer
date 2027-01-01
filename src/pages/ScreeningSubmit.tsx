@@ -1,7 +1,6 @@
 import { Button, BackButton } from '@/components/ds'
 import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router'
-import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, CheckCircle2, FileText, AlertCircle, Send, RotateCcw, Clock, Trophy } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
@@ -206,7 +205,7 @@ export default function ScreeningSubmit() {
         <p className="text-sm text-muted-foreground text-center max-w-sm">
           This job may have been removed, or the link is wrong.
         </p>
-        <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
+        <Button asChild>
           <Link to="/app/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
@@ -221,7 +220,7 @@ export default function ScreeningSubmit() {
         <p className="text-sm text-muted-foreground text-center max-w-sm">
           You have already passed the screening for this position. You can proceed to request a referral.
         </p>
-        <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
+        <Button asChild>
           <Link to="/app/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
@@ -235,8 +234,8 @@ export default function ScreeningSubmit() {
           <BackButton to="/app/browse-jobs" label="Back to jobs" />
         </div>
 
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
+        <div>
+          <Card>
             <CardContent className="p-6 text-center space-y-4">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-warning/10">
                 <Clock className="h-8 w-8 text-warning" />
@@ -248,13 +247,13 @@ export default function ScreeningSubmit() {
               </p>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
 
         {/* Attempt history */}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
+        <div>
+          <Card>
             <CardContent className="p-5 space-y-3">
-              <h3 className="text-sm font-semibold">Attempt History</h3>
+              <h2 className="text-[17px] font-semibold tracking-[-0.016em]">Attempt history</h2>
               <div className="space-y-2">
                 {previousAttempts.map((attempt) => (
                   <div
@@ -262,7 +261,7 @@ export default function ScreeningSubmit() {
                     className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2.5"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="text-xs font-mono text-muted-foreground">#{attempt.attempt_number}</span>
+                      <span className="text-xs text-muted-foreground">#{attempt.attempt_number}</span>
                       <div>
                         <div className="flex items-center gap-2">
                           <Trophy className="h-3.5 w-3.5 text-muted-foreground" />
@@ -285,13 +284,13 @@ export default function ScreeningSubmit() {
               </div>
               {bestScore !== null && (
                 <div className="flex items-center justify-between text-xs pt-2 border-t border-border/60">
-                  <span className="text-muted-foreground">Best Score</span>
+                  <span className="text-muted-foreground">Best score</span>
                   <span className="font-medium">{bestScore}%</span>
                 </div>
               )}
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
 
         <Button variant="secondary" className="w-full" asChild>
           <Link to="/app/browse-jobs">Browse jobs</Link>
@@ -304,11 +303,11 @@ export default function ScreeningSubmit() {
     return (
       <div className="flex flex-col items-center justify-center gap-4 py-20">
         <FileText className="h-12 w-12 text-muted-foreground/30" />
-        <h2 className="text-lg font-semibold">Screening is not ready yet</h2>
+        <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.03em]">Screening is not ready yet</h2>
         <p className="text-sm text-muted-foreground text-center max-w-sm">
           This job has no screening questions yet. Check back later.
         </p>
-        <Button className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200" asChild>
+        <Button asChild>
           <Link to="/app/browse-jobs">Browse jobs</Link>
         </Button>
       </div>
@@ -330,8 +329,8 @@ export default function ScreeningSubmit() {
         <BackButton to="/app/browse-jobs" label="Back to jobs" />
       </div>
 
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
+      <div>
+        <Card>
           <CardContent className="p-6">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
@@ -339,7 +338,7 @@ export default function ScreeningSubmit() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <h1 className="text-lg font-semibold">Screening: {jobTitle}</h1>
+                  <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.03em]">Screening: {jobTitle}</h1>
                   {attemptNumber > 1 && (
                     <Badge variant="outline" className="text-xs gap-1">
                       <RotateCcw className="h-2.5 w-2.5" /> Attempt #{attemptNumber}
@@ -355,7 +354,7 @@ export default function ScreeningSubmit() {
                     <ul className="mt-2 space-y-1.5">
                       {previousAttempts.map((a) => (
                         <li key={a.id} className="flex items-center gap-3 rounded-lg border border-border/60 px-3 py-2">
-                          <span className="font-mono text-muted-foreground">#{a.attempt_number}</span>
+                          <span className="text-muted-foreground">#{a.attempt_number}</span>
                           {a.score !== null && <span className="font-medium">{a.score}%</span>}
                           <span className={a.passed ? 'text-success' : 'text-muted-foreground'}>{a.passed ? 'Passed' : a.reviewed ? 'Not passed' : 'Awaiting review'}</span>
                           <span className="ml-auto text-muted-foreground">{new Date(a.created_at).toLocaleDateString('en-IN')}</span>
@@ -377,7 +376,7 @@ export default function ScreeningSubmit() {
             </div>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
 
       <ScreeningProgress
         steps={screeningSteps}
@@ -386,17 +385,17 @@ export default function ScreeningSubmit() {
       />
 
       {previousAttempts.length > 0 && (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-          <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
+        <div>
+          <Card>
             <CardContent className="p-4">
-              <h3 className="text-xs font-semibold mb-2">Previous Attempts</h3>
+              <h3 className="text-xs font-semibold mb-2">Previous attempts</h3>
               <div className="flex flex-wrap gap-2">
                 {previousAttempts.map((attempt) => (
                   <div
                     key={attempt.id}
                     className="flex items-center gap-1.5 rounded-md border border-border/60 px-2.5 py-1.5"
                   >
-                    <span className="text-xs font-mono text-muted-foreground">#{attempt.attempt_number}</span>
+                    <span className="text-xs text-muted-foreground">#{attempt.attempt_number}</span>
                     <span className={cn(
                       'text-xs font-medium',
                       attempt.passed ? 'text-success' : 'text-muted-foreground',
@@ -409,25 +408,20 @@ export default function ScreeningSubmit() {
               </div>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       )}
 
       {currentStep === 0 && (
         <div className="space-y-4">
-          {criteria.map((crit, i) => {
+          {criteria.map((crit) => {
             const answer = answers.find(a => a.criteria_id === crit.id)
             return (
-              <motion.div
-                key={crit.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.05 * (i + 1) }}
-              >
-                <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
+              <div key={crit.id}>
+                <Card>
                   <CardContent className="p-5 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="text-sm font-semibold">{crit.name}</h3>
+                        <h2 className="text-[17px] font-semibold tracking-[-0.016em]">{crit.name}</h2>
                         {crit.description && (
                           <p className="text-xs text-muted-foreground mt-0.5">{crit.description}</p>
                         )}
@@ -439,18 +433,18 @@ export default function ScreeningSubmit() {
                     <Textarea
                       value={answer?.answer ?? ''}
                       onChange={(e) => updateAnswer(crit.id, e.target.value)}
-                      placeholder="Type your answer here..."
-                      className="min-h-[100px] text-sm"
+                      placeholder="Type your answer here"
+                      className="min-h-[120px]"
                     />
                   </CardContent>
                 </Card>
-              </motion.div>
+              </div>
             )
           })}
 
           {criteria.length > 0 && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
-              <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
+            <div>
+              <Card>
                 <CardContent className="p-5 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     {allAnswered ? (
@@ -462,19 +456,19 @@ export default function ScreeningSubmit() {
                   <Button
                     onClick={() => setCurrentStep(1)}
                     disabled={!allAnswered}
-                    className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-2"
+                    className="gap-2"
                   >
                     Next <ArrowRight className="h-4 w-4" />
                   </Button>
                 </CardContent>
               </Card>
-            </motion.div>
+            </div>
           )}
         </div>
       )}
 
       {currentStep === 1 && user && jobId && (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+        <div>
           <SkillsAssessment
             jobId={jobId}
             userId={user.id}
@@ -484,11 +478,11 @@ export default function ScreeningSubmit() {
             }}
             onCancel={() => setCurrentStep(0)}
           />
-        </motion.div>
+        </div>
       )}
 
       {currentStep === 2 && user && (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+        <div>
           {isFeatureEnabled('videoScreening') ? (
             <VideoUpload
               userId={user.id}
@@ -503,7 +497,7 @@ export default function ScreeningSubmit() {
           ) : (
             <Card>
               <CardContent className="p-6 text-center">
-                <h3 className="text-sm font-semibold">Video interview unavailable</h3>
+                <h2 className="text-[17px] font-semibold tracking-[-0.016em]">Video interview unavailable</h2>
                 <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-muted-foreground">
                   Video interviews are temporarily unavailable. Your questionnaire and skills answers
                   are enough for review — continue to submit.
@@ -519,14 +513,14 @@ export default function ScreeningSubmit() {
               </CardContent>
             </Card>
           )}
-        </motion.div>
+        </div>
       )}
 
       {currentStep === 3 && (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-          <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
+        <div className="space-y-4">
+          <Card>
             <CardContent className="p-5 space-y-3">
-              <h3 className="text-sm font-semibold">Review & Submit</h3>
+              <h2 className="text-[17px] font-semibold tracking-[-0.016em]">Review and submit</h2>
               <div className="space-y-2 text-xs text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-success" />
@@ -550,7 +544,7 @@ export default function ScreeningSubmit() {
             </CardContent>
           </Card>
 
-          <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
+          <Card>
             <CardContent className="p-5 flex items-center justify-between">
               <Button variant="secondary" onClick={() => setCurrentStep(isFeatureEnabled('videoScreening') ? 2 : 1)} className="gap-1.5">
                 <ArrowLeft className="h-4 w-4" /> Back
@@ -558,13 +552,13 @@ export default function ScreeningSubmit() {
               <Button
                 onClick={handleSubmit}
                 disabled={!allAnswered || submitting}
-                className="bg-primary text-white shadow-sm hover:shadow-md transition-all duration-200 gap-2"
+                className="gap-2"
               >
-                {submitting ? 'Submitting…' : <><Send className="h-4 w-4" /> Submit Screening</>}
+                {submitting ? 'Submitting…' : <><Send className="h-4 w-4" /> Submit screening</>}
               </Button>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       )}
     </div>
   )

@@ -34,7 +34,7 @@ describe('Timeline', () => {
 describe('StatusBadge', () => {
   it('renders a human label for a referral status', () => {
     render(<StatusBadge status="referral_submitted" />)
-    expect(screen.getByText('Referral submitted')).toBeInTheDocument()
+    expect(screen.getByText('Referred')).toBeInTheDocument()
   })
 
   it('renders a human label for an application status', () => {

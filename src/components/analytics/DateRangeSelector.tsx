@@ -117,7 +117,7 @@ export function DateRangeSelector({ value, onChange, className }: { value: DateR
           <PopoverContent align="end" className="w-auto p-3">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2">
               <div className="flex flex-col gap-1">
-                <span className="text-[11px] font-medium text-muted-foreground">From</span>
+                <span className="text-2xs font-medium text-muted-foreground">From</span>
                 <Input
                   type="date"
                   value={value.from.toISOString().split('T')[0]}
@@ -132,7 +132,7 @@ export function DateRangeSelector({ value, onChange, className }: { value: DateR
               <span className="hidden sm:block mt-4 text-xs text-muted-foreground">to</span>
               <span className="sm:hidden text-xs text-muted-foreground">to</span>
               <div className="flex flex-col gap-1">
-                <span className="text-[11px] font-medium text-muted-foreground">To</span>
+                <span className="text-2xs font-medium text-muted-foreground">To</span>
                 <Input
                   type="date"
                   value={value.to.toISOString().split('T')[0]}

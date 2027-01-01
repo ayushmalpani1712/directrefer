@@ -2,7 +2,7 @@ import { Button, IconButton } from '@/components/ds'
 import { useState } from 'react'
 import { ProfilePanel } from '@/components/profile/ProfileShell'
 import { Chip } from '@/components/ui-kit'
-import { Pencil, Trash2, Sparkles, Plus, FolderOpen } from 'lucide-react'
+import { Pencil, Trash2, Sparkles, Plus } from 'lucide-react'
 
 interface Project {
   name: string
@@ -49,7 +49,7 @@ export function ProjectsTab({ projects, onAdd, onEdit, onDelete }: ProjectsTabPr
   return (
     <ProfilePanel>
         <div className="flex items-center justify-between mb-3">
-          <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground"><FolderOpen className="h-4 w-4 shrink-0 text-primary" aria-hidden />Projects</h3>
+          <h3 className="min-w-0 text-[17px] font-semibold tracking-[-0.016em] text-foreground">Projects</h3>
           <Button
             variant="ghost"
             size="sm"
@@ -128,13 +128,13 @@ export function ProjectsTab({ projects, onAdd, onEdit, onDelete }: ProjectsTabPr
         </div>
 
         {deleteName && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4">
             <div className="rounded-xl bg-card border border-border p-6 max-w-sm w-full mx-4 space-y-4">
               <h4 className="text-sm font-semibold">Remove project?</h4>
               <p className="text-sm text-muted-foreground">This will permanently remove "{deleteName}".</p>
               <div className="flex gap-2 justify-end">
                 <Button size="sm" variant="ghost" onClick={() => setDeleteName(null)}>Cancel</Button>
-                <Button size="sm" className="bg-error hover:bg-error text-white" onClick={handleConfirmDelete}>Remove</Button>
+                <Button size="sm" className="bg-error text-white hover:bg-error/90" onClick={handleConfirmDelete}>Remove</Button>
               </div>
             </div>
           </div>

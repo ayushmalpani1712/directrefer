@@ -22,7 +22,7 @@ function stamp(iso: string): string {
 }
 
 export function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="-mt-1 mb-3 max-w-[62ch] text-[13px] leading-relaxed text-muted-foreground">{children}</p>
+  return <p className="-mt-1 mb-3 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">{children}</p>
 }
 
 const TROUBLE_NAME: Record<SiteStats['trouble'][number]['kind'], string> = {
@@ -44,12 +44,12 @@ export function Bars({ rows }: { rows: { label: string; value: number; note?: st
   return (
     <ul className="space-y-2.5">
       {rows.map((row) => (
-        <li key={row.label} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-3 text-[13px] sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]">
+        <li key={row.label} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]">
           <span className="truncate text-muted-foreground" title={row.label}>{row.label}</span>
           <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
             <span className="block h-full rounded-full bg-primary" style={{ width: `${barPercent(row.value, max)}%` }} />
           </span>
-          <span className="text-right font-mono tabular-nums">
+          <span className="text-right tabular-nums">
             {row.value}
             {row.note && <span className="ml-2 text-muted-foreground">{row.note}</span>}
           </span>
@@ -60,13 +60,13 @@ export function Bars({ rows }: { rows: { label: string; value: number; note?: st
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="text-[13px] text-muted-foreground">{children}</p>
+  return <p className="text-sm text-muted-foreground">{children}</p>
 }
 
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="rounded-lg border border-[hsl(var(--surface-border))] bg-card p-6">
-      <h2 className="text-[15px] font-semibold">{title}</h2>
+      <h2 className="text-[17px] font-semibold tracking-[-0.016em]">{title}</h2>
       <p className="mt-1.5 max-w-[60ch] text-sm text-muted-foreground">{children}</p>
     </div>
   )
@@ -133,7 +133,7 @@ export default function Visitors() {
               aria-pressed={days === p.days}
               onClick={() => setDays(p.days)}
               className={cn(
-                'h-9 rounded-md border px-3.5 text-[13px] font-medium transition-colors',
+                'h-9 rounded-md border px-3.5 text-sm font-medium transition-colors',
                 days === p.days
                   ? 'border-primary/40 bg-primary/10 text-foreground'
                   : 'border-[hsl(var(--surface-border))] text-muted-foreground hover:text-foreground',
@@ -156,7 +156,7 @@ export default function Visitors() {
       </div>
 
       {stats?.range?.from && (
-        <p className="text-[13px] text-muted-foreground" aria-live="polite">
+        <p className="text-sm text-muted-foreground" aria-live="polite">
           Showing <span className="font-medium text-foreground">{stamp(stats.range.from)}</span> to now{loading ? ', updating' : ''}.
         </p>
       )}
@@ -184,7 +184,7 @@ export default function Visitors() {
           <div className="space-y-2">
             <p className="max-w-[75ch] text-[15px] leading-relaxed">{summary({ ...t, median_seconds: 0 }, period.text)} How long people stay is on the <Link to="/admin/time-spent" className="tap-target font-medium text-primary hover:underline">Time spent</Link> page.</p>
             {partial && stats.range?.first_event && (
-              <div className="max-w-[75ch] rounded-2xl border border-warning/40 px-4 py-3 text-[13px] leading-relaxed text-muted-foreground">
+              <div className="max-w-[75ch] rounded-xl border border-warning/40 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
                 <p className="font-medium text-foreground">
                   Only {trackedFor(stats.range.first_event)} of data exists so far, so this period cannot show more than that.
                 </p>
@@ -224,7 +224,7 @@ export default function Visitors() {
                     ]}
                   />
                   {stats.roles && stats.roles.length > 0 && (
-                    <p className="mt-3 text-[13px] text-muted-foreground">
+                    <p className="mt-3 text-sm text-muted-foreground">
                       Signed-in visits by role: {stats.roles.map((r) => `${ROLE_NAME[r.role] ?? words(r.role)} ${r.visits}`).join(', ')}.
                     </p>
                   )}
@@ -244,14 +244,14 @@ export default function Visitors() {
                         <li key={`${row.kind}-${row.path}-${row.detail}`} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
                           <div className="min-w-0">
                             <p className="text-sm font-medium">{TROUBLE_NAME[row.kind]}</p>
-                            <p className="mt-0.5 break-words text-[13px] text-muted-foreground">
+                            <p className="mt-0.5 break-words text-sm text-muted-foreground">
                               On {pageName(row.path)}
-                              {row.detail && ` · ${row.detail}`}
+                              {row.detail && `, ${row.detail}`}
                             </p>
                           </div>
-                          <p className="shrink-0 text-right text-[13px] text-muted-foreground">
-                            <span className="font-mono tabular-nums text-foreground">{row.visits}</span> {row.visits === 1 ? 'visit' : 'visits'}
-                            <span className="block font-mono tabular-nums">{row.times} times</span>
+                          <p className="shrink-0 text-right text-sm text-muted-foreground">
+                            <span className="tabular-nums text-foreground">{row.visits}</span> {row.visits === 1 ? 'visit' : 'visits'}
+                            <span className="block tabular-nums">{row.times} times</span>
                           </p>
                         </li>
                       ))}

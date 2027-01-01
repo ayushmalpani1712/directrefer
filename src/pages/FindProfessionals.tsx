@@ -78,11 +78,11 @@ function TrustCell({ score, className }: { score?: number; className?: string })
     <div className={cn('shrink-0 text-right leading-none', className)}>
       {score != null ? (
         <>
-          <span className="block font-mono text-[15px] font-semibold tabular-nums">{score}</span>
-          <span className="mt-1 block text-[11px] text-muted-foreground">Trust</span>
+          <span className="block text-[15px] font-semibold tabular-nums">{score}</span>
+          <span className="mt-1 block text-2xs text-muted-foreground">Trust</span>
         </>
       ) : (
-        <span className="block font-mono text-xs text-muted-foreground">New</span>
+        <span className="block text-xs text-muted-foreground">New</span>
       )}
     </div>
   )
@@ -149,13 +149,13 @@ const ProfessionalRow = memo(function ProfessionalRow({
           <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
             {p.location && <span className="truncate">{p.location}</span>}
             {p.location && p.yearsExp > 0 && <span aria-hidden>·</span>}
-            {p.yearsExp > 0 && <span className="shrink-0"><span className="font-mono tabular-nums">{p.yearsExp}</span> yr{p.yearsExp === 1 ? '' : 's'} experience</span>}
+            {p.yearsExp > 0 && <span className="shrink-0"><span className="tabular-nums">{p.yearsExp}</span> yr{p.yearsExp === 1 ? '' : 's'} experience</span>}
             {(p.location || p.yearsExp > 0) && p.referralsCompleted > 0 && <span aria-hidden>·</span>}
-            {p.referralsCompleted > 0 && <span className="shrink-0"><span className="font-mono tabular-nums">{p.referralsCompleted}</span> referred</span>}
+            {p.referralsCompleted > 0 && <span className="shrink-0"><span className="tabular-nums">{p.referralsCompleted}</span> referred</span>}
             {p.trustScore != null && (
               <span className={cn('flex shrink-0 items-center gap-1.5', wide && 'lg:hidden')}>
                 {(p.location || p.yearsExp > 0 || p.referralsCompleted > 0) && <span aria-hidden>·</span>}
-                <span>Trust <span className="font-mono font-semibold tabular-nums text-foreground">{p.trustScore}</span></span>
+                <span>Trust <span className="font-semibold tabular-nums text-foreground">{p.trustScore}</span></span>
               </span>
             )}
           </p>
@@ -185,8 +185,8 @@ export const ProfessionalCard = memo(function ProfessionalCard({ p, matchResult 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
     <div className="px-3 first:pl-0">
-      <span className="block font-mono text-lg font-semibold leading-none tabular-nums">{value}</span>
-      <span className="mt-2 block text-[11px] leading-tight text-muted-foreground">{label}</span>
+      <span className="block text-lg font-semibold leading-none tabular-nums">{value}</span>
+      <span className="mt-2 block text-2xs leading-tight text-muted-foreground">{label}</span>
     </div>
   )
 }
@@ -194,9 +194,9 @@ function Stat({ value, label }: { value: string | number; label: string }) {
 function DetailPanel({ p, matchResult }: { p: Professional; matchResult?: MatchResult }) {
   const canRequest = useCanRequest()(p)
   const role = [p.designation, p.company].filter(Boolean).join(' at ')
-  const line = [role, p.location].filter(Boolean).join(' · ')
+  const line = [role, p.location].filter(Boolean).join(', ')
   const policy = p.referralPolicy?.trim()
-  const heading = 'text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground'
+  const heading = 'text-2xs font-semibold text-muted-foreground'
 
   return (
     <aside
@@ -241,7 +241,7 @@ function DetailPanel({ p, matchResult }: { p: Professional; matchResult?: MatchR
       {(p.referralNeeds?.length ?? 0) > 0 && (
         <>
           <h3 className={cn(heading, 'mt-6')}>What they ask for</h3>
-          <p className="mt-2 text-sm leading-relaxed">{['Resume', ...(p.referralNeeds ?? []).map((n) => REFERRAL_NEED_LABEL[n])].join(' · ')}</p>
+          <p className="mt-2 text-sm leading-relaxed">{['Resume', ...(p.referralNeeds ?? []).map((n) => REFERRAL_NEED_LABEL[n])].join(', ')}</p>
         </>
       )}
       {policy && (

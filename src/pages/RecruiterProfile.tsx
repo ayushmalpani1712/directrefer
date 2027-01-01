@@ -2,16 +2,15 @@ import { CompanyImport } from '@/components/CompanyImport'
 import { useCallback, useMemo, useState, useEffect, useRef } from 'react'
 import { profileLink } from '@/lib/safeHref'
 import { useNavigate } from 'react-router'
-import { motion } from 'framer-motion'
 import {
-  Briefcase, Check, Clock, Globe, Heart, Info, Linkedin, MapPin, Pencil, Plus, Trophy, X,
+  Briefcase, Check, Globe, Linkedin, MapPin, Pencil, Plus, X,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
 import { cn } from '@/lib/utils'
 import { Button, ExpandableText } from '@/components/ds'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { EditField, MetaItem, OwnerColumns, ProfileEditor, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileStats, editInputClass } from '@/components/profile/ProfileShell'
+import { TabsContent } from '@/components/ui/tabs'
+import { EditField, MetaItem, OwnerColumns, ProfileEditor, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileStats, editInputClass, ProfileTabs } from '@/components/profile/ProfileShell'
 
 import { Chip, CompanyChip, GAvatar } from '@/components/ui-kit'
 import { useApp } from '@/context/AppContext'
@@ -226,7 +225,7 @@ export default function RecruiterProfile() {
     { label: 'Website', value: c.website || notSet },
   ]
   const editAction = (key: string, onOpen: () => void, label: string) => editingCard !== key && (
-    <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label={label} onClick={() => { onOpen(); setEditingCard(key) }}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>
+    <Button variant="ghost" size="sm" aria-label={label} onClick={() => { onOpen(); setEditingCard(key) }}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>
   )
   const saveRow = (onSave: () => void, saving?: boolean) => (
     <div className="flex justify-end gap-2">
@@ -242,7 +241,7 @@ export default function RecruiterProfile() {
   return (
     <ProfilePage>
 
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+      <div>
         <ProfileHero
           avatar={<CompanyChip name={c.name} className="size-16 rounded-full text-lg sm:size-[72px] sm:text-xl" />}
           title={<span className="break-words">{c.name || 'Your company'}</span>}
@@ -260,7 +259,7 @@ export default function RecruiterProfile() {
             />
           </> : undefined}
         />
-      </motion.div>
+      </div>
 
       {editing && (
         <ProfileEditor>
@@ -308,14 +307,9 @@ export default function RecruiterProfile() {
       <OwnerColumns
         railLabel="Company details and activity"
         main={<>
-          <Tabs id="profile-tabs" value={profileTab} onValueChange={setProfileTab} className="w-full scroll-mt-24">
-            <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-[hsl(var(--surface-border))] bg-transparent px-3 pt-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden">
-              {[{ value: 'about', label: 'About' }, { value: 'jobs', label: 'Jobs' }, { value: 'candidates', label: 'Candidates' }].map(({ value, label }) => (
-                <TabsTrigger key={value} value={value} className="-mb-px h-11 flex-none shrink-0 whitespace-nowrap rounded-none border-0 border-b-2 border-transparent px-3 py-0 dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none sm:text-sm">{label}</TabsTrigger>
-              ))}
-            </TabsList>
-            <TabsContent value="about" className="mt-0">
-          <ProfileSection title={`About ${c.name || 'your company'}`} icon={<Info className="h-4 w-4 text-primary" />} action={editAction('about', () => { setEditHighlights(highlights.join(', ')); aboutBefore.current = description }, 'Edit about')}>
+          <ProfileTabs tabs={[{ value: 'about', label: 'About' }, { value: 'jobs', label: 'Jobs' }, { value: 'candidates', label: 'Candidates' }]} value={profileTab} onChange={setProfileTab}>
+            <TabsContent value="about" className="mt-0 space-y-5">
+          <ProfileSection title={`About ${c.name || 'your company'}`}  action={editAction('about', () => { setEditHighlights(highlights.join(', ')); aboutBefore.current = description }, 'Edit about')}>
             {editingCard === 'about' ? (
               <div className="space-y-4">
                 <EditField label="Company overview">
@@ -359,7 +353,7 @@ export default function RecruiterProfile() {
             )}
           </ProfileSection>
 
-          <ProfileSection title="Benefits & perks" icon={<Heart className="h-4 w-4 text-primary" />} action={editAction('benefits', () => setEditBenefits(benefits.join(', ')), 'Edit benefits')}>
+          <ProfileSection title="Benefits & perks"  action={editAction('benefits', () => setEditBenefits(benefits.join(', ')), 'Edit benefits')}>
             {editingCard === 'benefits' ? (
               <div className="space-y-3">
                 <input value={editBenefits} onChange={(e) => setEditBenefits(e.target.value)} className={editInputClass} placeholder="Separate benefits with commas..." aria-label="Benefits, separated with commas" />
@@ -385,11 +379,10 @@ export default function RecruiterProfile() {
             )}
           </ProfileSection>
             </TabsContent>
-            <TabsContent value="jobs" className="mt-0">
+            <TabsContent value="jobs" className="mt-0 space-y-5">
           <ProfileSection
-            title={<>Open positions <span className="font-mono tabular-nums text-muted-foreground">{activeJobs.length}</span></>}
-            icon={<Briefcase className="h-4 w-4 text-primary" />}
-            action={<Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Post a job" onClick={() => navigate('/recruiter/jobs')}><Plus className="h-3.5 w-3.5" /></Button>}
+            title={<>Open positions <span className="tabular-nums text-muted-foreground">{activeJobs.length}</span></>} 
+            action={<Button variant="ghost" size="sm" aria-label="Post a job" onClick={() => navigate('/recruiter/jobs')}><Plus className="h-3.5 w-3.5" /></Button>}
           >
             {activeJobs.length === 0 ? (
               <p className="text-sm text-muted-foreground">No active jobs. <button type="button" className="tap-target text-primary hover:underline" onClick={() => navigate('/recruiter/jobs')}>Post a job</button></p>
@@ -399,11 +392,11 @@ export default function RecruiterProfile() {
                   <li key={j.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
                     <div className="min-w-0">
                       <div className="break-words text-sm font-medium">{j.title}</div>
-                      <div className="mt-0.5 text-xs text-muted-foreground">{[j.location, j.type, j.salary].filter(Boolean).join(' · ')}</div>
+                      <div className="mt-0.5 text-xs text-muted-foreground">{[j.location, j.type, j.salary].filter(Boolean).join(', ')}</div>
                     </div>
                     <div className="shrink-0 text-right">
-                      <div className="font-mono text-sm font-semibold tabular-nums">{j.applicants}</div>
-                      <div className="text-[11px] text-muted-foreground">applicants</div>
+                      <div className="text-sm font-semibold tabular-nums">{j.applicants}</div>
+                      <div className="text-2xs text-muted-foreground">applicants</div>
                     </div>
                   </li>
                 ))}
@@ -411,8 +404,8 @@ export default function RecruiterProfile() {
             )}
           </ProfileSection>
             </TabsContent>
-            <TabsContent value="candidates" className="mt-0">
-          <ProfileSection title="Screened candidates" icon={<Trophy className="h-4 w-4 text-primary" />}>
+            <TabsContent value="candidates" className="mt-0 space-y-5">
+          <ProfileSection title="Screened candidates" >
             {screened.length === 0 ? (
               <p className="text-sm text-muted-foreground">No candidates screened yet.</p>
             ) : (
@@ -430,7 +423,7 @@ export default function RecruiterProfile() {
             )}
           </ProfileSection>
 
-          <ProfileSection title="Recent activity" icon={<Clock className="h-4 w-4 text-primary" />}>
+          <ProfileSection title="Recent activity" >
             {activity.length === 0 ? (
               <p className="text-sm text-muted-foreground">No recent activity.</p>
             ) : (
@@ -438,21 +431,21 @@ export default function RecruiterProfile() {
                 {activity.slice(0, 5).map((a) => (
                   <li key={a.id} className="py-2.5 first:pt-0 last:pb-0">
                     <p className="text-sm leading-snug text-foreground">{a.text}</p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">{a.time}</p>
+                    <p className="mt-0.5 text-2xs text-muted-foreground">{a.time}</p>
                   </li>
                 ))}
               </ol>
             )}
           </ProfileSection>
             </TabsContent>
-          </Tabs>
+          </ProfileTabs>
         </>}
         rail={<>
-          <ProfileSection title="At a glance" action={!editing && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit company details" onClick={startEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}>
+          <ProfileSection title="At a glance" action={!editing && <Button variant="ghost" size="sm" aria-label="Edit company details" onClick={startEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}>
             <ProfileFacts items={glance} />
           </ProfileSection>
 
-          <ProfileSection title="Links" action={!editing && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit links" onClick={startEdit}><Pencil className="h-3.5 w-3.5" /></Button>}>
+          <ProfileSection title="Links" action={!editing && <Button variant="ghost" size="sm" aria-label="Edit links" onClick={startEdit}><Pencil className="h-3.5 w-3.5" /></Button>}>
             <ul className="space-y-2 text-sm">
               <li>
                 {websiteHref
@@ -461,7 +454,7 @@ export default function RecruiterProfile() {
               </li>
               <li>
                 {linkedinHref
-                  ? <a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a>
+                  ? <a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4" /> LinkedIn</a>
                   : <button type="button" onClick={startEdit} className="tap-target inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
               </li>
             </ul>
@@ -469,7 +462,7 @@ export default function RecruiterProfile() {
 
           <OtherRoleLanguagesCard role="recruiter" userId={user?.id} />
 
-          <ProfileSection title="Office locations" icon={<MapPin className="h-4 w-4 text-primary" />} action={editAction('locations', () => setEditLocations(locations.join(', ')), 'Edit office locations')}>
+          <ProfileSection title="Office locations"  action={editAction('locations', () => setEditLocations(locations.join(', ')), 'Edit office locations')}>
             {editingCard === 'locations' ? (
               <div className="space-y-3">
                 <input value={editLocations} onChange={(e) => setEditLocations(e.target.value)} className={editInputClass} placeholder="Separate locations with commas..." aria-label="Office locations, separated with commas" />

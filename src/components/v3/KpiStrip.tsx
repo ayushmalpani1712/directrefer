@@ -18,15 +18,15 @@ export function KpiStrip() {
   }, [requests, user?.id, me, kind, data, loaded])
   if (loading || items.length === 0) return null
   return (
-    <dl className="mt-6 grid grid-cols-2 gap-x-6 border-y border-v3-line py-1 sm:py-3 sm:flex sm:flex-wrap sm:gap-x-10" data-kpi-strip>
+    <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-1" data-kpi-strip>
       {items.map((k) => (
-        <div key={k.key} className="min-w-0">
+        <li key={k.key} className="min-w-0">
           <Link to={k.href} className="group flex min-h-11 items-center gap-2 rounded-sm sm:min-h-0">
-            <dd className="num text-base font-semibold leading-6 text-v3-ink">{k.value}</dd>
-            <dt className="t-meta truncate group-hover:text-v3-ink">{k.label}</dt>
+            <span className="num text-base font-semibold leading-6 text-v3-ink">{k.value}</span>
+            <span className="t-meta truncate group-hover:text-v3-ink">{k.label}</span>
           </Link>
-        </div>
+        </li>
       ))}
-    </dl>
+    </ul>
   )
 }

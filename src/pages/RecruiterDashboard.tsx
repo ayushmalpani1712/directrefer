@@ -29,7 +29,7 @@ function ChartTip({ active, payload, label }: { active?: boolean; payload?: Arra
   return (
     <div className="surface-raised px-3 py-2 text-xs">
       {label && <div className="mb-1 font-medium">{label}</div>}
-      {payload.map((p) => <div key={p.name} className="text-muted-foreground">{p.name}: <span className="font-mono tabular-nums text-foreground">{p.value}</span></div>)}
+      {payload.map((p) => <div key={p.name} className="text-muted-foreground">{p.name}: <span className="tabular-nums text-foreground">{p.value}</span></div>)}
     </div>
   )
 }
@@ -44,7 +44,7 @@ function Funnel({ data }: { data: { stage: string; value: number }[] }) {
           <span className="h-1 overflow-hidden rounded-full bg-muted">
             <span className="block h-full rounded-full bg-primary" style={{ width: `${(s.value / max) * 100}%` }} />
           </span>
-          <span className="text-right font-mono font-medium tabular-nums">{s.value}</span>
+          <span className="text-right font-medium tabular-nums">{s.value}</span>
         </li>
       ))}
     </ol>
@@ -160,8 +160,8 @@ export default function RecruiterDashboard() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div className="min-w-0">
-          <h1 className="font-display text-[25px] font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">{company ? `${greeting()} · ${company}` : greeting()}</h1>
-          <p className="mt-1 text-muted-foreground">
+          <h1 className="text-[26px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[34px] [overflow-wrap:anywhere]">{company ? `${greeting()}, ${company}` : greeting()}</h1>
+          <p className="mt-2 text-base text-v3-mute">
             {active > 0 ? `${active} job${active === 1 ? '' : 's'} open for applications.` : 'Post a job to start receiving referred candidates.'}
           </p>
         </div>
@@ -170,7 +170,7 @@ export default function RecruiterDashboard() {
             {statItems.map((s) => (
               <div key={s.label} className="flex min-w-0 flex-col-reverse px-1 text-center sm:px-0" title={s.hint}>
                 <dt className="truncate text-xs text-muted-foreground">{s.label}</dt>
-                <dd className="font-mono text-xl font-semibold tabular-nums">
+                <dd className="text-xl font-semibold tabular-nums">
                   {s.href ? <Link to={s.href} className="tap-target focus-ring rounded hover:text-primary" aria-label={`${s.value} open jobs. Manage jobs`}>{s.value}</Link> : s.value}
                 </dd>
               </div>
@@ -181,9 +181,8 @@ export default function RecruiterDashboard() {
 
       <section className="next-panel" aria-labelledby="next-title">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-wider opacity-70">Your next step</p>
-          <h2 id="next-title" className="mt-1 font-display text-[19px] font-semibold leading-snug tracking-tight">{next.title}</h2>
-          <p className="mt-1 text-sm opacity-75">{next.body}</p>
+          <h2 id="next-title" className="text-xl font-semibold leading-snug tracking-[-0.02em]">{next.title}</h2>
+          <p className="mt-1 text-base text-v3-mute">{next.body}</p>
         </div>
         <Link to={next.to} className="tap-target next-panel-btn focus-ring">
           <NextIcon className="size-4" aria-hidden />
@@ -199,8 +198,8 @@ export default function RecruiterDashboard() {
               title={<span id="jobs-title">Your jobs</span>}
               action={
                 <span className="flex items-center gap-4">
-                  <Link to="/recruiter/jobs" className="focus-ring inline-flex min-h-10 items-center gap-1 rounded text-sm text-primary hover:underline sm:min-h-0"><Plus className="size-3.5" aria-hidden /> Post a job</Link>
-                  {myJobs.length > 0 && <Link to="/recruiter/jobs" className="focus-ring inline-flex min-h-10 items-center gap-1 rounded text-sm text-primary hover:underline sm:min-h-0">Manage <ArrowRight className="size-3.5" aria-hidden /></Link>}
+                  <Link to="/recruiter/jobs" className="focus-ring inline-flex min-h-10 items-center gap-1 rounded text-[15px] font-medium text-primary hover:underline sm:min-h-0"><Plus className="size-3.5" aria-hidden /> Post a job</Link>
+                  {myJobs.length > 0 && <Link to="/recruiter/jobs" className="focus-ring inline-flex min-h-10 items-center gap-1 rounded text-[15px] font-medium text-primary hover:underline sm:min-h-0">Manage <ArrowRight className="size-3.5" aria-hidden /></Link>}
                 </span>
               }
             />
@@ -222,11 +221,11 @@ export default function RecruiterDashboard() {
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted"><Briefcase className="size-4 text-muted-foreground" aria-hidden /></span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2">
-                          <span className="truncate text-sm font-semibold">{j.title}</span>
+                          <span className="truncate text-base font-semibold">{j.title}</span>
                           <StatusBadge status={JOB_STATUS[j.stage]} size="sm" />
                         </span>
                         <span className="mt-0.5 block truncate text-[13px] tabular-nums text-muted-foreground">
-                          {[j.location, j.type].filter(Boolean).join(' · ')} · {j.applicants} applied · {j.referrals} referred
+                          {[j.location, j.type].filter(Boolean).join(', ')}. {j.applicants} applied, {j.referrals} referred
                         </span>
                       </span>
                     </Link>
@@ -289,7 +288,7 @@ export default function RecruiterDashboard() {
           <Surface as="section" aria-labelledby="saved-title">
             <SectionHeading
               title={<span id="saved-title">Saved candidates</span>}
-              action={<Link to="/recruiter/talent" className="focus-ring inline-flex min-h-10 items-center rounded text-sm text-primary hover:underline sm:min-h-0">Find talent</Link>}
+              action={<Link to="/recruiter/talent" className="focus-ring inline-flex min-h-10 items-center rounded text-[15px] font-medium text-primary hover:underline sm:min-h-0">Find talent</Link>}
             />
             {saved.length === 0 ? (
               <EmptyState compact icon={Star} title="Nothing saved" description="Save candidates from Find talent to keep track of them." />
@@ -301,7 +300,7 @@ export default function RecruiterDashboard() {
                       <GAvatar name={c.name} userId={c.id} className="size-8 text-xs" />
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-medium">{c.name}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{[c.role, c.exp ? `${c.exp} yrs` : ''].filter(Boolean).join(' · ')}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{[c.role, c.exp ? `${c.exp} yrs` : ''].filter(Boolean).join(', ')}</span>
                       </span>
                     </Link>
                   </li>

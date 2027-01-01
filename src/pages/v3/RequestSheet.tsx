@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import * as Dialog from '@radix-ui/react-dialog'
+import { Check, FileText, X } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { usePlatformFlags } from '@/hooks/usePlatformFlags'
@@ -264,18 +265,18 @@ export function RequestSheet({ pro, moveFrom, loading, forced, onClose }: { pro:
   return (
     <Dialog.Root open onOpenChange={(open) => { if (!open) onClose() }}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
+        <Dialog.Overlay className="v3-overlay" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="v3 v3-sheet-in fixed inset-x-0 bottom-0 top-12 z-50 flex flex-col rounded-t-lg border-t border-v3-edge bg-v3-surface outline-none sm:left-auto sm:right-0 sm:top-0 sm:w-[480px] sm:rounded-none sm:border-l sm:border-t-0"
+          className="v3 v3-sheet-in v3-panel"
         >
           <header className="flex items-center gap-3 border-b border-v3-line px-4 py-4 sm:px-6">
             {pro ? <Avatar name={pro.name} /> : <span className="skel size-9 rounded-full" />}
             <div className="min-w-0 flex-1">
               <Dialog.Title className="t-head truncate">{pro ? (moveFrom ? `Move your request to ${first}` : `Ask ${first} for a referral`) : 'Ask for a referral'}</Dialog.Title>
-              {pro && <p className="t-meta truncate">{pro.designation}{pro.designation && pro.company ? ' · ' : ''}{pro.company && <CompanyName name={pro.company} logoUrl={pro.companyLogoUrl} />}{replyFact(pro) ? ` · ${replyFact(pro)}` : ''}</p>}
+              {pro && <p className="t-meta truncate">{pro.designation}{pro.designation && pro.company ? ' at ' : ''}{pro.company && <CompanyName name={pro.company} logoUrl={pro.companyLogoUrl} />}{replyFact(pro) ? `, ${replyFact(pro)}` : ''}</p>}
             </div>
-            <Dialog.Close className="btn-ghost btn-edge">Close</Dialog.Close>
+            <Dialog.Close className="panel-close" aria-label="Close"><X className="size-5" strokeWidth={1.75} aria-hidden /></Dialog.Close>
           </header>
 
           {view === 'loading' && (
@@ -298,8 +299,9 @@ export function RequestSheet({ pro, moveFrom, loading, forced, onClose }: { pro:
 
           {view === 'sent' && (
             <div className="flex-1 px-4 py-6 sm:px-6" role="status">
-              <p className="t-head">{moved ? 'Request moved' : 'Request sent'}</p>
-              {moved && <p className="t-sub mt-2" data-moved={moved.withdrawn ? 'withdrawn' : 'open'}>{moved.withdrawn ? `Your earlier request to ${moved.name} is withdrawn. This does not count against them.` : `Your earlier request to ${moved.name} is still open. You can withdraw it in Requests.`}</p>}
+              <span className="mb-5 flex size-12 items-center justify-center rounded-full bg-v3-ok-soft text-v3-ok"><Check className="size-6" strokeWidth={2} aria-hidden /></span>
+              <p className="t-title">{moved ? 'Request moved' : 'Request sent'}</p>
+              {moved && <p className="t-sub mt-2" data-moved={moved.withdrawn ? 'withdrawn' : 'open'}>{moved.withdrawn ? `Your earlier request to ${moved.name} is withdrawn. This does not count against them.` : `Your earlier request to ${moved.name} is still open. You can withdraw it in My requests.`}</p>}
               <p className="t-sub mt-2">
                 {pro?.avgReplyHours != null ? `${first} usually ${replyText(pro.avgReplyHours)}. ` : `${first} will see it in their requests. `}
                 With no reply in <span className="num">{REPLY_WINDOW_DAYS}</span> days, the request closes and you can ask someone else.
@@ -315,17 +317,17 @@ export function RequestSheet({ pro, moveFrom, loading, forced, onClose }: { pro:
             <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
               <div className="flex-1 overflow-y-auto">
                 {limitText && (
-                  <div className="notice mx-4 border-t-0 sm:mx-6" role="status"><p className="notice-text">{limitText}</p></div>
+                  <div className="notice mx-4 mt-4 sm:mx-6" role="status"><p className="notice-text">{limitText}</p></div>
                 )}
                 {errorText && (
-                  <div className="notice mx-4 border-t-0 sm:mx-6" role="alert"><p className="notice-text">{errorText}</p></div>
+                  <div className="notice mx-4 mt-4 sm:mx-6" role="alert"><p className="notice-text">{errorText}</p></div>
                 )}
                 {away && !limitText && !errorText && (
-                  <div className="notice mx-4 border-t-0 sm:mx-6" role="status"><p className="notice-text">{first} has not been active for over a month. A reply may be slow.</p><button type="button" className="btn-secondary shrink-0" onClick={onClose}>Pick someone else</button></div>
+                  <div className="notice mx-4 mt-4 sm:mx-6" role="status"><p className="notice-text">{first} has not been active for over a month. A reply may be slow.</p><button type="button" className="btn-secondary shrink-0" onClick={onClose}>Pick someone else</button></div>
                 )}
 
                 {moveFrom && !limitText && !errorText && (
-                  <div className="notice mx-4 border-t-0 sm:mx-6" role="status" data-move-note><p className="notice-text">The job details are copied from your request to {firstName(moveFrom.professionalName, 'the first person')}. That request is withdrawn when you send this one.</p></div>
+                  <div className="notice mx-4 mt-4 sm:mx-6" role="status" data-move-note><p className="notice-text">The job details are copied from your request to {firstName(moveFrom.professionalName, 'the first person')}. That request is withdrawn when you send this one.</p></div>
                 )}
 
                 <section aria-labelledby="s-job" className="border-b border-v3-line px-4 py-6 sm:px-6">
@@ -383,10 +385,11 @@ export function RequestSheet({ pro, moveFrom, loading, forced, onClose }: { pro:
                   <h2 id="s-resume" className="t-head">Your resume</h2>
                   <input ref={fileInput} type="file" accept="application/pdf,.pdf" className="hidden" onChange={onResume} />
                   {hasResume ? (
-                    <div className="mt-4 flex items-center gap-3">
+                    <div className="mt-4 flex items-center gap-3 rounded-xl border border-v3-line p-4">
+                      <FileText className="size-5 shrink-0 text-v3-mute" strokeWidth={1.75} aria-hidden />
                       <div className="min-w-0 flex-1">
-                        <p className="t-body truncate">{student.resumeFile?.name}</p>
-                        <p className="t-meta mt-1">Reused from your profile{student.resumeFile?.date ? ` · added ${student.resumeFile.date}` : ''}</p>
+                        <p className="t-strong truncate">{student.resumeFile?.name}</p>
+                        <p className="t-meta mt-1">From your profile{student.resumeFile?.date ? `, added ${student.resumeFile.date}` : ''}</p>
                       </div>
                       <button type="button" className="btn-ghost btn-edge" disabled={uploading} onClick={() => fileInput.current?.click()}>{uploading ? 'Uploading…' : 'Change'}</button>
                     </div>

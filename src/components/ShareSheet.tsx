@@ -100,7 +100,7 @@ export function ShareSheet({ open, onOpenChange, kind, path, title, label, text,
           </div>
           {current && (
             <p className="mt-2 text-[13px] text-muted-foreground" aria-live="polite">
-              <span className="font-mono tabular-nums text-foreground">{current.clicks}</span> {current.clicks === 1 ? 'person has' : 'people have'} opened this link.
+              <span className="tabular-nums text-foreground">{current.clicks}</span> {current.clicks === 1 ? 'person has' : 'people have'} opened this link.
             </p>
           )}
           {notice && <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{notice}</p>}

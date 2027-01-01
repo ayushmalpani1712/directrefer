@@ -52,28 +52,31 @@ export default function IndividualDashboard() {
   if (!roleLoaded || !requestsLoaded) {
     return (
       <div className="min-h-[70vh] space-y-6" role="status" aria-label="Loading dashboard">
-        {caps.approvedProfessional && <Skeleton className="h-[46px] w-full rounded-lg sm:max-w-md" />}
-        <div className="space-y-2.5"><Skeleton className="h-7 w-56 max-w-[70%]" /><Skeleton className="h-4 w-72 max-w-[90%]" /></div>
-        <Skeleton className="h-[74px] w-full rounded-card sm:hidden" />
-        <Skeleton className="h-[112px] w-full rounded-lg" />
-        <Skeleton className="h-[280px] w-full rounded-card" />
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="w-72 max-w-full space-y-3"><Skeleton className="h-7 w-4/5" /><Skeleton className="h-3.5 w-full" /></div>
+          <Skeleton className="h-12 w-full sm:w-64" />
+        </div>
+        {caps.approvedProfessional && <Skeleton className="h-11 w-72 max-w-full" />}
+        <Skeleton className="h-[132px] w-full !rounded-card" />
+        <Skeleton className="h-[320px] w-full !rounded-card" />
       </div>
     )
   }
 
+  const switcher = refers ? <SegmentedTabs label="Dashboard view" tabs={tabs} value={view} onChange={choose} /> : undefined
+
   return (
-    <div className="space-y-6">
-      {refers && <SegmentedTabs label="Dashboard view" tabs={tabs} value={view} onChange={choose} stretch className="sm:max-w-md" />}
+    <div className="space-y-5">
       <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center"><BrandLoader /></div>}>
-        {view === 'referring' ? <ProfessionalDashboard /> : <StudentDashboard />}
+        {view === 'referring' ? <ProfessionalDashboard tabs={switcher} /> : <StudentDashboard tabs={switcher} />}
       </Suspense>
       {!refers && (
-        <Link to="/app/talent" className="tap-target flex items-center justify-between gap-3 rounded-card border border-[hsl(var(--surface-border))] bg-[hsl(var(--surface))] px-4 py-3.5 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link to="/app/talent" viewTransition className="surface surface-interactive focus-ring group flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
           <span className="min-w-0">
-            <span className="block text-sm font-medium text-foreground">Working somewhere? Give a referral</span>
-            <span className="mt-0.5 block text-[13px] text-muted-foreground">Add your company and job title. No work email needed.</span>
+            <span className="block text-[15px] font-semibold text-foreground">Working somewhere? Give a referral</span>
+            <span className="mt-0.5 block text-sm text-muted-foreground">Add your company and job title. No work email needed.</span>
           </span>
-          <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <ChevronRight className="size-[18px] shrink-0 text-v3-field transition-transform duration-base group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden />
         </Link>
       )}
     </div>

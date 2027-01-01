@@ -23,7 +23,7 @@ import { hideCompanySupported } from '@/lib/db'
 import { PushToggle } from '@/components/settings/PushToggle'
 import { BlockedPeople } from '@/components/settings/BlockedPeople'
 import { VerificationCard } from '@/components/settings/VerificationCard'
-import { Button } from '@/components/ds'
+import { Button, PageHeader } from '@/components/ds'
 
 interface Session {
   id: string
@@ -210,7 +210,7 @@ export default function Settings() {
 
           setSessions([{
             id: session.access_token.slice(-8),
-            device: `${device} · ${city}`,
+            device: `${device}, ${city}`,
             isCurrent: true,
           }])
         }
@@ -272,17 +272,14 @@ export default function Settings() {
 
   return (
     <>
-    <div className="mx-auto w-full max-w-[1040px] min-w-0 space-y-6 pb-20 sm:pb-0">
+    <div className="w-full min-w-0 space-y-6 pb-20 sm:pb-0">
 
-      <header>
-        <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px] [.mobile-shell_&]:sr-only">Settings</h1>
-        <p className="mt-1.5 [.mobile-shell_&]:mt-0 text-sm text-muted-foreground">Manage your account, preferences and security</p>
-      </header>
+      <PageHeader inBar className="mb-0 md:mb-0" title="Settings" description="Manage your account, preferences and security" />
 
       {role === 'admin' && <MigrationReadiness />}
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="grid min-w-0 items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
-        <TabsList aria-label="Settings sections" className="-mx-4 flex h-auto w-auto max-w-none justify-start gap-1.5 overflow-x-auto rounded-none bg-transparent px-4 py-0 scrollbar-none sm:mx-0 sm:px-0 lg:sticky lg:top-24 lg:w-full lg:flex-col lg:items-stretch lg:gap-0.5 lg:overflow-visible">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="grid min-w-0 items-start gap-6 lg:grid-cols-[200px_minmax(0,640px)] lg:gap-14">
+        <TabsList aria-label="Settings sections" className="-mx-4 flex h-auto w-auto max-w-none justify-start gap-1.5 overflow-x-auto rounded-none bg-transparent px-4 py-0 scrollbar-none sm:mx-0 sm:px-0 lg:sticky lg:top-24 lg:w-full lg:flex-col lg:items-stretch lg:gap-0.5 lg:border-0 lg:overflow-visible">
           <TabsTrigger value="workspace" className={TAB_TRIGGER}><Building2 className="h-4 w-4" /> Workspace</TabsTrigger>
           <TabsTrigger value="notifications" className={TAB_TRIGGER}><Bell className="h-4 w-4" /> Notifications</TabsTrigger>
           <TabsTrigger value="privacy" className={TAB_TRIGGER}><Lock className="h-4 w-4" /> Privacy</TabsTrigger>
@@ -295,7 +292,7 @@ export default function Settings() {
 
         <TabsContent value="notifications" className="mt-0 min-w-0">
           <Card className="">
-            <CardHeader><CardTitle className="text-base">Notification preferences</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-[17px] tracking-[-0.016em]">Notification preferences</CardTitle></CardHeader>
             <CardContent className="divide-y divide-border">
               <PushToggle userId={user?.id} />
               {([
@@ -323,7 +320,7 @@ export default function Settings() {
         <TabsContent value="privacy" className="mt-0 min-w-0 space-y-5">
           {role === 'individual' && hideCompanyReady && (
           <Card className="">
-            <CardHeader><CardTitle className="text-base">Privacy</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-[17px] tracking-[-0.016em]">Privacy</CardTitle></CardHeader>
             <CardContent className="divide-y divide-border">
                 <Row title="Hide my company name" desc="Search and public views show only your industry and role; job seekers whose request you accepted still see it"><Switch checked={hideCompany} onCheckedChange={(v) => void handleHideCompanyChange(v)} aria-label="Hide my company name" /></Row>
             </CardContent>
@@ -335,14 +332,14 @@ export default function Settings() {
 
         <TabsContent value="security" className="mt-0 min-w-0 space-y-5">
           <Card className="">
-            <CardHeader><CardTitle className="text-base">Password</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-[17px] tracking-[-0.016em]">Password</CardTitle></CardHeader>
             {!hasPasswordLogin ? (
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground">You sign in with Google, so there is no password on this account yet. We can email you a link to set one.</p>
               <Button variant="secondary" onClick={sendSetPasswordLink} disabled={setLinkSending}><KeyRound className="mr-1.5 h-4 w-4" /> {setLinkSending ? 'Sending…' : 'Email me a link'}</Button>
             </CardContent>
             ) : (
-            <CardContent className="grid gap-4 sm:grid-cols-3">
+            <CardContent className="grid max-w-sm gap-4">
               <div className="space-y-1.5"><Label>Current password</Label><Input type="password" placeholder="••••••••" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></div>
               <div className="space-y-1.5"><Label>New password</Label><Input type="password" placeholder="••••••••" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div>
               <div className="space-y-1.5"><Label>Confirm new</Label><Input type="password" placeholder="••••••••" value={confirmNew} onChange={(e) => setConfirmNew(e.target.value)} /></div>
@@ -351,7 +348,7 @@ export default function Settings() {
             )}
           </Card>
           <Card className="">
-            <CardHeader><CardTitle className="text-base">Active sessions</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-[17px] tracking-[-0.016em]">Active sessions</CardTitle></CardHeader>
             <CardContent>
               {sessions.map((s) => (
                 <div key={s.id} className="flex min-w-0 items-center justify-between rounded-lg border border-border px-3.5 py-2.5 text-sm">
@@ -359,11 +356,11 @@ export default function Settings() {
                   {s.isCurrent && <Badge variant="outline" className="border-success/30 text-success">This device</Badge>}
                 </div>
               ))}
-              <Button variant="secondary" size="sm" className="mt-3" disabled={signingOutOthers} onClick={signOutOtherDevices}>{signingOutOthers ? 'Signing out...' : 'Sign out other devices'}</Button>
+              <Button variant="secondary" size="sm" className="mt-3" disabled={signingOutOthers} onClick={signOutOtherDevices}>{signingOutOthers ? 'Signing out…' : 'Sign out other devices'}</Button>
             </CardContent>
           </Card>
           <Card className="border-destructive/30">
-            <CardHeader><CardTitle className="flex items-center gap-2 text-base text-destructive"><Trash2 className="h-4 w-4" /> Delete account</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="flex items-center gap-2 text-[17px] tracking-[-0.016em] text-destructive"><Trash2 className="h-4 w-4" /> Delete account</CardTitle></CardHeader>
             <CardContent className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
               <p className="min-w-0 text-sm text-muted-foreground">Permanently delete your account and all referral history. This cannot be undone.</p>
               <Button variant="danger" disabled={deleting} onClick={() => {
@@ -431,7 +428,7 @@ function DataExportCard({ userId }: { userId?: string }) {
   }
   return (
     <Card className="mt-5">
-      <CardHeader><CardTitle className="text-base">Your data</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="text-[17px] tracking-[-0.016em]">Your data</CardTitle></CardHeader>
       <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">Download your profile, referrals, applications, messages and settings as a JSON file.</p>
         <Button variant="secondary" onClick={run} disabled={!userId || busy} className="shrink-0 gap-2">
@@ -451,4 +448,4 @@ function WorkspaceVerificationCard() {
   return <VerificationCard userId={user.id} role={role} signInMethod={signInMethod} onChanged={() => void refreshWorkspaceStatus()} />
 }
 
-const TAB_TRIGGER = "h-11 flex-none justify-start gap-2 rounded-md border border-transparent px-3 text-sm text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-transparent data-[state=active]:bg-v3-raised data-[state=active]:text-foreground sm:h-10"
+const TAB_TRIGGER = "h-11 flex-none justify-start gap-2 rounded-md border border-transparent px-3 text-[15px] text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-transparent data-[state=active]:bg-v3-raised data-[state=active]:text-foreground sm:h-10"

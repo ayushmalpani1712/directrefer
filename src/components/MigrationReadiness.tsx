@@ -62,12 +62,12 @@ export function MigrationReadiness() {
                 ) : (
                   <XCircle className="h-4 w-4 shrink-0 text-muted-foreground" />
                 )}
-                <span className={cn('flex-1 truncate font-mono text-sm', ready ? 'font-medium' : 'text-muted-foreground')}>
+                <span className={cn('flex-1 truncate text-sm', ready ? 'font-medium' : 'text-muted-foreground')}>
                   {table}
                 </span>
                 <span className={cn(
                   'text-xs font-medium',
-                  ready ? 'text-success dark:text-success' : 'text-muted-foreground'
+                  ready ? 'text-success ' : 'text-muted-foreground'
                 )}>
                   {ready ? 'Ready' : state === 'missing' ? 'Missing' : 'Unverified'}
                 </span>

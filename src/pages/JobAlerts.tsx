@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
 import { Bell, BellOff, Briefcase, MapPin, Plus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -151,7 +150,7 @@ export default function JobAlerts() {
     <div className="space-y-6">
       <PageHeader
         className="mb-0 md:mb-0"
-        title="Job Alerts"
+        title="Job alerts"
         description="Save searches to stay updated on new opportunities"
         actions={
           <Button onClick={() => setShowForm(true)}>
@@ -161,10 +160,10 @@ export default function JobAlerts() {
       />
 
       {showForm && (
-        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
+        <div>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-base">New Job Alert</CardTitle>
+              <CardTitle className="text-base">New job alert</CardTitle>
               <IconButton label="Close" variant="ghost" size="icon" onClick={() => { setShowForm(false); setTitle(''); setLocation(''); setType('') }}>
                 <X className="h-4 w-4" />
               </IconButton>
@@ -200,7 +199,7 @@ export default function JobAlerts() {
               </div>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       )}
 
       {alerts.length === 0 && !showForm ? (
@@ -213,8 +212,8 @@ export default function JobAlerts() {
         />
       ) : (
         <div className="space-y-3">
-          {alerts.map((alert, i) => (
-            <motion.div key={alert.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
+          {alerts.map((alert) => (
+            <div key={alert.id}>
               <Card className="transition-colors hover:border-primary/20">
                 <CardContent className="flex items-center gap-4 p-4">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
@@ -233,7 +232,7 @@ export default function JobAlerts() {
                   </IconButton>
                 </CardContent>
               </Card>
-            </motion.div>
+            </div>
           ))}
         </div>
       )}

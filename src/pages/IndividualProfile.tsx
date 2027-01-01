@@ -14,8 +14,8 @@ const ProfessionalProfile = lazy(() => import('@/pages/ProfessionalProfile'))
 type Section = 'looking' | 'work'
 
 const SECTIONS: SegmentedTab<Section>[] = [
-  { key: 'looking', label: 'What I\'m Looking For' },
-  { key: 'work', label: 'My Work' },
+  { key: 'looking', label: 'What I’m looking for' },
+  { key: 'work', label: 'My work' },
 ]
 
 function ProfileLoading() {
@@ -47,7 +47,7 @@ export default function IndividualProfile() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       <div className="flex min-h-[46px] flex-wrap items-center justify-between gap-3">
         <SegmentedTabs label="Profile sections" tabs={SECTIONS} value={section} onChange={choose} stretch className="w-full sm:w-auto sm:min-w-[380px]" />
         {!ownProfileLoaded ? (
@@ -58,8 +58,8 @@ export default function IndividualProfile() {
               <li
                 key={i.key}
                 className={cn(
-                  'rounded-md border px-2.5 py-1 text-xs font-medium',
-                  i.tone === 'primary' ? 'border-primary/30 bg-primary/10 text-foreground' : 'border-success/30 bg-success/10 text-foreground',
+                  'rounded-full px-3 py-1 text-[13px] font-medium',
+                  i.tone === 'primary' ? 'bg-v3-brand-soft text-v3-accent' : 'bg-v3-ok-soft text-v3-ok',
                 )}
               >
                 {i.label}
@@ -67,11 +67,11 @@ export default function IndividualProfile() {
             ))}
           </ul>
         ) : (
-          <p className="text-xs text-muted-foreground">Private. Nobody can find you in search until you switch it on.</p>
+          <p className="text-sm text-v3-mute">Private. Nobody can find you in search until you switch it on.</p>
         )}
       </div>
       {ownProfileLoaded && <CardPreview section={section} />}
-      <div role="tabpanel" aria-label={section === 'work' ? 'My Work' : 'What I\'m Looking For'}>
+      <div role="tabpanel" aria-label={section === 'work' ? 'My work' : 'What I’m looking for'}>
         <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center"><BrandLoader /></div>}>
           {!ownProfileLoaded ? <ProfileLoading /> : section === 'work' ? <ProfessionalProfile /> : <StudentProfile />}
         </Suspense>

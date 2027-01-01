@@ -2,7 +2,7 @@ import { Button } from '@/components/ds'
 import { useState } from 'react'
 import { ProfilePanel } from '@/components/profile/ProfileShell'
 import { cn } from '@/lib/utils'
-import { X, Zap, CheckCircle2, Wrench } from 'lucide-react'
+import { X, Zap, CheckCircle2 } from 'lucide-react'
 
 interface SkillsTabProps {
   skills: string[]
@@ -24,7 +24,7 @@ export function SkillsTab({ skills, onAdd, onRemove }: SkillsTabProps) {
   return (
     <ProfilePanel>
         <div className="flex items-center justify-between mb-3">
-          <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground"><Wrench className="h-4 w-4 shrink-0 text-primary" aria-hidden />Skills</h3>
+          <h3 className="min-w-0 text-[17px] font-semibold tracking-[-0.016em] text-foreground">Skills</h3>
           <Button
             variant="ghost"
             size="sm"

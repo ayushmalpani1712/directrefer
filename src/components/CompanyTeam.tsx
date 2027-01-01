@@ -295,7 +295,7 @@ export function CompanyTeam({ companyId, currentUserId }: CompanyTeamProps) {
       <ConfirmDialog
         open={!!removeMemberTarget}
         onOpenChange={open => !open && setRemoveMemberTarget(null)}
-        title="Remove Team Member"
+        title="Remove team member"
         description={`Are you sure you want to remove ${removeMemberTarget?.user?.full_name ?? 'this member'} from the team?`}
         confirmLabel="Remove"
         onConfirm={() => removeMemberTarget && handleRemove(removeMemberTarget)}

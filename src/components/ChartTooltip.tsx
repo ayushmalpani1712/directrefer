@@ -6,21 +6,22 @@ export default function ChartTooltip({ active, payload, label }: TooltipProps<nu
   return (
     <div
       style={{
-        background: '#13141A',
-        border: '1px solid rgba(255,255,255,0.06)',
-        borderRadius: 12,
+        background: 'var(--v3-canvas)',
+        border: '1px solid var(--v3-line)',
+        borderRadius: 8,
+        boxShadow: 'var(--shadow-md)',
         padding: '10px 14px',
         fontSize: 12,
-        color: '#F2F2F5',
+        color: 'var(--v3-ink)',
       }}
     >
       {label && (
-        <div style={{ marginBottom: 4, fontWeight: 600, color: '#F2F2F5' }}>
+        <div style={{ marginBottom: 4, fontWeight: 600, color: 'var(--v3-ink)' }}>
           {label}
         </div>
       )}
       {payload.map((entry, index) => (
-        <div key={index} style={{ color: entry.color || '#F2F2F5' }}>
+        <div key={index} style={{ color: entry.color || 'var(--v3-ink)' }}>
           {entry.name} : {entry.value}
         </div>
       ))}

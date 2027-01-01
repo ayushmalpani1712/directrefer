@@ -1,5 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
-import { Link } from 'react-router'
+import { LegalFrame } from '@/components/public/LegalFrame'
 import { LEGAL_UPDATED, longDate, SUPPORT_EMAIL } from '@/config/legal'
 import { COOKIE_SUMMARY, STORAGE_ITEMS } from '@/data/storage'
 
@@ -7,18 +6,7 @@ const LAST_UPDATED = longDate(LEGAL_UPDATED)
 
 export default function CookiePolicy() {
   return (
-    <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-3xl space-y-8">
-        <Link to="/" className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="h-4 w-4" /> Back to home
-        </Link>
-
-        <div className="space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight">Cookie Policy</h1>
-          <p className="text-sm text-muted-foreground">Last updated: {LAST_UPDATED}</p>
-        </div>
-
-        <div className="prose prose-neutral dark:prose-invert max-w-none space-y-6 text-sm leading-relaxed text-muted-foreground">
+    <LegalFrame title="Cookie policy" updated={`Last updated: ${LAST_UPDATED}`}>
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">1. What Are Cookies</h2>
             <p>
@@ -100,8 +88,6 @@ export default function CookiePolicy() {
               Questions about our cookie usage? Contact us at <a href={`mailto:${SUPPORT_EMAIL}`} className="tap-target text-primary hover:underline">{SUPPORT_EMAIL}</a>.
             </p>
           </section>
-        </div>
-      </div>
-    </div>
+    </LegalFrame>
   )
 }

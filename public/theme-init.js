@@ -1,12 +1,12 @@
 (function () {
   try {
-    var dark = true;
+    var dark = false;
     var t = dark ? 'dark' : 'light';
     var el = document.documentElement;
     el.classList.add(t);
     el.style.colorScheme = t;
     var m = document.querySelectorAll('meta[name="theme-color"]');
-    for (var i = 0; i < m.length; i++) m[i].setAttribute('content', '#0a0d12');
+    for (var i = 0; i < m.length; i++) m[i].setAttribute('content', '#ffffff');
     var pre = el.getAttribute('data-prerender');
     if (pre) {
       var path = location.pathname.replace(/\/+$/, '') || '/';

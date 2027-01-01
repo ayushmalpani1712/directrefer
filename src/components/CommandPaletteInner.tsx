@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Search, Plus, Sun, CircleHelp } from 'lucide-react'
+import { Search, Plus, Settings, CircleHelp } from 'lucide-react'
 import {
   CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator,
 } from '@/components/ui/command'
@@ -22,10 +22,10 @@ function navFor(role: Role): NavGroup[] {
   if (role === 'individual') {
     items.push(
       { label: 'Dashboard', icon: Search, href: `${base}/dashboard` },
-      { label: 'Get a referral', icon: Search, href: `${base}/professionals` },
-      { label: 'My referrals', icon: Search, href: `${base}/referrals` },
+      { label: 'Find professionals', icon: Search, href: `${base}/professionals` },
+      { label: 'My requests', icon: Search, href: `${base}/referrals` },
       { label: 'Requests to me', icon: Search, href: `${base}/requests` },
-      { label: 'Find candidates', icon: Search, href: `${base}/talent` },
+      { label: 'Candidates', icon: Search, href: `${base}/talent` },
       { label: 'Messages', icon: Search, href: getMessagesPath(role) },
       { label: 'Profile', icon: Search, href: `${base}/profile` },
     )
@@ -93,14 +93,14 @@ export default function CommandPaletteInner() {
         <CommandGroup>
           {visibleProfessionals.slice(0, 6).map((p) => (
             <CommandItem key={p.id} onSelect={() => go(profileUrl('professional', p.id, p.slug))}>
-              <Search className="mr-2 h-4 w-4" /> {p.name} <span className="ml-2 text-xs text-muted-foreground">{p.designation} · {p.company}</span>
+              <Search className="mr-2 h-4 w-4" /> {p.name} <span className="ml-2 text-xs text-muted-foreground">{p.designation}, {p.company}</span>
             </CommandItem>
           ))}
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup>
           <CommandItem onSelect={() => go('/app/request-referral')}><Plus className="mr-2 h-4 w-4" /> Request a referral</CommandItem>
-          <CommandItem onSelect={() => go('/settings')}><Sun className="mr-2 h-4 w-4" /> Change theme</CommandItem>
+          <CommandItem onSelect={() => go('/settings')}><Settings className="mr-2 h-4 w-4" /> Settings</CommandItem>
           <CommandItem onSelect={() => go('/help')}><CircleHelp className="mr-2 h-4 w-4" /> Get help</CommandItem>
         </CommandGroup>
       </CommandList>

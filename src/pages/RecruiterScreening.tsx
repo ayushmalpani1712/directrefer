@@ -1,7 +1,6 @@
 import { useBusy } from '@/hooks/useBusy'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
-import { motion } from 'framer-motion'
 import { Eye, CheckCircle2, XCircle, FileText, Search, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
@@ -229,7 +228,7 @@ export default function RecruiterScreening() {
   return (
     <div className="space-y-6">
       <PageHeader className="mb-0 md:mb-0"
-        title="Screening Review"
+        title="Screening review"
         description={jobId ? "Review screening submissions for this job" : "Review candidate screening submissions across all jobs"}
       />
 
@@ -244,7 +243,7 @@ export default function RecruiterScreening() {
             <Button
               variant="secondary"
               size="sm"
-              className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success"
+              className="gap-1 text-success hover:text-success hover:bg-success/10 "
               onClick={() => { setBulkAction('pass'); setBulkDialogOpen(true) }}
             >
               <CheckCircle2 className="h-3.5 w-3.5" /> Pass
@@ -252,7 +251,7 @@ export default function RecruiterScreening() {
             <Button
               variant="secondary"
               size="sm"
-              className="gap-1 text-error hover:text-error hover:bg-error/10 dark:text-error"
+              className="gap-1 text-error hover:text-error hover:bg-error/10 "
               onClick={() => { setBulkAction('fail'); setBulkDialogOpen(true) }}
             >
               <XCircle className="h-3.5 w-3.5" /> Fail
@@ -291,13 +290,8 @@ export default function RecruiterScreening() {
                   <span className="text-xs text-muted-foreground">Select all pending</span>
                 </div>
               )}
-              {filtered.map((attempt, i) => (
-              <motion.div
-                key={attempt.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.03 }}
-              >
+              {filtered.map((attempt) => (
+              <div key={attempt.id}>
                 <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between gap-3">
@@ -344,7 +338,7 @@ export default function RecruiterScreening() {
                             <Button
                               variant="secondary"
                               size="sm"
-                              className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success"
+                              className="gap-1 text-success hover:text-success hover:bg-success/10 "
                               loading={reviewing.busyKey === `${attempt.id}:pass`}
                               disabled={reviewing.busy}
                               onClick={() => reviewing.run(() => reviewAttempt(attempt.id, true), `${attempt.id}:pass`)}
@@ -354,7 +348,7 @@ export default function RecruiterScreening() {
                             <Button
                               variant="secondary"
                               size="sm"
-                              className="gap-1 text-error hover:text-error hover:bg-error/10 dark:text-error"
+                              className="gap-1 text-error hover:text-error hover:bg-error/10 "
                               loading={reviewing.busyKey === `${attempt.id}:fail`}
                               disabled={reviewing.busy}
                               onClick={() => reviewing.run(() => reviewAttempt(attempt.id, false), `${attempt.id}:fail`)}
@@ -380,7 +374,7 @@ export default function RecruiterScreening() {
                     )}
                   </CardContent>
                 </Card>
-              </motion.div>
+              </div>
             ))}
             </>
           )}

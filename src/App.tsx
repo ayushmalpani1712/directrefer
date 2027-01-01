@@ -1,8 +1,8 @@
 import { rememberLoginIdentity } from '@/lib/lastLogin'
 import { BrandLoader, BootScreen } from '@/components/ds/BrandLoader'
 import { Suspense, useEffect, useState } from 'react'
-import { Link, Outlet, Route, Routes, Navigate, useNavigate, useLocation } from 'react-router'
-import { Logo } from '@/components/Logo'
+import { Outlet, Route, Routes, Navigate, useNavigate, useLocation } from 'react-router'
+import { PublicFrame } from '@/components/public/PublicFrame'
 import { ThemeRoot } from '@/components/system/ThemeRoot'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider, useAuth } from '@/context/AuthContext'
@@ -252,22 +252,11 @@ function ProfileFrame() {
     return <Suspense fallback={spinner}><AppShell /></Suspense>
   }
   return (
-    <div className="min-h-dvh bg-background">
-      <header className="border-b border-[hsl(var(--surface-border))]">
-        <div className="mx-auto flex h-14 w-full max-w-[1320px] items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
-          <Logo />
-          {!user && (
-            <div className="flex items-center gap-4 text-sm font-medium">
-              <Link to="/login" className="tap-target text-muted-foreground transition-colors hover:text-foreground">Sign in</Link>
-              <Link to="/login" className="tap-target inline-flex h-9 items-center rounded-md bg-primary px-4 text-[13px] text-primary-foreground transition-opacity hover:opacity-90">Get started</Link>
-            </div>
-          )}
-        </div>
-      </header>
-      <main className="px-4 py-6 sm:px-6 sm:py-8">
+    <PublicFrame>
+      <div className="in py-10 sm:py-14">
         <Suspense fallback={spinner}><Outlet /></Suspense>
-      </main>
-    </div>
+      </div>
+    </PublicFrame>
   )
 }
 
@@ -378,8 +367,8 @@ export default function App() {
                 <Route path="/cookies" element={<CookiePolicy />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<Contact />} />
-                <Route path="/help" element={<main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8"><Help /></main>} />
-                <Route path="/referral-jobs" element={<main><ReferralJobs /></main>} />
+                <Route path="/help" element={<Help />} />
+                <Route path="/referral-jobs" element={<ReferralJobs />} />
                 <Route path="/forbidden" element={<Forbidden />} />
                 <Route path="/server-error" element={<ServerError />} />
 

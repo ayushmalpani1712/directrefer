@@ -4,11 +4,13 @@ import { safeHref } from '@/lib/safeHref'
 import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { Link, useNavigate } from 'react-router'
 import {
-  ArrowRight, BadgeCheck, Briefcase, Building2, CheckCircle2, Clock, ExternalLink, GraduationCap, MapPin, Sparkles, Users,
+  ArrowRight, BadgeCheck, Briefcase, Building2, CheckCircle2, Clock, ExternalLink, GraduationCap, MapPin, Users,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
-import { Button, EmptyState, FilterBar, PageHeader, Skeleton, StatusBadge, Surface, BackButton } from '@/components/ds'
+import { Button, EmptyState, Skeleton, StatusBadge, Surface } from '@/components/ds'
+import { PublicFrame } from '@/components/public/PublicFrame'
+import { PageIntro } from '@/components/public/parts'
 import { Chip, CompanyChip } from '@/components/ui-kit'
 import { LoadMore, useProgressive } from '@/components/search/ProgressiveList'
 import { MatchScore } from '@/components/MatchScore'
@@ -96,7 +98,7 @@ function AffinityBadges({ job, referrer, student }: {
   if (referrer?.college && studentSchools.length > 0) {
     const refCollege = normalizeText(referrer.college)
     if (studentSchools.some((s) => s.includes(refCollege) || refCollege.includes(s))) {
-      badges.push({ label: `Same college as ${referrer.full_name.split(' ')[0] || 'professional'}`, tone: 'border-brand-purple/30 bg-brand-purple/10 text-foreground', icon: GraduationCap })
+      badges.push({ label: `Same college as ${referrer.full_name.split(' ')[0] || 'professional'}`, tone: 'border-v3-line text-v3-ink-2', icon: GraduationCap })
     }
   }
 
@@ -130,9 +132,9 @@ function MatchExplanation({ job, skillsList, studentSkills }: {
   if (reasons.length === 0) return null
 
   return (
-    <div className="mt-3 rounded-field bg-primary/5 p-3 text-xs text-muted-foreground">
+    <div className="mt-3 rounded-md bg-v3-grey p-4 text-sm text-v3-mute">
       <div className="flex items-center gap-1.5 font-medium text-foreground">
-        <Sparkles className="h-3 w-3 text-primary" aria-hidden /> Why this fits
+        Why this fits
       </div>
       <ul className="mt-2 space-y-1.5">
         {reasons.map((reason) => (
@@ -305,28 +307,30 @@ export default function ReferralJobs() {
   const { visible, more, showMore, remaining } = useProgressive(filtered, 20, JSON.stringify(f))
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 pb-24 sm:py-10 md:pb-10">
-      <BackButton className="-mb-2" />
-      <PageHeader
-        title="Referral jobs"
-        description="Open roles posted by recruiters, marked when a verified professional can refer you."
-      />
-
-      <FilterBar
-        search={q}
-        onSearch={setQ}
-        placeholder="Search roles, companies or skills"
-        chips={chips.length > 1 ? chips : []}
-        count={loading ? undefined : filtered.length}
-        noun={['role', 'roles']}
-        onClear={activeCount > 0 ? resetFilters : undefined}
-        trailing={!loading && filtered.length > 0 ? (
-          <span className="text-xs text-muted-foreground tabular">{withProfessional} with a professional</span>
-        ) : undefined}
-      />
-
+    <PublicFrame>
+      <PageIntro title="Referral jobs" className="!pb-10 sm:!pb-12">Open roles posted by recruiters, marked when a verified professional can refer you.</PageIntro>
+      <div className="in grid items-start gap-x-14 gap-y-8 pb-28 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <aside className="lg:sticky lg:top-24" aria-label="Filters">
+        <label htmlFor="rj-q" className="mb-2 block text-[15px] font-medium">Search</label>
+        <input id="rj-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Role, company or skill" className="h-11 w-full rounded-md border border-v3-field bg-v3-canvas px-3 text-base placeholder:text-v3-mute focus:border-v3-brand focus:outline focus:outline-1 focus:outline-v3-brand" />
+        {chips.length > 1 && (
+          <fieldset className="mt-6">
+            <legend className="mb-2 text-[15px] font-medium">Type</legend>
+            <div className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
+              {chips.map((c) => (
+                <label key={c.key} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] text-v3-ink-2 lg:min-h-9">
+                  <input type="checkbox" checked={c.active} onChange={c.onToggle} className="size-[18px] accent-[var(--v3-brand)]" />{c.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        {!loading && <p className="mt-5 text-[15px] text-v3-mute" aria-live="polite">{filtered.length === 1 ? '1 role' : `${filtered.length} roles`}{filtered.length > 0 ? `, ${withProfessional} with a professional` : ''}</p>}
+        {activeCount > 0 && <button type="button" className="btn btn--line btn--s mt-3" onClick={resetFilters}>Clear filters</button>}
+      </aside>
+      <div className="min-w-0">
       {loading ? (
-        <div className="grid gap-4 lg:grid-cols-2" aria-busy="true">
+        <div className="grid gap-4" aria-busy="true">
           {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-48 rounded-card" />)}
         </div>
       ) : filtered.length === 0 ? (
@@ -343,7 +347,7 @@ export default function ReferralJobs() {
         />
       ) : (
         <>
-          <ul className="grid items-stretch gap-4 lg:grid-cols-2">
+          <ul className="grid gap-4">
             {visible.map((job) => {
               const topReferrer = job.hasReferrer ? job.referrers[0] : undefined
               const myRequest = user
@@ -362,14 +366,14 @@ export default function ReferralJobs() {
                       {job.hasReferrer && job.matchScore > 0 && <MatchScore score={job.matchScore} />}
                     </div>
 
-                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
                       {job.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" aria-hidden /> {job.location}</span>}
                       {job.type && <span className="inline-flex items-center gap-1"><Briefcase className="h-3 w-3" aria-hidden /> {job.type}</span>}
                       {job.salary_range && <span className="font-medium text-foreground">{job.salary_range}</span>}
                       <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden /> Posted {Math.max(0, Math.floor((Date.now() - new Date(job.posted_at).getTime()) / 86_400_000))}d ago</span>
                     </div>
 
-                    <p className={cn('mt-3 inline-flex items-center gap-1.5 text-xs font-medium', job.hasReferrer ? 'text-success' : 'text-muted-foreground')}>
+                    <p className={cn('mt-3 inline-flex items-center gap-1.5 text-sm font-medium', job.hasReferrer ? 'text-success' : 'text-muted-foreground')}>
                       {job.hasReferrer ? <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> : null}
                       {job.hasReferrer
                         ? `${job.referrers.length} verified professional${job.referrers.length === 1 ? '' : 's'} can refer you`
@@ -397,7 +401,7 @@ export default function ReferralJobs() {
 
                     {myRequest && (
                       <>
-                        <div className="mt-3 flex items-center gap-2 text-xs">
+                        <div className="mt-3 flex items-center gap-2 text-sm">
                           <span className="text-muted-foreground">Your request:</span>
                           <StatusBadge status={myRequest.status} size="sm" />
                         </div>
@@ -431,7 +435,7 @@ export default function ReferralJobs() {
                       )}
                       {user && (
                         <Button size="sm" variant="ghost" loading={matchingJobId === job.id} onClick={() => handleFindMatches(job.id)}>
-                          <Sparkles className="mr-1.5 h-3.5 w-3.5" aria-hidden /> Find matches
+                          Find matches
                         </Button>
                       )}
                     </div>
@@ -450,6 +454,8 @@ export default function ReferralJobs() {
           <LoadMore more={more} remaining={remaining} onMore={showMore} />
         </>
       )}
-    </div>
+      </div>
+      </div>
+    </PublicFrame>
   )
 }

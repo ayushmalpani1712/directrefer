@@ -69,7 +69,7 @@ export default function MyReferrals() {
       <RequestsTabs active="sent" />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold leading-tight tracking-tight sm:text-[25px] [.mobile-shell_&]:sr-only">My referrals</h1>
+          <h1 className="text-[26px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[34px] [.mobile-shell_&]:sr-only">My referrals</h1>
           <p className="mt-1.5 [.mobile-shell_&]:mt-0 text-sm text-muted-foreground">Every request, from sent to closed.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -127,7 +127,7 @@ export default function MyReferrals() {
                     <span className="min-w-0 flex-1">
                       <span className="block break-words text-sm font-semibold sm:truncate">{r.role || 'Open role'}</span>
                       <span className="mt-0.5 block text-[13px] text-muted-foreground sm:truncate">
-                        {[company, proName, r.date].filter(Boolean).join(' · ')}
+                        {[company, proName, r.date].filter(Boolean).join(', ')}
                       </span>
                       <span className="mt-1 block text-[13px] text-muted-foreground sm:truncate">
                         {referralNextStep(r.status, 'requester', { name: proName.split(' ')[0], company })}
@@ -162,7 +162,7 @@ export default function MyReferrals() {
                           </div>
                         )}
                         <JobLink url={r.jobUrl} />
-                        {r.jobRef && <p className="text-sm"><span className="text-muted-foreground">Job ID: </span><span className="break-all font-mono text-[13px]">{r.jobRef}</span></p>}
+                        {r.jobRef && <p className="text-sm"><span className="text-muted-foreground">Job ID: </span><span className="break-all text-[13px]">{r.jobRef}</span></p>}
                         {r.jobDescription && (
                           <details className="group rounded-xl border border-border">
                             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3.5 text-sm font-medium [&::-webkit-details-marker]:hidden">

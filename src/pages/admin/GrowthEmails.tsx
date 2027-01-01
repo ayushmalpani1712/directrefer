@@ -76,16 +76,16 @@ export function GrowthEmails({ sent }: { sent?: { welcome_sent: number; winback_
         {preview && (
           <>
             <p className="text-sm">
-              <span className="font-mono tabular-nums">{preview.eligible}</span> waiting to be sent
-              {preview.already_sent > 0 && <>, <span className="font-mono tabular-nums">{preview.already_sent}</span> already handled</>}.
+              <span className="tabular-nums">{preview.eligible}</span> waiting to be sent
+              {preview.already_sent > 0 && <>, <span className="tabular-nums">{preview.already_sent}</span> already handled</>}.
             </p>
             {preview.recipients.length > 0 && (
-              <ul className="mt-3 divide-y divide-[hsl(var(--surface-border))] text-[13px]">
+              <ul className="mt-3 divide-y divide-[hsl(var(--surface-border))] text-sm">
                 {preview.recipients.map((r, i) => (
                   <li key={`${r.name}-${i}`} className="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
                     <span className="min-w-0 truncate">{r.name || 'No name'}</span>
                     <span className="shrink-0 text-muted-foreground">
-                      asked <span className="font-mono tabular-nums text-foreground">{r.asked}</span>, waiting <span className="font-mono tabular-nums text-foreground">{r.waiting}</span>
+                      asked <span className="tabular-nums text-foreground">{r.asked}</span>, waiting <span className="tabular-nums text-foreground">{r.waiting}</span>
                     </span>
                   </li>
                 ))}
@@ -111,8 +111,8 @@ export function GrowthEmails({ sent }: { sent?: { welcome_sent: number; winback_
           </div>
         )}
         {sent && (
-          <p className="mt-3 text-[13px] text-muted-foreground">
-            Sent so far: <span className="font-mono tabular-nums text-foreground">{sent.welcome_sent}</span> welcome, <span className="font-mono tabular-nums text-foreground">{sent.winback_sent}</span> win-back.
+          <p className="mt-3 text-sm text-muted-foreground">
+            Sent so far: <span className="tabular-nums text-foreground">{sent.welcome_sent}</span> welcome, <span className="tabular-nums text-foreground">{sent.winback_sent}</span> win-back.
           </p>
         )}
       </ProfileSection>

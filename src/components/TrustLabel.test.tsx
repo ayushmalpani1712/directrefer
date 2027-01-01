@@ -30,9 +30,9 @@ describe('badge wording', () => {
   })
 
   it('adds the month it was checked when known', () => {
-    expect(badgeText('verified-employer', { checkedAt: '2026-12-03T00:00:00Z' })).toBe('Work email verified · Dec 2026')
+    expect(badgeText('verified-employer', { checkedAt: '2026-12-03T00:00:00Z' })).toBe('Work email verified, Dec 2026')
     expect(badgeText('verified-employer', {})).toBe('Work email verified')
-    expect(badgeText('profile-reviewed', { checkedAt: '2026-11-03T00:00:00Z' })).toBe('Profile reviewed · Nov 2026')
+    expect(badgeText('profile-reviewed', { checkedAt: '2026-11-03T00:00:00Z' })).toBe('Profile reviewed, Nov 2026')
     expect(badgeText('endorsed', { vouchCount: 3 })).toBe('Endorsed (3)')
     expect(badgeText('proven', { provenCount: 2 })).toBe('Proven (2)')
     expect(badgeText('self-declared', {})).toBe('Self-declared')

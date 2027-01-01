@@ -6,18 +6,18 @@ import { Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "tap-target inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-v3-accent",
+  "tap-target inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-[color,background-color,border-color,transform] duration-fast active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-v3-brand",
   {
     variants: {
       variant: {
         default:
           "bg-v3-brand text-white hover:bg-v3-brand-hover",
         destructive:
-          "border border-v3-edge bg-transparent text-v3-bad hover:border-v3-edge-strong hover:bg-v3-raised",
+          "border border-v3-edge bg-v3-canvas text-v3-bad shadow-xs hover:border-v3-bad hover:bg-v3-bad-soft",
         outline:
-          "border border-v3-edge bg-transparent text-foreground hover:border-v3-edge-strong hover:bg-v3-raised",
+          "border border-v3-edge bg-v3-canvas text-foreground shadow-xs hover:border-v3-field hover:bg-v3-grey",
         secondary:
-          "border border-v3-edge bg-transparent text-foreground hover:border-v3-edge-strong hover:bg-v3-raised",
+          "border border-v3-edge bg-v3-canvas text-foreground shadow-xs hover:border-v3-field hover:bg-v3-grey",
         ghost:
           "text-v3-mute hover:bg-v3-raised hover:text-foreground",
         link:

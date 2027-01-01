@@ -2,7 +2,6 @@ import { useBusy } from '@/hooks/useBusy'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Button, FilterBar } from '@/components/ds'
 import { onScreeningPassed } from '@/lib/v2/behaviorScore'
-import { motion } from 'framer-motion'
 import {
   CheckCircle2, XCircle, Eye, Loader2, FileText,
   Calendar, SlidersHorizontal, ExternalLink,
@@ -318,10 +317,10 @@ export default function ScreeningQueue() {
       {selectedIds.size > 0 && (
         <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2">
           <span className="text-xs text-muted-foreground">{selectedIds.size} selected</span>
-          <Button variant="secondary" size="sm" className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success" onClick={() => { setBulkAction('pass'); setBulkDialogOpen(true) }}>
+          <Button variant="secondary" size="sm" className="gap-1 text-success hover:text-success hover:bg-success/10 " onClick={() => { setBulkAction('pass'); setBulkDialogOpen(true) }}>
             <CheckCircle2 className="h-3.5 w-3.5" /> Pass
           </Button>
-          <Button variant="secondary" size="sm" className="gap-1 text-error hover:text-error hover:bg-error/10 dark:text-error" onClick={() => { setBulkAction('fail'); setBulkDialogOpen(true) }}>
+          <Button variant="secondary" size="sm" className="gap-1 text-error hover:text-error hover:bg-error/10 " onClick={() => { setBulkAction('fail'); setBulkDialogOpen(true) }}>
             <XCircle className="h-3.5 w-3.5" /> Fail
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())}>Clear</Button>
@@ -352,8 +351,8 @@ export default function ScreeningQueue() {
                   <span className="text-xs text-muted-foreground">Select all pending</span>
                 </div>
               )}
-              {filtered.map((attempt, i) => (
-                <motion.div key={attempt.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
+              {filtered.map((attempt) => (
+                <div key={attempt.id}>
                   <Card className="transition-[border-color,box-shadow] duration-200 hover:border-border/80 hover:shadow-sm">
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between gap-3">
@@ -394,10 +393,10 @@ export default function ScreeningQueue() {
                           )}
                           {!attempt.reviewed_at && (
                             <>
-                              <Button variant="secondary" size="sm" className="gap-1 text-success hover:text-success hover:bg-success/10 dark:text-success" disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, true)}>
+                              <Button variant="secondary" size="sm" className="gap-1 text-success hover:text-success hover:bg-success/10 " disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, true)}>
                                 {processingId === attempt.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />} Pass
                               </Button>
-                              <Button variant="secondary" size="sm" className="gap-1 text-error hover:text-error hover:bg-error/10 dark:text-error" disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, false)}>
+                              <Button variant="secondary" size="sm" className="gap-1 text-error hover:text-error hover:bg-error/10 " disabled={processingId === attempt.id} onClick={() => reviewAttempt(attempt.id, false)}>
                                 {processingId === attempt.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />} Fail
                               </Button>
                             </>
@@ -406,7 +405,7 @@ export default function ScreeningQueue() {
                       </div>
                     </CardContent>
                   </Card>
-                </motion.div>
+                </div>
               ))}
             </>
           )}

@@ -47,7 +47,7 @@ export function TextListCard({
 
   const action =
     onSave && !editing ? (
-      <Button variant="ghost" size="sm" className="h-8 text-primary" onClick={start} aria-label={`Edit ${title.toLowerCase()}`}>
+      <Button variant="ghost" size="sm" onClick={start} aria-label={`Edit ${title.toLowerCase()}`}>
         <Pencil className="h-3.5 w-3.5" />
       </Button>
     ) : null

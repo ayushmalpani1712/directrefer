@@ -11,8 +11,8 @@ export function ReferralProgress({ stage, className }: { stage: string; classNam
   const total = PIPELINE_STAGES.length
   return (
     <div className={cn('mt-3', className)}>
-      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-        <span className="font-semibold uppercase tracking-wider">Your referral status</span>
+      <div className="flex items-center justify-between text-2xs text-muted-foreground">
+        <span className="font-semibold r">Your referral status</span>
         <span className="font-medium text-primary">{step} of {total}</span>
       </div>
       <div

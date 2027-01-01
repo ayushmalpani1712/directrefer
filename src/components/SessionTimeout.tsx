@@ -135,7 +135,7 @@ export function SessionTimeout() {
   if (!warning) return null
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 motion-safe:animate-in motion-safe:fade-in">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgb(9_12_37/0.32)] p-4 motion-safe:animate-in motion-safe:fade-in">
       <div
         role="alertdialog"
         aria-modal="true"

@@ -8,19 +8,18 @@ import { parseYearsInput } from '@/lib/yearsInput'
 import { ExperienceTab } from '@/components/profile/ExperienceTab'
 import type { ExperienceEntry } from '@/lib/proExperience'
 import { profileLink } from '@/lib/safeHref'
-import { motion } from 'framer-motion'
 import { Link } from 'react-router'
 import {
-  BadgeCheck, Briefcase, Check, Github, Info, Linkedin, MapPin, Pencil, Plus,
-  Share2, ShieldCheck, Wrench, X, Eye,
+  BadgeCheck, Briefcase, Check, Github, Linkedin, MapPin, Pencil, Plus,
+  Share2, X, Eye,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { OtherRoleLanguagesCard } from '@/components/profile/LanguagesCard'
 import { Button, ExpandableText, IconButton } from '@/components/ds'
-import { EditField, MetaItem, OwnerColumns, ProfileBadge, ProfileEditor, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileStats, ToggleRow, editInputClass, yearsLabel } from '@/components/profile/ProfileShell'
+import { EditField, MetaItem, OwnerColumns, ProfileBadge, ProfileEditor, ProfileFacts, ProfileHero, ProfilePage, ProfileSection, ProfileStats, ToggleRow, editInputClass, yearsLabel, ProfileTabs } from '@/components/profile/ProfileShell'
 
 import { Slider } from '@/components/ui/slider'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { TabsContent } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { CompanyChip, GAvatar } from '@/components/ui-kit'
 import { mergeSkills } from '@/lib/skills'
@@ -305,13 +304,13 @@ export default function ProfessionalProfile() {
       {approved ? (
         <ListingNotice company={ME.company} designation={ME.designation} ready={ownProfileLoaded && !editingHeader} />
       ) : ownProfileLoaded && !editingHeader && !ME.company && !ME.designation && (
-        <p role="note" className="rounded-2xl border border-[hsl(var(--surface-border))] bg-muted/40 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+        <p role="note" className="rounded-2xl border border-[hsl(var(--surface-border))] bg-muted/40 px-4 py-3 text-[15px] leading-relaxed text-muted-foreground">
           <span className="font-medium text-foreground">My Work is optional.</span>{' '}
           Leave it empty if you are a student or not working yet. Fill it in when you have a job and may want to refer people later.
         </p>
       )}
 
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+      <div>
         <ProfileHero
           avatar={<GAvatar name={p.name} userId={user?.id} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
           title={<span className="inline-flex max-w-full flex-wrap items-center gap-2"><span className="break-words">{p.name}</span>{p.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-primary" aria-label="Work email verified" />}</span>}
@@ -332,7 +331,7 @@ export default function ProfessionalProfile() {
             </IconButton>
           </> : undefined}
         />
-      </motion.div>
+      </div>
 
       {editingHeader && (
         <div ref={editorRef} className="scroll-mt-24">
@@ -370,21 +369,15 @@ export default function ProfessionalProfile() {
         stickyRail={false}
         railAfter={user?.id && !HIDDEN.trustHistory ? <TrustScoreHistory userId={user.id} /> : undefined}
         main={<>
-          <Tabs id="profile-tabs" value={profileTab} onValueChange={setProfileTab} className="w-full scroll-mt-24">
-            <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-[hsl(var(--surface-border))] bg-transparent px-3 pt-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden">
-              {profileTabs.map(({ value, label }) => (
-                <TabsTrigger key={value} value={value} className="-mb-px h-11 flex-none shrink-0 whitespace-nowrap rounded-none border-0 border-b-2 border-transparent px-3 py-0 dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none sm:text-sm">{label}</TabsTrigger>
-              ))}
-            </TabsList>
-            <TabsContent value="about" className="mt-0">
+          <ProfileTabs tabs={profileTabs} value={profileTab} onChange={setProfileTab}>
+            <TabsContent value="about" className="mt-0 space-y-5">
           <ProfileSection
-            title="About"
-            icon={<Info className="h-4 w-4 text-primary" />}
-            action={!editingAbout && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit about" onClick={() => { setBio(ME.bio); setEditingAbout(true) }}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}
+            title="About" 
+            action={!editingAbout && <Button variant="ghost" size="sm" aria-label="Edit about" onClick={() => { setBio(ME.bio); setEditingAbout(true) }}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}
           >
             {editingAbout ? (
               <div className="space-y-3">
-                <Textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={4} aria-label="About you" placeholder="What you do, and who you can help." className="resize-none text-sm leading-relaxed" />
+                <Textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={4} aria-label="About you" placeholder="What you do, and who you can help." className="resize-none text-[15px] leading-relaxed" />
                 <div className="flex justify-end"><WritingAssist value={bio} onApply={setBio} /></div>
                 <div className="flex justify-end gap-2">
                   <Button variant="secondary" size="sm" onClick={() => { setBio(ME.bio); setEditingAbout(false) }}><X className="mr-1 h-3.5 w-3.5" /> Cancel</Button>
@@ -400,11 +393,11 @@ export default function ProfessionalProfile() {
             )}
           </ProfileSection>
 
-          <ProfileSection title="Skills" icon={<Wrench className="h-4 w-4 text-primary" />}>
+          <ProfileSection title="Skills" >
             {p.skills.length > 0 ? (
               <ul className="flex flex-wrap gap-2">
                 {p.skills.map((s) => (
-                  <li key={s} className="inline-flex max-w-full items-center gap-1 rounded-md border border-border bg-muted py-1 pl-3 pr-1.5 text-xs font-medium text-muted-foreground">
+                  <li key={s} className="inline-flex max-w-full items-center gap-1 rounded-full border border-v3-line bg-v3-grey py-1 pl-3 pr-1.5 text-[13px] font-medium text-muted-foreground">
                     <span className="break-words">{s}</span>
                     <button type="button" aria-label={`Remove ${s}`} className="tap-target relative inline-flex h-5 w-5 items-center justify-center rounded-full hover:bg-foreground/10 hover:text-foreground" onClick={() => setDeleteConfirm({ open: true, type: 'skill', value: s })}>
                       <X className="h-3 w-3" />
@@ -428,7 +421,7 @@ export default function ProfessionalProfile() {
           </ProfileSection>
             </TabsContent>
             {experienceReady && (
-              <TabsContent value="experience" className="mt-0">
+              <TabsContent value="experience" className="mt-0 space-y-5">
             <ExperienceTab
               experience={p.experience ?? []}
               onAdd={(e) => saveExperience([...(p.experience ?? []), e], 'Experience added')}
@@ -437,12 +430,12 @@ export default function ProfessionalProfile() {
             />
               </TabsContent>
             )}
-            <TabsContent value="referrals" className="mt-0">
-          <ProfileSection title="Referral settings" icon={<ShieldCheck className="h-4 w-4 text-primary" />}>
+            <TabsContent value="referrals" className="mt-0 space-y-5">
+          <ProfileSection title="Referral settings" >
             <div className="space-y-6">
               {!approved && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[hsl(var(--surface-border))] bg-muted/40 px-4 py-3">
-                  <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-muted-foreground">
+                  <p className="min-w-0 flex-1 text-sm leading-relaxed text-v3-mute">
                     <span className="font-medium text-foreground">Nobody can find you or send you requests yet.</span>{' '}
                     Add your company and job title above, then switch on Open to referrals. No work email or document is needed.
                   </p>
@@ -482,7 +475,7 @@ export default function ProfessionalProfile() {
               {approved && <div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-medium">Most referrals you take in a month</span>
-                  <span className="font-mono font-semibold tabular-nums text-primary">{capacity}</span>
+                  <span className="font-semibold tabular-nums text-primary">{capacity}</span>
                 </div>
                 <Slider value={[capacity]} min={1} max={20} step={1} aria-label="Most referrals in a month" onValueChange={([v]) => { setCapacity(v); capacityRef.current = v }} className="mt-3" onValueCommit={() => { const v = capacityRef.current; void updateProfessional(ME.id, { maxPerMonth: v }).then((ok) => { if (ok) toast.success(`Capacity set to ${v}/month`) }) }} />
                 <p className="mt-2 text-xs text-muted-foreground">{p.usedThisMonth} used this month, {slotsLeft} left.</p>
@@ -596,21 +589,21 @@ export default function ProfessionalProfile() {
             </div>
           </ProfileSection>
             </TabsContent>
-          </Tabs>
+          </ProfileTabs>
 
         </>}
         rail={<>
-          <ProfileSection title="At a glance" action={!editingHeader && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit your details" onClick={startHeaderEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}>
+          <ProfileSection title="At a glance" action={!editingHeader && <Button variant="ghost" size="sm" aria-label="Edit your details" onClick={startHeaderEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}>
             <ProfileFacts items={glance} />
           </ProfileSection>
 
           <OtherRoleLanguagesCard role="professional" userId={user?.id} />
 
-          <ProfileSection title="Links" action={!editingHeader && <Button variant="ghost" size="sm" className="h-8 text-primary" aria-label="Edit links" onClick={startHeaderEdit}><Pencil className="h-3.5 w-3.5" /></Button>}>
+          <ProfileSection title="Links" action={!editingHeader && <Button variant="ghost" size="sm" aria-label="Edit links" onClick={startHeaderEdit}><Pencil className="h-3.5 w-3.5" /></Button>}>
             <ul className="space-y-2 text-sm">
               <li className="flex items-center justify-between gap-2">
                 {linkedinHref
-                  ? <><a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4 text-[#0A66C2]" /> LinkedIn</a><button type="button" aria-label="Remove LinkedIn link" className="tap-target rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" onClick={() => setDeleteConfirm({ open: true, type: 'link', value: 'LinkedIn' })}><X className="h-3.5 w-3.5" /></button></>
+                  ? <><a href={linkedinHref} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 text-foreground hover:text-primary"><Linkedin className="h-4 w-4" /> LinkedIn</a><button type="button" aria-label="Remove LinkedIn link" className="tap-target rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" onClick={() => setDeleteConfirm({ open: true, type: 'link', value: 'LinkedIn' })}><X className="h-3.5 w-3.5" /></button></>
                   : <button type="button" onClick={startHeaderEdit} className="tap-target inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><Linkedin className="h-4 w-4" /> Add LinkedIn</button>}
               </li>
               <li className="flex items-center justify-between gap-2">

@@ -36,7 +36,7 @@ function ProfileStrengthCard(props: ProfileSidebarProps) {
     <ProfileSection title="Profile strength">
         <div className="flex items-center gap-4">
           <ProgressRing value={props.profileCompletion} size={64} />
-          <p className="min-w-0 text-[13px] leading-relaxed text-muted-foreground">
+          <p className="min-w-0 text-sm leading-relaxed text-v3-mute">
             {next ? 'Professionals read this before they refer you.' : 'Everything’s filled in.'}
           </p>
         </div>

@@ -4,7 +4,6 @@ import { profileLink } from '@/lib/safeHref'
 import { PROFESSIONAL_DIRECTORY_VIEW, PROFESSIONAL_PUBLIC_SELECT, PROFESSIONAL_PUBLIC_VIEW } from '@/lib/publicColumns'
 import { isProfessionalVerified } from '@/lib/professionalRules'
 import { Link, useNavigate, useParams } from 'react-router'
-import { motion } from 'framer-motion'
 import {
   BadgeCheck, Bookmark, BookmarkCheck, Briefcase,
   Globe, Linkedin, Lock, Mail, MapPin, MessageSquare, Phone, Send, TrendingUp,
@@ -226,9 +225,9 @@ export default function ProfessionalPublic() {
 
   return (
     <ProfilePage>
-      <BackButton />
+      <BackButton className={cn(user && 'hidden lg:inline-flex')} />
 
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+      <div>
         <ProfileHero
           avatar={<GAvatar name={pro.name} userId={pro.id} className="size-16 text-lg sm:size-[72px] sm:text-xl" />}
           title={<span className="inline-flex max-w-full items-center gap-2"><span className="break-words">{pro.name}</span>{pro.verified && <BadgeCheck className="h-5 w-5 shrink-0 text-primary" aria-label="Work email verified" />}</span>}
@@ -261,7 +260,7 @@ export default function ProfessionalPublic() {
             <SafetyMenu targetId={pro.id} targetName={pro.name} />
           </>}
         />
-      </motion.div>
+      </div>
 
       <ProfileStats
         items={[
@@ -294,7 +293,7 @@ export default function ProfessionalPublic() {
                   title: e.title || e.org,
                   sub: e.title ? e.org : '',
                   period: e.period,
-                  body: e.desc ? <p className="mt-2 break-words text-[13px] leading-relaxed text-muted-foreground">{e.desc}</p> : undefined,
+                  body: e.desc ? <p className="mt-2 break-words text-sm leading-relaxed text-v3-mute">{e.desc}</p> : undefined,
                 }))}
               />
             </ProfileSection>
@@ -317,7 +316,7 @@ export default function ProfessionalPublic() {
               </ul>
             </ProfileSection>
 
-            <ProfileSection title={<>Trust badges <span className="font-mono text-xs font-normal tabular-nums text-muted-foreground">{rep.score}/100 reputation</span></>} empty={repBadges.length === 0}>
+            <ProfileSection title={<>Trust badges <span className="text-xs font-normal tabular-nums text-muted-foreground">{rep.score}/100 reputation</span></>} empty={repBadges.length === 0}>
               <div className="flex flex-wrap gap-2">
                 {repBadges.map((def) => (
                   <span key={def.id} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[hsl(var(--surface-border))] px-3 text-xs font-medium" title={def.description}>
@@ -335,13 +334,13 @@ export default function ProfessionalPublic() {
                 <div>
                   <div className="flex items-baseline justify-between text-[13px]">
                     <span className="text-muted-foreground">Slots used this month</span>
-                    <span className="font-mono font-semibold tabular-nums">{pro.usedThisMonth} / {pro.maxPerMonth}</span>
+                    <span className="font-semibold tabular-nums">{pro.usedThisMonth} / {pro.maxPerMonth}</span>
                   </div>
-                  <Progress value={pro.maxPerMonth > 0 ? Math.min(100, (pro.usedThisMonth / pro.maxPerMonth) * 100) : 100} className="mt-2 h-1.5" />
+                  <Progress value={pro.maxPerMonth > 0 ? Math.min(100, (pro.usedThisMonth / pro.maxPerMonth) * 100) : 100} aria-label="Slots used this month" className="mt-2 h-1.5" />
                   <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
                     {open
                       ? `${slotsLeft(pro)} referral slots remaining. Requests are reviewed in the order received.`
-                      : 'Fully booked for this month. Check back later or send a message.'}
+                      : slotsLeft(pro) > 0 ? 'Not taking requests right now. You can still send a message.' : 'Fully booked for this month. Check back later or send a message.'}
                   </p>
                 </div>
                 <ProfileFacts
@@ -355,7 +354,7 @@ export default function ProfessionalPublic() {
                     <Button size="lg" block className="h-11" disabled={!open} asChild={open}>
                       {open
                         ? <Link to={`/app/request-referral/${pro.id}`}><Send className="mr-1.5 h-4 w-4" aria-hidden /> Request referral</Link>
-                        : <span>At capacity</span>}
+                        : <span>{slotsLeft(pro) > 0 ? 'Not taking requests' : 'Fully booked'}</span>}
                     </Button>
                   ) : (
                     <p className="text-xs leading-relaxed text-muted-foreground">Only job seekers can send a referral request. You can still send a message.</p>

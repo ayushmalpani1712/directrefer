@@ -17,15 +17,15 @@ import { EmptyState } from '@/components/ui-kit'
 import { exportAnalyticsCSV } from '@/lib/export'
 import { supabase } from '@/lib/supabase'
 
-const TICK = { fill: '#9A9BA8', fontSize: 12 } as const
+const TICK = { fill: 'var(--v3-mute)', fontSize: 12 } as const
 
 function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ name: string; value: number; color?: string }>; label?: string }) {
   if (!active || !payload?.length) return null
   return (
-    <div style={{ background: '#13141A', border: '1px solid #26272F', borderRadius: 10, padding: '10px 14px', fontSize: 12, color: '#F2F2F5' }}>
-      {label && <div style={{ marginBottom: 4, fontWeight: 600, color: '#F2F2F5' }}>{label}</div>}
+    <div style={{ background: 'var(--v3-canvas)', border: '1px solid #26272F', borderRadius: 10, padding: '10px 14px', fontSize: 12, color: 'var(--v3-ink)' }}>
+      {label && <div style={{ marginBottom: 4, fontWeight: 600, color: 'var(--v3-ink)' }}>{label}</div>}
       {payload.map((p, i) => (
-        <div key={i} style={{ color: p.color || '#F2F2F5' }}>
+        <div key={i} style={{ color: p.color || 'var(--v3-ink)' }}>
           {p.name} : {p.value}
         </div>
       ))}
@@ -117,7 +117,7 @@ function StudentAnalytics({ range }: { range: DateRange }) {
                 <LazyXAxis dataKey="label" axisLine={false} tickLine={false} tick={TICK} />
                 <LazyYAxis axisLine={false} tickLine={false} tick={TICK} />
                 <LazyTooltip content={<ChartTooltip />} cursor={{ fill: 'hsl(var(--muted))' }} />
-                <LazyLegend wrapperStyle={{ fontSize: 12, color: '#9A9BA8' }} />
+                <LazyLegend wrapperStyle={{ fontSize: 12, color: 'var(--v3-mute)' }} />
                 <LazyBar dataKey="applications" stackId="a" fill="hsl(227 77% 56%)" radius={[0, 0, 0, 0]} name="Applications" />
                 <LazyBar dataKey="referrals" stackId="a" fill="hsl(258 90% 66%)" name="Referrals" />
                 <LazyBar dataKey="responses" stackId="a" fill="hsl(330 81% 60%)" radius={[4, 4, 0, 0]} name="Responses" />
@@ -132,7 +132,7 @@ function StudentAnalytics({ range }: { range: DateRange }) {
                 {conversion.map((c) => <LazyCell key={c.name} fill={c.fill} />)}
               </LazyPie>
               <LazyTooltip content={<ChartTooltip />} />
-              <LazyLegend wrapperStyle={{ fontSize: 12, color: '#9A9BA8' }} />
+              <LazyLegend wrapperStyle={{ fontSize: 12, color: 'var(--v3-mute)' }} />
             </LazyPieChart>
           </LazyResponsiveContainer>
         </ChartCard>
@@ -171,7 +171,7 @@ function StudentAnalytics({ range }: { range: DateRange }) {
                 {statusBreakdown.map((c) => <LazyCell key={c.name} fill={c.fill} />)}
               </LazyPie>
               <LazyTooltip content={<ChartTooltip />} />
-              <LazyLegend wrapperStyle={{ fontSize: 12, color: '#9A9BA8' }} />
+              <LazyLegend wrapperStyle={{ fontSize: 12, color: 'var(--v3-mute)' }} />
             </LazyPieChart>
           </LazyResponsiveContainer>
         </ChartCard>
@@ -213,7 +213,7 @@ function ProfessionalAnalytics({ range }: { range: DateRange }) {
                 <LazyXAxis dataKey="label" axisLine={false} tickLine={false} tick={TICK} />
                 <LazyYAxis axisLine={false} tickLine={false} tick={TICK} />
                 <LazyTooltip content={<ChartTooltip />} />
-                <LazyLegend wrapperStyle={{ fontSize: 12, color: '#9A9BA8' }} />
+                <LazyLegend wrapperStyle={{ fontSize: 12, color: 'var(--v3-mute)' }} />
                 <LazyArea type="monotone" dataKey="referrals" stroke="hsl(227 77% 56%)" strokeWidth={2.5} fill="url(#a1)" name="Received" />
                 <LazyArea type="monotone" dataKey="accepted" stroke="hsl(160 84% 39%)" strokeWidth={2.5} fill="transparent" name="Accepted" />
               </LazyAreaChart>
@@ -322,7 +322,7 @@ function RecruiterAnalytics({ range }: { range: DateRange }) {
               <LazyTooltip content={<ChartTooltip />} />
               <LazyFunnel dataKey="value" data={funnelData} isAnimationActive>
                 {funnelData.map((f) => <LazyCell key={f.stage} fill={f.fill} />)}
-                <LazyLabelList position="right" fill="#9A9BA8" stroke="none" dataKey="stage" fontSize={11} />
+                <LazyLabelList position="right" fill="var(--v3-mute)" stroke="none" dataKey="stage" fontSize={11} />
               </LazyFunnel>
             </LazyFunnelChart>
           </LazyResponsiveContainer>
@@ -341,7 +341,7 @@ function RecruiterAnalytics({ range }: { range: DateRange }) {
                 <LazyXAxis dataKey="label" axisLine={false} tickLine={false} tick={TICK} />
                 <LazyYAxis axisLine={false} tickLine={false} tick={TICK} />
                 <LazyTooltip content={<ChartTooltip />} />
-                <LazyLegend wrapperStyle={{ fontSize: 12, color: '#9A9BA8' }} />
+                <LazyLegend wrapperStyle={{ fontSize: 12, color: 'var(--v3-mute)' }} />
                 <LazyArea type="monotone" dataKey="applications" stroke="hsl(227 77% 56%)" strokeWidth={2.5} fill="url(#r1)" name="Applications" />
                 <LazyArea type="monotone" dataKey="hires" stroke="hsl(160 84% 39%)" strokeWidth={2.5} fill="transparent" name="Hires" />
               </LazyAreaChart>

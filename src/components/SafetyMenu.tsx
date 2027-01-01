@@ -77,7 +77,7 @@ export function SafetyMenu({ targetId, targetName, className }: { targetId: stri
             <div>
               <label htmlFor="report-detail" className="sr-only">Details</label>
               <textarea id="report-detail" rows={3} maxLength={REPORT_DETAIL_MAX} value={detail} onChange={(e) => setDetail(e.target.value)} placeholder={reason === 'Other' ? 'Tell us what happened' : 'Details (optional)'} className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" />
-              <p className="mt-1 text-right font-mono text-xs tabular-nums text-muted-foreground">{detail.length}/{REPORT_DETAIL_MAX}</p>
+              <p className="mt-1 text-right text-xs tabular-nums text-muted-foreground">{detail.length}/{REPORT_DETAIL_MAX}</p>
             </div>
           </div>
           <DialogFooter>

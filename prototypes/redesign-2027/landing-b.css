@@ -1,0 +1,87 @@
+/* Hallmark · shape: Showcase · genre: modern-minimal · theme: custom on the owner's brief (white and grey, one blue, light only) · job: sign up · draw: eb33c1, second design
+ * hero: Counter, the company search is the centrepiece · nav: edge-aligned bar · footer: index columns over a one-line colophon · imagery: the product, built as samples until the new screens exist · signature: the whole referral shown left to right as three screens on one soft stage
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · fold: pass · copy: verbatim · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5 · weakest: S, a centred hero is common; here the search field and the three real steps carry it instead of a slogan and a picture */
+/* Hallmark · waive 84 · the samples are built because the new screens do not run yet · real screenshots of the rebuilt pages replace each sample slot before launch */
+/* Hallmark · waive 7b · white paper is the owner's stated brief for this redesign · surface: absolute, text pairs checked at 4.5 to 1 or better */
+@import url("./landing.css");
+:root {
+  --font-display: "Satoshi", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; --font-body: var(--font-display);
+  --tracking-display: -0.04em; --display-weight: 500;
+  --container: 1280px;
+}
+
+.nav { position: static; padding-top: var(--space-lg); }
+.nav__bar { padding-inline: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.nav nav { margin-inline: auto; }
+.nav__end { margin-left: 0; }
+
+.hero { display: block; min-height: 0; padding-block: var(--space-3xl) 0; text-align: center; }
+.hero h1 { max-width: 16ch; margin-inline: auto; }
+.hero .lead { max-width: 40ch; margin-inline: auto; }
+.search { max-width: 600px; margin-inline: auto; padding: var(--space-xs); border: 1px solid var(--color-rule-2); border-radius: var(--radius-pill); background: var(--color-paper); box-shadow: var(--shadow-lift); }
+.search:focus-within { border-color: var(--color-accent); }
+.search input { height: 48px; border: 0; border-radius: var(--radius-pill); background: transparent; }
+.search input:focus-visible { outline: 0; }
+.search .btn { min-height: 48px; border-radius: var(--radius-pill); }
+.hero__terms { margin-top: var(--space-lg); }
+
+.flow-wrap { padding-block: var(--space-2xl) 0; }
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin: 0; padding: var(--space-xl); border-radius: var(--radius-stage); background: var(--color-paper-2); list-style: none; counter-reset: step; }
+.flow > li { display: grid; grid-template-rows: 1fr auto; gap: var(--space-lg); counter-increment: step; }
+.flow .sheet { align-self: start; box-shadow: var(--shadow-card); }
+.flow h2 { display: flex; align-items: center; gap: var(--space-sm); max-width: none; font-size: var(--text-title); letter-spacing: -0.02em; }
+.flow h2::before { content: counter(step); display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-2); font-size: var(--text-sm); letter-spacing: 0; }
+.flow p { margin-top: var(--space-xs); color: var(--color-muted); }
+.flow .sheet__row, .flow .field, .flow .facts, .flow .track { padding-inline: var(--space-md); }
+.flow .track { gap: var(--space-2xs); }
+.flow-note { margin-top: var(--space-md); color: var(--color-muted); font-size: var(--text-xs); text-align: center; max-width: none; }
+
+.head--center { max-width: 44rem; margin-inline: auto; text-align: center; }
+.head--center h2, .head--center .lead { margin-inline: auto; }
+
+.bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); margin-top: var(--space-2xl); }
+.tile { padding: var(--space-xl); border-radius: var(--radius-stage); background: var(--color-paper-2); }
+.tile--wide { grid-column: 1 / -1; }
+.tile h3 { font-size: var(--text-2xl); letter-spacing: -0.03em; }
+.tile > p { margin-top: var(--space-sm); max-width: 44ch; color: var(--color-ink-2); font-size: var(--text-lg); line-height: 1.45; }
+.list { display: grid; gap: var(--space-lg); margin: var(--space-xl) 0 0; }
+.list--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); }
+.list--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-columns); margin-top: 0; }
+.list dt { display: flex; gap: var(--space-xs); font-weight: 500; }
+.list dt::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 0.6em; border-radius: var(--radius-pill); background: var(--color-accent); }
+.list--plain dt::before { content: none; }
+.list dd { margin: var(--space-2xs) 0 0 14px; color: var(--color-muted); }
+.list--plain dd { margin-left: 0; }
+
+.rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-columns); margin: var(--space-2xl) 0 0; padding: 0; list-style: none; }
+.rules > li { padding-top: var(--space-lg); border-top: 1px solid var(--color-rule-2); }
+.rules h3 { font-size: var(--text-title); }
+.rules p { margin-top: var(--space-xs); color: var(--color-muted); }
+
+.faq--center { max-width: 760px; margin: var(--space-2xl) auto 0; }
+
+.close { background: var(--color-accent-soft); }
+.close .search { width: 100%; }
+
+@media (max-width: 60rem) {
+  .nav__bar { padding-inline: 0; }
+  .nav__end { margin-left: auto; }
+  .hero { padding-block: var(--space-2xl) 0; }
+  .flow { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); padding: var(--space-lg); }
+  .bento { grid-template-columns: minmax(0, 1fr); }
+  .list--3 { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  .list--4, .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 40rem) {
+  .search { flex-direction: row; padding: var(--space-2xs); }
+  .search input { width: auto; flex: 1; padding-inline: var(--space-sm); }
+  .search .btn { padding: 0 var(--space-md); }
+  .search .btn .long { display: none; }
+  .flow, .tile { padding: var(--space-md); border-radius: var(--radius-card); }
+  .list--4, .rules { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .flow .sheet__row { flex-wrap: nowrap; }
+  .flow .sheet__row .sheet__grow { flex-basis: auto; }
+}
