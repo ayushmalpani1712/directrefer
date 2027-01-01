@@ -19,7 +19,7 @@ describe('smartFillRows', () => {
 describe('biggestGap', () => {
   const base = { registered: 7, has_job: 0, has_skills: 0, open: 6, verified: 0, complete: 0, empty: 7, asked: 5, returned: 2 }
   it('names missing company and job title first', () => {
-    expect(biggestGap(base)).toContain('None of the 7 professionals has added a company and job title')
+    expect(biggestGap(base)).toContain('None of the 7 referrers has added a company and job title')
   })
   it('moves on to verification once profiles are complete', () => {
     expect(biggestGap({ ...base, has_job: 7, complete: 5 })).toContain('none is verified')

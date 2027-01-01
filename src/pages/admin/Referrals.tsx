@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { DataTable, EmptyState, ErrorState, FilterBar, SkeletonRows, StatusBadge } from '@/components/ds'
 import { REFERRAL_STEPS } from '@/lib/referralFlow'
 import { filterAdminReferrals, toAdminReferral, type AdminReferral, type RawReferral } from '@/lib/adminReferrals'
+import { isRealUser } from '@/lib/admin/realData'
 import { Send } from 'lucide-react'
 
 const STATUS_CHIPS = [
@@ -27,7 +28,7 @@ export default function AdminReferrals() {
       setFailed(false)
       const { data, error } = await supabase
         .from('referrals')
-        .select('id, job_title, status, pipeline_stage, created_at, requester_id, professional_id')
+        .select('id, job_title, status, pipeline_stage, created_at, requester_id, professional_id, deleted_at')
         .order('created_at', { ascending: false })
         .limit(1000)
       if (cancelled) return
@@ -36,11 +37,12 @@ export default function AdminReferrals() {
       const ids = [...new Set(rows.flatMap((r) => [r.requester_id, r.professional_id]).filter((x): x is string => !!x))]
       const names = new Map<string, string>()
       if (ids.length) {
-        const { data: users } = await supabase.from('users').select('id, full_name').in('id', ids)
-        for (const u of users ?? []) names.set(u.id, u.full_name ?? 'Unknown')
+        const { data: users } = await supabase.from('admin_users').select('id, full_name, role, email, is_demo, deleted_at').in('id', ids)
+        for (const u of users ?? []) if (isRealUser(u)) names.set(u.id, u.full_name ?? 'Unknown')
       }
       if (cancelled) return
-      setReferrals(rows.map((r) => toAdminReferral(r, names)))
+      const real = rows.filter((r) => !r.deleted_at && !!r.requester_id && !!r.professional_id && names.has(r.requester_id) && names.has(r.professional_id))
+      setReferrals(real.map((r) => toAdminReferral(r, names)))
       setLoading(false)
     }
     void load()

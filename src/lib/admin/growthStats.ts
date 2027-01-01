@@ -45,9 +45,9 @@ export function smartFillRows(rows: GrowthStats['smart_fill']): SmartFillRow[] {
 }
 
 export function biggestGap(p: GrowthStats['professionals']): string {
-  if (p.registered === 0) return 'No professionals have signed up yet. Getting the first ones in is the whole job right now.'
-  if (p.has_job === 0) return `None of the ${p.registered} professionals has added a company and job title. A job seeker cannot judge who to ask, so this is the first thing to fix.`
-  if (p.complete === 0) return `${p.has_job} of ${p.registered} professionals added a company and job title, but none has a complete profile.`
-  if (p.verified === 0) return `${p.complete} of ${p.registered} professionals have a complete profile, but none is verified yet.`
-  return `${p.complete} of ${p.registered} professionals have a complete profile and ${p.verified} are verified.`
+  if (p.registered === 0) return 'Nobody is set up to give referrals yet. Getting the first referrers in is the whole job right now.'
+  if (p.has_job === 0) return `None of the ${p.registered} referrers has added a company and job title. A job seeker cannot judge who to ask, so this is the first thing to fix.`
+  if (p.complete === 0) return `${p.has_job} of ${p.registered} referrers added a company and job title, but none has a complete profile.`
+  if (p.verified === 0) return `${p.complete} of ${p.registered} referrers have a complete profile, but none is verified yet.`
+  return `${p.complete} of ${p.registered} referrers have a complete profile and ${p.verified} are verified.`
 }

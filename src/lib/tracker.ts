@@ -46,8 +46,15 @@ export function clickLabel(target: Element): string {
     return `${tag}: ${(control.getAttribute('name') || control.getAttribute('type') || '').slice(0, 40)}`.trim()
   }
   if (tag === 'label') return 'label'
-  const text = (control.getAttribute('aria-label') || control.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40)
-  return `button: ${text}`
+  const parts: string[] = []
+  const walk = (node: Node) => {
+    if (node.nodeType === 3) {
+      const text = (node.textContent || '').replace(/\s+/g, ' ').trim()
+      if (text) parts.push(text)
+    } else node.childNodes.forEach(walk)
+  }
+  walk(control)
+  return parts.length === 1 ? `btn: ${parts[0].slice(0, 40)}` : 'button'
 }
 
 export function shouldTrack({ webdriver, dev, path }: { webdriver: boolean; dev: boolean; path: string }): boolean {

@@ -286,7 +286,7 @@ export default function AdminUsers() {
             {filteredUsers.map((u) => {
               const profileHref = u.role === 'professional' ? `/professionals/${u.id}` : u.role === 'student' ? `/job-seekers/${u.id}` : u.role === 'recruiter' ? `/company/${u.id}` : null
               return (
-                <li key={u.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-5">
+                <li key={u.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_auto]">
                   <div className="flex min-w-0 flex-1 basis-64 items-center gap-3">
                     <input
                       type="checkbox"
@@ -311,7 +311,7 @@ export default function AdminUsers() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground xl:max-w-[26rem] xl:justify-end">
                     {hasWork(u) && (
                       <>
                         <label className="inline-flex items-center gap-2">

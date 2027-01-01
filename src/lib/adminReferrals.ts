@@ -18,6 +18,7 @@ export interface RawReferral {
   created_at: string
   requester_id: string | null
   professional_id: string | null
+  deleted_at?: string | null
 }
 
 export function toAdminReferral(r: RawReferral, names: Map<string, string>): AdminReferral {

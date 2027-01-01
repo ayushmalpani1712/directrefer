@@ -60,6 +60,14 @@ export function summary(t: SiteStats['totals'], period: string): string {
   return `In ${period} the site had ${visits}, and ${signed}. People opened ${pages} pages per visit on average.${time}`
 }
 
+export function troubleDetail(detail: string | null | undefined): string {
+  const text = (detail ?? '').trim()
+  if (text.startsWith('button:')) return 'a button'
+  if (text.startsWith('btn: ')) return `the "${text.slice(5)}" button`
+  if (text === 'button') return 'a button'
+  return text
+}
+
 export function pageName(path: string): string {
   return path === '/' ? 'Home page' : path
 }

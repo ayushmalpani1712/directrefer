@@ -123,7 +123,7 @@ function SummaryTab({ data, period }: { data: InsightsData; period: string }) {
 function JourneyTab({ data }: { data: InsightsData }) {
   const seekers = seekerSteps(data.job_seekers)
   const pros = professionalSteps(data.professionals)
-  const lines = [weakLine('job seekers', seekers), weakLine('professionals', pros)].filter((l): l is string => Boolean(l))
+  const lines = [weakLine('job seekers', seekers), weakLine('referrers', pros)].filter((l): l is string => Boolean(l))
   return (
     <div className="space-y-6">
       {lines.length > 0 && <p className="max-w-[75ch] text-[15px] leading-relaxed">{lines.join(' ')}</p>}
@@ -132,9 +132,9 @@ function JourneyTab({ data }: { data: InsightsData }) {
           <Hint>Counts every job seeker account, whenever they joined. The percentage is the share of all job seekers who signed up.</Hint>
           {data.job_seekers.registered === 0 ? <Empty>No job seekers have signed up yet.</Empty> : <StepList steps={seekers} />}
         </ProfileSection>
-        <ProfileSection title="Professionals, from sign-up to a submitted referral">
-          <Hint>Counts every professional account. Rows are things a professional has done, so a later row can be higher than an earlier one.</Hint>
-          {data.professionals.registered === 0 ? <Empty>No professionals have signed up yet.</Empty> : <StepList steps={pros} />}
+        <ProfileSection title="Referrers, from sign-up to a submitted referral">
+          <Hint>Counts older professional accounts, plus anyone who added a company or job title or switched on Give a referral. Rows are things a referrer has done, so a later row can be higher than an earlier one.</Hint>
+          {data.professionals.registered === 0 ? <Empty>Nobody is set up to give referrals yet.</Empty> : <StepList steps={pros} />}
         </ProfileSection>
       </ProfileSheet>
     </div>
@@ -219,6 +219,7 @@ function ReferralsTab({ data }: { data: InsightsData }) {
                   { label: 'Accepted', value: r.accepted, note: share(r.accepted, r.total) },
                   { label: 'Declined', value: r.declined, note: share(r.declined, r.total) },
                   { label: 'Ran out of time', value: r.expired, note: share(r.expired, r.total) },
+                  ...(r.withdrawn ? [{ label: 'Withdrawn by the asker', value: r.withdrawn, note: share(r.withdrawn, r.total) }] : []),
                 ]}
               />
             )}
@@ -267,7 +268,7 @@ function csvFor(tab: TabId, data: InsightsData): CsvRow[] {
     return [
       ['Group', 'Step', 'Count'],
       ...seekerSteps(data.job_seekers).map((s): CsvRow => ['Job seekers', s.label, s.value]),
-      ...professionalSteps(data.professionals).map((s): CsvRow => ['Professionals', s.label, s.value]),
+      ...professionalSteps(data.professionals).map((s): CsvRow => ['Referrers', s.label, s.value]),
     ]
   }
   if (tab === 'people') {
@@ -286,6 +287,7 @@ function csvFor(tab: TabId, data: InsightsData): CsvRow[] {
     ['Accepted', r.accepted],
     ['Declined', r.declined],
     ['Ran out of time', r.expired],
+    ['Withdrawn by the asker', r.withdrawn ?? 0],
     ['Referral submitted', r.referred],
     ['Typical reply time in hours', r.reply_hours ?? ''],
     [],

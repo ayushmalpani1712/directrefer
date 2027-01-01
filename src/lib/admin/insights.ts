@@ -23,7 +23,7 @@ export interface Insights {
   }
   job_seekers: { registered: number; started: number; has_resume: number; complete: number; asked: number; accepted: number; referred: number }
   professionals: { registered: number; has_job: number; complete: number; open: number; verified: number; asked: number; answered: number; accepted: number; referred: number }
-  referrals: { total: number; waiting: number; accepted: number; declined: number; expired: number; referred: number; replied: number; reply_hours: number | null }
+  referrals: { total: number; waiting: number; accepted: number; declined: number; expired: number; withdrawn?: number; referred: number; replied: number; reply_hours: number | null }
   referral_weeks: { week: string; sent: number; accepted: number; declined: number; expired: number; waiting: number }[]
   shares: { kind: string; links: number; opens: number; new_links: number }[]
 }
@@ -95,11 +95,11 @@ function people(n: number, one: string, many: string): string {
 export function attention(i: Insights): string[] {
   const out: string[] = []
   const r = i.referrals
-  if (r.waiting > 0) out.push(`${people(r.waiting, 'referral request is', 'referral requests are')} still waiting for a reply from a professional.`)
-  if (r.total > 0 && r.expired > 0) out.push(`${r.expired} of ${r.total} referral requests ran out of time with no reply. Reminding professionals sooner would help most here.`)
+  if (r.waiting > 0) out.push(`${people(r.waiting, 'referral request is', 'referral requests are')} still waiting for a reply from a referrer.`)
+  if (r.total > 0 && r.expired > 0) out.push(`${r.expired} of ${r.total} referral requests ran out of time with no reply. Reminding referrers sooner would help most here.`)
   const p = i.professionals
-  if (p.registered > 0 && p.has_job === 0) out.push(`None of the ${p.registered} professionals has added a company and job title, so job seekers cannot tell who to ask.`)
-  else if (p.registered > 0 && p.complete < p.registered) out.push(`${p.complete} of ${p.registered} professionals have a finished profile.`)
+  if (p.registered > 0 && p.has_job === 0) out.push(`None of the ${p.registered} referrers has added a company and job title, so people cannot tell who to ask.`)
+  else if (p.registered > 0 && p.complete < p.registered) out.push(`${p.complete} of ${p.registered} referrers have a finished profile.`)
   const s = i.job_seekers
   if (s.registered > 0 && s.asked < s.registered) out.push(`${s.asked} of ${s.registered} job seekers have asked for a referral. The other ${s.registered - s.asked} signed up but never asked.`)
   if (s.registered > 0 && s.started < s.registered) out.push(`${people(s.registered - s.started, 'job seeker has', 'job seekers have')} an almost empty profile.`)

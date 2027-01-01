@@ -105,7 +105,8 @@ export default function AdminOverview() {
   const weekly = analytics?.weeklySignups ?? []
   const statuses = analytics?.referralStatusBreakdown ?? []
   const liveAnnouncements = announcements.filter((a) => a.is_active)
-  const errors = health?.recentErrors ?? []
+  const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString()
+  const errors = (health?.recentErrors ?? []).filter((e) => e.created_at >= monthAgo)
   const waiting = queue.verifications + queue.roleChanges + queue.reports
 
   return (
@@ -179,7 +180,7 @@ export default function AdminOverview() {
                 </dl>
               )}
             </Section>
-            <Section title="Latest errors" empty={<span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-success" aria-hidden />No errors logged.</span>}>
+            <Section title="Latest errors" empty={<span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-success" aria-hidden />No errors in the last 30 days.</span>}>
               {errors.length > 0 && (
                 <ul className="space-y-3">
                   {errors.slice(0, 5).map((err) => (

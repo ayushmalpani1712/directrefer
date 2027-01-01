@@ -40,7 +40,13 @@ describe('clickLabel', () => {
   it('names a button by its text', () => {
     const b = document.createElement('button')
     b.innerHTML = '<span>Send request</span>'
-    expect(clickLabel(b.firstElementChild!)).toBe('button: Send request')
+    expect(clickLabel(b.firstElementChild!)).toBe('btn: Send request')
+  })
+  it('records no text from a button built from several pieces, such as a card for a person', () => {
+    const b = document.createElement('button')
+    b.setAttribute('aria-label', 'Ask Priya Sharma')
+    b.innerHTML = '<span>PS</span><span>Priya Sharma</span><span>New</span>'
+    expect(clickLabel(b)).toBe('button')
   })
   it('names a link by where it goes, not by its text', () => {
     const a = document.createElement('a')

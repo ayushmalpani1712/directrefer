@@ -3,6 +3,7 @@ import { normalizeExperience } from '@/lib/proExperience'
 import { selectIn } from '@/lib/chunkedIn'
 import { formatLocation } from '@/lib/location'
 import { cleanCompanyName, cleanJobTitle } from '@/lib/identityLabels'
+import { isAcceptedStatus, isRealUser, statusBreakdown, weekStartMonday } from '@/lib/admin/realData'
 export { logClientError, logAdminAction } from '@/lib/log'
 // ============================================================================
 // DirectRefer — Supabase Data Access Layer
@@ -23,7 +24,6 @@ import { fetchResumePaths } from '@/lib/resumePaths'
 import { normalizeSkills } from '@/lib/skills'
 import { cleanReferralNeeds } from '@/lib/referralNeeds'
 import { daysSinceActive } from '@/lib/lastActive'
-import { referralFunnel } from '@/lib/admin/funnel'
 import { formatRelativeTime } from '@/lib/relativeTime'
 import {
   GRADIENTS,
@@ -1650,14 +1650,15 @@ export async function fetchPlatformAnalytics(): Promise<PlatformAnalytics> {
 
   try {
     const [usersCountRes, refsAllRes, msgsCountRes, jobsCountRes] = await Promise.all([
-      supabase.from('users').select('id, role, created_at', { count: 'exact', head: false }),
-      supabase.from('referrals').select('id, status, created_at', { count: 'exact', head: false }),
+      supabase.from('admin_users').select('id, role, created_at, email, is_demo, deleted_at'),
+      supabase.from('referrals').select('id, status, pipeline_stage, created_at, requester_id, professional_id, deleted_at'),
       supabase.from('messages').select('id', { count: 'exact', head: true }),
       supabase.from('jobs').select('id', { count: 'exact', head: true }),
     ])
 
-    const users = usersCountRes.data || []
-    const refs = refsAllRes.data || []
+    const users = (usersCountRes.data || []).filter(isRealUser)
+    const realIds = new Set(users.map((u) => u.id))
+    const refs = (refsAllRes.data || []).filter((r) => !r.deleted_at && realIds.has(r.requester_id) && realIds.has(r.professional_id))
     const totalMessages = msgsCountRes.count ?? 0
     const totalJobs = jobsCountRes.count ?? 0
 
@@ -1665,7 +1666,8 @@ export async function fetchPlatformAnalytics(): Promise<PlatformAnalytics> {
     const activeThisWeek = users.filter((u) => u.created_at && u.created_at >= weekAgo).length
     const refsThisWeek = refs.filter((r) => r.created_at >= weekAgo).length
 
-    const { accepted, conversionRate } = referralFunnel(refs)
+    const accepted = refs.filter((r) => isAcceptedStatus(r.status)).length
+    const conversionRate = refs.length > 0 ? Math.round((accepted / refs.length) * 100) : 0
 
     const roleCounts: Record<string, number> = {}
     users.forEach((u) => {
@@ -1674,17 +1676,11 @@ export async function fetchPlatformAnalytics(): Promise<PlatformAnalytics> {
     })
     const usersByRole = Object.entries(roleCounts).map(([role, count]) => ({ role, count }))
 
-    const statusCounts: Record<string, number> = {}
-    refs.forEach((r) => {
-      statusCounts[r.status] = (statusCounts[r.status] || 0) + 1
-    })
-    const referralStatusBreakdown = Object.entries(statusCounts).map(([status, count]) => ({ status, count }))
+    const referralStatusBreakdown = statusBreakdown(refs)
 
     // Weekly signups — last 12 weeks, oldest first
     const weekStarts: Date[] = []
-    const nowWeekStart = new Date()
-    nowWeekStart.setHours(0, 0, 0, 0)
-    nowWeekStart.setDate(nowWeekStart.getDate() - nowWeekStart.getDay())
+    const nowWeekStart = weekStartMonday(new Date())
     for (let i = 11; i >= 0; i--) {
       const start = new Date(nowWeekStart)
       start.setDate(start.getDate() - i * 7)

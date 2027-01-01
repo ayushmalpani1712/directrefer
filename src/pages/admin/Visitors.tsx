@@ -4,7 +4,7 @@ import { Download, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ds'
 import { ProfileSection, ProfileSheet, ProfileStats } from '@/components/profile/ProfileShell'
 import { barPercent } from '@/lib/admin/funnel'
-import { change, coversWholePeriod, trackedFor, fetchSiteStats, pageName, share, summary, type SiteStats, type SiteStatsResult } from '@/lib/admin/siteStats'
+import { change, coversWholePeriod, trackedFor, fetchSiteStats, pageName, share, troubleDetail, summary, type SiteStats, type SiteStatsResult } from '@/lib/admin/siteStats'
 import { downloadCsv, type CsvRow } from '@/lib/admin/insights'
 import { cn } from '@/lib/utils'
 
@@ -97,7 +97,7 @@ function visitorRows(stats: SiteStats): CsvRow[] {
     ...stats.devices.map((d): CsvRow => [d.device, d.visits]),
     [],
     ['Trouble', 'Page', 'Detail', 'Times', 'Visits'],
-    ...stats.trouble.map((r): CsvRow => [TROUBLE_NAME[r.kind], r.path, r.detail, r.times, r.visits]),
+    ...stats.trouble.map((r): CsvRow => [TROUBLE_NAME[r.kind], r.path, troubleDetail(r.detail), r.times, r.visits]),
   ]
 }
 
@@ -246,12 +246,12 @@ export default function Visitors() {
                             <p className="text-sm font-medium">{TROUBLE_NAME[row.kind]}</p>
                             <p className="mt-0.5 break-words text-sm text-muted-foreground">
                               On {pageName(row.path)}
-                              {row.detail && `, ${row.detail}`}
+                              {row.detail && `, ${troubleDetail(row.detail)}`}
                             </p>
                           </div>
                           <p className="shrink-0 text-right text-sm text-muted-foreground">
                             <span className="tabular-nums text-foreground">{row.visits}</span> {row.visits === 1 ? 'visit' : 'visits'}
-                            <span className="block tabular-nums">{row.times} times</span>
+                            <span className="block tabular-nums">{row.times} {row.times === 1 ? 'time' : 'times'}</span>
                           </p>
                         </li>
                       ))}

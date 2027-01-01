@@ -53,9 +53,9 @@ export default function Growth() {
 
           <ProfileStats
             items={[
-              { label: 'Professionals', value: pro.registered, hint: 'Signed up' },
-              { label: 'Complete profiles', value: pro.complete, hint: `${share(pro.complete, pro.registered)} of professionals` },
-              { label: 'Verified', value: pro.verified, hint: `${share(pro.verified, pro.registered)} of professionals` },
+              { label: 'Referrers', value: pro.registered, hint: 'Set up to give referrals' },
+              { label: 'Complete profiles', value: pro.complete, hint: `${share(pro.complete, pro.registered)} of referrers` },
+              { label: 'Verified', value: pro.verified, hint: `${share(pro.verified, pro.registered)} of referrers` },
               { label: 'Came back', value: pro.returned, hint: 'Signed in again on a later day' },
               { label: 'Job seekers', value: seeker.registered, hint: `${seeker.complete} with a complete profile` },
             ]}
@@ -64,9 +64,9 @@ export default function Growth() {
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0 space-y-6">
               <ProfileSheet>
-                <ProfileSection title="Professionals, from sign-up to ready">
+                <ProfileSection title="Referrers, from sign-up to ready">
                   <Hint>
-                    Each bar is how many professionals reached that step. A complete profile has at least 9 of these 10: name, company, job title, about, skills, years of experience, city, LinkedIn, work history and college.
+                    Referrers are older professional accounts, plus anyone who added a company or job title or switched on Give a referral. Each bar is how many of them reached that step. A complete profile has at least 9 of these 10: name, company, job title, about, skills, years of experience, city, LinkedIn, work history and college.
                   </Hint>
                   <Bars
                     rows={[

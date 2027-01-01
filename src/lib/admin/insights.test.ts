@@ -50,9 +50,9 @@ describe('replyTime', () => {
 describe('attention', () => {
   it('names waiting and expired requests and the empty professional profiles', () => {
     const lines = attention(base)
-    expect(lines[0]).toBe('5 referral requests are still waiting for a reply from a professional.')
+    expect(lines[0]).toBe('5 referral requests are still waiting for a reply from a referrer.')
     expect(lines.some((l) => l.startsWith('7 of 14 referral requests ran out of time'))).toBe(true)
-    expect(lines.some((l) => l.startsWith('None of the 7 professionals'))).toBe(true)
+    expect(lines.some((l) => l.startsWith('None of the 7 referrers'))).toBe(true)
     expect(lines.some((l) => l.includes('The other 27 signed up but never asked'))).toBe(true)
   })
 
