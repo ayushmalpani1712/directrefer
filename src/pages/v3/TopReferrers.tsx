@@ -27,22 +27,22 @@ function downloadCard(lines: { name: string; role: string; stats: string; url: s
   const font = (weight: number, size: number) => `${weight} ${size}px "Hanken Grotesk Variable", system-ui, sans-serif`
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, 1200, 630)
-  ctx.strokeStyle = '#e7e9ef'
+  ctx.strokeStyle = '#dce3ef'
   ctx.lineWidth = 2
   ctx.strokeRect(41, 41, 1118, 548)
-  ctx.fillStyle = '#5d6277'
+  ctx.fillStyle = '#536684'
   ctx.font = font(400, 28)
   ctx.fillText('DirectRefer', 96, 132)
-  ctx.fillStyle = '#090c25'
+  ctx.fillStyle = '#111522'
   ctx.font = font(600, 64)
   ctx.fillText(lines.name, 96, 290)
-  ctx.fillStyle = '#5d6277'
+  ctx.fillStyle = '#536684'
   ctx.font = font(400, 36)
   ctx.fillText(lines.role, 96, 348)
-  ctx.fillStyle = '#090c25'
+  ctx.fillStyle = '#111522'
   ctx.font = font(500, 40)
   ctx.fillText(lines.stats, 96, 456)
-  ctx.fillStyle = '#5d6277'
+  ctx.fillStyle = '#536684'
   ctx.font = font(400, 28)
   ctx.fillText(lines.url, 96, 520)
   const a = document.createElement('a')

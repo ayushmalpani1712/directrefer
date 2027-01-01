@@ -16,8 +16,8 @@ import { PageHeader, StatGrid, StatTile } from '@/components/ds'
 const TICK = { fill: 'var(--v3-mute)', fontSize: 12 } as const
 
 const STATUS_COLORS: Record<string, string> = {
-  submitted: 'hsl(227 77% 56%)',
-  under_review: 'hsl(258 90% 66%)',
+  submitted: 'hsl(223 48% 45%)',
+  under_review: 'hsl(217 23% 42%)',
   shortlisted: 'hsl(160 84% 39%)',
   rejected: 'hsl(350 89% 60%)',
   withdrawn: 'hsl(38 92% 50%)',
@@ -38,7 +38,7 @@ const STATUS_LABELS: Record<string, string> = {
 function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ name: string; value: number; color?: string }>; label?: string }) {
   if (!active || !payload?.length) return null
   return (
-    <div style={{ background: 'var(--v3-canvas)', border: '1px solid #26272F', borderRadius: 10, padding: '10px 14px', fontSize: 12, color: 'var(--v3-ink)' }}>
+    <div style={{ background: 'var(--v3-canvas)', border: '1px solid var(--v3-line)', borderRadius: 10, padding: '10px 14px', fontSize: 12, color: 'var(--v3-ink)' }}>
       {label && <div style={{ marginBottom: 4, fontWeight: 600, color: 'var(--v3-ink)' }}>{label}</div>}
       {payload.map((p, i) => (
         <div key={i} style={{ color: p.color || 'var(--v3-ink)' }}>

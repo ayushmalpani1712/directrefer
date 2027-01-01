@@ -95,7 +95,7 @@ export function NPSSurveyModal({ open, onOpenChange, userId }: NPSSurveyModalPro
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-[rgb(9_12_37/0.32)] animate-in fade-in duration-200"
+        className="absolute inset-0 bg-[rgb(17_21_34/0.32)] animate-in fade-in duration-200"
         onClick={handleSkip}
       />
 

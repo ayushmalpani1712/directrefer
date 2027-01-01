@@ -14,64 +14,66 @@
   :root {
     --v3-canvas: #ffffff;
     --v3-surface: #ffffff;
-    --v3-raised: #eff1f5;
-    --v3-grey: #f7f8fa;
-    --v3-line: #e7e9ef;
-    --v3-edge: #d3d6e0;
-    --v3-edge-strong: #858a9c;
-    --v3-field: #858a9c;
-    --v3-ink: #090c25;
-    --v3-ink-2: #33374d;
-    --v3-mute: #5d6277;
-    --v3-faint: #6b7085;
-    --v3-brand: #2642f5;
-    --v3-brand-hover: #1b33cf;
-    --v3-brand-press: #1527a3;
-    --v3-brand-soft: #f0f3ff;
-    --v3-brand-calm: #2642f5;
-    --v3-accent: #1b33cf;
+    --v3-raised: #eef1f7;
+    --v3-grey: #f5f7fb;
+    --v3-line: #dce3ef;
+    --v3-edge: #bdc9dc;
+    --v3-edge-strong: #7688a4;
+    --v3-field: #7688a4;
+    --v3-ink: #111522;
+    --v3-ink-2: #303d59;
+    --v3-mute: #536684;
+    --v3-faint: #536684;
+    --v3-brand: #3b5ba9;
+    --v3-brand-hover: #2b4587;
+    --v3-brand-press: #223a73;
+    --v3-brand-soft: #eef1f7;
+    --v3-brand-calm: #3b5ba9;
+    --v3-accent: #3b5ba9;
     --v3-ok: #0e6b43;
     --v3-ok-soft: #e8f5ee;
     --v3-warn: #875100;
     --v3-warn-soft: #fff4df;
     --v3-bad: #b4251d;
     --v3-bad-soft: #fdeeec;
+    --v3-dark: #1e263b;
+    --v3-dec: #98a9c4;
     color-scheme: light;
     --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     /* ── Core palette — light ──────────────────────────────── */
     --background: 0.0 0.0% 100.0%;
-    --foreground: 233.6 60.9% 9.0%;
+    --foreground: 225.9 33.3% 10.0%;
     --card: 0.0 0.0% 100.0%;
-    --card-foreground: 233.6 60.9% 9.0%;
+    --card-foreground: 225.9 33.3% 10.0%;
     --popover: 0.0 0.0% 100.0%;
-    --popover-foreground: 233.6 60.9% 9.0%;
-    --primary: 231.9 91.2% 55.5%;
+    --popover-foreground: 225.9 33.3% 10.0%;
+    --primary: 222.6 48.3% 44.7%;
     --primary-foreground: 0.0 0.0% 100.0%;
-    --secondary: 220.0 23.1% 94.9%;
-    --secondary-foreground: 233.6 60.9% 9.0%;
-    --muted: 220.0 23.1% 94.9%;
-    --muted-foreground: 228.5 12.3% 41.6%;
-    --accent: 220.0 23.1% 94.9%;
-    --accent-foreground: 233.6 60.9% 9.0%;
+    --secondary: 220.0 36.0% 95.1%;
+    --secondary-foreground: 225.9 33.3% 10.0%;
+    --muted: 220.0 36.0% 95.1%;
+    --muted-foreground: 216.7 22.8% 42.2%;
+    --accent: 220.0 36.0% 95.1%;
+    --accent-foreground: 225.9 33.3% 10.0%;
     --destructive: 3.2 72.2% 41.0%;
     --destructive-foreground: 0.0 0.0% 100.0%;
-    --border: 225.0 20.0% 92.2%;
-    --input: 227.0 10.4% 56.7%;
-    --ring: 231.9 91.2% 55.5%;
+    --border: 217.9 37.3% 90.0%;
+    --input: 216.5 20.2% 55.3%;
+    --ring: 222.6 48.3% 44.7%;
     --radius: 12px;
     --radius-card: 12px;
     --radius-field: 8px;
     --radius-surface: var(--radius);
-    --primary-strong: 232.0 76.9% 45.9%;
-    --primary-fill: 231.9 91.2% 55.5%;
-    --primary-ink: 232.0 76.9% 45.9%;
-    --info: 232.0 76.9% 45.9%;
+    --primary-strong: 223.0 51.7% 34.9%;
+    --primary-fill: 222.6 48.3% 44.7%;
+    --primary-ink: 222.6 48.3% 44.7%;
+    --info: 222.6 48.3% 44.7%;
     --success: 154.2 76.9% 23.7%;
     --warning: 36.0 100.0% 26.5%;
     --error: 3.2 72.2% 41.0%;
     --surface: 0.0 0.0% 100.0%;
-    --surface-hover: 220.0 23.1% 97.5%;
-    --surface-border: 225.0 20.0% 92.2%;
+    --surface-hover: 220.0 42.9% 97.3%;
+    --surface-border: 217.9 37.3% 90.0%;
 
     --text-xs: 0.75rem;
     --text-sm: 0.875rem;
@@ -87,43 +89,43 @@
     --duration-slow: 220ms;
 
     /* ── Sidebar ───────────────────────────────────────────── */
-    --sidebar-background: 220.0 23.1% 97.5%;
-    --sidebar-foreground: 230.8 20.3% 25.1%;
-    --sidebar-primary: 231.9 91.2% 55.5%;
+    --sidebar-background: 220.0 42.9% 97.3%;
+    --sidebar-foreground: 221.0 29.9% 26.9%;
+    --sidebar-primary: 222.6 48.3% 44.7%;
     --sidebar-primary-foreground: 0.0 0.0% 100.0%;
-    --sidebar-accent: 220.0 23.1% 94.9%;
-    --sidebar-accent-foreground: 233.6 60.9% 9.0%;
-    --sidebar-border: 225.0 20.0% 92.2%;
-    --sidebar-ring: 231.9 91.2% 55.5%;
+    --sidebar-accent: 220.0 36.0% 95.1%;
+    --sidebar-accent-foreground: 225.9 33.3% 10.0%;
+    --sidebar-border: 217.9 37.3% 90.0%;
+    --sidebar-ring: 222.6 48.3% 44.7%;
 
     /* ── Semantic tokens ──────────────────────────────────────────── */
-    --card-glow: 231.9 91.2% 55.5%;
-    --card-glow-hover: 231.9 91.2% 55.5%;
+    --card-glow: 222.6 48.3% 44.7%;
+    --card-glow-hover: 222.6 48.3% 44.7%;
 
     /* ── Trust tiers ──────────────────────────────────────────────── */
     --trust-verified: 154.2 76.9% 23.7%;
     --trust-provisional: 36.0 100.0% 26.5%;
-    --trust-unverified: 228.5 12.3% 41.6%;
+    --trust-unverified: 216.7 22.8% 42.2%;
 
     /* ── Avatar palette ───────────────────────────────────────────── */
-    --avatar-rose: 220.0 23.1% 94.9%;
-    --avatar-amber: 220.0 23.1% 94.9%;
-    --avatar-violet: 220.0 23.1% 94.9%;
-    --avatar-emerald: 220.0 23.1% 94.9%;
-    --avatar-sky: 220.0 23.1% 94.9%;
+    --avatar-rose: 220.0 36.0% 95.1%;
+    --avatar-amber: 220.0 36.0% 95.1%;
+    --avatar-violet: 220.0 36.0% 95.1%;
+    --avatar-emerald: 220.0 36.0% 95.1%;
+    --avatar-sky: 220.0 36.0% 95.1%;
 
     /* ── Logo ─────────────────────────────────────────────────────── */
-    --brand-blue: 228.81 47.2% 49.02%;
-    --brand-purple: 240.92 35.91% 64.51%;
-    --logo: #4258B8;
-    --logo-fallback: #a3abf0;
+    --brand-blue: 222.6 48.3% 44.7%;
+    --brand-purple: 216.8 27.2% 68.2%;
+    --logo: #3b5ba9;
+    --logo-fallback: #6e8bd0;
 
     /* ── Shadows ───────────────────────────────────────────── */
-    --shadow-xs: 0 1px 2px rgb(9 12 37 / 0.04);
-    --shadow-sm: 0 1px 2px rgb(9 12 37 / 0.04);
-    --shadow-md: 0 1px 2px rgb(9 12 37 / 0.04), 0 12px 32px -12px rgb(9 12 37 / 0.1);
-    --shadow-lg: 0 2px 4px rgb(9 12 37 / 0.04), 0 24px 56px -20px rgb(9 12 37 / 0.2);
-    --shadow-xl: 0 2px 4px rgb(9 12 37 / 0.04), 0 24px 56px -20px rgb(9 12 37 / 0.2);
+    --shadow-xs: 0 1px 2px rgb(17 21 34 / 0.04);
+    --shadow-sm: 0 1px 2px rgb(17 21 34 / 0.04);
+    --shadow-md: 0 1px 2px rgb(17 21 34 / 0.04), 0 12px 32px -12px rgb(17 21 34 / 0.1);
+    --shadow-lg: 0 2px 4px rgb(17 21 34 / 0.04), 0 24px 56px -20px rgb(17 21 34 / 0.2);
+    --shadow-xl: 0 2px 4px rgb(17 21 34 / 0.04), 0 24px 56px -20px rgb(17 21 34 / 0.2);
 
     /* ── Card primitives ──────────────────────────────────────────── */
     --card-radius: 12px;
@@ -152,14 +154,14 @@
     --radius-full: 9999px;
 
     /* ── Status colors ────────────────────────────────────────────── */
-    --status-submitted: 232.0 76.9% 45.9%;
-    --status-screening: 232.0 76.9% 45.9%;
+    --status-submitted: 222.6 48.3% 44.7%;
+    --status-screening: 222.6 48.3% 44.7%;
     --status-shortlisted: 154.2 76.9% 23.7%;
     --status-interview: 36.0 100.0% 26.5%;
     --status-offered: 154.2 76.9% 23.7%;
     --status-accepted: 154.2 76.9% 23.7%;
     --status-rejected: 3.2 72.2% 41.0%;
-    --status-withdrawn: 228.5 12.3% 41.6%;
+    --status-withdrawn: 216.7 22.8% 42.2%;
 
     /* ── Component tokens ─────────────────────────────────────────── */
     --input-height: 2.75rem;
@@ -687,7 +689,7 @@ img[loading="lazy"]:not([data-src]) {
   .press-feedback:active { transform: scale(0.98); }
 
   /* Bottom sheet backdrop */
-  .sheet-backdrop { background: rgb(9 12 37 / 0.32); }
+  .sheet-backdrop { background: rgb(17 21 34 / 0.32); }
 
   /* Hide scrollbar */
   .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
@@ -806,4 +808,18 @@ img[loading="lazy"]:not([data-src]) {
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) { animation: none !important; }
+}
+
+@layer components {
+  a.text-primary,
+  button.text-primary.hover\:underline {
+    text-decoration-line: underline;
+    text-decoration-color: var(--v3-dec);
+    text-underline-offset: 3px;
+  }
+  a.text-primary:hover,
+  button.text-primary.hover\:underline:hover {
+    color: var(--v3-brand-hover);
+    text-decoration-color: currentColor;
+  }
 }

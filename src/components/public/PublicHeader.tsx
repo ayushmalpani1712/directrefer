@@ -11,10 +11,10 @@ const LINKS = [
   { to: '/guides', label: 'Guides' },
 ]
 
-export function PublicBrand() {
+export function PublicBrand({ dark }: { dark?: boolean }) {
   return (
     <Link to="/" className="brand" aria-label="DirectRefer home">
-      <img src="/logo-emblem.webp" width={512} height={385} alt="" />
+      <img src={dark ? '/logo-emblem-dark.webp' : '/logo-emblem.webp'} width={512} height={385} alt="" />
       <span>DirectRefer</span>
     </Link>
   )

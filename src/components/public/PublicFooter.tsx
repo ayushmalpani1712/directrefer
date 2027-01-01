@@ -16,7 +16,7 @@ export function PublicFooter() {
       <div className="in">
         <div className="foot__top">
           <div>
-            <PublicBrand />
+            <PublicBrand dark />
             <p>Ask for the referral, without the awkward cold DM.</p>
           </div>
           <nav aria-label="Footer">

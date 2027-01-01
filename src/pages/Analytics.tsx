@@ -22,7 +22,7 @@ const TICK = { fill: 'var(--v3-mute)', fontSize: 12 } as const
 function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ name: string; value: number; color?: string }>; label?: string }) {
   if (!active || !payload?.length) return null
   return (
-    <div style={{ background: 'var(--v3-canvas)', border: '1px solid #26272F', borderRadius: 10, padding: '10px 14px', fontSize: 12, color: 'var(--v3-ink)' }}>
+    <div style={{ background: 'var(--v3-canvas)', border: '1px solid var(--v3-line)', borderRadius: 10, padding: '10px 14px', fontSize: 12, color: 'var(--v3-ink)' }}>
       {label && <div style={{ marginBottom: 4, fontWeight: 600, color: 'var(--v3-ink)' }}>{label}</div>}
       {payload.map((p, i) => (
         <div key={i} style={{ color: p.color || 'var(--v3-ink)' }}>
@@ -42,7 +42,7 @@ function StudentAnalytics({ range }: { range: DateRange }) {
   const [conversion, setConversion] = useState<{ name: string; value: number; fill: string }[]>([
     { name: 'Pending', value: 0, fill: 'hsl(38 92% 50%)' },
     { name: 'Accepted', value: 0, fill: 'hsl(160 84% 39%)' },
-    { name: 'In Review', value: 0, fill: 'hsl(227 77% 56%)' },
+    { name: 'In Review', value: 0, fill: 'hsl(223 48% 45%)' },
     { name: 'Declined', value: 0, fill: 'hsl(350 89% 60%)' },
   ])
   const [pipelineData, setPipelineData] = useState<{ name: string; count: number }[]>([])
@@ -75,7 +75,7 @@ function StudentAnalytics({ range }: { range: DateRange }) {
       setConversion([
         { name: 'Waiting', value: Math.max(0, st.waiting - st.inReview), fill: 'hsl(38 92% 50%)' },
         { name: 'Accepted', value: st.accepted, fill: 'hsl(160 84% 39%)' },
-        { name: 'In Review', value: st.inReview, fill: 'hsl(227 77% 56%)' },
+        { name: 'In Review', value: st.inReview, fill: 'hsl(223 48% 45%)' },
         { name: 'Declined', value: st.declined, fill: 'hsl(350 89% 60%)' },
       ])
 
@@ -98,7 +98,7 @@ function StudentAnalytics({ range }: { range: DateRange }) {
   const acceptRate = useFilteredStats(range, { value: acceptRateVal, delta: 0 })
   const reviewConv = useFilteredStats(range, { value: reviewConvVal, delta: 0 })
 
-  const pipelineBarColors = ['hsl(227 77% 56%)', 'hsl(258 90% 66%)', 'hsl(160 84% 39%)', 'hsl(330 81% 60%)', 'hsl(38 92% 50%)']
+  const pipelineBarColors = ['hsl(223 48% 45%)', 'hsl(217 23% 42%)', 'hsl(160 84% 39%)', 'hsl(216 20% 55%)', 'hsl(38 92% 50%)']
 
   return (
     <div className="space-y-6">
@@ -118,9 +118,9 @@ function StudentAnalytics({ range }: { range: DateRange }) {
                 <LazyYAxis axisLine={false} tickLine={false} tick={TICK} />
                 <LazyTooltip content={<ChartTooltip />} cursor={{ fill: 'hsl(var(--muted))' }} />
                 <LazyLegend wrapperStyle={{ fontSize: 12, color: 'var(--v3-mute)' }} />
-                <LazyBar dataKey="applications" stackId="a" fill="hsl(227 77% 56%)" radius={[0, 0, 0, 0]} name="Applications" />
-                <LazyBar dataKey="referrals" stackId="a" fill="hsl(258 90% 66%)" name="Referrals" />
-                <LazyBar dataKey="responses" stackId="a" fill="hsl(330 81% 60%)" radius={[4, 4, 0, 0]} name="Responses" />
+                <LazyBar dataKey="applications" stackId="a" fill="hsl(223 48% 45%)" radius={[0, 0, 0, 0]} name="Applications" />
+                <LazyBar dataKey="referrals" stackId="a" fill="hsl(217 23% 42%)" name="Referrals" />
+                <LazyBar dataKey="responses" stackId="a" fill="hsl(216 20% 55%)" radius={[4, 4, 0, 0]} name="Responses" />
               </LazyBarChart>
             </LazyResponsiveContainer>
           ) : <EmptyChart />}
@@ -205,8 +205,8 @@ function ProfessionalAnalytics({ range }: { range: DateRange }) {
               <LazyAreaChart data={proMonthly} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                 <defs>
                   <linearGradient id="a1" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="hsl(227 77% 56%)" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="hsl(227 77% 56%)" stopOpacity={0} />
+                    <stop offset="0%" stopColor="hsl(223 48% 45%)" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="hsl(223 48% 45%)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <LazyCartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
@@ -214,7 +214,7 @@ function ProfessionalAnalytics({ range }: { range: DateRange }) {
                 <LazyYAxis axisLine={false} tickLine={false} tick={TICK} />
                 <LazyTooltip content={<ChartTooltip />} />
                 <LazyLegend wrapperStyle={{ fontSize: 12, color: 'var(--v3-mute)' }} />
-                <LazyArea type="monotone" dataKey="referrals" stroke="hsl(227 77% 56%)" strokeWidth={2.5} fill="url(#a1)" name="Received" />
+                <LazyArea type="monotone" dataKey="referrals" stroke="hsl(223 48% 45%)" strokeWidth={2.5} fill="url(#a1)" name="Received" />
                 <LazyArea type="monotone" dataKey="accepted" stroke="hsl(160 84% 39%)" strokeWidth={2.5} fill="transparent" name="Accepted" />
               </LazyAreaChart>
             </LazyResponsiveContainer>
@@ -228,7 +228,7 @@ function ProfessionalAnalytics({ range }: { range: DateRange }) {
                 <LazyYAxis axisLine={false} tickLine={false} tick={TICK} />
                 <LazyTooltip content={<ChartTooltip />} cursor={{ fill: 'hsl(var(--muted))' }} />
                 <LazyBar dataKey="hours" radius={[5, 5, 0, 0]} name="Hours to reply">
-                  {proResponseTime.map((d, i) => <LazyCell key={d.label} fill={i === 4 ? 'hsl(160 84% 39%)' : 'hsl(227 77% 56%)'} />)}
+                  {proResponseTime.map((d, i) => <LazyCell key={d.label} fill={i === 4 ? 'hsl(160 84% 39%)' : 'hsl(223 48% 45%)'} />)}
                 </LazyBar>
               </LazyBarChart>
             </LazyResponsiveContainer>
@@ -244,10 +244,10 @@ function RecruiterAnalytics({ range }: { range: DateRange }) {
   const [reviewConvVal, setReviewConvVal] = useState(0)
   const [offerConvVal, setOfferConvVal] = useState(0)
   const [funnelData, setFunnelData] = useState<{ stage: string; value: number; fill: string }[]>([
-    { stage: 'Applied', value: 0, fill: 'hsl(227 77% 56%)' },
-    { stage: 'Screened', value: 0, fill: 'hsl(258 90% 66%)' },
-    { stage: 'Review', value: 0, fill: 'hsl(280 65% 58%)' },
-    { stage: 'Offer', value: 0, fill: 'hsl(330 81% 60%)' },
+    { stage: 'Applied', value: 0, fill: 'hsl(223 48% 45%)' },
+    { stage: 'Screened', value: 0, fill: 'hsl(217 23% 42%)' },
+    { stage: 'Review', value: 0, fill: 'hsl(216 20% 55%)' },
+    { stage: 'Offer', value: 0, fill: 'hsl(216 20% 55%)' },
     { stage: 'Hired', value: 0, fill: 'hsl(160 84% 39%)' },
   ])
 
@@ -289,10 +289,10 @@ function RecruiterAnalytics({ range }: { range: DateRange }) {
         counts[mapped] = (counts[mapped] || 0) + 1
       }
       setFunnelData([
-        { stage: 'Applied', value: counts.Applied, fill: 'hsl(227 77% 56%)' },
-        { stage: 'Screened', value: counts.Screened, fill: 'hsl(258 90% 66%)' },
-        { stage: 'Review', value: counts.Review, fill: 'hsl(280 65% 58%)' },
-        { stage: 'Offer', value: counts.Offer, fill: 'hsl(330 81% 60%)' },
+        { stage: 'Applied', value: counts.Applied, fill: 'hsl(223 48% 45%)' },
+        { stage: 'Screened', value: counts.Screened, fill: 'hsl(217 23% 42%)' },
+        { stage: 'Review', value: counts.Review, fill: 'hsl(216 20% 55%)' },
+        { stage: 'Offer', value: counts.Offer, fill: 'hsl(216 20% 55%)' },
         { stage: 'Hired', value: counts.Hired, fill: 'hsl(160 84% 39%)' },
       ])
     } catch (err) {
@@ -333,8 +333,8 @@ function RecruiterAnalytics({ range }: { range: DateRange }) {
               <LazyAreaChart data={recruiterWeekly} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                 <defs>
                   <linearGradient id="r1" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="hsl(227 77% 56%)" stopOpacity={0.3} />
-                    <stop offset="100%" stopColor="hsl(227 77% 56%)" stopOpacity={0} />
+                    <stop offset="0%" stopColor="hsl(223 48% 45%)" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="hsl(223 48% 45%)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <LazyCartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
@@ -342,7 +342,7 @@ function RecruiterAnalytics({ range }: { range: DateRange }) {
                 <LazyYAxis axisLine={false} tickLine={false} tick={TICK} />
                 <LazyTooltip content={<ChartTooltip />} />
                 <LazyLegend wrapperStyle={{ fontSize: 12, color: 'var(--v3-mute)' }} />
-                <LazyArea type="monotone" dataKey="applications" stroke="hsl(227 77% 56%)" strokeWidth={2.5} fill="url(#r1)" name="Applications" />
+                <LazyArea type="monotone" dataKey="applications" stroke="hsl(223 48% 45%)" strokeWidth={2.5} fill="url(#r1)" name="Applications" />
                 <LazyArea type="monotone" dataKey="hires" stroke="hsl(160 84% 39%)" strokeWidth={2.5} fill="transparent" name="Hires" />
               </LazyAreaChart>
             </LazyResponsiveContainer>
