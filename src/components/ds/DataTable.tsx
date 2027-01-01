@@ -57,13 +57,13 @@ export function DataTable<T>({ rows, columns, rowKey, onRowClick, caption, empty
         {rows.map((row) => {
           const content = (
             <>
-              <div className="min-w-0">{primary.cell(row)}</div>
+              <div className="min-w-0 [overflow-wrap:anywhere]">{primary.cell(row)}</div>
               {rest.length > 0 && (
                 <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-body-sm">
                   {rest.map((c) => (
                     <div key={c.key} className="min-w-0">
                       <dt className="text-xs text-muted-foreground">{c.header}</dt>
-                      <dd className="truncate">{c.cell(row)}</dd>
+                      <dd className="min-w-0 [overflow-wrap:anywhere]">{c.cell(row)}</dd>
                     </div>
                   ))}
                 </dl>
