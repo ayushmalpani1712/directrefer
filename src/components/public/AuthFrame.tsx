@@ -8,7 +8,7 @@ const STEPS = [
 ]
 
 function Brand({ className }: { className: string }) {
-  return <Link to="/" className={`${className} items-center gap-2.5 text-lg font-semibold tracking-[-0.015em] text-v3-ink`}><img src="/logo-emblem.webp" alt="" width={512} height={385} className="h-[26px] w-auto" />DirectRefer</Link>
+  return <Link to="/" className={`${className} items-center gap-2.5 text-lg font-semibold tracking-[-0.015em] text-v3-ink`}><img src="/logo-mark.svg" alt="" width={512} height={385} className="h-[26px] w-auto" />DirectRefer</Link>
 }
 
 export function AuthFrame({ children, preview }: { children: ReactNode; preview?: ReactNode }) {

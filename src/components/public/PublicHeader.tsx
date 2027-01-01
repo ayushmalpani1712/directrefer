@@ -14,7 +14,7 @@ const LINKS = [
 export function PublicBrand({ dark }: { dark?: boolean }) {
   return (
     <Link to="/" className="brand" aria-label="DirectRefer home">
-      <img src={dark ? '/logo-emblem-dark.webp' : '/logo-emblem.webp'} width={512} height={385} alt="" />
+      <img src={dark ? '/logo-mark-dark.svg' : '/logo-mark.svg'} width={512} height={385} alt="" />
       <span>DirectRefer</span>
     </Link>
   )

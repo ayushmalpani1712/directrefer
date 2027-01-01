@@ -269,7 +269,7 @@ export default function Login() {
         <div>
           <Link to="/" className="tap-target inline-flex items-center gap-3 rounded-lg" aria-label="DirectRefer — Go to homepage">
             <svg viewBox="0 0 512 385" className="logo-mark h-8 w-auto shrink-0" aria-hidden="true">
-              <image href="/logo-emblem.webp" width="512" height="385" />
+              <image href="/logo-mark.svg" width="512" height="385" />
             </svg>
             <span className="font-display text-[19px] font-semibold tracking-tight text-foreground">DirectRefer</span>
           </Link>

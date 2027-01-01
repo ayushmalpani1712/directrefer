@@ -7,7 +7,7 @@ describe('BrandLoader', () => {
     render(<BrandLoader />)
     const status = screen.getByRole('status', { name: 'Loading' })
     const img = status.querySelector('img')
-    expect(img?.getAttribute('src')).toBe('/logo-mark.png')
+    expect(img?.getAttribute('src')).toBe('/logo-mark.svg')
     expect(img?.getAttribute('alt')).toBe('')
     expect(status.textContent).toBe('')
   })
@@ -27,7 +27,7 @@ describe('BootScreen', () => {
   it('shows the logo symbol together with the DirectRefer name on the full-screen opening loader', () => {
     render(<BootScreen />)
     const status = screen.getByRole('status', { name: 'Loading DirectRefer' })
-    expect(status.querySelector('img')?.getAttribute('src')).toBe('/logo-mark.png')
+    expect(status.querySelector('img')?.getAttribute('src')).toBe('/logo-mark.svg')
     expect(status.textContent).toBe('DirectRefer')
     expect(status.className).toContain('min-h-dvh')
   })
