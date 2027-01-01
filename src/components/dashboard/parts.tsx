@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { useId, type ReactNode } from 'react'
 import { ChevronRight, type LucideIcon } from 'lucide-react'
 import { GAvatar } from '@/components/ui-kit'
-import { Button, EmptyState, Skeleton, StatusBadge } from '@/components/ds'
+import { Button, EmptyState, Skeleton, StatusBadge, Stats } from '@/components/ds'
 import type { ReferralRequest } from '@/data/constants'
 import { referralNextStep } from '@/lib/referralNextStep'
 import type { ReferralActor } from '@/lib/referralFlow'
@@ -82,16 +82,7 @@ export function DashHeader({ title, line, stats, tabs }: {
           <h1 className="text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-[28px]">{title}</h1>
           <p className="mt-1 text-[15px] text-muted-foreground">{line}</p>
         </div>
-        <dl className="flex w-full sm:w-auto">
-          {stats.map((s) => (
-            <div key={s.label} title={s.hint} className="flex min-w-0 flex-1 flex-col-reverse border-l border-v3-line px-3 first:border-l-0 first:pl-0 sm:min-w-[84px] sm:flex-none sm:px-5 sm:first:border-l sm:first:pl-5 sm:last:pr-0">
-              <dt className="truncate text-[13px] text-muted-foreground">{s.label}</dt>
-              <dd className="text-2xl font-semibold leading-tight tracking-[-0.02em] tabular-nums">
-                {s.href ? <Link to={s.href} className="tap-target focus-ring rounded-sm hover:text-v3-accent" aria-label={s.linkLabel}>{s.value}</Link> : s.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <Stats items={stats.map((s) => ({ ...s, title: s.hint, hint: undefined }))} className="w-full sm:w-auto" />
       </header>
       {tabs && <div className="mt-6">{tabs}</div>}
     </div>

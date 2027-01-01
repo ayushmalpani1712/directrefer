@@ -1,8 +1,8 @@
-import { Button, BackButton } from '@/components/ds'
+import { Button, BackButton, Stats } from '@/components/ds'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router'
 import {
-  CheckCircle2, XCircle, Trophy, RotateCcw,
+  CheckCircle2, XCircle, RotateCcw,
   ChevronRight, FileText, Clock, Star,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -176,17 +176,17 @@ export default function ScreeningResults() {
       {/* Header card */}
       <div>
         <Card>
-          <CardContent className="p-6 text-center space-y-4">
+          <CardContent className="space-y-4 p-6">
             <div className={cn(
-              'mx-auto flex h-20 w-20 items-center justify-center rounded-full',
+              'flex h-12 w-12 items-center justify-center rounded-full',
               results.passed ? 'bg-success/10' : 'bg-warning/10',
             )}>
               {results.passed ? (
-                <CheckCircle2 className="h-10 w-10 text-success" />
+                <CheckCircle2 className="h-6 w-6 text-success" />
               ) : results.awaitingReview ? (
-                <Clock className="h-10 w-10 text-warning" />
+                <Clock className="h-6 w-6 text-warning" />
               ) : (
-                <XCircle className="h-10 w-10 text-warning" />
+                <XCircle className="h-6 w-6 text-warning" />
               )}
             </div>
 
@@ -195,20 +195,7 @@ export default function ScreeningResults() {
               <p className="text-sm text-muted-foreground">{jobTitle}</p>
             </div>
 
-            <div className="flex items-center justify-center gap-4">
-              <div className="text-center">
-                <div className="flex items-center gap-1.5">
-                  <Trophy className={cn('h-5 w-5', results.passed ? 'text-success' : 'text-warning')} />
-                  <span className="text-3xl font-semibold">{results.bestScore !== null ? `${results.bestScore}%` : '–'}</span>
-                </div>
-                <p className="text-xs text-muted-foreground mt-0.5">Best score</p>
-              </div>
-              <div className="h-8 w-px bg-border" />
-              <div className="text-center">
-                <p className="text-3xl font-semibold">{results.totalAttempts}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Attempts</p>
-              </div>
-            </div>
+            <Stats items={[{ label: 'Best score', value: results.bestScore !== null ? `${results.bestScore}%` : '–' }, { label: 'Attempts', value: results.totalAttempts }]} className="!flex gap-x-12" />
 
             <Badge variant="outline" className={cn('border gap-1.5', tier.bgClass, tier.color)}>
               <Star className="h-3 w-3" />

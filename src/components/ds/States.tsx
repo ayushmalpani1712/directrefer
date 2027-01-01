@@ -78,11 +78,11 @@ export function SkeletonRows({ rows = 4, className }: { rows?: number; className
 
 export function SkeletonTiles({ count = 4, className }: { count?: number; className?: string }) {
   return (
-    <div className={cn('grid grid-cols-2 gap-3 lg:grid-cols-4', className)} role="status" aria-label="Loading">
+    <div className={cn('grid grid-cols-2 gap-x-5 gap-y-5 border-y border-v3-line py-5 sm:flex sm:flex-wrap sm:gap-x-12', className)} role="status" aria-label="Loading">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="surface space-y-3 p-4 md:p-5">
-          <Skeleton className="h-3 w-1/2" />
-          <Skeleton className="h-7 w-1/3" />
+        <div key={i} className="w-24 space-y-2.5">
+          <Skeleton className="h-6 w-12" />
+          <Skeleton className="h-3 w-full" />
         </div>
       ))}
     </div>

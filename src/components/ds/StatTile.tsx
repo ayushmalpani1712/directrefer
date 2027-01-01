@@ -1,28 +1,37 @@
 import * as React from 'react'
 import { Link } from 'react-router'
-import { ArrowDownRight, ArrowUpRight, type LucideIcon } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-interface StatTileProps {
+type StatSize = 'md' | 'sm'
+
+export interface StatItem {
   label: string
   value: React.ReactNode
   hint?: React.ReactNode
-  icon?: LucideIcon
   href?: string
-  className?: string
+  linkLabel?: string
+  title?: string
   delta?: number
 }
 
-export function StatTile({ label, value, hint, icon: Icon, href, className, delta }: StatTileProps) {
-  const body = (
-    <>
-      <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-[13px] text-muted-foreground">{label}</p>
-        {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
-      </div>
-      <div className="mt-2 flex items-baseline gap-2">
-        <p className="tabular text-2xl font-semibold tracking-tight text-foreground">{value}</p>
-        {delta !== undefined && (
+interface StatTileProps extends StatItem {
+  size?: StatSize
+  loading?: boolean
+  className?: string
+}
+
+const MOBILE_COLS: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' }
+
+export function StatTile({ label, value, hint, href, linkLabel, title, delta, size = 'md', loading = false, className }: StatTileProps) {
+  return (
+    <div className={cn('flex min-w-0 flex-col text-left', className)} title={title}>
+      <dt className="order-2 mt-2 text-[13px] leading-tight text-v3-mute">{label}</dt>
+      <dd className="order-1 flex items-baseline gap-2" aria-busy={loading || undefined}>
+        <span className={cn('font-semibold leading-none tabular-nums text-foreground', size === 'sm' ? 'text-lg tracking-[-0.015em]' : 'text-2xl tracking-[-0.025em]')}>
+          {loading ? <span className="text-muted-foreground">—</span> : href ? <Link to={href} className="tap-target focus-ring rounded-sm hover:text-v3-accent" aria-label={linkLabel}>{value}</Link> : value}
+        </span>
+        {delta !== undefined && !loading && (
           <span
             role="img"
             aria-label={`${delta >= 0 ? 'Up' : 'Down'} ${Math.abs(delta)}%`}
@@ -32,14 +41,26 @@ export function StatTile({ label, value, hint, icon: Icon, href, className, delt
             {Math.abs(delta)}%
           </span>
         )}
-      </div>
-      {hint && <p className="mt-0.5 truncate text-xs text-muted-foreground">{hint}</p>}
-    </>
+      </dd>
+      {hint && <dd className="order-3 mt-1 hidden text-[13px] leading-tight text-v3-mute sm:block">{hint}</dd>}
+    </div>
   )
-  const cls = cn('surface block p-4 md:p-5', href && 'surface-interactive focus-ring', className)
-  return href ? <Link to={href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>
 }
 
-export function StatGrid({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn('grid grid-cols-2 gap-3 lg:grid-cols-4', className)}>{children}</div>
+export function StatGrid({ children, className, band = false }: { children: React.ReactNode; className?: string; band?: boolean }) {
+  const count = React.Children.toArray(children).length
+  return (
+    <dl className={cn('grid gap-x-5 gap-y-5 sm:flex sm:flex-wrap sm:gap-x-12', MOBILE_COLS[count] ?? 'grid-cols-2', band && 'border-y border-v3-line py-5', className)}>
+      {children}
+    </dl>
+  )
+}
+
+export function Stats({ items, size = 'md', loading = false, band = false, className }: { items: StatItem[]; size?: StatSize; loading?: boolean; band?: boolean; className?: string }) {
+  if (items.length === 0) return null
+  return (
+    <StatGrid band={band} className={className}>
+      {items.map((item) => <StatTile key={item.label} {...item} size={size} loading={loading} />)}
+    </StatGrid>
+  )
 }

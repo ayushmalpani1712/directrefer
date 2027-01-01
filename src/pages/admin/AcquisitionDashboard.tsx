@@ -1,6 +1,6 @@
+import { StatGrid, StatTile } from '@/components/ds'
 import { useState, useEffect, useCallback } from 'react'
-import { Link } from 'react-router'
-import { Users, TrendingUp, Target, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
@@ -188,112 +188,16 @@ export default function AcquisitionDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <Link to="/admin/users">
-            <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                  <Users className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <div className="text-2xl font-semibold">{metrics.totalUsers}</div>
-                  <div className="text-xs text-muted-foreground">Registered Users</div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-        <div>
-          <Link to="/admin/users">
-            <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success/10">
-                  <Target className="h-5 w-5 text-success" />
-                </div>
-                <div>
-                  <div className="text-2xl font-semibold">{metrics.activatedCandidates}</div>
-                  <div className="text-xs text-muted-foreground">Activated Candidates</div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-        <div>
-          <Link to="/admin/users">
-            <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-v3-raised">
-                  <Users className="h-5 w-5 text-v3-ink-2" />
-                </div>
-                <div>
-                  <div className="text-2xl font-semibold">{metrics.verifiedReferrers}</div>
-                  <div className="text-xs text-muted-foreground">Verified Professionals</div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-        <div>
-          <Link to="/admin/referrals">
-            <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-warning/10">
-                  <TrendingUp className="h-5 w-5 text-warning" />
-                </div>
-                <div>
-                  <div className="text-2xl font-semibold">{metrics.referralRequests}</div>
-                  <div className="text-xs text-muted-foreground">Referral Requests</div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-        <div>
-          <Link to="/admin/referrals">
-            <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div>
-                  <div className="text-2xl font-semibold text-success">{metrics.acceptedRequests}</div>
-                  <div className="text-xs text-muted-foreground">Accepted Requests</div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-        <div>
-          <Link to="/admin/referrals">
-            <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div>
-                  <div className="text-2xl font-semibold text-primary">{metrics.completedReferrals}</div>
-                  <div className="text-xs text-muted-foreground">Completed Referrals</div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-        <div>
-          <Card className="cursor-default">
-            <CardContent className="flex items-center gap-4 p-4">
-              <div>
-                <div className="text-2xl font-semibold">{metrics.referrerRepeatRate}%</div>
-                <div className="text-xs text-muted-foreground">Professional Repeat Rate</div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-        <div>
-          <Card className="cursor-default">
-            <CardContent className="flex items-center gap-4 p-4">
-              <div>
-                <div className="text-2xl font-semibold">{metrics.organicTrafficPages}</div>
-                <div className="text-xs text-muted-foreground">SEO Pages (Jobs)</div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      <StatGrid band>
+        <StatTile label="Registered users" value={metrics.totalUsers} href="/admin/users" />
+        <StatTile label="Activated candidates" value={metrics.activatedCandidates} href="/admin/users" />
+        <StatTile label="Verified professionals" value={metrics.verifiedReferrers} href="/admin/users" />
+        <StatTile label="Referral requests" value={metrics.referralRequests} href="/admin/referrals" />
+        <StatTile label="Accepted requests" value={metrics.acceptedRequests} href="/admin/referrals" />
+        <StatTile label="Completed referrals" value={metrics.completedReferrals} href="/admin/referrals" />
+        <StatTile label="Professional repeat rate" value={`${metrics.referrerRepeatRate}%`} />
+        <StatTile label="SEO pages (jobs)" value={metrics.organicTrafficPages} />
+      </StatGrid>
 
       {/* Weekly Signups Chart */}
       <Card className="">

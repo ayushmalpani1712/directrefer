@@ -1,3 +1,4 @@
+import { Stats } from '@/components/ds'
 import { createContext, useContext, type ReactNode } from 'react'
 import { Lock } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -55,19 +56,7 @@ export function ProfileHero({
 }
 
 export function ProfileStats({ items, loading = false }: { items: { label: string; value: ReactNode; hint?: ReactNode }[]; loading?: boolean }) {
-  if (items.length === 0) return null
-  const spread = items.length === 3 || items.length === 4
-  return (
-    <dl className={cn('gap-y-4 border-y border-v3-line py-5 sm:flex sm:flex-wrap sm:justify-start sm:gap-x-14', spread ? 'flex justify-between gap-x-3' : 'grid grid-cols-2 gap-x-6')}>
-      {items.map((item) => (
-        <div key={item.label} className={cn('min-w-0', spread && 'flex flex-col-reverse justify-end gap-1.5 max-sm:text-center max-sm:first:text-left max-sm:last:text-right sm:block')}>
-          <dt className="text-sm leading-tight text-v3-mute">{item.label}</dt>
-          <dd className={cn('text-2xl font-semibold leading-none tracking-[-0.025em] tabular-nums', spread ? 'sm:mt-1' : 'mt-1')} aria-busy={loading || undefined}>{loading ? <span className="text-muted-foreground">—</span> : item.value}</dd>
-          {item.hint && <dd className={cn('mt-1.5 text-[13px] text-v3-mute', spread && 'hidden sm:block')}>{item.hint}</dd>}
-        </div>
-      ))}
-    </dl>
-  )
+  return <Stats items={items} loading={loading} band />
 }
 
 export function ProfileColumns({ main, aside }: { main: ReactNode; aside?: ReactNode }) {

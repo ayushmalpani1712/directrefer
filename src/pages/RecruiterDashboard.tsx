@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { ArrowRight, Briefcase, Pause, Play, Plus, Search, Star } from 'lucide-react'
 import { toast } from 'sonner'
 import { LazyBar, LazyBarChart, LazyCartesianGrid, LazyResponsiveContainer, LazyTooltip, LazyXAxis, LazyYAxis } from '@/components/Charts'
-import { Button, EmptyState, SectionHeading, SkeletonRows, StatusBadge, Surface } from '@/components/ds'
+import { Button, EmptyState, SectionHeading, SkeletonRows, StatusBadge, Surface, Stats } from '@/components/ds'
 import { GAvatar } from '@/components/ui-kit'
 import { CompanyTeam } from '@/components/CompanyTeam'
 import { OnboardingChecklist } from '@/components/OnboardingChecklist'
@@ -166,16 +166,7 @@ export default function RecruiterDashboard() {
           </p>
         </div>
         {!loading && (
-          <dl className="grid w-full grid-cols-4 divide-x divide-[hsl(var(--surface-border))] rounded-card border border-[hsl(var(--surface-border))] bg-card py-3 sm:flex sm:w-auto sm:justify-start sm:gap-7 sm:divide-x-0 sm:border-0 sm:bg-transparent sm:p-0">
-            {statItems.map((s) => (
-              <div key={s.label} className="flex min-w-0 flex-col-reverse px-1 text-center sm:px-0" title={s.hint}>
-                <dt className="truncate text-xs text-muted-foreground">{s.label}</dt>
-                <dd className="text-xl font-semibold tabular-nums">
-                  {s.href ? <Link to={s.href} className="tap-target focus-ring rounded hover:text-primary" aria-label={`${s.value} open jobs. Manage jobs`}>{s.value}</Link> : s.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <Stats items={statItems.map((s) => ({ label: s.label, value: s.value, href: s.href, title: s.hint, linkLabel: s.href ? `${s.value} open jobs. Manage jobs` : undefined }))} className="w-full sm:w-auto" />
         )}
       </header>
 

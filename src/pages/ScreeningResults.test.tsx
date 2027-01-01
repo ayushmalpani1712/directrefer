@@ -55,7 +55,7 @@ describe('ScreeningResults', () => {
     state.attempts = [r('c', at(1000)), r('b', at(2000)), r('a', at(3000))]
     open()
     expect(await screen.findByRole('heading', { name: 'Screening results' })).toBeTruthy()
-    expect(screen.getByText('Attempts').previousElementSibling?.textContent).toBe('1')
+    expect(screen.getByText('Attempts').nextElementSibling?.textContent).toBe('1')
     expect(screen.getAllByText('Awaiting review').length).toBeGreaterThan(0)
     expect(screen.getByText('Your answers are with a reviewer. Your result will show here.')).toBeTruthy()
     expect(screen.queryByText(/You did not pass/)).toBeNull()
@@ -68,7 +68,7 @@ describe('ScreeningResults', () => {
     open()
     expect(await screen.findByText('Congratulations! You passed the screening.')).toBeTruthy()
     expect(screen.getAllByText('72%').length).toBeGreaterThan(0)
-    expect(screen.getByText('Attempts').previousElementSibling?.textContent).toBe('1')
+    expect(screen.getByText('Attempts').nextElementSibling?.textContent).toBe('1')
     expect(screen.getByText('Passed')).toBeTruthy()
   })
 })

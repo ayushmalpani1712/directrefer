@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ArrowRight, BadgeCheck, Bookmark, BookmarkCheck, Building2, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { LIST_CARD, LIST_STACK, Button, EmptyState, Modal, NativeSelect, Surface, TextInput } from '@/components/ds'
+import { LIST_CARD, LIST_STACK, Button, EmptyState, Modal, NativeSelect, Surface, TextInput, Stats } from '@/components/ds'
 import { CompanyChip, GAvatar } from '@/components/ui-kit'
 import { companyLogo } from '@/lib/companyLogo'
 import { REFERRAL_NEED_LABEL } from '@/lib/referralNeeds'
@@ -182,15 +182,6 @@ export const ProfessionalCard = memo(function ProfessionalCard({ p, matchResult 
   )
 })
 
-function Stat({ value, label }: { value: string | number; label: string }) {
-  return (
-    <div className="px-3 first:pl-0">
-      <span className="block text-lg font-semibold leading-none tabular-nums">{value}</span>
-      <span className="mt-2 block text-2xs leading-tight text-muted-foreground">{label}</span>
-    </div>
-  )
-}
-
 function DetailPanel({ p, matchResult }: { p: Professional; matchResult?: MatchResult }) {
   const canRequest = useCanRequest()(p)
   const role = [p.designation, p.company].filter(Boolean).join(' at ')
@@ -220,11 +211,7 @@ function DetailPanel({ p, matchResult }: { p: Professional; matchResult?: MatchR
       )}
       {matchResult && showMatchPill(matchResult) && <div className="mt-3"><MatchScore score={matchResult.match_score} confidence={matchResult.confidence} /></div>}
 
-      <div className="mt-5 grid grid-cols-3 divide-x divide-[hsl(var(--surface-border))] border-y border-[hsl(var(--surface-border))] py-3.5">
-        <Stat value={p.trustScore ?? 'New'} label="Trust score" />
-        <Stat value={p.referralsCompleted} label="People referred" />
-        <Stat value={usualReply(p.avgReplyHours)} label="Usual reply" />
-      </div>
+      <Stats size="sm" className="mt-5 border-y border-v3-line py-4 sm:grid sm:grid-cols-3 sm:gap-x-5" items={[{ label: 'Trust score', value: p.trustScore ?? 'New' }, { label: 'People referred', value: p.referralsCompleted }, { label: 'Usual reply', value: usualReply(p.avgReplyHours) }]} />
 
       {p.openPositions.length > 0 && (
         <>

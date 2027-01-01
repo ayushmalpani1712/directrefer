@@ -24,7 +24,7 @@ import { supabase } from '@/lib/supabase'
 import { jobTemplates, type JobTemplate } from '@/data/jobTemplates'
 import BrowseJobs from '@/pages/BrowseJobs'
 import { JobEditModal } from '@/components/jobs/JobEditModal'
-import { Button, PageHeader, StatusBadge, SegmentedTabs, IconButton } from '@/components/ds'
+import { Button, PageHeader, StatusBadge, SegmentedTabs, IconButton, Stats } from '@/components/ds'
 
 
 const STAGES = ['Applied', 'Screened', 'Review', 'Offer'] as const
@@ -614,8 +614,7 @@ function RecruiterJobsManager() {
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                      <div className="text-center"><div className="text-lg font-semibold">{j.applicants}</div><div className="text-[13px] text-muted-foreground">applicants</div></div>
-                      <div className="text-center"><div className="text-lg font-semibold">{j.referrals}</div><div className="text-[13px] text-muted-foreground">referrals</div></div>
+                      <Stats size="sm" items={[{ label: 'applicants', value: j.applicants }, { label: 'referrals', value: j.referrals }]} className="!flex gap-x-6" />
                       <div className="ml-auto flex items-center gap-1 sm:ml-0">
                         {(
                           <>

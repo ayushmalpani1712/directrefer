@@ -1,3 +1,4 @@
+import { Stats } from '@/components/ds'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useApp } from '@/context/AppContext'
@@ -192,11 +193,7 @@ export default function TopReferrers() {
           {forced === 'loading' ? (
             <div className="mt-4 rounded-xl border border-v3-line p-5" aria-busy="true" aria-label="Loading your scorecard"><span className="skel h-3 w-32" /><span className="skel mt-3 h-6 w-48" /></div>
           ) : (
-            <dl className="mt-4 grid grid-cols-3 gap-4 rounded-xl border border-v3-line p-5">
-              <div><dt className="t-meta">Confirmed</dt><dd className="num mt-1 text-xl font-semibold leading-7 tracking-tight">{card.confirmed}</dd></div>
-              <div><dt className="t-meta">Usual reply</dt><dd className="num mt-1 text-xl font-semibold leading-7 tracking-tight">{replyShort(me?.avgReplyHours)}</dd></div>
-              <div><dt className="t-meta">Answered</dt><dd className="num mt-1 text-xl font-semibold leading-7 tracking-tight">{card.total > 0 ? `${card.answered} of ${card.total}` : 'None yet'}</dd></div>
-            </dl>
+            <Stats size="sm" className="mt-4 rounded-xl border border-v3-line p-5 sm:grid sm:grid-cols-3 sm:gap-x-5" items={[{ label: 'Confirmed', value: card.confirmed }, { label: 'Usual reply', value: replyShort(me?.avgReplyHours) }, { label: 'Answered', value: card.total > 0 ? `${card.answered} of ${card.total}` : 'None yet' }]} />
           )}
 
           {paused ? (

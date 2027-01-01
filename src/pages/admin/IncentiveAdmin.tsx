@@ -1,4 +1,4 @@
-import { Button, BrandLoader } from '@/components/ds'
+import { Button, BrandLoader, StatGrid, StatTile } from '@/components/ds'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
@@ -258,36 +258,12 @@ export default function IncentiveAdmin() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg border bg-card p-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Coins className="h-4 w-4" />
-            Total Points
-          </div>
-          <div className="mt-2 text-3xl font-semibold">{stats.total_points.toLocaleString()}</div>
-        </div>
-        <div className="rounded-lg border bg-card p-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Clock className="h-4 w-4" />
-            Pending
-          </div>
-          <div className="mt-2 text-3xl font-semibold text-warning">{stats.pending_count}</div>
-        </div>
-        <div className="rounded-lg border bg-card p-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <CheckCircle className="h-4 w-4" />
-            Approved
-          </div>
-          <div className="mt-2 text-3xl font-semibold text-success">{stats.approved_count}</div>
-        </div>
-        <div className="rounded-lg border bg-card p-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <XCircle className="h-4 w-4" />
-            Rejected
-          </div>
-          <div className="mt-2 text-3xl font-semibold text-error">{stats.rejected_count}</div>
-        </div>
-      </div>
+      <StatGrid band>
+        <StatTile label="Total points" value={stats.total_points.toLocaleString()} />
+        <StatTile label="Pending" value={stats.pending_count} />
+        <StatTile label="Approved" value={stats.approved_count} />
+        <StatTile label="Rejected" value={stats.rejected_count} />
+      </StatGrid>
 
       <div className="flex items-center gap-4">
         <Select value={statusFilter} onValueChange={setStatusFilter}>

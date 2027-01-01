@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { pageRole } from '@/lib/viewRole'
 import { useLocation } from 'react-router'
 import { LazyArea, LazyAreaChart, LazyBar, LazyBarChart, LazyCartesianGrid, LazyCell, LazyFunnel, LazyFunnelChart, LazyLabelList, LazyLegend, LazyLine, LazyLineChart, LazyPie, LazyPieChart, LazyResponsiveContainer, LazyTooltip, LazyXAxis, LazyYAxis } from '@/components/Charts'
-import { BarChart3, Calendar, CheckCheck, Download, Send, Target, TrendingUp, Trophy, Users, CheckCircle, XCircle, Clock } from 'lucide-react'
+import { BarChart3, Download } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, PageHeader, StatGrid, StatTile } from '@/components/ds'
 import { studentReferralStats } from '@/lib/studentStats'
@@ -102,11 +102,11 @@ function StudentAnalytics({ range }: { range: DateRange }) {
 
   return (
     <div className="space-y-6">
-      <StatGrid>
-        <StatTile icon={Send} label="Total applications" value={totalApps.value} delta={totalApps.delta} />
-        <StatTile icon={CheckCheck} label="Referral accept rate" value={`${acceptRate.value}%`} delta={acceptRate.delta} />
-        <StatTile icon={Calendar} label="Review conversion" value={`${reviewConv.value}%`} delta={reviewConv.delta} />
-        <StatTile icon={Trophy} label="Accepted referrals" value={acceptedVal} />
+      <StatGrid band>
+        <StatTile label="Total applications" value={totalApps.value} delta={totalApps.delta} />
+        <StatTile label="Referral accept rate" value={`${acceptRate.value}%`} delta={acceptRate.delta} />
+        <StatTile label="Review conversion" value={`${reviewConv.value}%`} delta={reviewConv.delta} />
+        <StatTile label="Accepted referrals" value={acceptedVal} />
       </StatGrid>
       <div className="grid gap-6 lg:grid-cols-3">
         <ChartCardGrid title="Weekly activity" data={studentWeekly.map((w) => ({ week: w.label, ...w }))} filename="student-weekly" span="lg:col-span-2">
@@ -192,11 +192,11 @@ function ProfessionalAnalytics({ range }: { range: DateRange }) {
 
   return (
     <div className="space-y-6">
-      <StatGrid>
-        <StatTile icon={Send} label="Requests received" value={receivedCount} />
-        <StatTile icon={CheckCircle} label="Accepted" value={acceptedCount} />
-        <StatTile icon={XCircle} label="Rejected" value={rejectedCount} />
-        <StatTile icon={Clock} label="Pending" value={pendingCount} />
+      <StatGrid band>
+        <StatTile label="Requests received" value={receivedCount} />
+        <StatTile label="Accepted" value={acceptedCount} />
+        <StatTile label="Rejected" value={rejectedCount} />
+        <StatTile label="Pending" value={pendingCount} />
       </StatGrid>
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartCard title="Requests vs accepted" data={proMonthly.map((m) => ({ month: m.label, ...m }))} filename="pro-requests">
@@ -309,11 +309,11 @@ function RecruiterAnalytics({ range }: { range: DateRange }) {
 
   return (
     <div className="space-y-6">
-      <StatGrid>
-        <StatTile icon={Users} label="Total applicants" value={applicants.value} delta={applicants.delta} />
-        <StatTile icon={Target} label="Review conversion" value={`${reviewConv.value}%`} delta={reviewConv.delta} />
-        <StatTile icon={CheckCheck} label="Offer conversion" value={`${offerConv.value}%`} delta={offerConv.delta} />
-        <StatTile icon={TrendingUp} label="Time-to-hire" value="--" />
+      <StatGrid band>
+        <StatTile label="Total applicants" value={applicants.value} delta={applicants.delta} />
+        <StatTile label="Review conversion" value={`${reviewConv.value}%`} delta={reviewConv.delta} />
+        <StatTile label="Offer conversion" value={`${offerConv.value}%`} delta={offerConv.delta} />
+        <StatTile label="Time-to-hire" value="--" />
       </StatGrid>
       <div className="grid gap-6 lg:grid-cols-3">
         <ChartCard title="Hiring funnel" data={funnelData.map((f) => ({ stage: f.stage, value: f.value }))} filename="hiring-funnel">

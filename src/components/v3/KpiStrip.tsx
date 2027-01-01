@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Link } from 'react-router'
+import { Stats } from '@/components/ds'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { useOnboardingData } from '@/hooks/useOnboardingData'
@@ -18,15 +18,8 @@ export function KpiStrip() {
   }, [requests, user?.id, me, kind, data, loaded])
   if (loading || items.length === 0) return null
   return (
-    <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-1" data-kpi-strip>
-      {items.map((k) => (
-        <li key={k.key} className="min-w-0">
-          <Link to={k.href} className="group flex min-h-11 items-center gap-2 rounded-sm sm:min-h-0">
-            <span className="num text-base font-semibold leading-6 text-v3-ink">{k.value}</span>
-            <span className="t-meta truncate group-hover:text-v3-ink">{k.label}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div className="mt-5" data-kpi-strip>
+      <Stats size="sm" items={items.map((k) => ({ label: k.label, value: k.value, href: k.href, linkLabel: `${k.value} ${k.label}` }))} />
+    </div>
   )
 }

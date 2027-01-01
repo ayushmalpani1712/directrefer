@@ -1,7 +1,6 @@
+import { StatGrid, StatTile } from '@/components/ds'
 import { useState, useEffect, useCallback } from 'react'
-import { Link } from 'react-router'
 import { motion } from 'framer-motion'
-import { Users, Briefcase, MessageSquare, Clock, TrendingUp, Target } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
@@ -62,96 +61,15 @@ export default function AdminAnalytics() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div>
-          <Link to="/admin/users">
-            <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                  <Users className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <div className="text-2xl font-semibold">{analytics.totalUsers}</div>
-                  <div className="text-xs text-muted-foreground">Total Users</div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-        <div>
-          <Link to="/admin/referrals">
-            <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success/10">
-                  <Target className="h-5 w-5 text-success" />
-                </div>
-                <div>
-                  <div className="text-2xl font-semibold">{analytics.totalReferrals}</div>
-                  <div className="text-xs text-muted-foreground">Total Referrals</div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-        <div>
-          <Link to="/admin/messages">
-            <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-v3-raised">
-                  <MessageSquare className="h-5 w-5 text-v3-ink-2" />
-                </div>
-                <div>
-                  <div className="text-2xl font-semibold">{analytics.totalMessages}</div>
-                  <div className="text-xs text-muted-foreground">Messages</div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-        <div>
-          <Card className="cursor-default">
-            <CardContent className="flex items-center gap-4 p-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-warning/10">
-                <Briefcase className="h-5 w-5 text-warning" />
-              </div>
-              <div>
-                <div className="text-2xl font-semibold">{analytics.totalJobs}</div>
-                <div className="text-xs text-muted-foreground">Jobs</div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-        <div>
-          <Link to="/admin/users">
-            <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                  <Clock className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <div className="text-2xl font-semibold">{analytics.activeUsersThisWeek}</div>
-                  <div className="text-xs text-muted-foreground">Active This Week</div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-        <div>
-          <Link to="/admin/referrals">
-            <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-error/10">
-                  <TrendingUp className="h-5 w-5 text-error" />
-                </div>
-                <div>
-                  <div className="text-2xl font-semibold">{analytics.referralsThisWeek}</div>
-                  <div className="text-xs text-muted-foreground">Referrals This Week</div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-      </div>
+      <StatGrid band>
+        <StatTile label="Total users" value={analytics.totalUsers} href="/admin/users" />
+        <StatTile label="Total referrals" value={analytics.totalReferrals} href="/admin/referrals" />
+        <StatTile label="Messages" value={analytics.totalMessages} href="/admin/messages" />
+        <StatTile label="Jobs" value={analytics.totalJobs} />
+        <StatTile label="Active this week" value={analytics.activeUsersThisWeek} href="/admin/users" />
+        <StatTile label="Referrals this week" value={analytics.referralsThisWeek} href="/admin/referrals" />
+        {analytics.conversionRate > 0 && <StatTile label="Referral conversion rate" value={`${analytics.conversionRate}%`} />}
+      </StatGrid>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div>
@@ -207,21 +125,6 @@ export default function AdminAnalytics() {
         </div>
       </div>
 
-      {analytics.conversionRate > 0 && (
-        <div>
-          <Card className="border-primary/20 from-primary/[0.03] ">
-            <CardContent className="flex items-center gap-4 p-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-                <TrendingUp className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <div className="text-2xl font-semibold">{analytics.conversionRate}%</div>
-                <div className="text-sm text-muted-foreground">Referral Conversion Rate</div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
     </div>
   )
 }

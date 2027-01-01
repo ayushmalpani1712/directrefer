@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Clock, Filter, Users, Trophy, Briefcase } from 'lucide-react'
+import { Briefcase } from 'lucide-react'
 import { toast } from 'sonner'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
@@ -144,11 +144,11 @@ export default function JobAnalytics() {
     <div className="space-y-6">
       <PageHeader className="mb-0 md:mb-0" title="Job analytics" description="Per-job performance metrics for your listings" />
 
-      <StatGrid>
-        <StatTile icon={Users} label="Total applications" value={totalApps} />
-        <StatTile icon={Clock} label="Avg response time" value={`${avgResponse}d`} />
-        <StatTile icon={Filter} label="Screening pass rate" value={`${passRate}%`} />
-        <StatTile icon={Trophy} label="Top job" value={topJob?.title?.slice(0, 18) || '--'} />
+      <StatGrid band>
+        <StatTile label="Total applications" value={totalApps} />
+        <StatTile label="Avg response time" value={`${avgResponse}d`} />
+        <StatTile label="Screening pass rate" value={`${passRate}%`} />
+        <StatTile label="Top job" value={topJob?.title?.slice(0, 18) || '--'} />
       </StatGrid>
 
       {jobStats.length === 0 ? (

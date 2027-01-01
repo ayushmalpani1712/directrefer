@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Users, CheckCircle2, XCircle, Clock } from 'lucide-react'
 import { toast } from 'sonner'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
@@ -130,11 +129,11 @@ export default function ScreeningAnalytics() {
     <div className="space-y-6">
       <PageHeader className="mb-0 md:mb-0" title="Screening analytics" description="Metrics and insights for candidate screening performance" />
 
-      <StatGrid>
-        <StatTile icon={Users} label="Total screenings" value={total} />
-        <StatTile icon={CheckCircle2} label="Pass rate" value={`${passRate}%`} />
-        <StatTile icon={XCircle} label="Fail rate" value={`${failRate}%`} />
-        <StatTile icon={Clock} label="Avg review time" value={avgReviewHours > 0 ? `${avgReviewHours}h` : '--'} />
+      <StatGrid band>
+        <StatTile label="Total screenings" value={total} />
+        <StatTile label="Pass rate" value={`${passRate}%`} />
+        <StatTile label="Fail rate" value={`${failRate}%`} />
+        <StatTile label="Avg review time" value={avgReviewHours > 0 ? `${avgReviewHours}h` : '--'} />
       </StatGrid>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -143,23 +142,14 @@ export default function ScreeningAnalytics() {
             <CardTitle className="text-base">Screening funnel</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col items-center gap-2 py-4">
-              {funnelData.map((stage) => {
-                const widthPercent = total > 0 ? Math.max((stage.count / total) * 100, 12) : 12
-                return (
-                  <div key={stage.stage} className="w-full flex items-center gap-4">
-                    <span className="w-32 text-right text-sm text-muted-foreground">{stage.stage}</span>
-                    <div className="flex-1 flex items-center justify-center">
-                      <div
-                        className="h-10 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center transition-all duration-500"
-                        style={{ width: `${widthPercent}%` }}
-                      >
-                        <span className="text-sm font-semibold text-primary">{stage.count}</span>
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
+            <div className="space-y-3 py-2">
+              {funnelData.map((stage) => (
+                <div key={stage.stage} className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)_3rem] items-center gap-4 text-sm">
+                  <span className="truncate text-muted-foreground">{stage.stage}</span>
+                  <span className="h-2 overflow-hidden rounded-full bg-v3-raised"><span className="block h-full rounded-full bg-primary" style={{ width: `${total > 0 ? (stage.count / total) * 100 : 0}%` }} /></span>
+                  <span className="text-right font-medium tabular-nums">{stage.count}</span>
+                </div>
+              ))}
               {total === 0 && (
                 <p className="py-8 text-center text-sm text-muted-foreground">No screening data yet</p>
               )}
