@@ -73,6 +73,7 @@ export function RequestSheet({ pro, moveFrom, loading, forced, onClose }: { pro:
   const [moved, setMoved] = useState<{ name: string; withdrawn: boolean } | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [moreJob, setMoreJob] = useState(false)
   const submitting = useRef(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const refs = useRef<Partial<Record<Problem, HTMLElement | null>>>({})
@@ -150,6 +151,7 @@ export function RequestSheet({ pro, moveFrom, loading, forced, onClose }: { pro:
     note: note.trim().length < NOTE_MIN_LENGTH || hasPlaceholder(note),
     resume: !hasResume,
   }
+  const jobExtras = moreJob || needs.some((n) => n === 'job_link' || n === 'job_id' || n === 'job_description') || Boolean(draft.link.trim() || draft.jid.trim() || draft.description.trim())
   const problemCount = Object.values(problems).filter(Boolean).length
   const show = (p: Problem) => tried && problems[p]
 
@@ -339,7 +341,7 @@ export function RequestSheet({ pro, moveFrom, loading, forced, onClose }: { pro:
                       <input id="rs-title" ref={(el) => { refs.current.title = el }} className="field" placeholder="Backend Engineer" maxLength={120} value={draft.title} onChange={(e) => set({ title: e.target.value })} aria-invalid={show('title')} aria-describedby="rs-title-msg" />
                       {show('title') && <span id="rs-title-msg" className="field-error">Add the job title so {first} knows the role.</span>}
                     </div>
-                    <div className="grid grid-cols-[minmax(0,1fr)_128px] gap-3">
+                    {jobExtras && <div className="grid grid-cols-[minmax(0,1fr)_128px] gap-3">
                       <div>
                         <label className="field-label" htmlFor="rs-link">Job link</label>
                         <input id="rs-link" ref={(el) => { refs.current.link = el }} type="url" inputMode="url" className="field" placeholder="https://company.com/careers" maxLength={JOB_LINK_MAX_LENGTH} value={draft.link} onChange={(e) => set({ link: e.target.value })} aria-invalid={show('link')} aria-describedby="rs-job-msg" />
@@ -348,10 +350,11 @@ export function RequestSheet({ pro, moveFrom, loading, forced, onClose }: { pro:
                         <label className="field-label" htmlFor="rs-jid">Job ID</label>
                         <input id="rs-jid" ref={(el) => { refs.current.jid = el }} className="field" placeholder="R-10293" maxLength={JOB_REF_MAX_LENGTH} value={draft.jid} onChange={(e) => set({ jid: e.target.value })} aria-invalid={show('jid')} aria-describedby="rs-job-msg" />
                       </div>
-                    </div>
+                    </div>}
                   </div>
-                  <span id="rs-job-msg" className={show('link') || show('jid') ? 'field-error' : 'field-help'}>{jobHelp}</span>
-                  {(
+                  {jobExtras && <span id="rs-job-msg" className={show('link') || show('jid') ? 'field-error' : 'field-help'}>{jobHelp}</span>}
+                  {!jobExtras && <button type="button" className="link link-tap mt-3" data-more-job onClick={() => setMoreJob(true)}>Add the job link, job ID or description (optional)</button>}
+                  {jobExtras && (
                     <div className="mt-4">
                       <label className="field-label" htmlFor="rs-desc">Job description{needs.includes('job_description') ? '' : ' (optional)'}</label>
                       <textarea id="rs-desc" ref={(el) => { refs.current.description = el }} rows={4} className="area leading-6" placeholder="Paste the job description" maxLength={JOB_DESCRIPTION_MAX_LENGTH} value={draft.description} onChange={(e) => set({ description: e.target.value })} aria-invalid={show('description')} />

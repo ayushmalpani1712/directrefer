@@ -109,7 +109,9 @@ export default function AuthCallback() {
           const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
           clearTimeout(timeout)
           if (exchangeError) {
-            setError('Login failed. Please try again.')
+            const { data: existing } = await supabase.auth.getSession()
+            if (existing.session) { goToDashboard(); return }
+            setError('We could not sign you in from this link. If you just confirmed your email, it is confirmed. Sign in with your email and password to continue.')
             return
           }
           const { data: { user: authUser } } = await supabase.auth.getUser()

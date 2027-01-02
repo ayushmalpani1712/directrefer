@@ -213,7 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: dbMeta },
+      options: { data: dbMeta, emailRedirectTo: `${window.location.origin}/auth/callback` },
     })
     if (error) {
       const msg = cleanError(error.message)

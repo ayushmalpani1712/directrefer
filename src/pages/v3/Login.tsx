@@ -249,7 +249,7 @@ export default function Login() {
             {view === 'sent' && (
               <div role="status">
                 <h2 className="t-title">Check your inbox</h2>
-                <p className="t-sub mt-2">We sent a link to <span className="text-v3-ink">{verifyFor ?? 'you@example.com'}</span> to confirm your email. Open it, then sign in here.</p>
+                <p className="t-sub mt-2">We sent a link to <span className="text-v3-ink">{verifyFor ?? 'you@example.com'}</span> to confirm your email. Open it on this device to be signed in. If that does not happen, sign in here after you open it.{returnTo ? ' Your choice is kept.' : ''}</p>
                 <p className="mt-6"><button type="button" className="link link-tap" onClick={() => { setVerifyFor(null); if (forced) window.location.hash = 'live' }}>Back to sign in</button></p>
               </div>
             )}

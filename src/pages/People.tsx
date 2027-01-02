@@ -54,6 +54,17 @@ export default function People() {
     navigate('/login?mode=signup')
   }
 
+  const [copied, setCopied] = useState(false)
+  const shareText = `I am looking for a job referral${q ? ` at ${q}` : ''}. If you work there, you can refer people on DirectRefer. It is free: https://www.directrefer.in/`
+  const copyShare = async () => {
+    try {
+      await navigator.clipboard.writeText(shareText)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
+
   const found = people ? searchPublicPeople(people, q) : null
   const shown = found && found.matches.length > 0 ? found.matches : people ?? []
   const nobody = Boolean(q) && found !== null && found.matches.length === 0
@@ -98,6 +109,12 @@ export default function People() {
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card border border-v3-edge bg-v3-grey p-4 sm:p-5">
                 <p className="min-w-0 flex-1 basis-[240px] text-[15px] leading-6 text-v3-ink-2">Want a referral at {q}? Create a free account and tell us.</p>
                 <button type="button" className="btn btn--line max-sm:w-full" onClick={want}>Tell us you want {q}</button>
+                <p className="basis-full border-t border-v3-edge pt-3 text-[15px] leading-6 text-v3-ink-2">
+                  Know someone who works at {q}? Send them a message and they can join to refer you.{' '}
+                  <a className="underline underline-offset-2" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
+                  {' or '}
+                  <button type="button" className="underline underline-offset-2" onClick={copyShare}>{copied ? 'Message copied' : 'copy the message'}</button>.
+                </p>
               </div>
             )}
             <ul className="mt-4 grid gap-3">
