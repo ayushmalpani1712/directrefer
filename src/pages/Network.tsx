@@ -184,11 +184,11 @@ export function BookmarksPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader className="mb-0 md:mb-0" title="Bookmarks" description="Professionals you've saved for later" />
+      <PageHeader className="mb-0 md:mb-0" title="Saved" description="Professionals you've saved for later" />
       {saved.length === 0 ? (
         <EmptyState
           icon={BookmarkIcon}
-          title="No bookmarks yet"
+          title="Nothing saved yet"
           description="Save professionals while browsing and they'll show up here."
           primaryCtaLabel="Browse professionals"
           primaryCtaHref="/app/professionals"

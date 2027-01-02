@@ -1,7 +1,7 @@
 import { ProgressRing } from '@/components/ui-kit'
 import { ProfileSection } from '@/components/profile/ProfileShell'
 import { cn } from '@/lib/utils'
-import { CheckCircle2, Circle, Eye, Lock, Download, ChevronRight } from 'lucide-react'
+import { CheckCircle2, Circle, Eye, Lock, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 
 export type ProfileSection = 'top' | 'about' | 'experience' | 'education' | 'skills' | 'resume'
@@ -71,8 +71,7 @@ function ProfileStrengthCard(props: ProfileSidebarProps) {
 function QuickLinksCard({ publicHref }: { publicHref?: string }) {
   const links = [
     ...(publicHref ? [{ icon: Eye, label: 'See your public profile', href: publicHref }] : []),
-    { icon: Lock, label: 'Privacy settings', href: '/app/settings?tab=privacy' },
-    { icon: Download, label: 'Download your data', href: '/app/settings?tab=privacy' },
+    { icon: Lock, label: 'Privacy and your data', href: '/app/settings?tab=privacy' },
   ]
   return (
     <ProfileSection title="Quick links">

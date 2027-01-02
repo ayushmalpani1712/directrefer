@@ -14,7 +14,7 @@ import { LogoMark } from '@/components/Logo'
 const ROOT_PATHS = ['/', '/login', '/signup', '/auth']
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/app/applications': 'Applications',
+  '/app/applications': 'Job applications',
   '/app/professionals': 'Find professionals',
   '/app/companies': 'Companies',
   '/app/browse-jobs': 'Browse jobs',
@@ -27,7 +27,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/app/profile': 'Profile',
   '/app/messages': 'Messages',
   '/app/notifications': 'Notifications',
-  '/app/bookmarks': 'Bookmarks',
+  '/app/bookmarks': 'Saved',
   '/app/activity': 'Activity',
   '/app/analytics': 'Analytics',
   '/app/settings': 'Settings',

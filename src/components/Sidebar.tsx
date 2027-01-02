@@ -1,11 +1,13 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { ChevronsUpDown, Search, Shield } from 'lucide-react'
+import { ChevronDown, ChevronsUpDown, Search, Shield } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { GAvatar } from '@/components/ui-kit'
 import { Logo } from '@/components/Logo'
 import { UserMenuHeader, UserMenuList } from '@/components/UserMenuItems'
 import { useApp } from '@/context/AppContext'
 import { isNavActive, sideNavFor, type NavItem } from '@/data/nav'
+import { readMoreOpen, saveMoreOpen } from '@/lib/sideMore'
 import { useShellNav } from '@/hooks/useShellNav'
 import { openCommandPalette } from '@/lib/commandPalette'
 import { cn } from '@/lib/utils'
@@ -36,6 +38,8 @@ export function Sidebar() {
   const { student, role, viewingAs } = useApp()
   const { navRole, counts, pathname, candidates } = useShellNav()
   const nav = sideNavFor(navRole, counts, { candidates })
+  const [moreOpen, setMoreOpen] = useState(readMoreOpen)
+  const toggleMore = () => setMoreOpen((open) => { saveMoreOpen(!open); return !open })
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
   const backToAdmin: NavItem[] = role === 'admin' && viewingAs === 'admin' && navRole !== 'admin' ? [{ label: 'Admin', href: '/admin/overview', icon: Shield }] : []
   const list = (items: NavItem[]) => <ul className="space-y-0.5">{items.map((item) => <SideLink key={item.href} item={item} pathname={pathname} />)}</ul>
@@ -55,7 +59,6 @@ export function Sidebar() {
       >
         <Search className="size-[18px]" strokeWidth={1.75} aria-hidden />
         Search
-        <kbd className="ml-auto font-sans text-xs font-medium">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
       <nav aria-label="Main navigation" className="space-y-5">
         {nav.top.length > 0 && list(nav.top)}
@@ -63,6 +66,19 @@ export function Sidebar() {
           <div key={g.label}>
             <h2 className="px-2.5 pb-1.5 text-[13px] font-medium tracking-normal text-v3-mute">{g.label}</h2>
             {list(g.items)}
+            {g.more && g.more.length > 0 && (() => {
+              const inside = g.more.some((item) => isNavActive(item, pathname))
+              const open = moreOpen || inside
+              return (
+                <>
+                  <button type="button" onClick={toggleMore} aria-expanded={open} disabled={inside} className="focus-ring mt-0.5 flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-[14.5px] font-medium text-v3-mute transition-colors duration-fast hover:bg-v3-raised hover:text-foreground disabled:hover:bg-transparent">
+                    <ChevronDown className={cn('size-[18px] shrink-0 transition-transform duration-fast', open && 'rotate-180')} strokeWidth={1.75} aria-hidden />
+                    {open ? 'Less' : 'More'}
+                  </button>
+                  {open && <div className="mt-0.5">{list(g.more)}</div>}
+                </>
+              )
+            })()}
           </div>
         ))}
       </nav>

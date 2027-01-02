@@ -2,22 +2,20 @@ import { useBusy } from '@/hooks/useBusy'
 import { profileSavedToast } from '@/lib/profileToast'
 import { useMemo, useState, useRef, useEffect } from 'react'
 import { profileLink } from '@/lib/safeHref'
-import { Link } from 'react-router'
 import { FileText, Download, Pencil, Linkedin, Github, Globe, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import ResumePreview from '@/components/ResumePreview'
 import { openStoredFile } from '@/lib/fileUrl'
 import { TabsContent } from '@/components/ui/tabs'
-import { GAvatar, Chip } from '@/components/ui-kit'
-import { Button, ExpandableText, StatusBadge } from '@/components/ds'
-import { EditField, OwnerColumns, ProfileFacts, ProfilePage, ProfileSection, ProfileStats, editInputClass, ProfileTabs } from '@/components/profile/ProfileShell'
+import { Chip } from '@/components/ui-kit'
+import { Button, ExpandableText } from '@/components/ds'
+import { EditField, OwnerColumns, ProfileFacts, ProfilePage, ProfileSection, editInputClass, ProfileTabs } from '@/components/profile/ProfileShell'
 import { TrustScoreHistory } from '@/components/TrustScoreHistory'
 import { HIDDEN } from '@/config/features'
 import { resumeDownloadAction } from '@/lib/resumeDownload'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ProfileSkeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/AppContext'
-import { sentCounts } from '@/lib/referralCounts'
 import { useToggleSave } from '@/hooks/useToggleSave'
 import { useAuth } from '@/context/AuthContext'
 import { ProfileImportButton } from '@/components/ProfileImportButton'
@@ -42,7 +40,7 @@ import { SkillsTab } from '@/components/profile/SkillsTab'
 
 export default function StudentProfile() {
   const {
-    professionals, student, requests, requestsLoaded,
+    student,
     updateStudent, addStudentSkill, addStudentProject,
     setStudentResume,
     removeStudentProject,
@@ -56,6 +54,7 @@ export default function StudentProfile() {
   const { user } = useAuth()
   const { loaded: ownProfileReady } = useOnboardingData()
   const [profileTab, setProfileTab] = useState('about')
+  const [showExtras, setShowExtras] = useState(false)
   const goToSection = (section: SidebarSection) => {
     if (section === 'top') { window.scrollTo({ top: 0, behavior: scrollBehavior() }); return }
     if (section === 'resume') { document.getElementById('profile-resume')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }); return }
@@ -113,7 +112,6 @@ export default function StudentProfile() {
   }, [user?.id, draftReady])
 
   const resumeInputRef = useRef<HTMLInputElement>(null)
-  const myRequests = requests.filter((r) => r.requesterId === user?.id)
 
   // Resume
   const [showResumeConfirm, setShowResumeConfirm] = useState(false)
@@ -338,9 +336,11 @@ export default function StudentProfile() {
     { value: 'projects', label: 'Projects' },
     { value: 'skills', label: 'Skills' },
     { value: 'preferences', label: 'Preferences' },
-    { value: 'referrals', label: 'Referrals' },
   ]
-  const sent = sentCounts(requests, user?.id)
+  const certificationItems = splitCertifications(s.certifications)
+  const hasLanguages = (s.languages ?? []).length > 0
+  const hasAchievements = (s.achievements ?? []).length > 0
+  const missingExtras = [!hasLanguages && 'languages', certificationItems.length === 0 && 'certifications', !hasAchievements && 'achievements'].filter((x): x is string => Boolean(x))
   const startEditing = () => {
     setEditName(s.name)
     setEditHeadline(s.headline)
@@ -391,15 +391,6 @@ export default function StudentProfile() {
         />
       </div>
 
-      <ProfileStats
-        loading={!requestsLoaded}
-        items={[
-          { label: 'Requests sent', value: sent.sent, hint: 'All time' },
-          { label: 'Accepted', value: sent.accepted, hint: 'By a professional' },
-          { label: 'Referred', value: sent.referred, hint: 'Referral submitted' },
-        ]}
-      />
-
       <OwnerColumns
         railLabel="Profile strength and links"
         stickyRail={false}
@@ -408,20 +399,20 @@ export default function StudentProfile() {
           <ProfileTabs tabs={profileTabs} value={profileTab} onChange={setProfileTab}>
             <TabsContent value="about" className="mt-0 space-y-5">
               <AboutTab student={s} onEdit={startEditing} />
-          <LanguagesCard
+          {(showExtras || hasLanguages) && <LanguagesCard
             items={s.languages}
             onSave={async (languages) => {
               const ok = await updateStudent({ languages })
               if (ok) toast.success('Languages updated')
               return ok
             }}
-          />
+          />}
 
           <>
-            <TextListCard
+            {(showExtras || certificationItems.length > 0) && <TextListCard
               title="Certifications"
               noun="certification" 
-              items={splitCertifications(s.certifications)}
+              items={certificationItems}
               placeholder="e.g. AWS Cloud Practitioner, Amazon"
               renderItems={(items) => <CertificationList items={items} />}
               onSave={async (certifications) => {
@@ -429,8 +420,8 @@ export default function StudentProfile() {
                 if (ok) toast.success('Certifications updated')
                 return ok
               }}
-            />
-            <TextListCard
+            />}
+            {(showExtras || hasAchievements) && <TextListCard
               title="Achievements"
               noun="achievement" 
               items={s.achievements}
@@ -440,7 +431,12 @@ export default function StudentProfile() {
                 if (ok) toast.success('Achievements updated')
                 return ok
               }}
-            />
+            />}
+            {!showExtras && missingExtras.length > 0 && (
+              <p className="text-sm text-muted-foreground" data-profile-extras>
+                Optional: {missingExtras.join(', ')}. <button type="button" className="tap-target font-medium text-primary hover:underline" onClick={() => setShowExtras(true)}>Add these</button>
+              </p>
+            )}
           </>
             </TabsContent>
             <TabsContent value="experience" className="mt-0 space-y-5">
@@ -543,40 +539,9 @@ export default function StudentProfile() {
             )}
           </ProfileSection>
             </TabsContent>
-            <TabsContent value="referrals" className="mt-0 space-y-5">
-          <ProfileSection
-            title="Referral history" 
-            action={<Button variant="ghost" size="sm" asChild><Link to="/app/referrals">View all</Link></Button>}
-          >
-            {myRequests.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No referral requests yet. <Link to="/app/professionals" className="tap-target text-primary hover:underline">Find a professional</Link></p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {myRequests.slice(0, 5).map((r) => {
-                  const p = professionals.find((x) => x.id === r.professionalId)
-                  if (!p) return null
-                  return (
-                    <li key={r.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                      <GAvatar name={p.name} tint={p.gradient} className="h-9 w-9 shrink-0 text-xs" />
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-medium">{r.role}</div>
-                        <div className="truncate text-xs text-muted-foreground">via {p.name}, {p.company}, {r.date}</div>
-                      </div>
-                      <StatusBadge status={r.status} />
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </ProfileSection>
-            </TabsContent>
           </ProfileTabs>
         </>}
         rail={<>
-          <ProfileSection title="At a glance" action={!editing && <Button variant="ghost" size="sm" aria-label="Edit your details" onClick={startEditing}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}>
-            <ProfileFacts items={glance} />
-          </ProfileSection>
-
           <div id="profile-resume" className="scroll-mt-24">
             <ProfileSection
               title="Resume" 
@@ -607,6 +572,10 @@ export default function StudentProfile() {
               )}
             </ProfileSection>
           </div>
+
+          <ProfileSection title="At a glance" action={!editing && <Button variant="ghost" size="sm" aria-label="Edit your details" onClick={startEditing}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit</Button>}>
+            <ProfileFacts items={glance} />
+          </ProfileSection>
 
           <ProfileSection title="Links" action={!editing && editLink('Edit name, headline, location and links', startEditing)}>
             <ul className="space-y-2 text-sm">

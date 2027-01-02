@@ -38,7 +38,7 @@ const NO_FILTERS = { company: [] as string[], skill: [] as string[], location: [
 
 function needsText(p: Professional): string {
   const parts = [...(p.referralNeeds ?? []).map((n) => REFERRAL_NEED_LABEL[n].toLowerCase().replace('job id', 'job ID').replace('linkedin', 'LinkedIn')), 'resume']
-  return `Needs ${parts.join(', ')}`
+  return `Asks for ${parts.join(', ')}`
 }
 
 function Row({ p, limited, saved, onSave, onInspect, search }: { p: Professional; limited: boolean; saved: boolean; onSave: () => void; onInspect: () => void; search: string }) {
@@ -46,7 +46,8 @@ function Row({ p, limited, saved, onSave, onInspect, search }: { p: Professional
   const full = !paused && !canTakeRequest(p)
   const label = paused ? 'Paused' : activeLabel(p.lastActiveDays)
   const week = !paused && activeBucket(p.lastActiveDays) === 'week'
-  const left = paused ? 'not taking requests' : `${slotsLeft(p)} of ${p.maxPerMonth} left${full ? ` until ${nextMonthStart()}` : ''}`
+  const free = slotsLeft(p)
+  const left = paused ? 'not taking requests' : full ? `full until ${nextMonthStart()}` : `can take ${free} more ${free === 1 ? 'request' : 'requests'} this month`
   const fact = replyFact(p)
   const status = paused ? 'Paused' : full ? 'Full this month' : limited ? 'Daily limit reached' : null
   return (
@@ -207,7 +208,7 @@ export default function Feed() {
       {wanted && shown.length > 0 && (
         <div className="notice mt-5" role="status" data-no-company>
           <p className="notice-text"><span className="font-semibold">{asked[wantedKey] ? `Noted. We will look for someone at ${wanted}.` : `Nobody at ${wanted} yet.`}</span> {shown.length === 1 ? 'The person below mentions it in their profile but works' : 'The people below mention it in their profile but work'} somewhere else.</p>
-          {!asked[wantedKey] && <button type="button" className="btn-secondary max-w-full shrink-0" disabled={asking} onClick={askForCompany}><span className="truncate">{asking ? 'Saving…' : `Ask for a referrer at ${wanted}`}</span></button>}
+          {!asked[wantedKey] && <button type="button" className="btn-secondary max-w-full shrink-0" disabled={asking} onClick={askForCompany}><span className="truncate">{asking ? 'Saving…' : `Ask for someone at ${wanted}`}</span></button>}
         </div>
       )}
 
@@ -239,9 +240,9 @@ export default function Feed() {
       {state === 'list' && shown.length === 0 && (
         <div className="empty mt-5">
           <p className="t-head">{wanted ? (asked[wantedKey] ? `Noted. We will look for someone at ${wanted}` : `Nobody at ${wanted} yet`) : 'Nobody matches that'}</p>
-          <p className="t-sub mx-auto mt-1 max-w-sm">{wanted ? (asked[wantedKey] ? 'These requests tell us which company to bring people from next.' : 'Tell us you want a referrer there, so we know which company to bring people from next.') : 'Try a company name on its own.'}</p>
+          <p className="t-sub mx-auto mt-1 max-w-sm">{wanted ? (asked[wantedKey] ? 'These requests tell us which company to bring people from next.' : 'Tell us you want a referral there, so we know which company to bring people from next.') : 'Try a company name on its own.'}</p>
           <div className={cn('mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row')}>
-            {wanted && !asked[wantedKey] && <button type="button" className="btn-primary max-w-full" disabled={asking} onClick={askForCompany}><span className="truncate">{asking ? 'Saving…' : `Ask for a referrer at ${wanted}`}</span></button>}
+            {wanted && !asked[wantedKey] && <button type="button" className="btn-primary max-w-full" disabled={asking} onClick={askForCompany}><span className="truncate">{asking ? 'Saving…' : `Ask for someone at ${wanted}`}</span></button>}
             <button type="button" className="btn-secondary" onClick={clear}>Clear search and filters</button>
           </div>
         </div>

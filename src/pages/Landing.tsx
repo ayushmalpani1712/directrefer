@@ -5,7 +5,6 @@ import { BadgeCheck, Gauge, Lock, Scale, Search } from 'lucide-react'
 import { PublicFrame } from '@/components/public/PublicFrame'
 import { Faqs } from '@/components/public/parts'
 import { useAuth } from '@/context/AuthContext'
-import { RECRUITER_VISIBLE } from '@/data/constants'
 import { LANDING_FAQS } from '@/data/faqs'
 import { captureUTMFromURL, storeUTMParams, trackPageVisit, persistUTMEvent } from '@/lib/analytics'
 
@@ -21,35 +20,6 @@ const PAIRS = [
   ['Find the right person', 'Search professionals by company, role or skill. See who has a checked work email and who is open to referrals.', 'Verify your employer', 'A code sent to your work email adds the verified badge. No company mailbox? Ask for a profile review.'],
   ['Send one clear request', 'Add your resume, a short note and the job link or Job ID. A note helper gets you started.', 'Read before you answer', 'Every request comes with the resume, a note and the job. Accept, or decline with a reason the candidate can learn from.'],
   ['Track every step', 'See each request move from sent to applied. We remind the professional, and a request with no reply closes after 14 days.', 'You set the limit', 'Choose how many requests you take each month, or switch off “open to referrals” whenever you need a break.'],
-  ['Let professionals find you', 'Switch on “Let professionals find me” and they can offer you a referral first.', 'Find candidates yourself', 'Search job seekers who match your skills and offer a referral.'],
-  ['Build your profile in minutes', 'Fill it from your resume (PDF or Word) or from your LinkedIn profile.', 'One account, both sides', 'Give referrals and look for your own next role from the same profile.'],
-]
-
-const MORE = [
-  {
-    title: 'More for job seekers',
-    items: [
-      ['Browse referral jobs', 'See open roles, how well your skills match, and answer a few screening questions when a job asks for them.'],
-      ['No one at your company yet?', 'Ask for a referrer at that company with one tap, so we know where people are needed.'],
-    ],
-  },
-  ...(RECRUITER_VISIBLE ? [{
-    title: 'For recruiters',
-    items: [
-      ['Post jobs', 'Add a role with its details and your own screening questions.'],
-      ['Search talent', 'Find job seekers by skill, role and location.'],
-      ['Run your pipeline', 'Move applicants across a simple board, from applied to hired.'],
-    ],
-  }] : []),
-  {
-    title: 'For everyone',
-    items: [
-      ['Messages', 'Talk inside DirectRefer once you are connected.'],
-      ['Notifications', 'In the app and by email when something changes.'],
-      ['Share links', 'Share your profile or a job with one link.'],
-      ['Works like an app', 'Add it to your phone home screen.'],
-    ],
-  },
 ]
 
 const RULES = [
@@ -57,12 +27,6 @@ const RULES = [
   { icon: Gauge, title: 'Request limits', text: 'Candidates can hold up to 5 active requests. No spam, no unlimited messages.' },
   { icon: Lock, title: 'Private contacts', text: 'Contact details are hidden until a request is accepted. No cold outreach to inboxes.' },
   { icon: Scale, title: 'Honest outcomes', text: 'A referral is an opportunity, not a guarantee. No fabricated jobs, users, or success stories.' },
-]
-
-const GAPS = [
-  { title: 'You don’t know who refers', them: 'Finding someone who can actually refer you at a specific company means scrolling through endless profiles.', us: 'See who is verified, available and accepting referral requests, filtered by company and role.' },
-  { title: 'No verification layer', them: 'Anyone can claim to work anywhere. You can’t tell real insiders from people who just updated their headline.', us: 'Professionals verify their employer with a code sent to their work email. The badge appears only after they do.' },
-  { title: 'Cold DMs get ignored', them: 'Cold messages are easy to miss, and a referral ask looks like every other message.', us: 'Requests are structured and include your resume and note. Professionals set a limit, so each one gets attention.' },
 ]
 
 function Shot({ name, alt, caption, eager }: { name: string; alt: string; caption: string; eager?: boolean }) {
@@ -148,7 +112,7 @@ export default function Landing() {
       <section className="sec" id="features">
         <div className="in">
           <h2>One free account, both sides</h2>
-          <p className="sub">Every feature below is live now.</p>
+          <p className="sub">The same account can ask for a referral and give one.</p>
           <div className="card ledger">
             <div>
               <div><h3>Get a referral</h3><p>Ask the right person, and always know where your request stands.</p></div>
@@ -158,14 +122,6 @@ export default function Landing() {
               <div key={getTitle}>
                 <div data-side="Get a referral"><h4>{getTitle}</h4><p>{getText}</p></div>
                 <div data-side="Give a referral"><h4>{giveTitle}</h4><p>{giveText}</p></div>
-              </div>
-            ))}
-          </div>
-          <div className="trio" style={MORE.length === 2 ? { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))' } : undefined}>
-            {MORE.map((g) => (
-              <div key={g.title} className="card">
-                <h3>{g.title}</h3>
-                <dl>{g.items.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
               </div>
             ))}
           </div>
@@ -188,25 +144,6 @@ export default function Landing() {
       </section>
 
       <section className="sec">
-        <div className="in">
-          <h2>Why not just use LinkedIn?</h2>
-          <p className="sub">LinkedIn is great for networking. When you need a referral, it has three gaps.</p>
-          <table className="card vs">
-            <thead><tr><td /><th scope="col">LinkedIn</th><th scope="col">DirectRefer</th></tr></thead>
-            <tbody>
-              {GAPS.map((g) => (
-                <tr key={g.title}>
-                  <th scope="row">{g.title}</th>
-                  <td data-col="LinkedIn">{g.them}</td>
-                  <td data-col="DirectRefer" className="us">{g.us}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="sec">
         <div className="in side-head">
           <h2>Questions people ask first</h2>
           <Faqs items={LANDING_FAQS} />
@@ -221,7 +158,7 @@ export default function Landing() {
           </div>
           <div className="acts">
             <Link className="btn" to={user ? '/dashboard' : '/login?mode=signup'}>{user ? 'Go to dashboard' : 'Find a professional'}</Link>
-            <Link className="btn btn--line" to="/referral-jobs">Browse referral jobs</Link>
+            <Link className="btn btn--line" to="/referral">Browse companies</Link>
           </div>
         </div>
       </section>

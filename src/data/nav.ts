@@ -19,6 +19,11 @@ export interface NavItem {
 export interface NavGroup {
   label: string
   items: NavItem[]
+  more?: NavItem[]
+}
+
+export function groupItems(group: NavGroup): NavItem[] {
+  return [...group.items, ...(group.more ?? [])]
 }
 
 export interface NavCounts {
@@ -52,7 +57,7 @@ export function sideNavFor(role: Role, counts: NavCounts, options: NavOptions = 
   const keep = (i: NavItem) => !isHiddenPath(i.href, role)
   return {
     top: nav.top.filter(keep),
-    groups: nav.groups.map((g) => ({ ...g, items: g.items.filter(keep) })).filter((g) => g.items.length > 0),
+    groups: nav.groups.map((g) => ({ ...g, items: g.items.filter(keep), more: g.more?.filter(keep) })).filter((g) => groupItems(g).length > 0),
     foot: nav.foot.filter(keep),
   }
 }
@@ -74,28 +79,32 @@ function fullSideNavFor(role: Role, counts: NavCounts, options: NavOptions): Sid
   const foot: NavItem[] = [{ label: 'Settings', href: `${prefix}/settings`, icon: Settings, match: ['/settings'] }, help]
 
   if (role === 'individual') {
+    const requestsToMe: NavItem = { label: 'Requests to me', href: '/app/requests', icon: Inbox, badge: counts.receivedWaiting || undefined }
+    const topReferrers: NavItem = { label: 'Top referrers', href: '/app/top-referrers', icon: Trophy }
+    const referring = options.candidates === true
     return {
-      top: [{ label: 'Overview', short: 'Home', href: '/app/dashboard', icon: LayoutDashboard }, messages, notifications],
+      top: [{ label: 'Home', href: '/app/dashboard', icon: LayoutDashboard }, messages, notifications],
       groups: [
         {
           label: 'Get a referral',
           items: [
             { label: 'Find professionals', short: 'Find', href: '/app/professionals', icon: Search, match: ['/app/request-referral', '/professionals'] },
             { label: 'My requests', short: 'Requests', href: '/app/referrals', icon: Send },
+          ],
+          more: [
             { label: 'Companies', href: '/app/companies', icon: Building2, match: ['/company'] },
             { label: 'Jobs', href: '/app/browse-jobs', icon: Briefcase, match: ['/jobs'] },
-            { label: 'Applications', href: '/app/applications', icon: FileText, match: ['/app/screening', '/app/screening-results'] },
+            { label: 'Job applications', href: '/app/applications', icon: FileText, match: ['/app/screening', '/app/screening-results'] },
             { label: 'Job alerts', href: '/app/job-alerts', icon: Bell },
-            { label: 'Bookmarks', href: '/app/bookmarks', icon: Bookmark, match: ['/bookmarks'] },
+            { label: 'Saved', href: '/app/bookmarks', icon: Bookmark, match: ['/bookmarks'] },
+            ...(referring ? [] : [topReferrers]),
           ],
         },
         {
           label: 'Give a referral',
-          items: [
-            { label: 'Requests to me', href: '/app/requests', icon: Inbox, badge: counts.receivedWaiting || undefined },
-            { label: options.candidates ? 'Candidates' : 'Start referring', href: '/app/talent', icon: Users, match: ['/job-seekers'] },
-            { label: 'Top referrers', href: '/app/top-referrers', icon: Trophy },
-          ],
+          items: referring
+            ? [requestsToMe, { label: 'Candidates', href: '/app/talent', icon: Users, match: ['/job-seekers'] }, topReferrers]
+            : [...(counts.receivedWaiting ? [requestsToMe] : []), { label: 'Start referring', href: '/app/talent', icon: Users, match: ['/job-seekers'] }],
         },
       ],
       foot,
@@ -131,7 +140,7 @@ const BOTTOM: Partial<Record<Role, string[]>> = {
 }
 
 function allItems(nav: SideNav): NavItem[] {
-  return [...nav.top, ...nav.groups.flatMap((g) => g.items), ...nav.foot]
+  return [...nav.top, ...nav.groups.flatMap(groupItems), ...nav.foot]
 }
 
 export function bottomNavFor(role: Role, counts: NavCounts, options: NavOptions = {}): NavItem[] {
@@ -150,7 +159,7 @@ export function moreNavFor(role: Role, counts: NavCounts, options: NavOptions = 
   const shown = new Set(BOTTOM[role] ?? [])
   const nav = sideNavFor(role, counts, options)
   const rest = (items: NavItem[]) => items.filter((i) => !shown.has(i.href))
-  return [...nav.groups.map((g) => ({ ...g, items: rest(g.items) })), { label: 'Account', items: rest([...nav.top, ...nav.foot]) }].filter((g) => g.items.length > 0)
+  return [...nav.groups.map((g) => ({ label: g.label, items: rest(groupItems(g)) })), { label: 'Account', items: rest([...nav.top, ...nav.foot]) }].filter((g) => g.items.length > 0)
 }
 
 export function isNavActive(item: NavItem, pathname: string): boolean {

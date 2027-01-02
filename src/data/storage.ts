@@ -22,6 +22,7 @@ export const STORAGE_ITEMS: StorageItem[] = [
   { name: 'dr_last_activity', type: 'Local storage', purpose: 'Signs you out after a long time without activity.', duration: 'Until cleared' },
   { name: 'dr_login_attempts, dr_rl_*', type: 'Local storage', purpose: 'Count recent attempts, to slow down repeated sign-ins and requests.', duration: 'Until cleared' },
   { name: 'dr_return_to', type: 'Local storage', purpose: 'The search you made before signing in, so that we can take you back to it.', duration: '1 hour' },
+  { name: 'dr_side_more', type: 'Local storage', purpose: 'Remembers if you opened the longer menu.', duration: 'Until cleared' },
   { name: 'dr_cookie_consent', type: 'Local storage', purpose: 'Your choice on the cookie banner.', duration: 'Until cleared' },
   { name: 'theme', type: 'Local storage', purpose: 'Your light or dark theme.', duration: 'Until cleared' },
   { name: 'dr_active_role, dr_viewing_as, dr_signup_role', type: 'Local storage', purpose: 'The role and workspace you are using.', duration: 'Until cleared' },

@@ -129,7 +129,7 @@ export default function Applications() {
 
   return (
     <div className="space-y-6">
-      <PageHeader inBar className="mb-0 md:mb-0" title="My applications" description="Track your job applications and their status" />
+      <PageHeader inBar className="mb-0 md:mb-0" title="Job applications" description="Track your job applications and their status" />
 
       <ProfileStats
         items={[
