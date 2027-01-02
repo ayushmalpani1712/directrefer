@@ -115,7 +115,8 @@ export function RequestSheet({ pro, moveFrom, loading, forced, onClose }: { pro:
     headline: student.headline,
     degree: student.education[0]?.degree,
     school: student.education[0]?.school,
-  }), [draft.kind, draft.title, pro?.name, pro?.company, student.experience, student.education, student.headline])
+    skills: student.skills,
+  }), [draft.kind, draft.title, pro?.name, pro?.company, student.experience, student.education, student.headline, student.skills])
   const note = draft.edited ? draft.note : template
 
   useEffect(() => {
@@ -373,7 +374,7 @@ export function RequestSheet({ pro, moveFrom, loading, forced, onClose }: { pro:
                     </div>
                   </div>
                   <label className="sr-only" htmlFor="rs-note">Your note to {first}</label>
-                  <textarea id="rs-note" ref={(el) => { refs.current.note = el }} rows={5} maxLength={NOTE_MAX_LENGTH} className="area mt-4 leading-6" value={note} onChange={(e) => set({ note: e.target.value, edited: true })} aria-invalid={show('note')} aria-describedby="rs-note-msg" />
+                  <textarea id="rs-note" ref={(el) => { refs.current.note = el }} rows={11} maxLength={NOTE_MAX_LENGTH} className="area mt-4 leading-6" value={note} onChange={(e) => set({ note: e.target.value, edited: true })} aria-invalid={show('note')} aria-describedby="rs-note-msg" />
                   <div className="mt-1 flex justify-between gap-4">
                     <span id="rs-note-msg" className={cn(show('note') ? 'field-error' : 'field-help', 'mt-0')}>
                       {show('note')

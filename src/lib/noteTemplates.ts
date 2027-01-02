@@ -18,6 +18,7 @@ export interface NoteContext {
   headline?: string
   degree?: string
   school?: string
+  skills?: string[]
 }
 
 const clean = (v?: string) => (v ?? '').replace(/[[\]]/g, '').replace(/\s+/g, ' ').trim()
@@ -48,14 +49,23 @@ function educationLine(ctx: NoteContext): string {
   return 'I am at the start of my career'
 }
 
+function skillList(ctx: NoteContext): string {
+  const skills = (ctx.skills ?? []).map(clean).filter((s) => s && s.length <= 30).slice(0, 3)
+  if (skills.length === 0) return ''
+  if (skills.length === 1) return skills[0]
+  return `${skills.slice(0, -1).join(', ')} and ${skills[skills.length - 1]}`
+}
+
 export function noteTemplate(kind: NoteKind, ctx: NoteContext): string {
   const first = clean(ctx.referrerName).split(' ')[0] || 'there'
   const role = rolePhrase(clean(ctx.jobTitle), clean(ctx.company))
+  const skills = skillList(ctx)
+  const place = clean(ctx.company) || 'your company'
   const text = kind === 'experienced'
-    ? `Hi ${first}, I am applying for ${role}. ${experienceLine(ctx)} My resume is attached. Would you be open to referring me?`
+    ? `Hi ${first}, I hope you are doing well. I am applying for ${role} and would be grateful for a referral. ${experienceLine(ctx)}${skills ? ` My main ${skills.includes(' and ') ? 'skills are' : 'skill is'} ${skills}.` : ''} I believe my background is a good match for this role, and my resume is attached with the details. If you need anything more from me, I will send it right away. Would you be open to referring me? Thank you for your time.`
     : kind === 'fresher'
-      ? `Hi ${first}, ${educationLine(ctx)} and I am applying for ${role}. My resume is attached. Would you be open to referring me?`
-      : `Hi ${first}, I would like to apply for ${role}. My resume is attached. Would you be open to referring me? Thank you.`
+      ? `Hi ${first}, I hope you are doing well. ${educationLine(ctx)} and I am applying for ${role}.${skills ? ` I have worked with ${skills} in my studies and projects.` : ''} I am keen to learn and would like to start my career at ${place}. My resume is attached with my projects and details. Would you be open to referring me? Thank you for your time.`
+      : `Hi ${first}, I hope you are doing well. I would like to apply for ${role} and I am looking for a referral. My resume is attached, so you can see my background quickly. Would you be open to referring me? Thank you for your time.`
   return text.slice(0, NOTE_MAX_LENGTH)
 }
 
