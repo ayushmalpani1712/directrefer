@@ -5,7 +5,7 @@ import { ShareReferrer } from '@/components/ShareReferrer'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/context/AuthContext'
 import { useStartReferring } from '@/hooks/useStartReferring'
-import { currentJob } from '@/lib/currentJob'
+import { currentJob, latestJob } from '@/lib/currentJob'
 
 const KEY = 'dr_can_refer_dismissed'
 
@@ -24,7 +24,8 @@ export function CanYouRefer() {
   const [hidden, setHidden] = useState(dismissed)
   const [done, setDone] = useState(false)
   const me = professionals.find((p) => p.id === user?.id)
-  const job = currentJob(student.experience)
+  const current = currentJob(student.experience)
+  const job = current ?? latestJob(student.experience)
 
   if (done && user?.id) {
     return (
@@ -52,11 +53,11 @@ export function CanYouRefer() {
   return (
     <Surface as="section" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between" data-can-refer="ask">
       <div className="min-w-0">
-        <h2 className="font-display text-base font-semibold">Can you refer people at {job.company}?</h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Your profile says you work there as {job.title}. Say yes and people can ask you for a referral. You choose who to accept, and you can pause any time.</p>
+        <h2 className="font-display text-base font-semibold">{current ? `Can you refer people at ${job.company}?` : `Do you work at ${job.company} now?`}</h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{current ? `Your profile says you work there as ${job.title}.` : `Your profile lists ${job.title} there. If you still work there, you can refer people.`} Say yes and people can ask you for a referral. You choose who to accept, and you can pause any time.</p>
       </div>
       <div className="flex shrink-0 gap-2">
-        <Button loading={busy} onClick={yes}>Yes, I can refer</Button>
+        <Button loading={busy} onClick={yes}>{current ? 'Yes, I can refer' : 'Yes, I work there'}</Button>
         <Button variant="ghost" onClick={later}>Not now</Button>
       </div>
     </Surface>

@@ -31,3 +31,17 @@ describe('shareLinks', () => {
     expect(shareLinks('/professionals/x', '').text).toContain('my company')
   })
 })
+
+describe('latestJob', () => {
+  it('takes the first job on the profile when it has a company and a title', async () => {
+    const { latestJob } = await import('./currentJob')
+    expect(latestJob([{ title: ' Analyst ', org: ' Harbor ' }, { title: 'Intern', org: 'Old' }])).toEqual({ company: 'Harbor', title: 'Analyst' })
+  })
+
+  it('gives nothing without a company or a title, or with no jobs', async () => {
+    const { latestJob } = await import('./currentJob')
+    expect(latestJob([{ title: 'Analyst', org: '' }])).toBeNull()
+    expect(latestJob([])).toBeNull()
+    expect(latestJob(null)).toBeNull()
+  })
+})

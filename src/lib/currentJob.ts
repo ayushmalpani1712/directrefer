@@ -14,6 +14,13 @@ export function currentJob(experience: { title?: string | null; org?: string | n
   return null
 }
 
+export function latestJob(experience: { title?: string | null; org?: string | null }[] | null | undefined): CurrentJob | null {
+  const entry = (experience ?? [])[0]
+  const company = (entry?.org ?? '').trim()
+  const title = (entry?.title ?? '').trim()
+  return company && title ? { company: company.slice(0, 120), title: title.slice(0, 120) } : null
+}
+
 export const SITE_ORIGIN = 'https://www.directrefer.in'
 
 export function shareLinks(path: string, company: string): { url: string; text: string; linkedin: string; whatsapp: string } {
