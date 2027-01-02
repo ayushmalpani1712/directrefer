@@ -90,6 +90,7 @@ const VerifyEmail = lazyWithRetry(() => import('@/pages/VerifyEmail'))
 const ForgotPassword = lazyWithRetry(() => import('@/pages/ForgotPassword'))
 const ResetPassword = lazyWithRetry(() => import('@/pages/ResetPassword'))
 const ReferralJobs = lazyWithRetry(() => import('@/pages/ReferralJobs'))
+const People = lazyWithRetry(() => import('@/pages/People'))
 const Applications = lazyWithRetry(() => import('@/pages/Applications'))
 const JobAnalytics = lazyWithRetry(() => import('@/pages/JobAnalytics'))
 const CompanyReferral = lazyWithRetry(() => import('@/pages/CompanyReferral'))
@@ -369,6 +370,7 @@ export default function App() {
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/help" element={<Help />} />
                 <Route path="/referral-jobs" element={<ReferralJobs />} />
+                <Route path="/people" element={<People />} />
                 <Route path="/forbidden" element={<Forbidden />} />
                 <Route path="/server-error" element={<ServerError />} />
 

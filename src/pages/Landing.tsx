@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { rememberReturnTo } from '@/lib/returnTo'
 import { Link, useNavigate } from 'react-router'
 import { BadgeCheck, Gauge, Lock, Scale, Search } from 'lucide-react'
 import { PublicFrame } from '@/components/public/PublicFrame'
@@ -56,10 +55,8 @@ export default function Landing() {
   const onSearch = (e: FormEvent) => {
     e.preventDefault()
     const q = company.trim()
-    const target = q ? `/app/professionals?q=${encodeURIComponent(q)}` : '/app/professionals'
-    if (user) { navigate(target); return }
-    rememberReturnTo(target)
-    navigate('/login')
+    const query = q ? `?q=${encodeURIComponent(q)}` : ''
+    navigate(user ? `/app/professionals${query}` : `/people${query}`)
   }
 
   return (

@@ -4,7 +4,7 @@ import { Menu, X } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 
 const LINKS = [
-  { to: '/app/professionals', label: 'Find professionals' },
+  { to: '/people', label: 'Find professionals' },
   { to: '#how-it-works', label: 'How it works' },
   { to: '#trust', label: 'Why trust it' },
   { to: '/guides', label: 'Guides' },

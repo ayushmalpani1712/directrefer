@@ -29,6 +29,7 @@
     { "source": "/auth/callback", "destination": "/app-private.html" },
     { "source": "/(job-seekers|professionals)/([^/]+)", "destination": "/app-private.html" },
     { "source": "/(company|jobs)/([^/]+)", "destination": "/app.html" },
+    { "source": "/people", "destination": "/app.html" },
     { "source": "/app", "destination": "/app-private.html" },
     { "source": "/app/(dashboard|profile|referrals|requests|top-referrers|talent|professionals|companies|browse-jobs|applications|request-referral|job-alerts|bookmarks|activity|analytics|help|messages|notifications|settings)", "destination": "/app-private.html" },
     { "source": "/app/(request-referral|screening|screening-results)/([^/]+)", "destination": "/app-private.html" },
