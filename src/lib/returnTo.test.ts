@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { clearReturnTo, isReturnPath, readReturnTo, rememberReturnTo, returnSearchTerm, takeReturnTo } from './returnTo'
+import { clearReturnTo, isReturnPath, readReturnLabel, readReturnTo, rememberReturnTo, returnSearchTerm, takeReturnTo } from './returnTo'
 
 describe('returnTo', () => {
   beforeEach(() => clearReturnTo())
@@ -21,9 +21,19 @@ describe('returnTo', () => {
     expect(readReturnTo(2000)).toBeNull()
   })
 
-  it('forgets after an hour', () => {
+  it('forgets after a day, so a sign-up that waits for the email link still comes back', () => {
     rememberReturnTo('/app/professionals?q=TCS', 0)
-    expect(readReturnTo(60 * 60 * 1000 + 1)).toBeNull()
+    expect(readReturnTo(2 * 60 * 60 * 1000)).toBe('/app/professionals?q=TCS')
+    expect(readReturnTo(24 * 60 * 60 * 1000 + 1)).toBeNull()
+  })
+
+  it('keeps the name of the person who was picked', () => {
+    rememberReturnTo('/app/request-referral/1993e9ad-934f-4a0e-b0f8-1bc9cbdd85ac', 1000, ' Asha Rao ')
+    expect(readReturnLabel(2000)).toBe('Asha Rao')
+    rememberReturnTo('/app/professionals', 1000)
+    expect(readReturnLabel(2000)).toBe('')
+    clearReturnTo()
+    expect(readReturnLabel(2000)).toBe('')
   })
 
   it('is used once', () => {

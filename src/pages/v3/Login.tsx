@@ -12,7 +12,7 @@ import { validateInviteCode, recordInviteUse } from '@/lib/invites'
 import { clearLoginAttempts, formatTimeRemaining, getLoginAttempts, lockoutRemaining as remainingFor, recordFailedLogin, MAX_LOGIN_ATTEMPTS } from '@/lib/loginAttempts'
 import { forgetLastLogin, readLastLogin, rememberLoginMethod } from '@/lib/lastLogin'
 import { PreviewBar, usePreviewState } from '@/components/v3/preview'
-import { clearReturnTo, readReturnTo, returnSearchTerm } from '@/lib/returnTo'
+import { clearReturnTo, readReturnLabel, readReturnTo, returnSearchTerm } from '@/lib/returnTo'
 
 type FieldErrors = { name?: string; email?: string; password?: string; adult?: string }
 
@@ -37,6 +37,8 @@ export default function Login() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [returnTo] = useState(() => readReturnTo())
   const wanted = returnSearchTerm(returnTo)
+  const [asking] = useState(() => readReturnLabel())
+  const askingOne = Boolean(returnTo && returnTo.includes('/request-referral/'))
   const [verifyFor, setVerifyFor] = useState<string | null>(null)
   const [readyToNavigate, setReadyToNavigate] = useState(false)
   const [submitCount, setSubmitCount] = useState(0)
@@ -174,7 +176,7 @@ export default function Login() {
             {view === 'form' && (
               <div>
                 <h2 className="t-title">{isSignUp ? 'Create an account' : 'Sign in or create an account'}</h2>
-                <p className="t-sub mt-2">{finishing ? 'Finishing sign-in. This takes a few seconds.' : company ? 'Company account. Post jobs and hire.' : returnTo ? (wanted ? `To see people for “${wanted}”, ${isSignUp ? 'create a free account' : 'sign in or create a free account'}. Your search is kept.` : `To see who can refer you, ${isSignUp ? 'create a free account' : 'sign in or create a free account'}.`) : isSignUp ? 'Free for job seekers. It takes about a minute.' : 'New or returning, it is the same step.'}</p>
+                <p className="t-sub mt-2">{finishing ? 'Finishing sign-in. This takes a few seconds.' : company ? 'Company account. Post jobs and hire.' : returnTo ? (askingOne ? `To ask ${asking || 'this person'} for a referral, ${isSignUp ? 'create a free account' : 'sign in or create a free account'}. Your choice is kept.` : wanted ? `To see professionals for “${wanted}”, ${isSignUp ? 'create a free account' : 'sign in or create a free account'}. Your search is kept.` : `To see who can refer you, ${isSignUp ? 'create a free account' : 'sign in or create a free account'}.`) : isSignUp ? 'Free for job seekers. It takes about a minute.' : 'New or returning, it is the same step.'}</p>
 
                 {shownError && <div className="notice mt-6" role="alert"><p className="notice-text">{shownError}</p></div>}
                 {locked && !shownError && (

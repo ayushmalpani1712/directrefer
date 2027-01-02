@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mapPublicPerson, searchPublicPeople, sortPublicPeople } from './publicPeople'
+import { hasDetail, mapPublicDetail, mapPublicPerson, searchPublicPeople, sortPublicPeople } from './publicPeople'
 
 const row = (over: Record<string, unknown> = {}) => ({ user_id: 'u1', full_name: ' Asha Rao ', slug: 'asha', city: 'Pune', state: 'Maharashtra', job_title: 'Engineer', company_name: 'Acme', company_logo_url: null, open_to_freshers: true, work_email_verified: false, active_this_week: true, ...over })
 
@@ -31,6 +31,14 @@ describe('public people list', () => {
     expect(searchPublicPeople(people, 'data')).toMatchObject({ exact: false })
     expect(searchPublicPeople(people, 'data').matches).toHaveLength(1)
     expect(searchPublicPeople(people, 'nothing').matches).toHaveLength(0)
+  })
+
+  it('reads the extra details and knows when there are none', () => {
+    const d = mapPublicDetail({ bio: ' Builds things ', skills: ['Java', '', 3, 'SQL'], years_experience: 4 })
+    expect(d).toEqual({ bio: 'Builds things', skills: ['Java', 'SQL'], years: 4 })
+    expect(hasDetail(d)).toBe(true)
+    expect(hasDetail(mapPublicDetail({ bio: null, skills: null, years_experience: 0 }))).toBe(false)
+    expect(hasDetail(undefined)).toBe(false)
   })
 
   it('returns everyone for an empty search', () => {

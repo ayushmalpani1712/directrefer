@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext'
 export function PublicFooter() {
   const { user } = useAuth()
   const groups = [
-    { title: 'Product', links: [['/people', 'Browse professionals'], ['/referral-jobs', 'Referral jobs'], ['/guides', 'Guides']] },
+    { title: 'Product', links: [['/people', 'Find professionals'], ['/referral', 'Browse companies'], ['/guides', 'Guides']] },
     { title: 'Company', links: [['/about', 'About us'], ['/contact', 'Contact'], ['https://linkedin.com/in/direct-refer', 'LinkedIn'], ['https://x.com/directrefer', 'X']] },
     { title: 'Support', links: [['/help', 'Help centre'], user ? ['/dashboard', 'Dashboard'] : ['/login', 'Sign in']] },
     { title: 'Legal', links: [['/privacy', 'Privacy policy'], ['/terms', 'Terms of service'], ['/cookies', 'Cookie policy']] },

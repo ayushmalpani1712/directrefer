@@ -1,15 +1,15 @@
 const KEY = 'dr_return_to'
-const MAX_AGE_MS = 60 * 60 * 1000
+const MAX_AGE_MS = 24 * 60 * 60 * 1000
 const ALLOWED = /^\/app\/(professionals|request-referral\/[0-9a-f-]{36})(\?[^#]*)?$/i
 
 export function isReturnPath(path: string): boolean {
   return ALLOWED.test(path)
 }
 
-export function rememberReturnTo(path: string, now = Date.now()): void {
+export function rememberReturnTo(path: string, now = Date.now(), label = ''): void {
   if (!isReturnPath(path)) return
   try {
-    localStorage.setItem(KEY, JSON.stringify({ path, at: now }))
+    localStorage.setItem(KEY, JSON.stringify({ path, at: now, label: label.trim().slice(0, 60) }))
   } catch {
     return
   }
@@ -25,6 +25,16 @@ export function readReturnTo(now = Date.now()): string | null {
     return saved.path
   } catch {
     return null
+  }
+}
+
+export function readReturnLabel(now = Date.now()): string {
+  if (!readReturnTo(now)) return ''
+  try {
+    const label = JSON.parse(localStorage.getItem(KEY) ?? '{}')?.label
+    return typeof label === 'string' ? label.trim().slice(0, 60) : ''
+  } catch {
+    return ''
   }
 }
 

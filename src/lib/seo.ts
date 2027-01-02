@@ -25,7 +25,7 @@ const STATIC: Record<string, { title: string; description: string }> = {
   '/for/mba-students': { title: 'Referrals for MBA Students', description: 'MBA students: ask professionals in consulting, product and finance for referrals, and follow each request from sent to applied.' },
   '/for/career-switchers': { title: 'Referrals for Career Switchers', description: 'Switching careers? Ask people already doing the job for a referral, so a person reads your application, not just a filter.' },
   '/for/experienced': { title: 'Referrals for Experienced Professionals', description: 'Senior professionals: ask peers at your target company for a referral to leadership and specialist roles.' },
-  '/people': { title: 'People Who Can Refer You', description: 'See professionals who are open to referral requests, with their company and job title. Looking is free.' },
+  '/people': { title: 'Find Professionals Who Can Refer You', description: 'See professionals who are open to referral requests, with their company and job title. Looking is free.' },
   '/referral': { title: 'Ask for a Referral by Company', description: 'Pick a company and role, find professionals there who are open to referrals, and send a short request.' },
 }
 

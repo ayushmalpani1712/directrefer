@@ -45,6 +45,29 @@ export function searchPublicPeople(people: PublicPerson[], query: string): { mat
   return { matches: other, exact: false }
 }
 
+export interface PublicDetail { bio: string; skills: string[]; years: number | null }
+
+export function mapPublicDetail(row: Row): PublicDetail {
+  const years = typeof row.years_experience === 'number' && row.years_experience > 0 ? row.years_experience : null
+  const skills = Array.isArray(row.skills) ? row.skills.map(text).filter(Boolean).slice(0, 12) : []
+  return { bio: text(row.bio).slice(0, 600), skills, years }
+}
+
+export function hasDetail(d: PublicDetail | undefined): boolean {
+  return Boolean(d && (d.bio || d.skills.length > 0 || d.years !== null))
+}
+
+export async function fetchPublicDetails(ids: string[]): Promise<Record<string, PublicDetail>> {
+  if (ids.length === 0) return {}
+  try {
+    const { data, error } = await supabase.from('professional_public_profiles').select('user_id, bio, skills, years_experience').in('user_id', ids) as { data: Row[] | null; error: unknown }
+    if (error || !data) return {}
+    return Object.fromEntries(data.map((r) => [text(r.user_id), mapPublicDetail(r)]))
+  } catch {
+    return {}
+  }
+}
+
 export async function fetchPublicPeople(): Promise<PublicPerson[] | null> {
   try {
     const { data, error } = await supabase.from('public_referrer_list').select('*').limit(300) as { data: Row[] | null; error: unknown }
