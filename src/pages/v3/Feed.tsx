@@ -16,7 +16,8 @@ import { PreviewBar, usePreviewState } from '@/components/v3/preview'
 import { SafetyMenu } from '@/components/SafetyMenu'
 import { CanYouRefer } from '@/components/CanYouRefer'
 import { FindMode } from '@/components/v3/FindMode'
-import { KpiStrip } from '@/components/v3/KpiStrip'
+import { useOnboardingData } from '@/hooks/useOnboardingData'
+import { onboardingFor } from '@/lib/onboarding'
 import { Deck, ViewToggle } from '@/components/v3/Deck'
 import { ReferrerCard, referrerStrip } from '@/components/v3/PersonCard'
 import { DrawerFact, PersonDrawer } from '@/components/v3/PersonDrawer'
@@ -74,6 +75,19 @@ function Row({ p, limited, saved, onSave, onInspect, search }: { p: Professional
   )
 }
 
+function ProfileNudge() {
+  const { kind, loaded, data } = useOnboardingData()
+  if (!loaded || kind !== 'student') return null
+  const { items } = onboardingFor(kind, data)
+  const done = items.filter((i) => i.done).length
+  if (items.length === 0 || done === items.length) return null
+  return (
+    <p className="t-meta mt-4 !leading-5" data-profile-nudge>
+      Your profile is <span className="num">{done}</span> of <span className="num">{items.length}</span> done. People read it before they refer you. <Link to="/app/profile?section=looking" className="link">Finish my profile</Link>
+    </p>
+  )
+}
+
 export default function Feed() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -123,7 +137,9 @@ export default function Feed() {
         : 'list'
   const limited = !canSendReferral || feedForced === 'limit'
   const knownCompanies = useMemo(() => people.map((p) => p.company).filter(Boolean), [people])
-  const wanted = state === 'list' && shown.length === 0 && user?.id ? companyFromSearch(q, knownCompanies) : null
+  const term = q.trim().toLowerCase()
+  const worksThere = term ? shown.some((p) => p.company.toLowerCase().includes(term)) : false
+  const wanted = state === 'list' && !worksThere && user?.id ? companyFromSearch(q, knownCompanies) : null
   const wantedKey = wanted?.toLowerCase() ?? ''
   const search = params.toString() ? `?${params.toString()}` : ''
   const sheetPro = id ? visibleProfessionals.find((p) => p.id === id) : undefined
@@ -172,8 +188,7 @@ export default function Feed() {
         </div>
       </div>
 
-      <KpiStrip />
-      <div className="mt-5 empty:hidden"><CanYouRefer /></div>
+      <ProfileNudge />
 
       {moving && state !== 'loading' && state !== 'error' && (
         <div className="notice mt-5" role="status" data-moving>
@@ -186,6 +201,13 @@ export default function Feed() {
         <div className="notice mt-5" role="status">
           <p className="notice-text">You have sent <span className="num">5</span> requests today, which is the daily limit. You can ask again tomorrow. Saving people still works.</p>
           <Link to="/app/referrals" className="btn-secondary shrink-0">See my requests</Link>
+        </div>
+      )}
+
+      {wanted && shown.length > 0 && (
+        <div className="notice mt-5" role="status" data-no-company>
+          <p className="notice-text"><span className="font-semibold">{asked[wantedKey] ? `Noted. We will look for someone at ${wanted}.` : `Nobody at ${wanted} yet.`}</span> {shown.length === 1 ? 'The person below mentions it in their profile but works' : 'The people below mention it in their profile but work'} somewhere else.</p>
+          {!asked[wantedKey] && <button type="button" className="btn-secondary max-w-full shrink-0" disabled={asking} onClick={askForCompany}><span className="truncate">{asking ? 'Saving…' : `Ask for a referrer at ${wanted}`}</span></button>}
         </div>
       )}
 
@@ -240,6 +262,8 @@ export default function Feed() {
           <button type="button" className="btn-secondary mt-6" onClick={() => window.location.reload()}>Try again</button>
         </div>
       )}
+
+      {state !== 'loading' && <div className="mt-5 empty:hidden"><CanYouRefer /></div>}
 
       {inspected && !id && (
         <PersonDrawer

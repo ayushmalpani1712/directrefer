@@ -12,6 +12,9 @@ import { validateInviteCode, recordInviteUse } from '@/lib/invites'
 import { clearLoginAttempts, formatTimeRemaining, getLoginAttempts, lockoutRemaining as remainingFor, recordFailedLogin, MAX_LOGIN_ATTEMPTS } from '@/lib/loginAttempts'
 import { forgetLastLogin, readLastLogin, rememberLoginMethod } from '@/lib/lastLogin'
 import { PreviewBar, usePreviewState } from '@/components/v3/preview'
+import { clearReturnTo, readReturnTo, returnSearchTerm } from '@/lib/returnTo'
+
+type FieldErrors = { name?: string; email?: string; password?: string; adult?: string }
 
 const STATES = ['returning', 'loading', 'sent', 'error', 'limit'] as const
 const EMAIL = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i
@@ -31,13 +34,15 @@ export default function Login() {
   const [isSignUp, setIsSignUp] = useState(() => new URLSearchParams(window.location.search).get('mode') === 'signup')
   const [inviteCode, setInviteCode] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [emailError, setEmailError] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+  const [returnTo] = useState(() => readReturnTo())
+  const wanted = returnSearchTerm(returnTo)
   const [verifyFor, setVerifyFor] = useState<string | null>(null)
   const [readyToNavigate, setReadyToNavigate] = useState(false)
   const [submitCount, setSubmitCount] = useState(0)
   const [lockout, setLockout] = useState(0)
   const [last, setLast] = useState(() => readLastLogin())
-  const emailRef = useRef<HTMLInputElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
     if (!email) { setLockout(0); return }
@@ -74,22 +79,28 @@ export default function Login() {
       setError(`This is a ${ROLE_META[role].label} account. It cannot open the ${ROLE_META[selected].label} workspace. Switch below, or create a ${ROLE_META[selected].label} account.`)
       return
     }
-    navigate(ROLE_ROUTE[role], { replace: true })
-  }, [readyToNavigate, submitCount, loading, authed, roleLoaded, roleUnknown, role, selected, pickerTouched, navigate, setViewingAs])
+    const back = role === 'individual' ? returnTo : null
+    clearReturnTo()
+    navigate(back ?? ROLE_ROUTE[role], { replace: true })
+  }, [readyToNavigate, submitCount, loading, authed, roleLoaded, roleUnknown, role, selected, pickerTouched, navigate, setViewingAs, returnTo])
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
     const address = email.trim()
-    if (!EMAIL.test(address)) { setEmailError(true); emailRef.current?.focus(); return }
-    setEmailError(false)
-    if (!password) { setError('Enter your password.'); return }
+    const found: FieldErrors = {}
+    if (isSignUp && !fullName.trim()) found.name = 'Enter your name.'
+    if (!EMAIL.test(address)) found.email = 'Enter a full email address, like name@example.com.'
+    if (!password) found.password = isSignUp ? 'Choose a password with at least 8 characters.' : 'Enter your password.'
+    else if (isSignUp && password.length < 8) found.password = 'This password is too short. Use at least 8 characters.'
+    if (isSignUp && !isAdult) found.adult = 'Tick this box to continue.'
+    setFieldErrors(found)
+    const first = (['name', 'email', 'password', 'adult'] as const).find((k) => found[k])
+    if (first) { formRef.current?.querySelector<HTMLInputElement>(`#lg-${first}`)?.focus(); return }
     setLoading(true)
     try {
       if (isSignUp) {
-        if (!isAdult) { setError('Please confirm that you are 18 or older.'); return }
-        if (password.length < 8) { setError('Password must be at least 8 characters.'); return }
-        const { error: signUpError, needsVerification } = await signUp(address, password, { full_name: fullName || address.split('@')[0], role: selected, acceptedTerms: isAdult })
+        const { error: signUpError, needsVerification } = await signUp(address, password, { full_name: fullName.trim(), role: selected, acceptedTerms: isAdult })
         if (signUpError) { setError(signUpError); return }
         rememberLoginMethod('password')
         if (needsVerification) { setVerifyFor(address); setIsSignUp(false); return }
@@ -130,6 +141,8 @@ export default function Login() {
     }
   }
 
+  const clearField = (key: keyof FieldErrors) => setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev))
+
   const linkedIn = async () => {
     setError(null)
     rememberLoginMethod('linkedin')
@@ -161,7 +174,7 @@ export default function Login() {
             {view === 'form' && (
               <div>
                 <h2 className="t-title">{isSignUp ? 'Create an account' : 'Sign in or create an account'}</h2>
-                <p className="t-sub mt-2">{finishing ? 'Finishing sign-in. This takes a few seconds.' : company ? 'Company account. Post jobs and hire.' : 'New or returning, it is the same step.'}</p>
+                <p className="t-sub mt-2">{finishing ? 'Finishing sign-in. This takes a few seconds.' : company ? 'Company account. Post jobs and hire.' : returnTo ? (wanted ? `To see people for “${wanted}”, ${isSignUp ? 'create a free account' : 'sign in or create a free account'}. Your search is kept.` : `To see who can refer you, ${isSignUp ? 'create a free account' : 'sign in or create a free account'}.`) : isSignUp ? 'Free for job seekers. It takes about a minute.' : 'New or returning, it is the same step.'}</p>
 
                 {shownError && <div className="notice mt-6" role="alert"><p className="notice-text">{shownError}</p></div>}
                 {locked && !shownError && (
@@ -179,35 +192,40 @@ export default function Login() {
                   <span className="rule" /><span className="t-meta">or</span><span className="rule" />
                 </div>
 
-                <form onSubmit={submit} noValidate>
+                <form ref={formRef} onSubmit={submit} noValidate>
                   {isSignUp && (
                     <div className="mb-3">
                       <label className="field-label" htmlFor="lg-name">Full name</label>
-                      <input id="lg-name" className="field" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                      <input id="lg-name" className="field" autoComplete="name" value={fullName} onChange={(e) => { setFullName(e.target.value); clearField('name') }} aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name ? 'lg-name-msg' : undefined} />
+                      {fieldErrors.name && <span id="lg-name-msg" className="field-error">{fieldErrors.name}</span>}
                       {inviteCode && <span className="field-help">You were invited by a colleague.</span>}
                     </div>
                   )}
                   <label className="field-label" htmlFor="lg-email">Email</label>
-                  <input id="lg-email" ref={emailRef} type="email" inputMode="email" autoComplete="email" className="field" placeholder="you@example.com" value={email} disabled={forced === 'loading'} onChange={(e) => { setEmail(e.target.value); setEmailError(false); if (error) setError(null) }} aria-invalid={emailError} aria-describedby="lg-email-msg" />
-                  {emailError && <span id="lg-email-msg" className="field-error">Enter a full email address, like name@example.com.</span>}
+                  <input id="lg-email" type="email" inputMode="email" autoComplete="email" className="field" placeholder="you@example.com" value={email} disabled={forced === 'loading'} onChange={(e) => { setEmail(e.target.value); clearField('email'); if (error) setError(null) }} aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? 'lg-email-msg' : undefined} />
+                  {fieldErrors.email && <span id="lg-email-msg" className="field-error">{fieldErrors.email}</span>}
                   <div className="mt-3">
                     <label className="field-label" htmlFor="lg-password">Password</label>
-                    <input id="lg-password" type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} className="field" value={password} onChange={(e) => { setPassword(e.target.value); if (error) setError(null) }} />
-                    {isSignUp && <span className="field-help">At least 8 characters.</span>}
+                    <input id="lg-password" type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} className="field" value={password} onChange={(e) => { setPassword(e.target.value); clearField('password'); if (error) setError(null) }} aria-invalid={Boolean(fieldErrors.password)} aria-describedby={fieldErrors.password ? 'lg-password-msg' : undefined} />
+                    {fieldErrors.password ? <span id="lg-password-msg" className="field-error">{fieldErrors.password}</span> : isSignUp && <span className="field-help">At least 8 characters.</span>}
                   </div>
                   {isSignUp && (
-                    <label className="mt-3 flex min-h-11 items-center gap-3 text-[13px] leading-[18px] text-v3-mute">
-                      <input type="checkbox" className="size-4 shrink-0 accent-[var(--v3-brand)]" checked={isAdult} onChange={(e) => setIsAdult(e.target.checked)} />
-                      <span>I am 18 or older and I agree to the <Link to="/terms" className="link">Terms</Link> and <Link to="/privacy" className="link">Privacy Policy</Link>.</span>
-                    </label>
+                    <div className="mt-3">
+                      <label className="flex min-h-11 items-center gap-3 text-[13px] leading-[18px] text-v3-mute">
+                        <input id="lg-adult" type="checkbox" className="size-4 shrink-0 accent-[var(--v3-brand)]" checked={isAdult} onChange={(e) => { setIsAdult(e.target.checked); clearField('adult') }} aria-invalid={Boolean(fieldErrors.adult)} aria-describedby={fieldErrors.adult ? 'lg-adult-msg' : undefined} />
+                        <span>I am 18 or older and I agree to the <Link to="/terms" className="link">Terms</Link> and <Link to="/privacy" className="link">Privacy Policy</Link>.</span>
+                      </label>
+                      {fieldErrors.adult && <span id="lg-adult-msg" className="field-error !mt-0">{fieldErrors.adult}</span>}
+                    </div>
                   )}
                   <button type="submit" className="btn-secondary mt-3 w-full" disabled={loading || forced === 'loading' || (!isSignUp && locked)}>
                     {loading ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in with email'}
                   </button>
                 </form>
-                <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 text-center">
-                  <button type="button" className="link link-tap" onClick={() => { setIsSignUp(!isSignUp); setError(null) }}>{isSignUp ? 'I already have an account' : 'Create an account with email'}</button>
-                  {!isSignUp && <Link to="/forgot-password" className="link link-tap">Forgot password?</Link>}
+                {!isSignUp && <p className="mt-1 text-center"><Link to="/forgot-password" className="link link-tap">Forgot password?</Link></p>}
+                <p className="mt-3 rounded-xl border border-v3-line px-4 py-1 text-center text-sm text-v3-mute">
+                  {isSignUp ? 'Have an account? ' : 'New here? '}
+                  <button type="button" className="link link-tap font-semibold text-v3-ink" onClick={() => { setIsSignUp(!isSignUp); setError(null); setFieldErrors({}) }}>{isSignUp ? 'Sign in instead' : 'Create an account with email'}</button>
                 </p>
               </div>
             )}

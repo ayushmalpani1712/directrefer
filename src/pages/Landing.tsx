@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { rememberReturnTo } from '@/lib/returnTo'
 import { Link, useNavigate } from 'react-router'
 import { BadgeCheck, Gauge, Lock, Scale, Search } from 'lucide-react'
 import { PublicFrame } from '@/components/public/PublicFrame'
@@ -91,7 +92,10 @@ export default function Landing() {
   const onSearch = (e: FormEvent) => {
     e.preventDefault()
     const q = company.trim()
-    navigate(q ? `/app/professionals?q=${encodeURIComponent(q)}` : '/app/professionals')
+    const target = q ? `/app/professionals?q=${encodeURIComponent(q)}` : '/app/professionals'
+    if (user) { navigate(target); return }
+    rememberReturnTo(target)
+    navigate('/login')
   }
 
   return (
@@ -107,7 +111,7 @@ export default function Landing() {
                 <input type="search" name="q" value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Company you want to join" aria-label="Company you want to join" autoComplete="off" enterKeyHint="search" />
                 <button className="btn" type="submit">Find<span>professionals</span></button>
               </form>
-              <p className="terms">Free for job seekers. Or <Link to="/referral-jobs">browse referral jobs</Link>.</p>
+              <p className="terms">Free for job seekers. Or <Link to="/referral">browse companies</Link>.</p>
             </div>
           </div>
           <Shot name="looking" eager alt="The DirectRefer dashboard: a referral at the Referred stage with Mark as applied as the next step, and a list of four requests with their progress." caption="Your dashboard, shown with sample data." />

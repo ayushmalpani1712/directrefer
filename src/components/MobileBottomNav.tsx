@@ -23,7 +23,7 @@ export function MobileBottomNav() {
 
   return (
     <>
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-v3-line bg-v3-canvas pb-[env(safe-area-inset-bottom,0px)] lg:hidden" aria-label="Main navigation">
+      <nav data-bottom-nav className="fixed inset-x-0 bottom-0 z-40 border-t border-v3-line bg-v3-canvas pb-[env(safe-area-inset-bottom,0px)] lg:hidden" aria-label="Main navigation">
         <ul className="mx-auto flex h-[62px] max-w-xl items-stretch px-1">
           {items.map((item) => {
             const active = isNavActive(item, pathname)

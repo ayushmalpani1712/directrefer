@@ -1,6 +1,6 @@
 import { profileCompleteToast } from '@/lib/profileToast'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { BadgeCheck, ChevronRight, FileText, Linkedin, PenLine, Upload } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ds'
@@ -46,6 +46,8 @@ export function WelcomePanel() {
   const { role, realRole, kind, loaded, data } = useOnboardingData()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const searching = /^\/app\/(professionals|request-referral)(\/|$)/.test(pathname)
   const confirmCard = useConfirmCard()
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -71,7 +73,7 @@ export function WelcomePanel() {
   findMeRef.current = findMe.needsAnswer
 
   useEffect(() => {
-    if (!eligible || !userId) return
+    if (!eligible || !userId || searching) return
     const timer = window.setTimeout(() => {
       if (shownThisLoad.has(userId)) return
       if (document.querySelector('[role="dialog"]')) return
@@ -85,7 +87,7 @@ export function WelcomePanel() {
       setAskFind(findMeRef.current)
     }, SHOW_DELAY_MS)
     return () => window.clearTimeout(timer)
-  }, [eligible, userId])
+  }, [eligible, userId, searching])
 
   const prevMissing = useRef<boolean | null>(null)
   const toasted = useRef(false)

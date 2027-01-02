@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { useApp } from '@/context/AppContext'
 import { ROLE_ROUTE, fromDbRole, type Role } from '@/data/constants'
+import { takeReturnTo } from '@/lib/returnTo'
 import { persistUTMEvent } from '@/lib/analytics'
 
 async function getRoleRoute(): Promise<string | null> {
@@ -19,7 +20,10 @@ async function getRoleRoute(): Promise<string | null> {
       .maybeSingle()
     const rawRole = userRow?.role as string | undefined
     const mappedRole = rawRole ? fromDbRole(rawRole) : rawRole
-    if (mappedRole && mappedRole in ROLE_ROUTE) return ROLE_ROUTE[mappedRole as Role]
+    if (mappedRole && mappedRole in ROLE_ROUTE) {
+      const back = takeReturnTo()
+      return mappedRole === 'individual' && back ? back : ROLE_ROUTE[mappedRole as Role]
+    }
     return null
   } catch {
     return null

@@ -5,7 +5,6 @@ import { useAuth } from '@/context/AuthContext'
 
 const LINKS = [
   { to: '/app/professionals', label: 'Find professionals' },
-  { to: '/referral-jobs', label: 'Referral jobs' },
   { to: '#how-it-works', label: 'How it works' },
   { to: '#trust', label: 'Why trust it' },
   { to: '/guides', label: 'Guides' },
